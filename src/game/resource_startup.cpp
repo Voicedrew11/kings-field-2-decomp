@@ -90,7 +90,10 @@ void resource_initialize_game_assets(void)
 
     resource_copy_words((u32 *)&map_objects_slots, (u32 *)(source + 4), *(u32 *)source >> 2);
     source += *(u32 *)source + 4;
-    resource_copy_words((u32 *)g_weapon_table, (u32 *)(source + 4), *(u32 *)source >> 2);
+    // Port: the archive payload is 0x4d0 bytes for an 0x4c8-byte table; retail
+    // writes the eight zero padding bytes into the following map-cell array.
+    resource_copy_words((u32 *)g_weapon_table, (u32 *)(source + 4),
+        (*(u32 *)source < sizeof g_weapon_table ? *(u32 *)source : sizeof g_weapon_table) >> 2);
     source += *(u32 *)source + 4;
     resource_copy_words((u32 *)item_gear_recs, (u32 *)(source + 4), *(u32 *)source >> 2);
     source += *(u32 *)source + 4;
