@@ -49,6 +49,8 @@ CollisionHitFlags effect_probe_collision_by_type(const VECTOR *position, s32 rad
         default:
             break;
         }
+        // Port: retail returns an undefined register for unknown targets.
+        return COLLISION_HIT_NONE;
     } else {
         record->cooldown--;
         return COLLISION_HIT_NONE;

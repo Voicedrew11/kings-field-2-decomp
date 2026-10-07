@@ -74,13 +74,13 @@ void map_object_set_property(s32 index, MapObjectProperty property, ...)
         }
         break;
     case MAP_OBJECT_PROPERTY_SET_LAYER_MASK:
-        object->layer_mask = enum_decode<MapLayerMask>(va_arg(arguments, u8));
+        object->layer_mask = enum_decode<MapLayerMask>((u8)va_arg(arguments, int));
         break;
     case MAP_OBJECT_PROPERTY_ARM_EVENT:
         object->tail.params.fields.event_mask = MAP_OBJECT_EVENT_ARMED;
         break;
     case MAP_OBJECT_PROPERTY_SET_RENDER_DEPTH:
-        object->render_depth_offset = va_arg(arguments, u16);
+        object->render_depth_offset = (u16)va_arg(arguments, int);
         break;
     }
     va_end(arguments);

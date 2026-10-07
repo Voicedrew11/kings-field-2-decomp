@@ -244,7 +244,8 @@ u8 *memory_malloc_checked(u32 size)
 {
     u8 *block = (u8 *)malloc(size);
 
-    if ((u32)block + MEMORY_RAM_BASE >= MAIN_RAM_BYTES) {
+    /* Port: host heap addresses do not fit the retail RAM range test. */
+    if (block == NULL) {
         return NULL;
     }
     return block;

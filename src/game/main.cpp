@@ -51,7 +51,7 @@ enum {
 
 extern "C" void main(void)
 {
-    InitHeap((void *)BSS_END, OVERLAY_STACK_BOTTOM - (u32)BSS_END);
+    InitHeap(NULL, KF_GAME_HEAP_BYTES);
     CdInit();
     PadInit(0);
     InitCARD(1);
