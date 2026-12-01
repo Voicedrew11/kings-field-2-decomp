@@ -185,6 +185,12 @@ source = "src/game/display.c"
 profile = "probe-gcc257-o2-g8"
 
 [[unit]]
+unit = "game.render_frame"
+image = "GAME.EXE"
+source = "src/game/render_frame.c"
+profile = "probe-gcc257-o2-g8"
+
+[[unit]]
 unit = "game.animation_sparse"
 image = "GAME.EXE"
 source = "src/game/animation_sparse.c"
