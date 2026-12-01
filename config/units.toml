@@ -263,6 +263,12 @@ source = "src/game/scene_pose.c"
 profile = "probe-gcc257-o2-g0"
 
 [[unit]]
+unit = "game.event_target_stream"
+image = "GAME.EXE"
+source = "src/game/event_target_stream.c"
+profile = "probe-gcc257-o2-g0"
+
+[[unit]]
 unit = "game.event_pose_interpolate"
 image = "GAME.EXE"
 source = "src/game/event_pose_interpolate.c"
