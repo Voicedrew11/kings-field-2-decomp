@@ -1,28 +1,10 @@
-#include <kf/lib/null.h>
-#include <kf/game/callback.h>
-#include <kf/game/game.h>
-#include <kf/game/cd.h>
-#include <kf/game/effect.h>
-#include <kf/game/graphics.h>
-#include <kf/game/notify.h>
 #include <kf/game/player.h>
-#include <kf/game/resources.h>
 #include <kf/lib/math.h>
-#include <psyq/pad.h>
-#include <psyq/sdk.h>
-#include <kf/game/actor.h>
-#include <kf/game/animation.h>
-#include <kf/game/collision_cache.h>
-#include <kf/game/asset.h>
-#include <kf/game/map_cell.h>
 #include <psyq/libc.h>
 #include <kf/game/audio.h>
-#include <kf/game/event_counter.h>
-#include <kf/game/event_state.h>
-#include <kf/game/map_object.h>
-#include <kf/game/menu.h>
-#include <kf/game/pool.h>
 #include <kf/lib/types.h>
+#include <psyq/sdk.h>
+#include <kf/lib/null.h>
 
 enum {
     DAMAGE_SUBUNITS_PER_HP = 16,

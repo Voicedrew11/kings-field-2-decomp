@@ -1,13 +1,6 @@
-#include <kf/game/audio.h>
 #include <kf/game/effect.h>
-#include <kf/game/collision_cache.h>
-#include <kf/lib/null.h>
-#include <kf/lib/math.h>
-#include <kf/game/animation.h>
-#include <kf/game/actor.h>
-#include <kf/game/player.h>
-#include <psyq/libc.h>
-#include <kf/game/asset.h>
+#include <kf/lib/enum.h>
+#include <kf/lib/types.h>
 
 void effect_pool_reset(void)
 {

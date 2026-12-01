@@ -1,13 +1,16 @@
 #include <kf/game/audio.h>
 #include <kf/game/effect.h>
 #include <kf/game/collision_cache.h>
-#include <kf/lib/null.h>
 #include <kf/lib/math.h>
 #include <kf/game/animation.h>
 #include <kf/game/actor.h>
 #include <kf/game/player.h>
-#include <psyq/libc.h>
-#include <kf/game/asset.h>
+#include <kf/game/collision_flags.h>
+#include <kf/game/magic.h>
+#include <kf/lib/enum.h>
+#include <kf/lib/types.h>
+#include <psyq/sdk.h>
+#include <kf/lib/null.h>
 
 enum {
     EFFECT_COLLISION_HEIGHT_MASK = 0xfff
