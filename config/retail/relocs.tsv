@@ -3552,7 +3552,7 @@ GAME.EXE	0x8001e6c0	0xdec0	0x8001e6c4	mips_hi16_lo16	reachable-code	0x8006e5c8	l
 GAME.EXE	0x8001e6d8	0xded8	0x8001e6dc	mips_hi16_lo16	reachable-code	0x80199440	bss		lui+addiu	v1	paired-reviewed	reviewed	us-port:scan;byte-validated
 GAME.EXE	0x8001e6f8	0xdef8	0x8001e6fc	mips_hi16_lo16	reachable-code	0x8006e5c8	load	menu_item_quantity	lui+lbu	v1	paired-reviewed	reviewed	us-port:scan;byte-validated
 GAME.EXE	0x8001e774	0xdf74	0x8001e778	mips_hi16_lo16	reachable-code	0x8009b52c	bss	event_item_counters_table	lui+addiu	s6	paired-reviewed	reviewed	us-port:scan;byte-validated
-GAME.EXE	0x8001e794	0xdf94		mips26	reachable-code	0x800196c8	load	func_800196c8	jal		control-flow	candidate	us-port:scan;byte-validated
+GAME.EXE	0x8001e794	0xdf94		mips26	reachable-code	0x800196c8	load	menu_collect_stocked_item_rows	jal		control-flow	candidate	us-port:scan;byte-validated
 GAME.EXE	0x8001e7b8	0xdfb8		mips26	reachable-code	0x8001dce0	load	menu_fill_item_prices	jal		control-flow	candidate	us-port:scan;byte-validated
 GAME.EXE	0x8001e7c8	0xdfc8		mips26	reachable-code	0x80022a78	load	menu_list_init	jal		control-flow	candidate	us-port:scan;byte-validated
 GAME.EXE	0x8001e800	0xe000		mips26	reachable-code	0x80022cac	load	menu_load_item_model	jal		control-flow	candidate	us-port:scan;byte-validated

@@ -558,7 +558,7 @@ s32 menu_collect_available_item_rows(const u8 *mask, KfMenuGlyphRow *rows,
 }
 
 ADDRESS(0x800196c8, 0x10c)
-s32 func_800196c8(const u8 *mask, KfMenuGlyphRow *rows,
+s32 menu_collect_stocked_item_rows(const u8 *mask, KfMenuGlyphRow *rows,
     u8 *values, u8 *indices, s32 first, s32 last)
 {
     const KfMenuGlyphRow *glyph = &menu_glyph_rows[first];
@@ -3271,7 +3271,7 @@ void menu_buy_owned_items(void)
     s32 cost;
     u8 selected_item;
 
-    count = func_800196c8(counters, rows, values, indices, KF_ITEM_KEY_FIRST,
+    count = menu_collect_stocked_item_rows(counters, rows, values, indices, KF_ITEM_KEY_FIRST,
         KF_ITEM_KEY_LAST);
     menu_fill_item_prices(prices, indices, 0, count, 4);
     menu_list_init(&menu.list, KF_MENU_WINDOW_STOCK, 1);
