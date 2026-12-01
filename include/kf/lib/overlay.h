@@ -21,10 +21,7 @@ extern u8 *overlay_next_request;
 #define KF_OVERLAY_MAILBOX ((u8 *)0x800102f0)
 #define KF_OVERLAY_MAILBOX_FLAG ((u8 *)0x800102f8)
 
-/* End of the program's linked .bss. GAME retail loads it as a relocated
- * symbol (lui/addiu, run-time subtraction), so it is a link-time label, not a
- * folded number; the original object that defined it is unrecovered
- * (config/link/overlay_bounds.asm stands in for it). */
+/* End of the program's linked .bss. */
 extern u8 BSS_END[];
 
 enum {

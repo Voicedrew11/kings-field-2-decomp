@@ -23,16 +23,13 @@ enum {
     KF_LENGTH_SQUARE_DOWNSHIFT = 3
 };
 
-/* vector_distance_to_point skips height at KF_DISTANCE_IGNORE_HEIGHT and
- * returns KF_DISTANCE_NONE out of range. vector_distance_between_with_reach
- * returns KF_DISTANCE_OUTSIDE_REACH out of range. */
+/* vector_distance_to_point skips height at KF_DISTANCE_IGNORE_HEIGHT and returns KF_DISTANCE_NONE out of range. */
 enum {
     KF_DISTANCE_IGNORE_HEIGHT = 0xffff,
     KF_DISTANCE_NONE = -1,
     KF_DISTANCE_OUTSIDE_REACH = -9999999
 };
 
-/* 32-bit X/Z pair; King's Field (SLPS-00017) used an s16 pair here. */
 struct KfVecXZi {
     s32 x;
     s32 z;

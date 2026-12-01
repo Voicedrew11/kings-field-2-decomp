@@ -6,8 +6,7 @@
 #include <sys/types.h>
 
 /* OPEN.EXE: loads OP.D, runs the title screen and plays the opening movie. */
-/* Modes of the fading title elements: animate the fade, show settled, or
- * reset to dark. The prompt pulses only while animated. */
+/* Modes of the fading title elements: animate the fade, show settled, or reset to dark. */
 KF_ENUM_BEGIN(KfTitleMode, s32)
     KF_TITLE_ANIMATE = 0,
     KF_TITLE_SHOW = 1,

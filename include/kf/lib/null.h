@@ -1,8 +1,7 @@
 #ifndef KF_NULL_H
 #define KF_NULL_H
 
-/* Psy-Q 3.0 STDDEF.H's constant, without its C-only wchar_t typedef. The
- * modern C++ view checks the same spellings against a real null pointer. */
+/* Psy-Q 3.0 STDDEF.H's constant, without its C-only wchar_t typedef. */
 #ifndef NULL
 #ifdef __cplusplus
 #define NULL nullptr

@@ -5,8 +5,7 @@
 #include <psyq/cd.h>
 #include <psyq/press.h>
 
-/* STR streaming playback helpers shared by OPEN.EXE and END.EXE; structure
- * and names follow Sony's streaming movie tutorial (TUTO0.C). */
+/* STR streaming playback helpers shared by OPEN.EXE and END.EXE; structure and names follow Sony's streaming movie tutorial (TUTO0.C). */
 typedef struct {
     u_long *vlcbuf[2];
     int vlcid;
