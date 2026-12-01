@@ -245,6 +245,12 @@ source = "src/game/effect_runtime.c"
 profile = "probe-gcc257-o2-g8"
 
 [[unit]]
+unit = "game.effect_pool_sweep"
+image = "GAME.EXE"
+source = "src/game/effect_pool_sweep.c"
+profile = "probe-gcc257-o2-g8"
+
+[[unit]]
 unit = "game.audio_sound_wrappers"
 image = "GAME.EXE"
 source = "src/game/audio_sound_wrappers.c"
