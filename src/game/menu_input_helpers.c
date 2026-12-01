@@ -33,6 +33,7 @@ void menu_release_item_model(void)
         menu_item_model_allocation_pending = FALSE;
     }
 }
+
 void menu_play_sound_cue(s32 cue)
 {
     if (cue == MENU_SOUND_CURSOR) {

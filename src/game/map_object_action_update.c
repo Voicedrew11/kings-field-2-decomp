@@ -17,10 +17,18 @@
 #include <psyq/sdk.h>
 #include <psyq/libc.h>
 
-SVECTOR map_object_motion_recall_socket_start_offset = {0, -1424, 0, 0};
-SVECTOR map_object_motion_recall_socket_end_offset = {0, -912, 0, 0};
-SVECTOR map_object_motion_door_socket_start_offset = {0, -100, 300, 0};
-SVECTOR map_object_motion_door_socket_end_offset = {0, 0, 64, 0};
+SVECTOR map_object_motion_recall_socket_start_offset = {
+    0, -1424, 0, 0
+};
+SVECTOR map_object_motion_recall_socket_end_offset = {
+    0, -912, 0, 0
+};
+SVECTOR map_object_motion_door_socket_start_offset = {
+    0, -100, 300, 0
+};
+SVECTOR map_object_motion_door_socket_end_offset = {
+    0, 0, 64, 0
+};
 
 /* The three adjacent retail tables dispatch actions and subactions. */
 
@@ -31,7 +39,7 @@ enum {
 };
 
 void render_frames_with_color_overlay(KF_ENUM_PARAM(ColorOverlayControl, s32) mode, s32 phase, s32 last_phase,
-    s32 step)
+                                      s32 step)
 {
     VECTOR position;
     SVECTOR angles;
@@ -218,9 +226,11 @@ void map_object_update_actions(void)
                 }
                 break;
 
-            case MAP_OBJECT_OP_SIGNAL_DOOR: {
+            case MAP_OBJECT_OP_SIGNAL_DOOR:
+            {
                 switch (object->action_timer) {
-                case MAP_OBJECT_SIGNAL_DOOR_WAIT_MARKER: {
+                case MAP_OBJECT_SIGNAL_DOOR_WAIT_MARKER:
+                {
                     u8 phase_byte = object->tail.params.marker.marker_id;
                     if (phase_byte >= 150 && phase_byte < 199 && (phase_byte & 1)) {
                         object->action_timer = MAP_OBJECT_SIGNAL_DOOR_OPENING;
@@ -256,7 +266,8 @@ void map_object_update_actions(void)
                         object->action_timer = MAP_OBJECT_SIGNAL_DOOR_HOLD;
                     }
                     break;
-                case MAP_OBJECT_SIGNAL_DOOR_WAIT_CLEAR: {
+                case MAP_OBJECT_SIGNAL_DOOR_WAIT_CLEAR:
+                {
                     u8 phase_byte = object->tail.params.marker.marker_id;
                     if ((phase_byte < 150 || phase_byte >= 199 || !(phase_byte & 1)) &&
                         collision_query_world(object->position.vx, object->position.vy,
@@ -417,7 +428,8 @@ void map_object_update_actions(void)
                         map_object_play_spatial_sound(object, object_template->params.marker.sound_id);
                     }
                     break;
-                case MAP_OBJECT_HINGED_CONTAINER_SWINGING: {
+                case MAP_OBJECT_HINGED_CONTAINER_SWINGING:
+                {
                     s32 velocity = angle_velocity_step(MAP_OBJECT_HINGED_OPEN_ANGLE, object->rotation.vx,
                                                         object->action_scratch.angular_velocity_x, 8, 4);
                     s32 angle = ((u16)object->rotation.vx + velocity) & ANGLE_WRAP_MASK;
@@ -460,7 +472,8 @@ void map_object_update_actions(void)
                         map_object_play_spatial_sound(object, object_template->params.marker.sound_id);
                     }
                     break;
-                case MAP_OBJECT_SLIDING_CONTAINER_SLIDING: {
+                case MAP_OBJECT_SLIDING_CONTAINER_SLIDING:
+                {
                     struct VecXZi displacement;
                     angle_to_forward_xz(object->rotation.vy + ANGLE_HALF_TURN, &displacement);
                     vector2i_scale_shift11(10, &displacement);
@@ -483,7 +496,8 @@ void map_object_update_actions(void)
 
             case MAP_OBJECT_OP_ANIMATED_CONTAINER:
                 switch (object->action_timer) {
-                case MAP_OBJECT_ANIMATED_CONTAINER_INITIAL: {
+                case MAP_OBJECT_ANIMATED_CONTAINER_INITIAL:
+                {
                     u16 linked_index = object->tail.params.linked_property.linked_object_index;
                     if (linked_index != MAP_OBJECT_INDEX_NONE) {
                         MapObject *linked = &map_objects_slots.objects[linked_index];
@@ -549,7 +563,7 @@ void map_object_update_actions(void)
                         break;
                     }
                     object->phase_q12 = MAP_OBJECT_PHASE_FULL;
-                action83_complete:
+action83_complete:
                     map_object_apply_marker_signal(object->tail.params.switch_state.completion_marker);
                     switch (object->tail.params.switch_state.transition_mode) {
                     case MAP_OBJECT_TRANSITION_ONCE:
@@ -646,7 +660,8 @@ void map_object_update_actions(void)
                     object->action_timer = MAP_OBJECT_LAYER_FADE_OUT_DELAY;
                     object->layer_mask = object->action_scratch.layer_fade.original_layer_mask;
                     break;
-                case MAP_OBJECT_LAYER_FADE_OUT_DELAY: {
+                case MAP_OBJECT_LAYER_FADE_OUT_DELAY:
+                {
                     if (object->action_scratch.layer_fade.delay_frames_left-- == 0) {
                         MapOccupancyCell *row =
                             pl_ext_7540.map_cells[object->position.vz >> MAP_CELL_POSITION_SHIFT];
@@ -670,7 +685,8 @@ void map_object_update_actions(void)
                         object->action_scratch.layer_fade.delay_frames_left = object->tail.params.fields.spawn_sequence;
                     }
                     break;
-                case MAP_OBJECT_LAYER_FADE_IN_DELAY: {
+                case MAP_OBJECT_LAYER_FADE_IN_DELAY:
+                {
                     if (object->action_scratch.layer_fade.delay_frames_left-- == 0) {
                         map_object_play_spatial_sound(object, MAP_OBJECT_LAYER_FADE_SOUND);
                         object->action_timer = MAP_OBJECT_LAYER_FADE_IN;
@@ -702,12 +718,13 @@ void map_object_update_actions(void)
             case MAP_OBJECT_OP_BOB:
                 object->rotation.vy += 128;
                 object->position.vy = object->action_scratch.bob_base_y +
-                                      (rsin(object->rotation.vy) >> 6);
+                    (rsin(object->rotation.vy) >> 6);
                 break;
 
             case MAP_OBJECT_OP_PATTERN_GATE:
                 switch (object->action_timer) {
-                case MAP_OBJECT_PATTERN_GATE_WAIT_CAMERA: {
+                case MAP_OBJECT_PATTERN_GATE_WAIT_CAMERA:
+                {
                     s32 depth = (-(s32)object->tail.params.pattern_gate.depth_code) * 128;
                     s32 center_x = object->tail.params.pattern_gate.center_x;
                     s32 width = object->tail.params.pattern_gate.region_width;
@@ -720,8 +737,8 @@ void map_object_update_actions(void)
                         map_cell_apply_rotated_pattern(object->action_scratch.saved_layer.layer_mask, object->position.vx,
                                       object->position.vz, object->rotation.vy,
                                       map_object_cell_patterns[
-                                          object_template->params.pattern.pattern_pair_index * 2 +
-                                          (object->tail.params.pattern_gate.pattern_flags & MAP_OBJECT_PATTERN_VARIANT)],
+                                                           object_template->params.pattern.pattern_pair_index * 2 +
+                                                           (object->tail.params.pattern_gate.pattern_flags & MAP_OBJECT_PATTERN_VARIANT)],
                                       MAP_OBJECT_PATTERN_ON, PATTERN_LIGHTING_REVEAL_OTHER_LAYER);
                         object->action_timer = MAP_OBJECT_PATTERN_GATE_RAMP_UP;
                         object->scale.vz = FIXED12_ONE;
@@ -752,8 +769,8 @@ void map_object_update_actions(void)
                         map_cell_apply_rotated_pattern(object->action_scratch.saved_layer.layer_mask, object->position.vx,
                                       object->position.vz, object->rotation.vy,
                                       map_object_cell_patterns[
-                                          object_template->params.pattern.pattern_pair_index * 2 +
-                                          (object->tail.params.pattern_gate.pattern_flags & MAP_OBJECT_PATTERN_VARIANT)],
+                                                           object_template->params.pattern.pattern_pair_index * 2 +
+                                                           (object->tail.params.pattern_gate.pattern_flags & MAP_OBJECT_PATTERN_VARIANT)],
                                       MAP_OBJECT_PATTERN_OFF, PATTERN_LIGHTING_CLEAR_FLAGS);
                         object->scale.vz = 0;
                         object->scale.vy = 0;
@@ -785,7 +802,8 @@ void map_object_update_actions(void)
                 }
                 break;
 
-            case MAP_OBJECT_OP_ITEM_CONTAINER: {
+            case MAP_OBJECT_OP_ITEM_CONTAINER:
+            {
                 u16 linked_index = object->tail.params.linked_property.linked_object_index;
                 if (linked_index != MAP_OBJECT_INDEX_NONE) {
                     MapObject *linked = &map_objects_slots.objects[linked_index];
@@ -798,7 +816,8 @@ void map_object_update_actions(void)
                 break;
             }
 
-            case MAP_OBJECT_OP_ANIMATED_HAZARD: {
+            case MAP_OBJECT_OP_ANIMATED_HAZARD:
+            {
                 s32 increment = object->tail.params.collision_probe.phase_step_code * 4;
 
                 switch (object->action_timer) {
@@ -903,7 +922,8 @@ void map_object_update_actions(void)
                 break;
             }
 
-            case MAP_OBJECT_OP_RECALL_SOCKET: {
+            case MAP_OBJECT_OP_RECALL_SOCKET:
+            {
                 MapObject *target = &map_objects_slots.objects[380 + object->tail.params.event_effect.effect_object_index];
                 if (object->action_timer != 0 && target->object_id == OBJECT_NONE) {
                     u32 sentinel_offset;
@@ -921,7 +941,7 @@ void map_object_update_actions(void)
                         goto no_sentinel;
                     }
                     ((EventControlObjectSlot *)&cur_evt_state.control.bytes[sentinel_offset])->object_index = EVENT_CONTROL_OBJECT_NONE;
-                no_sentinel:
+no_sentinel:
                     object->tail.params.event_effect.pending_event_command = OBJECT_NONE;
                     object->action_timer = 0;
                 }
@@ -931,7 +951,8 @@ void map_object_update_actions(void)
                 break;
             }
 
-            case MAP_OBJECT_OP_DOOR_SOCKET: {
+            case MAP_OBJECT_OP_DOOR_SOCKET:
+            {
                 MapObject *target = &map_objects_slots.objects[380 + object->tail.params.event_effect.effect_object_index];
                 if (object->action_timer != 0 && target->object_id == OBJECT_NONE) {
                     MapObject *linked = &map_objects_slots.objects[object->tail.params.event_effect.linked_object_index];
@@ -955,7 +976,8 @@ void map_object_update_actions(void)
                 }
                 break;
 
-            case MAP_OBJECT_OP_GROW_ITEM: {
+            case MAP_OBJECT_OP_GROW_ITEM:
+            {
                 MapObject *linked = &map_objects_slots.objects[object->tail.params.scale_link.linked_object_index];
                 switch (object->action_timer) {
                 case MAP_OBJECT_GROW_ITEM_SPAWN:
@@ -978,7 +1000,8 @@ void map_object_update_actions(void)
                         object->action_timer = MAP_OBJECT_GROW_ITEM_GROWING;
                     }
                     break;
-                case MAP_OBJECT_GROW_ITEM_GROWING: {
+                case MAP_OBJECT_GROW_ITEM_GROWING:
+                {
                     s32 chance = event_item_counters_table[KF_ENUM_ENCODE(u8, ITEM_FULL_RESTORE)];
                     if (chance < 16 && rand() >= chance * 2048) {
                         s16 scale = linked->scale.vz + 1;
@@ -993,12 +1016,12 @@ void map_object_update_actions(void)
                     }
                     break;
                 }
-            start_action_19:
-                object->tail.params.scale_link.scale_step_code = MAP_OBJECT_GROW_STEP_DONE;
-                linked->tail.params.fields.event_mask = MAP_OBJECT_EVENT_ARMED;
-                map_object_start_action_if_idle(linked, MAP_OBJECT_OP_BOUNCE);
-                object->action_timer = MAP_OBJECT_GROW_ITEM_WAIT_PICKUP;
-                break;
+start_action_19:
+                    object->tail.params.scale_link.scale_step_code = MAP_OBJECT_GROW_STEP_DONE;
+                    linked->tail.params.fields.event_mask = MAP_OBJECT_EVENT_ARMED;
+                    map_object_start_action_if_idle(linked, MAP_OBJECT_OP_BOUNCE);
+                    object->action_timer = MAP_OBJECT_GROW_ITEM_WAIT_PICKUP;
+                    break;
                 case MAP_OBJECT_GROW_ITEM_WAIT_PICKUP:
                     if (linked->object_id == OBJECT_NONE) {
                         object->tail.params.scale_link.scale_step_code = 0;
@@ -1010,7 +1033,8 @@ void map_object_update_actions(void)
 
             case MAP_OBJECT_OP_FALL_AND_TIP:
                 switch (object->action_timer) {
-                case MAP_OBJECT_FALL_AND_TIP_FALLING: {
+                case MAP_OBJECT_FALL_AND_TIP_FALLING:
+                {
                     s32 floor_y = collision_probe_floor_height(object->position.vx, object->position.vy,
                                                  object->position.vz, object_template->collision_radius,
                                                  object_template->interaction_height);
@@ -1060,7 +1084,7 @@ void map_object_update_actions(void)
                     object->position.vy += object->tail.params.fields.motion_velocity;
                     effect_spawn_at_lower_bound(&object->position, FIXED12_ONE, 6000, 300);
                     object->rotation.vx = (object->rotation.vx +
-                        (object->action_timer == 0 ? MAP_OBJECT_BOUNCE_SPIN_STEP : -MAP_OBJECT_BOUNCE_SPIN_STEP)) & ANGLE_WRAP_MASK;
+                                           (object->action_timer == 0 ? MAP_OBJECT_BOUNCE_SPIN_STEP : -MAP_OBJECT_BOUNCE_SPIN_STEP)) & ANGLE_WRAP_MASK;
                     object->tail.params.fields.motion_velocity += 30;
                     velocity = object->tail.params.fields.motion_velocity;
                     if (velocity >= 0 && object->position.vy >= floor_y) {
@@ -1093,7 +1117,7 @@ void map_object_update_actions(void)
                         }
                         switch (object->tail.params.region_action.operation_flags & MAP_OBJECT_REGION_OPERATION_MASK) {
                         case MAP_OBJECT_REGION_CALLBACK:
-                            ((void (*)(MapObject *))asset_status.active_table[3])(object);
+                            ((void (*)(MapObject *)) asset_status.active_table[3])(object);
                             break;
                         case MAP_OBJECT_REGION_SIGNAL:
                             map_object_apply_marker_signal(object->tail.params.region_action.operand);
@@ -1105,7 +1129,7 @@ void map_object_update_actions(void)
                         }
                     }
                 } else {
-                clear_action_trigger:
+clear_action_trigger:
                     object->action_scratch.trigger_latch = MAP_OBJECT_LATCH_CLEAR;
                 }
                 break;
@@ -1153,7 +1177,7 @@ void map_object_update_actions(void)
                 break;
 
             default:
-                ((void (*)(void))asset_status.active_table[9])();
+                ((void (*)(void)) asset_status.active_table[9])();
                 break;
             }
         }

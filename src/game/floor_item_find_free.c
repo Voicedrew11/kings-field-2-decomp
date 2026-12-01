@@ -3,7 +3,9 @@
 #include <kf/game/memory.h>
 #include <stdarg.h>
 
-enum { FLOOR_ITEM_VRAM_PIXEL_BYTES = sizeof(u16) };
+enum {
+    FLOOR_ITEM_VRAM_PIXEL_BYTES = sizeof(u16)
+};
 
 FloorItem *floor_item_find_free(void)
 {
@@ -22,7 +24,7 @@ FloorItem *floor_item_find_free(void)
 
 /* A scrolling image passes its byte width and height after KIND. */
 void floor_item_capture_image(s32 x, s32 y, u8 update_interval, u8 row_step,
-                   s32 kind, ...)
+                              s32 kind, ...)
 {
     FloorItem *item = floor_item_find_free();
     va_list args;

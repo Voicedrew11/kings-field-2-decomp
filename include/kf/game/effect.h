@@ -26,82 +26,82 @@ enum {
  * frees the pool slot.
  */
 KF_ENUM_BEGIN(EffectType, u8)
-    EFFECT_TYPE_NONE = 0,
-    EFFECT_TARGET_PLAYER = 1,
-    EFFECT_TARGET_ACTORS = 2,
-    EFFECT_TARGET_ACTORS_AND_PLAYER = 3,
-    EFFECT_TARGET_SHAPES_ONLY = 4,
-    EFFECT_TARGET_MASK = 7,
-    EFFECT_USE_PLAYER_MAGIC = 0x10,
-    EFFECT_SOURCE_HAZARD = 0x20,
-    EFFECT_SOURCE_MASK = 0x30,
-    EFFECT_SLOT_FREE = 0xff
-KF_ENUM_END(EffectType)
-KF_ENUM_FLAGS(EffectType, u8)
+EFFECT_TYPE_NONE = 0,
+EFFECT_TARGET_PLAYER = 1,
+EFFECT_TARGET_ACTORS = 2,
+EFFECT_TARGET_ACTORS_AND_PLAYER = 3,
+EFFECT_TARGET_SHAPES_ONLY = 4,
+EFFECT_TARGET_MASK = 7,
+EFFECT_USE_PLAYER_MAGIC = 0x10,
+EFFECT_SOURCE_HAZARD = 0x20,
+EFFECT_SOURCE_MASK = 0x30,
+EFFECT_SLOT_FREE = 0xff
+    KF_ENUM_END(EffectType)
+    KF_ENUM_FLAGS(EffectType, u8)
 
 /* Effect model row: the renderer and vertex sampler draw asset
  * render_id + 0x28. base_render_id keeps the constructor's row for kinds that
  * switch models. A row is named after the only effect kind that draws it;
  * a row that several kinds share is named after what they have in common. */
-KF_ENUM_BEGIN(EffectRenderId, u8)
+    KF_ENUM_BEGIN(EffectRenderId, u8)
     EFFECT_MODEL_HOLDING_TRAIL = 0,
-    EFFECT_MODEL_PROJECTILE = 8,
-    EFFECT_MODEL_EXPANDING_RING = 9,
-    EFFECT_MODEL_FLAT_SHOT = 10,
-    EFFECT_MODEL_RADIAL_BURST = 11,
-    EFFECT_MODEL_LOWER_BOUND_RIPPLE = 12,
-    EFFECT_MODEL_IMPACT_ORB = 13,
-    EFFECT_MODEL_PARTICLE = 14,
-    EFFECT_MODEL_DROP_THEN_SHRINK = 15,
-    EFFECT_MODEL_COLUMN = 16,
-    EFFECT_MODEL_STEPPED_BURST = 17,
-    EFFECT_MODEL_IMPACT_BURST = 19,
-    EFFECT_MODEL_RING_WAVE_SPREAD = 20,
-    EFFECT_MODEL_ACTOR_TURRET = 21,
-    EFFECT_MODEL_HOLDING_TRAIL_HOLD = 22,
-    EFFECT_MODEL_HOLDING_TRAIL_HEAD = 23,
-    EFFECT_MODEL_HOLDING_TRAIL_TAIL = 24,
-    EFFECT_MODEL_DEFENSE_BOOST = 25,
-    EFFECT_MODEL_ATTACK_BOOST = 26,
-    EFFECT_MODEL_ARROW = 28,
-    EFFECT_MODEL_BOLT = 29,
-    EFFECT_MODEL_GRAVITY_SHOT = 30,
-    EFFECT_MODEL_SPINNING_PROJECTILE = 31,
-    EFFECT_MODEL_BOUNCE_FADE = 32,
-    EFFECT_MODEL_PLAYER_HOMING = 33,
-    EFFECT_MODEL_AIMED_MISSILE = 34,
-    EFFECT_MODEL_HOLDING_TRAIL_SEGMENT = 35,
-    EFFECT_MODEL_RADIAL_HAZARD = 36,
-    EFFECT_MODEL_RADIAL_PULSE = 37,
-    EFFECT_MODEL_DROP_FROM_ABOVE = 38,
-    EFFECT_MODEL_SPINNING_LEVEL = 40,
-    EFFECT_MODEL_SPINNING_LEVEL_ALT = 41,
-    EFFECT_MODEL_ARROW_VARIANT = 42,
-    EFFECT_MODEL_BOLT_VARIANT = 43,
-    EFFECT_MODEL_SPRAY = 44,
-    EFFECT_MODEL_GROUND_GROWTH_SCATTER = 45,
-    EFFECT_MODEL_DROP_THEN_SHRINK_ALT = 46,
-    EFFECT_MODEL_PULSE_COLUMN_ALT = 47,
-    EFFECT_MODEL_STEPPED_BURST_ALT = 48,
-    EFFECT_MODEL_ACTOR_SEEK_GROWTH = 49,
-    EFFECT_MODEL_FALLING_DROP_BURST = 50
-KF_ENUM_END(EffectRenderId)
+EFFECT_MODEL_PROJECTILE = 8,
+EFFECT_MODEL_EXPANDING_RING = 9,
+EFFECT_MODEL_FLAT_SHOT = 10,
+EFFECT_MODEL_RADIAL_BURST = 11,
+EFFECT_MODEL_LOWER_BOUND_RIPPLE = 12,
+EFFECT_MODEL_IMPACT_ORB = 13,
+EFFECT_MODEL_PARTICLE = 14,
+EFFECT_MODEL_DROP_THEN_SHRINK = 15,
+EFFECT_MODEL_COLUMN = 16,
+EFFECT_MODEL_STEPPED_BURST = 17,
+EFFECT_MODEL_IMPACT_BURST = 19,
+EFFECT_MODEL_RING_WAVE_SPREAD = 20,
+EFFECT_MODEL_ACTOR_TURRET = 21,
+EFFECT_MODEL_HOLDING_TRAIL_HOLD = 22,
+EFFECT_MODEL_HOLDING_TRAIL_HEAD = 23,
+EFFECT_MODEL_HOLDING_TRAIL_TAIL = 24,
+EFFECT_MODEL_DEFENSE_BOOST = 25,
+EFFECT_MODEL_ATTACK_BOOST = 26,
+EFFECT_MODEL_ARROW = 28,
+EFFECT_MODEL_BOLT = 29,
+EFFECT_MODEL_GRAVITY_SHOT = 30,
+EFFECT_MODEL_SPINNING_PROJECTILE = 31,
+EFFECT_MODEL_BOUNCE_FADE = 32,
+EFFECT_MODEL_PLAYER_HOMING = 33,
+EFFECT_MODEL_AIMED_MISSILE = 34,
+EFFECT_MODEL_HOLDING_TRAIL_SEGMENT = 35,
+EFFECT_MODEL_RADIAL_HAZARD = 36,
+EFFECT_MODEL_RADIAL_PULSE = 37,
+EFFECT_MODEL_DROP_FROM_ABOVE = 38,
+EFFECT_MODEL_SPINNING_LEVEL = 40,
+EFFECT_MODEL_SPINNING_LEVEL_ALT = 41,
+EFFECT_MODEL_ARROW_VARIANT = 42,
+EFFECT_MODEL_BOLT_VARIANT = 43,
+EFFECT_MODEL_SPRAY = 44,
+EFFECT_MODEL_GROUND_GROWTH_SCATTER = 45,
+EFFECT_MODEL_DROP_THEN_SHRINK_ALT = 46,
+EFFECT_MODEL_PULSE_COLUMN_ALT = 47,
+EFFECT_MODEL_STEPPED_BURST_ALT = 48,
+EFFECT_MODEL_ACTOR_SEEK_GROWTH = 49,
+EFFECT_MODEL_FALLING_DROP_BURST = 50
+    KF_ENUM_END(EffectRenderId)
 
 /* render_flags: the low two bits hide the effect, draw it inside visible map
  * layers, or always draw it; bits 2-3 choose the world, identity, pitch or
  * screen-space transform in render_scene_and_update_resources. */
-KF_ENUM_BEGIN(EffectRenderFlags, u8)
+    KF_ENUM_BEGIN(EffectRenderFlags, u8)
     EFFECT_RENDER_HIDDEN = 0,
-    EFFECT_RENDER_VISIBLE = 1,
-    EFFECT_RENDER_ALWAYS_VISIBLE = 2,
-    EFFECT_RENDER_VISIBILITY_MASK = 3,
-    EFFECT_RENDER_WORLD_TRANSFORM = 0,
-    EFFECT_RENDER_IDENTITY_TRANSFORM = 4,
-    EFFECT_RENDER_PITCH_TRANSFORM = 8,
-    EFFECT_RENDER_SCREEN_SPACE = 0x0c,
-    EFFECT_RENDER_TRANSFORM_MASK = 0x0c
-KF_ENUM_END(EffectRenderFlags)
-KF_ENUM_FLAGS(EffectRenderFlags, u8)
+EFFECT_RENDER_VISIBLE = 1,
+EFFECT_RENDER_ALWAYS_VISIBLE = 2,
+EFFECT_RENDER_VISIBILITY_MASK = 3,
+EFFECT_RENDER_WORLD_TRANSFORM = 0,
+EFFECT_RENDER_IDENTITY_TRANSFORM = 4,
+EFFECT_RENDER_PITCH_TRANSFORM = 8,
+EFFECT_RENDER_SCREEN_SPACE = 0x0c,
+EFFECT_RENDER_TRANSFORM_MASK = 0x0c
+    KF_ENUM_END(EffectRenderFlags)
+    KF_ENUM_FLAGS(EffectRenderFlags, u8)
 
 /*
  * Stage byte at payload +0 for the kinds that run a small state machine
@@ -110,28 +110,28 @@ KF_ENUM_FLAGS(EffectRenderFlags, u8)
  * shrink; kind 46 tracks its linked effect, then collapses; kind 50 charges
  * at the weapon, flies and bursts.
  */
-KF_ENUM_BEGIN(EffectStage, u8)
+    KF_ENUM_BEGIN(EffectStage, u8)
     EFFECT_STAGE_TRAVEL = 0,
-    EFFECT_STAGE_BOUNCED = 1,
-    EFFECT_STAGE_FADE = 2,
-    EFFECT_STAGE_SHRINK = 1,
-    EFFECT_STAGE_TRACK = 0,
-    EFFECT_STAGE_COLLAPSE = 1,
-    EFFECT_STAGE_CHARGE = 0,
-    EFFECT_STAGE_FLIGHT = 1,
-    EFFECT_STAGE_BURST = 2
-KF_ENUM_END(EffectStage)
+EFFECT_STAGE_BOUNCED = 1,
+EFFECT_STAGE_FADE = 2,
+EFFECT_STAGE_SHRINK = 1,
+EFFECT_STAGE_TRACK = 0,
+EFFECT_STAGE_COLLAPSE = 1,
+EFFECT_STAGE_CHARGE = 0,
+EFFECT_STAGE_FLIGHT = 1,
+EFFECT_STAGE_BURST = 2
+    KF_ENUM_END(EffectStage)
 
 /* Result of the effect motion helpers: the step was clear, the moved
  * position collided, or effect_target_motion was already within its minimum
  * distance of the target. */
-KF_ENUM_BEGIN(EffectMotionResult, s32)
+    KF_ENUM_BEGIN(EffectMotionResult, s32)
     EFFECT_MOTION_ARRIVED = -2,
-    EFFECT_MOTION_BLOCKED = -1,
-    EFFECT_MOTION_CLEAR = 0
-KF_ENUM_END(EffectMotionResult)
+EFFECT_MOTION_BLOCKED = -1,
+EFFECT_MOTION_CLEAR = 0
+    KF_ENUM_END(EffectMotionResult)
 
-typedef union EffectScaleThreshold {
+    typedef union EffectScaleThreshold {
     s16 interpolation_start_y;
     s16 next_probe_phase;
 } EffectScaleThreshold;
@@ -475,12 +475,13 @@ typedef char effect_current_index_offset[offsetof(EffectState, current_index) ==
 extern EffectState effect_status;
 
 int effect_magic_power(EffectRecord *effect);
+
 void effect_dispatch_magic_impact(KF_ENUM_PARAM(CollisionHitFlags, s32) kind,
                                   KF_ENUM_PARAM(ActorDamageFlags, s32) source_flags,
-                   s32 radius, u16 power,
-                   u8 damage_multiplier_tenths, u16 damage_component_0, u16 damage_component_1, u16 damage_component_2,
-                   u16 magic_04, u16 damage_component_3, u16 damage_component_4, u16 damage_component_5,
-                   u16 damage_component_6, u16 damage_component_7, const VECTOR *position);
+                                  s32 radius, u16 power,
+                                  u8 damage_multiplier_tenths, u16 damage_component_0, u16 damage_component_1, u16 damage_component_2,
+                                  u16 magic_04, u16 damage_component_3, u16 damage_component_4, u16 damage_component_5,
+                                  u16 damage_component_6, u16 damage_component_7, const VECTOR *position);
 KF_ENUM_PARAM(CollisionHitFlags, s32) effect_probe_collision_by_type(const VECTOR *position, s32 radius,
     s32 height_flags);
 void effect_apply_current_magic(KF_ENUM_PARAM(CollisionHitFlags, s32) kind, s32 radius,
@@ -488,6 +489,7 @@ void effect_apply_current_magic(KF_ENUM_PARAM(CollisionHitFlags, s32) kind, s32 
 void effect_apply_current_magic_backstep(KF_ENUM_PARAM(CollisionHitFlags, s32) kind);
 void effect_apply_radial_magic_damage(VECTOR *position, s32 start, s32 end,
                                       s32 mode, s32 falloff, s32 scale_and_flags);
+
 KF_ENUM_PARAM(EffectMotionResult, s32) effect_move_probe(s32 scale, s32 max_length, s32 probe_radius,
                       s32 probe_height_flags, SVECTOR *motion);
 KF_ENUM_PARAM(EffectMotionResult, s32) effect_aim_and_move(s32 max_length, s32 scale, s32 turn_step,
@@ -502,22 +504,23 @@ void effect_spawn_zero_direction(EffectRecord *record, s32 mode);
 b32 effect_spawn_at_lower_bound(const VECTOR *position, s32 scale, s32 amplitude,
                                 s32 vertical_window);
 void effect_spawn_motion(EffectRecord *record, s32 position_mode,
-                   s32 motion_mode, s32 scale, s32 scale_step, s32 updates_remaining,
-                   s32 render_id, s32 vertical_step, ...);
+                         s32 motion_mode, s32 scale, s32 scale_step, s32 updates_remaining,
+                         s32 render_id, s32 vertical_step, ...);
 b32 effect_scatter_lower_bound(const VECTOR *origin, s32 count, s32 spread,
-                  s32 scale_x, s32 scale_z, s32 variation);
+                               s32 scale_x, s32 scale_z, s32 variation);
+
 KF_ENUM_PARAM(CollisionHitFlags, s32) effect_collision_step(s32 radius, s32 angle, s32 step);
 void effect_collision_backtrack(void);
 void effect_spawn_radial_ring(s32 count, s32 radius, s32 vertical_angle, s32 vertical_step);
 AudioPlaybackResult effect_play_spatial_sound(EffectRecord *effect, s32 sound);
 EffectRecord *effect_pool_find_free(void);
 EffectRecord *effect_construct_record(u8 damage_multiplier_tenths, EffectType type, EffectKind kind,
-                              const VECTOR *position,
-                              const SVECTOR *direction, ...);
+                                      const VECTOR *position,
+                                      const SVECTOR *direction, ...);
 void effect_sample_rotated_vertex(EffectRecord *record, s32 mode, VECTOR *output,
-                   const SVECTOR *scale);
+                                  const SVECTOR *scale);
 void effect_sample_world_vertex(EffectRecord *record, s32 mode, VECTOR *position,
-                   const SVECTOR *scale);
+                                const SVECTOR *scale);
 void effect_pool_initialize_scaled(EffectRecord *record, EffectRenderId render_id, u16 scale);
 void effect_pool_initialize_fixed(EffectRecord *record, EffectRenderId render_id);
 void effect_pool_reset(void);

@@ -41,13 +41,13 @@ typedef struct MapPlacedEntry {
 typedef char map_placed_source_size[sizeof(MapPlacedSource) == 16 ? 1 : -1];
 typedef char map_placed_entry_size[sizeof(MapPlacedEntry) == 24 ? 1 : -1];
 typedef char map_placed_source_local_z_offset[
-    offsetof(MapPlacedSource, local_z) == 10 ? 1 : -1];
+        offsetof(MapPlacedSource, local_z) == 10 ? 1 : -1];
 typedef char map_placed_source_height_offset[
-    offsetof(MapPlacedSource, height_offset) == 14 ? 1 : -1];
+        offsetof(MapPlacedSource, height_offset) == 14 ? 1 : -1];
 typedef char map_placed_entry_world_x_offset[
-    offsetof(MapPlacedEntry, position.vx) == 8 ? 1 : -1];
+        offsetof(MapPlacedEntry, position.vx) == 8 ? 1 : -1];
 typedef char map_placed_entry_world_z_offset[
-    offsetof(MapPlacedEntry, position.vz) == 16 ? 1 : -1];
+        offsetof(MapPlacedEntry, position.vz) == 16 ? 1 : -1];
 
 void map_placed_expand_sources(const MapPlacedSource *sources);
 

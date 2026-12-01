@@ -34,7 +34,7 @@ typedef char tmd_object_size[sizeof(TmdObject) == 0x1c ? 1 : -1];
 /* Object records follow a TmdHeader; vertex offsets count from its end. */
 #define TMD_OBJECTS(asset) ((TmdObject *)((asset) + 1))
 #define TMD_OBJECT_VERTICES(asset, object) \
-    ((SVECTOR *)((u8 *)(asset) + TMD_HEADER_BYTES + (object)->vertex_offset))
+        ((SVECTOR *)((u8 *)(asset) + TMD_HEADER_BYTES + (object)->vertex_offset))
 #define TMD_SECTION(asset, offset) ((u8 *)(asset) + ((offset) + TMD_HEADER_BYTES))
 
 void tmd_select(u16 slot);

@@ -35,11 +35,11 @@ enum {
 
 void event_spawn_effect_object(struct MapObject *event, KF_ENUM_PARAM(ObjectId, s32) object_id);
 void scene_position_from_camera_offset(s32 x, s32 y, s32 z, s32 pitch, s32 yaw,
-                   s32 height_offset, s32 z_offset, VECTOR *output);
+                                       s32 height_offset, s32 z_offset, VECTOR *output);
 void scene_pose_interpolate(struct MapObject *destination,
-                   const VECTOR *start_position, const VECTOR *end_position,
-                   const SVECTOR *start_angles, const SVECTOR *end_angles,
-                   s32 fraction);
+                            const VECTOR *start_position, const VECTOR *end_position,
+                            const SVECTOR *start_angles, const SVECTOR *end_angles,
+                            s32 fraction);
 void event_target_stream_execute(struct Actor *actor);
 void event_map_object_interact(struct MapObject *object, ...);
 

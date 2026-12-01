@@ -20,7 +20,7 @@ typedef struct MapCellPattern {
 
 typedef char map_cell_pattern_size[sizeof(MapCellPattern) == 10 ? 1 : -1];
 typedef char map_cell_pattern_offset[
-    offsetof(MapCellPattern, offset_x) == 8 ? 1 : -1];
+        offsetof(MapCellPattern, offset_x) == 8 ? 1 : -1];
 
 enum {
     MAP_OBJECT_PATTERN_GROUPS = 9,
@@ -38,9 +38,9 @@ enum {
     MAP_CELL_COPY_LIGHTING_BIT_80 = 0x40,
     /* Door, hinge and cell-copy objects move whole cell contents. */
     MAP_CELL_COPY_OBJECT_FIELDS = MAP_CELL_COPY_OBJECT_INDEX |
-                                     MAP_CELL_COPY_ROTATED_ORIENTATION |
-                                     MAP_CELL_COPY_COLLISION_SHAPE |
-                                     MAP_CELL_COPY_LIGHTING_BIT_40,
+        MAP_CELL_COPY_ROTATED_ORIENTATION |
+        MAP_CELL_COPY_COLLISION_SHAPE |
+        MAP_CELL_COPY_LIGHTING_BIT_40,
     /* map_cell_copy_rotated_fields ignores a copy of this width. */
     MAP_CELL_COPY_DISABLED_WIDTH = 0xff
 };
@@ -54,13 +54,13 @@ enum {
 };
 
 extern MapCellPattern map_object_cell_patterns
-    [MAP_OBJECT_PATTERN_GROUPS][MAP_OBJECT_PATTERN_ROWS];
+[MAP_OBJECT_PATTERN_GROUPS][MAP_OBJECT_PATTERN_ROWS];
 
 void map_cell_apply_rotated_pattern(MapLayerMask mode, s32 world_x, s32 world_z, s32 angle,
-                   const MapCellPattern *patterns, s32 variant_index,
-                   s32 layer_flag);
+                                    const MapCellPattern *patterns, s32 variant_index,
+                                    s32 layer_flag);
 void map_cell_copy_rotated_fields(MapLayerMask layer_select, s32 source_x, s32 source_z,
-                   s32 destination_x, s32 destination_z, s32 width,
-                   s32 height, s32 rotation, u32 field_mask);
+                                  s32 destination_x, s32 destination_z, s32 width,
+                                  s32 height, s32 rotation, u32 field_mask);
 
 #endif

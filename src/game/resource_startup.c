@@ -24,7 +24,6 @@ enum {
     RESOURCE_SEQUENCE_FADE_STEP = 2
 };
 
-
 Callback callback_default_table[32] = {
     resource_noop_callback, resource_noop_callback, resource_noop_callback, resource_noop_callback,
     resource_noop_callback, resource_noop_callback, resource_noop_callback, resource_noop_callback,
@@ -166,7 +165,7 @@ void translate_active_world_positions(s32 dx, s32 dy, s32 dz)
     do {
         if (effect->type != EFFECT_SLOT_FREE &&
             (effect->render_flags & EFFECT_RENDER_TRANSFORM_MASK) !=
-                EFFECT_RENDER_SCREEN_SPACE) {
+            EFFECT_RENDER_SCREEN_SPACE) {
             effect->position.vx += dx;
             effect->position.vz += dz;
             effect->position.vy += dy;
@@ -199,7 +198,7 @@ void translate_active_world_positions(s32 dx, s32 dy, s32 dz)
 
 /* Retail treats $v0 as live at every exit (an int-returning function whose returns carry no value); callers ignore the result. */
 VALUELESS_S32 resource_request_transition(u8 map_region_id, u8 tmd_id, u8 tim_id, u8 vab_id,
-                    u8 sequence_id, s8 offset_x, s8 offset_z, s8 offset_y)
+                                          u8 sequence_id, s8 offset_x, s8 offset_z, s8 offset_y)
 {
     u8 current_map_region_id;
     u8 current_tmd_id;
@@ -378,7 +377,6 @@ void resource_transition_set_finish_audio(CdRequest *request)
     asset_status.transition_phase = RESOURCE_TRANSITION_FINISH_AUDIO;
 }
 
-
 void resource_advance_transition(void)
 {
     u8 *buffer;
@@ -410,7 +408,7 @@ void resource_advance_transition(void)
             object++;
         } while (index != -1);
         cd_archive_queue_read(RESOURCE_ARCHIVE_FDAT, asset_status.requested_resource_ids[RESOURCE_SLOT_MAP_REGION] * 3,
-            (u_long *)cdrom_ctl.stream_work_buffer,
+                              (u_long *)cdrom_ctl.stream_work_buffer,
             resource_transition_set_load_map_cells);
         return;
 
@@ -420,13 +418,13 @@ void resource_advance_transition(void)
         /* Retail's default table contains 32 pointers to the no-op callback. */
         asset_status.active_table = callback_default_table;
         cd_archive_queue_read(RESOURCE_ARCHIVE_FDAT, asset_status.requested_resource_ids[RESOURCE_SLOT_MAP_REGION] * 3 + 2,
-            (u_long *)rsc_hook_list,
+                              (u_long *)rsc_hook_list,
             resource_transition_set_queue_map_actors);
         resource_copy_words((u32 *)&pl_ext_7540, (u32 *)(buffer + 4),
                             sizeof(pl_ext_7540.map_cells) / sizeof(u32));
         buffer += *(u32 *)buffer + 4;
         resource_copy_words((u32 *)COLLISION_SHAPE_BANK,
-            (u32 *)(buffer + 4), COLLISION_SHAPE_BANK_BYTES / sizeof(u32));
+                            (u32 *)(buffer + 4), COLLISION_SHAPE_BANK_BYTES / sizeof(u32));
         if (asset_status.transition_offset.x != RESOURCE_OFFSET_NO_SHIFT) {
             asset_status.world_shift_applied = TRUE;
             translate_active_world_positions(asset_status.transition_offset.x << MAP_CELL_POSITION_SHIFT,
@@ -439,7 +437,7 @@ void resource_advance_transition(void)
     case RESOURCE_TRANSITION_QUEUE_MAP_ACTORS:
         asset_status.transition_phase = RESOURCE_TRANSITION_PENDING_IO;
         cd_archive_queue_read(RESOURCE_ARCHIVE_FDAT, asset_status.requested_resource_ids[RESOURCE_SLOT_MAP_REGION] * 3 + 1,
-            (u_long *)cdrom_ctl.stream_work_buffer,
+                              (u_long *)cdrom_ctl.stream_work_buffer,
             resource_transition_set_load_map_actors);
         asset_status.active_table = (Callback *)rsc_hook_list;
         return;
@@ -449,7 +447,7 @@ phase_three:
         if (asset_status.requested_resource_ids[RESOURCE_SLOT_TMD] != RESOURCE_REQUEST_KEEP) {
             asset_status.transition_phase = RESOURCE_TRANSITION_PENDING_IO;
             cd_archive_queue_read(RESOURCE_ARCHIVE_RTMD, asset_status.requested_resource_ids[RESOURCE_SLOT_TMD],
-                (u_long *)resource_tmd_arc_work,
+                                  (u_long *)resource_tmd_arc_work,
                 resource_transition_set_queue_tim);
         }
         if (asset_status.requested_resource_ids[RESOURCE_SLOT_MAP_REGION] != RESOURCE_REQUEST_KEEP) {
@@ -491,8 +489,8 @@ phase_three:
                     cur_avatar_status.camera_position.vz, PLAYER_COLLISION_RADIUS, 1);
             }
             resource_copy_words((u32 *)actor_status.target_groups,
-                (u32 *)(stream + 4),
-                (sizeof(actor_status.target_groups) + sizeof(actor_status.target_candidate_blob)) /
+                                (u32 *)(stream + 4),
+                                (sizeof(actor_status.target_groups) + sizeof(actor_status.target_candidate_blob)) /
                     sizeof(u32));
             actor_fixup_group_targets();
             stream += *(u32 *)stream + 4;
@@ -508,7 +506,7 @@ phase_three:
         if (asset_status.requested_resource_ids[RESOURCE_SLOT_TMD] != RESOURCE_REQUEST_KEEP) {
             return;
         }
-        /* fall through */
+    /* fall through */
 
     case RESOURCE_TRANSITION_QUEUE_TIM:
         if (asset_status.requested_resource_ids[RESOURCE_SLOT_TIM] != RESOURCE_REQUEST_KEEP) {
@@ -548,7 +546,7 @@ begin_phase_five:
         asset_status.transition_phase = RESOURCE_TRANSITION_FADE_AUDIO;
         asset_status.sequence_fade_volume = RESOURCE_SEQUENCE_FADE_START_VOLUME;
         sound_status.sequence_ready = FALSE;
-        /* fall through */
+    /* fall through */
     case RESOURCE_TRANSITION_FADE_AUDIO:
         if (sound_status.sequence_active) {
             asset_status.sequence_fade_volume -= RESOURCE_SEQUENCE_FADE_STEP;

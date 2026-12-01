@@ -5,7 +5,9 @@
 #include <kf/game/card.h>
 #include <kf/game/player.h>
 
-enum { CARD_SAVE_ROTATION_OFFSET = 14820 };
+enum {
+    CARD_SAVE_ROTATION_OFFSET = 14820
+};
 
 /* The payload's odd byte offsets are part of the on-card format. The
  * unassigned bytes are left zero by the card writer. */
@@ -65,26 +67,26 @@ typedef struct CardSavePayload {
 } CardSavePayload;
 
 typedef char card_snapshot_level_offset[
-    offsetof(CardPlayerSnapshot, level) == 66 ? 1 : -1];
+        offsetof(CardPlayerSnapshot, level) == 66 ? 1 : -1];
 typedef char card_snapshot_size[sizeof(CardPlayerSnapshot) == 88 ? 1 : -1];
 typedef char card_save_control_offset[
-    offsetof(CardSavePayload, event_control) == 5 ? 1 : -1];
+        offsetof(CardSavePayload, event_control) == 5 ? 1 : -1];
 typedef char card_save_arena_offset[
-    offsetof(CardSavePayload, event_arena) == 261 ? 1 : -1];
+        offsetof(CardSavePayload, event_arena) == 261 ? 1 : -1];
 typedef char card_save_offsets_offset[
-    offsetof(CardSavePayload, saved_event_offsets) == 14598 ? 1 : -1];
+        offsetof(CardSavePayload, saved_event_offsets) == 14598 ? 1 : -1];
 typedef char card_save_counters_offset[
-    offsetof(CardSavePayload, game_counters) == 14618 ? 1 : -1];
+        offsetof(CardSavePayload, game_counters) == 14618 ? 1 : -1];
 typedef char card_save_magic_offset[
-    offsetof(CardSavePayload, magic_menu_available) == 14738 ? 1 : -1];
+        offsetof(CardSavePayload, magic_menu_available) == 14738 ? 1 : -1];
 typedef char card_save_position_offset[
-    offsetof(CardSavePayload, camera_position) == 14804 ? 1 : -1];
+        offsetof(CardSavePayload, camera_position) == 14804 ? 1 : -1];
 typedef char card_save_rotation_offset[
-    offsetof(CardSavePayload, camera_rotation_target) ==
-    CARD_SAVE_ROTATION_OFFSET ? 1 : -1];
+        offsetof(CardSavePayload, camera_rotation_target) ==
+        CARD_SAVE_ROTATION_OFFSET ? 1 : -1];
 typedef char card_save_player_offset[
-    offsetof(CardSavePayload, player) == 14828 ? 1 : -1];
+        offsetof(CardSavePayload, player) == 14828 ? 1 : -1];
 typedef char card_save_payload_size[
-    sizeof(CardSavePayload) == CARD_PAYLOAD_BYTES ? 1 : -1];
+        sizeof(CardSavePayload) == CARD_PAYLOAD_BYTES ? 1 : -1];
 
 #endif

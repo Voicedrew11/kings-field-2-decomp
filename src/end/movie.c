@@ -13,7 +13,6 @@ enum {
     ENDING_ED1_LAST_FRAME = 0xa6d
 };
 
-
 /* US END: plays ED0.S or ED1.S. ED1 then waits 150 counted periods of six
  * VSyncs each, advancing StrFrame once per period, before stopping the drive. */
 void ending_play_movie(s32 movie)

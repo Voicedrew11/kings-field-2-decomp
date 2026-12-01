@@ -26,12 +26,12 @@ enum {
 };
 
 KF_ENUM_BEGIN(PlayerOption, u8)
-    PLAYER_OPTION_OFF = 0,
-    PLAYER_OPTION_ON = 1
-KF_ENUM_END(PlayerOption)
+PLAYER_OPTION_OFF = 0,
+PLAYER_OPTION_ON = 1
+    KF_ENUM_END(PlayerOption)
 
 /* Vertical extent of the player in distance tests (King's Field's COLLISION_PLAYER_HEIGHT). */
-enum {
+    enum {
     PLAYER_HEIGHT = 1700,
     PLAYER_COLLISION_RADIUS = 800,
     PLAYER_CAMERA_EYE_OFFSET = 1600
@@ -47,37 +47,37 @@ enum {
  * caps darkness (either also clears poison), THIRD caps slow and clears
  * paralysis. Member names stay WIP. */
 KF_ENUM_BEGIN(PlayerStatusMask, u32)
-    PLAYER_STATUS_NONE = 0,
-    PLAYER_STATUS_FIRST = 1,
-    PLAYER_STATUS_SECOND = 2,
-    PLAYER_STATUS_THIRD = 4
-KF_ENUM_END(PlayerStatusMask)
-KF_ENUM_FLAGS(PlayerStatusMask, u32)
+PLAYER_STATUS_NONE = 0,
+PLAYER_STATUS_FIRST = 1,
+PLAYER_STATUS_SECOND = 2,
+PLAYER_STATUS_THIRD = 4
+    KF_ENUM_END(PlayerStatusMask)
+    KF_ENUM_FLAGS(PlayerStatusMask, u32)
 
-KF_ENUM_BEGIN(PlayerVerticalState, u8)
+    KF_ENUM_BEGIN(PlayerVerticalState, u8)
     PLAYER_VERTICAL_GROUNDED = 0,
-    PLAYER_VERTICAL_FALLING = 0x10,
-    PLAYER_VERTICAL_STEP_UP = 0x20,
-    PLAYER_VERTICAL_DEEP_FALL = 0x40,
-    PLAYER_VERTICAL_LANDING = 0x50
-KF_ENUM_END(PlayerVerticalState)
+PLAYER_VERTICAL_FALLING = 0x10,
+PLAYER_VERTICAL_STEP_UP = 0x20,
+PLAYER_VERTICAL_DEEP_FALL = 0x40,
+PLAYER_VERTICAL_LANDING = 0x50
+    KF_ENUM_END(PlayerVerticalState)
 
 /* The byte at player +0xcd selects the camera, overlap, damage, and death
  * reaction paths in player_update_frame. */
-KF_ENUM_BEGIN(PlayerReaction, u8)
+    KF_ENUM_BEGIN(PlayerReaction, u8)
     PLAYER_REACTION_NORMAL = 0,
-    PLAYER_REACTION_MAP_OBJECT_FOLLOW = 1,
-    PLAYER_REACTION_MAP_OBJECT_APPROACH = 2,
-    PLAYER_REACTION_ROTATION = 3,
-    PLAYER_REACTION_OVERLAP_BOB = 4,
-    PLAYER_REACTION_POSITION_RECOVERY = 5,
-    PLAYER_REACTION_MOVING_DAMAGE = 0x10,
-    PLAYER_REACTION_DEATH = 0x11,
-    PLAYER_REACTION_ROTATION_DAMAGE = 0x12
-KF_ENUM_END(PlayerReaction)
+PLAYER_REACTION_MAP_OBJECT_FOLLOW = 1,
+PLAYER_REACTION_MAP_OBJECT_APPROACH = 2,
+PLAYER_REACTION_ROTATION = 3,
+PLAYER_REACTION_OVERLAP_BOB = 4,
+PLAYER_REACTION_POSITION_RECOVERY = 5,
+PLAYER_REACTION_MOVING_DAMAGE = 0x10,
+PLAYER_REACTION_DEATH = 0x11,
+PLAYER_REACTION_ROTATION_DAMAGE = 0x12
+    KF_ENUM_END(PlayerReaction)
 
 /* Record zero seeds a new player's values. */
-typedef struct PlayerLevelGrowth {
+    typedef struct PlayerLevelGrowth {
     u16 maximum_hp;
     u16 maximum_mp;
     u16 physical_power_step;
@@ -104,14 +104,16 @@ typedef struct EquipmentRecord {
 
 typedef char equipment_record_size[sizeof(EquipmentRecord) == 0x20 ? 1 : -1];
 typedef char equipment_record_bonuses_offset[
-    offsetof(EquipmentRecord, bonus_components) == 2 ? 1 : -1];
+        offsetof(EquipmentRecord, bonus_components) == 2 ? 1 : -1];
 typedef char equipment_record_hp_regen_offset[
-    offsetof(EquipmentRecord, hp_regen_interval) == 0x14 ? 1 : -1];
+        offsetof(EquipmentRecord, hp_regen_interval) == 0x14 ? 1 : -1];
 typedef char equipment_record_hp_drain_offset[
-    offsetof(EquipmentRecord, hp_drain_interval) == 0x16 ? 1 : -1];
+        offsetof(EquipmentRecord, hp_drain_interval) == 0x16 ? 1 : -1];
 
 /* The fourth equipment defense component resists poison application. */
-enum { PLAYER_COMBAT_POISON_RESISTANCE = 3 };
+enum {
+    PLAYER_COMBAT_POISON_RESISTANCE = 3
+};
 
 typedef struct WeaponRecordGame {
     u8 sound_id;
@@ -147,11 +149,11 @@ typedef struct WeaponRecordGame {
 } WeaponRecordGame;
 
 typedef char weapon_record_game_magic_window_offset[
-    offsetof(WeaponRecordGame, magic_window_start) == 0x20 ? 1 : -1];
+        offsetof(WeaponRecordGame, magic_window_start) == 0x20 ? 1 : -1];
 typedef char weapon_record_game_initial_vertex_offset[
-    offsetof(WeaponRecordGame, initial_vertex_index) == 0x3a ? 1 : -1];
+        offsetof(WeaponRecordGame, initial_vertex_index) == 0x3a ? 1 : -1];
 typedef char weapon_record_game_final_vertex_offset[
-    offsetof(WeaponRecordGame, final_vertex_index) == 0x42 ? 1 : -1];
+        offsetof(WeaponRecordGame, final_vertex_index) == 0x42 ? 1 : -1];
 
 typedef struct WeaponAssetBuffer {
     u8 bytes[0xc000];
@@ -196,9 +198,9 @@ typedef struct PlayerPositionReaction {
 } PlayerPositionReaction;
 
 typedef char player_position_reaction_size[
-    sizeof(PlayerPositionReaction) == 0x14 ? 1 : -1];
+        sizeof(PlayerPositionReaction) == 0x14 ? 1 : -1];
 typedef char player_position_reaction_position_offset[
-    offsetof(PlayerPositionReaction, position) == 4 ? 1 : -1];
+        offsetof(PlayerPositionReaction, position) == 4 ? 1 : -1];
 
 /* PadRead(1) buttons for this frame, and the previous frame's copy taken
  * after the player update. */
@@ -208,7 +210,7 @@ typedef struct PlayerPadButtons {
 } PlayerPadButtons;
 
 typedef char player_pad_buttons_previous_offset[
-    offsetof(PlayerPadButtons, previous) == 2 ? 1 : -1];
+        offsetof(PlayerPadButtons, previous) == 2 ? 1 : -1];
 typedef char player_pad_buttons_size[sizeof(PlayerPadButtons) == 4 ? 1 : -1];
 
 typedef union PlayerReactionOverlay {
@@ -219,13 +221,13 @@ typedef union PlayerReactionOverlay {
 } PlayerReactionOverlay;
 
 typedef char player_reaction_overlay_size[
-    sizeof(PlayerReactionOverlay) == 0x14 ? 1 : -1];
+        sizeof(PlayerReactionOverlay) == 0x14 ? 1 : -1];
 typedef char player_reaction_view_rotation_offset[
-    offsetof(PlayerReactionOverlay, view.rotation) == 2 ? 1 : -1];
+        offsetof(PlayerReactionOverlay, view.rotation) == 2 ? 1 : -1];
 typedef char player_reaction_damage_motion_offset[
-    offsetof(PlayerReactionOverlay, damage.motion) == 8 ? 1 : -1];
+        offsetof(PlayerReactionOverlay, damage.motion) == 8 ? 1 : -1];
 typedef char player_reaction_position_offset[
-    offsetof(PlayerReactionOverlay, position.position) == 4 ? 1 : -1];
+        offsetof(PlayerReactionOverlay, position.position) == 4 ? 1 : -1];
 
 typedef union PlayerMovementSpeed {
     u16 unsigned_value;
@@ -233,34 +235,34 @@ typedef union PlayerMovementSpeed {
 } PlayerMovementSpeed;
 
 typedef char player_movement_speed_size[
-    sizeof(PlayerMovementSpeed) == 2 ? 1 : -1];
+        sizeof(PlayerMovementSpeed) == 2 ? 1 : -1];
 
 typedef char weapon_record_game_size[sizeof(WeaponRecordGame) == 0x44 ? 1 : -1];
 typedef char weapon_record_game_hp_regen_offset[
-    offsetof(WeaponRecordGame, hp_regen_interval) == 0x16 ? 1 : -1];
+        offsetof(WeaponRecordGame, hp_regen_interval) == 0x16 ? 1 : -1];
 typedef char weapon_record_game_mp_regen_offset[
-    offsetof(WeaponRecordGame, mp_regen_interval) == 0x18 ? 1 : -1];
+        offsetof(WeaponRecordGame, mp_regen_interval) == 0x18 ? 1 : -1];
 typedef char weapon_record_game_normal_end_offset[
-    offsetof(WeaponRecordGame, normal_attack_end_phase) == 0x1e ? 1 : -1];
+        offsetof(WeaponRecordGame, normal_attack_end_phase) == 0x1e ? 1 : -1];
 typedef char weapon_record_game_alternate_end_offset[
-    offsetof(WeaponRecordGame, alternate_attack_end_phase) == 0x28 ? 1 : -1];
+        offsetof(WeaponRecordGame, alternate_attack_end_phase) == 0x28 ? 1 : -1];
 typedef char weapon_record_game_attacks_offset[
-    offsetof(WeaponRecordGame, attack_components) == 6 ? 1 : -1];
+        offsetof(WeaponRecordGame, attack_components) == 6 ? 1 : -1];
 typedef char weapon_record_game_alternate_phase_step_offset[
-    offsetof(WeaponRecordGame, alternate_attack_phase_step) == 0x24 ? 1 : -1];
+        offsetof(WeaponRecordGame, alternate_attack_phase_step) == 0x24 ? 1 : -1];
 typedef char weapon_record_game_alternate_window_offset[
-    offsetof(WeaponRecordGame, alternate_attack_window_start) == 0x26 ? 1 : -1];
+        offsetof(WeaponRecordGame, alternate_attack_window_start) == 0x26 ? 1 : -1];
 typedef char weapon_record_game_normal_sound_offset[
-    offsetof(WeaponRecordGame, normal_attack_sound_phase) == 0x2c ? 1 : -1];
+        offsetof(WeaponRecordGame, normal_attack_sound_phase) == 0x2c ? 1 : -1];
 typedef char weapon_record_game_alternate_sound_step_offset[
-    offsetof(WeaponRecordGame, alternate_attack_sound_phase_step) == 0x32 ? 1 : -1];
+        offsetof(WeaponRecordGame, alternate_attack_sound_phase_step) == 0x32 ? 1 : -1];
 
 typedef struct PlayerMagicIdSequence {
     u8 effect_ids[12];
 } PlayerMagicIdSequence;
 
 typedef char player_magic_id_sequence_size[
-    sizeof(PlayerMagicIdSequence) == 0x0c ? 1 : -1];
+        sizeof(PlayerMagicIdSequence) == 0x0c ? 1 : -1];
 
 /* One magic spawn offset; its SVECTOR pad slot carries the effect kind. */
 typedef struct PlayerMagicSpawnFields {
@@ -276,9 +278,9 @@ typedef union PlayerMagicSpawnRecord {
 } PlayerMagicSpawnRecord;
 
 typedef char player_magic_spawn_record_size[
-    sizeof(PlayerMagicSpawnRecord) == 8 ? 1 : -1];
+        sizeof(PlayerMagicSpawnRecord) == 8 ? 1 : -1];
 typedef char player_magic_spawn_effect_kind_offset[
-    offsetof(PlayerMagicSpawnRecord, fields.effect_kind) == 6 ? 1 : -1];
+        offsetof(PlayerMagicSpawnRecord, fields.effect_kind) == 6 ? 1 : -1];
 
 typedef struct MapOccupancyLayer {
     u8 object_index;
@@ -291,9 +293,9 @@ typedef struct MapOccupancyLayer {
 typedef MapOccupancyLayer MapCellShape;
 typedef char map_cell_shape_size[sizeof(MapCellShape) == 5 ? 1 : -1];
 typedef char map_cell_orientation_offset[
-    offsetof(MapCellShape, quarter_turns) == 2 ? 1 : -1];
+        offsetof(MapCellShape, quarter_turns) == 2 ? 1 : -1];
 typedef char map_cell_lighting_offset[
-    offsetof(MapCellShape, lighting_index) == 4 ? 1 : -1];
+        offsetof(MapCellShape, lighting_index) == 4 ? 1 : -1];
 
 typedef struct MapOccupancyCell {
     MapOccupancyLayer layer[2];
@@ -301,7 +303,9 @@ typedef struct MapOccupancyCell {
 
 typedef char map_occupancy_cell_size[sizeof(MapOccupancyCell) == 10 ? 1 : -1];
 
-enum { MAP_WORLD_GRID_SIDE = 80 };
+enum {
+    MAP_WORLD_GRID_SIDE = 80
+};
 
 /* Heights produced by one shape query. */
 typedef struct CollisionHeights {
@@ -332,11 +336,11 @@ typedef struct CollisionCache {
 
 typedef char collision_cache_size[sizeof(CollisionCache) == 0x44 ? 1 : -1];
 typedef char collision_cache_height_offset[
-    offsetof(CollisionCache, heights) == 0x0c ? 1 : -1];
+        offsetof(CollisionCache, heights) == 0x0c ? 1 : -1];
 typedef char collision_cache_position_offset[
-    offsetof(CollisionCache, position) == 0x30 ? 1 : -1];
+        offsetof(CollisionCache, position) == 0x30 ? 1 : -1];
 typedef char collision_cache_radius_offset[
-    offsetof(CollisionCache, radius) == 0x40 ? 1 : -1];
+        offsetof(CollisionCache, radius) == 0x40 ? 1 : -1];
 
 /* The resource transition loads 0xfa00 bytes of 80-by-80 map cells. Startup
  * clears the complete BSS region, whose later storage remains partly opaque. */
@@ -348,30 +352,34 @@ typedef struct MapWorkState {
 } MapWorkState;
 
 typedef char map_cells_loaded_size[
-    sizeof(((MapWorkState *)NULL)->map_cells) == 0xfa00 ? 1 : -1];
+        sizeof(((MapWorkState *)NULL)->map_cells) == 0xfa00 ? 1 : -1];
 typedef char bss_801c7540_size[sizeof(MapWorkState) == 0x11844 ? 1 : -1];
 typedef char collision_shape_bank_offset[
-    offsetof(MapWorkState, shape_bank) == 0x10000 ? 1 : -1];
+        offsetof(MapWorkState, shape_bank) == 0x10000 ? 1 : -1];
 typedef char collision_shape_bank_size[
-    sizeof(((MapWorkState *)NULL)->shape_bank) == 0x1800 ? 1 : -1];
-enum { EQUIPMENT_RECORD_FIRST_ID = 21, EQUIPMENT_RECORD_COUNT = 64 };
+        sizeof(((MapWorkState *)NULL)->shape_bank) == 0x1800 ? 1 : -1];
+enum {
+    EQUIPMENT_RECORD_FIRST_ID = 21, EQUIPMENT_RECORD_COUNT = 64
+};
 
 /* player_set_equipment_slot target; NONE only refreshes the record
  * pointers of the current equipment. */
 KF_ENUM_BEGIN(EquipmentSlot, u8)
-    EQUIPMENT_SLOT_HEAD = 0,
-    EQUIPMENT_SLOT_BODY = 1,
-    EQUIPMENT_SLOT_LEG = 2,
-    EQUIPMENT_SLOT_SHIELD = 3,
-    EQUIPMENT_SLOT_ARM = 4,
-    EQUIPMENT_SLOT_ACCESSORY = 5,
-    EQUIPMENT_SLOT_EXTRA = 6,
-    EQUIPMENT_SLOT_NONE = 0xff
-KF_ENUM_END(EquipmentSlot)
+EQUIPMENT_SLOT_HEAD = 0,
+EQUIPMENT_SLOT_BODY = 1,
+EQUIPMENT_SLOT_LEG = 2,
+EQUIPMENT_SLOT_SHIELD = 3,
+EQUIPMENT_SLOT_ARM = 4,
+EQUIPMENT_SLOT_ACCESSORY = 5,
+EQUIPMENT_SLOT_EXTRA = 6,
+EQUIPMENT_SLOT_NONE = 0xff
+    KF_ENUM_END(EquipmentSlot)
 
 /* Encoded empty byte of the menu's equipped item/magic label rows (lane B
  * menu locals, which mix ObjectId and EffectKind values). */
-enum { EQUIPMENT_NONE = 0xff };
+    enum {
+    EQUIPMENT_NONE = 0xff
+};
 
 /*
  * The player object: game_main_loop clears 0x160 bytes at its base and the
@@ -496,47 +504,47 @@ typedef struct PlayerState {
 
 typedef char player_state_size[sizeof(PlayerState) == 0x160 ? 1 : -1];
 typedef char player_movement_speed_adjustment_decay_latch_offset[
-    offsetof(PlayerState, movement_speed_adjustment_decay_latch) == 0x0d ? 1 : -1];
+        offsetof(PlayerState, movement_speed_adjustment_decay_latch) == 0x0d ? 1 : -1];
 typedef char player_lifecycle_refresh_offset[
-    offsetof(PlayerState, force_actor_lifecycle_refresh) == 0x0a ? 1 : -1];
+        offsetof(PlayerState, force_actor_lifecycle_refresh) == 0x0a ? 1 : -1];
 typedef char player_primary_magic_shortcut_id_offset[
-    offsetof(PlayerState, primary_magic_shortcut_id) == 0x97 ? 1 : -1];
+        offsetof(PlayerState, primary_magic_shortcut_id) == 0x97 ? 1 : -1];
 typedef char player_combat_components_offset[
-    offsetof(PlayerState, combat_components) == 0x42 ? 1 : -1];
+        offsetof(PlayerState, combat_components) == 0x42 ? 1 : -1];
 typedef char player_magic_attack_mask_cursor_offset[
-    offsetof(PlayerState, magic_attack_mask_cursor) == 0x78 ? 1 : -1];
+        offsetof(PlayerState, magic_attack_mask_cursor) == 0x78 ? 1 : -1];
 typedef char player_weapon_next_sound_phase_offset[
-    offsetof(PlayerState, weapon_next_sound_phase) == 0x94 ? 1 : -1];
+        offsetof(PlayerState, weapon_next_sound_phase) == 0x94 ? 1 : -1];
 typedef char player_selected_magic_record_offset[
-    offsetof(PlayerState, selected_magic_record) == 0x7c ? 1 : -1];
+        offsetof(PlayerState, selected_magic_record) == 0x7c ? 1 : -1];
 typedef char player_equipped_head_record_offset[
-    offsetof(PlayerState, equipped_head_record) == 0xa4 ? 1 : -1];
+        offsetof(PlayerState, equipped_head_record) == 0xa4 ? 1 : -1];
 typedef char player_equipped_head_id_offset[
-    offsetof(PlayerState, equipped_head_id) == 0xc0 ? 1 : -1];
+        offsetof(PlayerState, equipped_head_id) == 0xc0 ? 1 : -1];
 typedef char player_death_state_offset[
-    offsetof(PlayerState, death_state) == 0xcd ? 1 : -1];
+        offsetof(PlayerState, death_state) == 0xcd ? 1 : -1];
 typedef char player_queued_magic_action_offset[
-    offsetof(PlayerState, queued_magic_action) == 0xd1 ? 1 : -1];
+        offsetof(PlayerState, queued_magic_action) == 0xd1 ? 1 : -1];
 typedef char player_fatal_fall_latch_offset[
-    offsetof(PlayerState, fatal_fall_latch) == 0xd5 ? 1 : -1];
+        offsetof(PlayerState, fatal_fall_latch) == 0xd5 ? 1 : -1];
 typedef char player_camera_position_offset[
-    offsetof(PlayerState, camera_position) == 0xd8 ? 1 : -1];
+        offsetof(PlayerState, camera_position) == 0xd8 ? 1 : -1];
 typedef char player_frame_displacement_offset[
-    offsetof(PlayerState, frame_displacement) == 0xe8 ? 1 : -1];
+        offsetof(PlayerState, frame_displacement) == 0xe8 ? 1 : -1];
 typedef char player_vertical_motion_pitch_offset[
-    offsetof(PlayerState, vertical_motion_pitch_offset) == 0x110 ? 1 : -1];
+        offsetof(PlayerState, vertical_motion_pitch_offset) == 0x110 ? 1 : -1];
 typedef char player_camera_yaw_roll_offsets_offset[
-    offsetof(PlayerState, camera_yaw_roll_offsets) == 0x112 ? 1 : -1];
+        offsetof(PlayerState, camera_yaw_roll_offsets) == 0x112 ? 1 : -1];
 typedef char player_death_rotation_offset[
-    offsetof(PlayerState, reaction) == 0x14c ? 1 : -1];
+        offsetof(PlayerState, reaction) == 0x14c ? 1 : -1];
 typedef char player_movement_speed_offset[
-    offsetof(PlayerState, movement_speed) == 0x12e ? 1 : -1];
+        offsetof(PlayerState, movement_speed) == 0x12e ? 1 : -1];
 typedef char player_pad_buttons_offset[
-    offsetof(PlayerState, pad_buttons) == 0x140 ? 1 : -1];
+        offsetof(PlayerState, pad_buttons) == 0x140 ? 1 : -1];
 typedef char player_turn_step_limit_offset[
-    offsetof(PlayerState, turn_step_limit) == 0x148 ? 1 : -1];
+        offsetof(PlayerState, turn_step_limit) == 0x148 ? 1 : -1];
 typedef char player_movement_step_limit_offset[
-    offsetof(PlayerState, movement_step_limit) == 0x144 ? 1 : -1];
+        offsetof(PlayerState, movement_step_limit) == 0x144 ? 1 : -1];
 
 extern PlayerLevelGrowth player_lv_grow_list[PLAYER_LEVEL_GROWTH_COUNT];
 extern PlayerState cur_avatar_status;
@@ -551,19 +559,18 @@ void player_increment_physical_power_training(void);
 void player_increment_magic_training(void);
 void player_add_experience(s16 amount);
 void player_clear_motion(void);
-s32 player_distance_to_point_in_cone(
-    const VECTOR *point, s16 facing, s32 max_distance, s32 angle_tolerance);
-s32 player_distance_to_point(
-    s32 point_x, s32 point_y, s32 point_z, s32 max_distance, s32 point_height);
-s32 player_distance_to_point_with_margin(
-    s32 point_x, s32 point_y, s32 point_z, s32 max_distance, s32 point_height);
+s32 player_distance_to_point_in_cone(const VECTOR *point, s16 facing, s32 max_distance, s32 angle_tolerance);
+s32 player_distance_to_point(s32 point_x, s32 point_y, s32 point_z, s32 max_distance, s32 point_height);
+s32 player_distance_to_point_with_margin(s32 point_x, s32 point_y, s32 point_z, s32 max_distance, s32 point_height);
 void player_update_collision_bounds(void);
 void player_reload_map_resources(s32 first, s32 second, s32 third, s32 fourth,
-                   s32 fifth, s32 optional_resource);
+                                 s32 fifth, s32 optional_resource);
 s32 player_charge_gain_for_rank(s32 value, s32 rank);
+
 void player_add_equipment_bonuses(KF_ENUM_PARAM(ObjectId, s32) item_id);
 s32 player_calculate_damage_component(s32 base_power, s32 defense, s32 attack);
 void player_apply_damage_reaction(const VECTOR *origin, s32 damage, s32 reaction_flags);
+
 /* player_apply_damage's flags word (actor attacks, magic records): the low
  * nibble is a status kind plus one, which the status-guard accessory can
  * clear, and bits 6 and 7 select the strong and rotation-only reactions
@@ -576,13 +583,13 @@ enum {
 };
 
 void player_apply_damage(u16 damage0, u16 damage1, u16 damage2, u16 damage_flags,
-                   u16 damage3, u16 damage4, u16 damage5, u16 damage6,
-                   u16 damage7, u16 scale_q16, u16 multiplier_tenths,
-                   const VECTOR *origin);
+                         u16 damage3, u16 damage4, u16 damage5, u16 damage6,
+                         u16 damage7, u16 scale_q16, u16 multiplier_tenths,
+                         const VECTOR *origin);
 void player_apply_radial_damage(VECTOR *position, s32 start, s32 end, s32 mode,
-                   u16 falloff, u16 damage0, u16 damage1, u16 damage2,
-                   u16 damage3, u16 damage4, u16 damage5, u16 damage6,
-                   u16 damage7, u16 damage8, s32 scale_and_flags, u16 record_id);
+                                u16 falloff, u16 damage0, u16 damage1, u16 damage2,
+                                u16 damage3, u16 damage4, u16 damage5, u16 damage6,
+                                u16 damage7, u16 damage8, s32 scale_and_flags, u16 record_id);
 void player_adjust_hp_unclamped(s32 delta);
 void player_cap_status_components(PlayerStatusMask mask);
 void player_death_begin(const SVECTOR *rotation);
@@ -590,31 +597,36 @@ void player_adjust_hp(s32 delta);
 void player_adjust_mp(s32 delta);
 void player_set_primary_magic_shortcut_id(EffectKind value);
 void player_set_secondary_magic_shortcut_id(EffectKind value);
+
 void player_set_secondary_item_shortcut_id(KF_ENUM_PARAM(ObjectId, u8) value);
 void player_set_equipment_slot(KF_ENUM_PARAM(ObjectId, u8) item_id, EquipmentSlot slot);
 void player_equip_weapon(KF_ENUM_PARAM(ObjectId, u8) weapon_id);
 struct Actor *player_probe_view_target_and_vectors(s32 scale, VECTOR *position,
-                              SVECTOR *direction, s32 *distance);
+                                                   SVECTOR *direction, s32 *distance);
+
 void player_dispatch_magic_effect(KF_ENUM_PARAM(EffectKind, s32) effect_id, ...);
 void player_sample_weapon_world_vertex(s32 vertex_index, VECTOR *output);
 void player_update_weapon_attack(void);
+
 void player_select_magic_action(KF_ENUM_PARAM(EffectKind, s32) magic_id);
 void player_update_vertical_motion(void);
 b32 player_move_reaction_with_collision(void);
 void player_update_camera_rotation(void);
 void player_update_horizontal_motion(void);
+
 b32 item_id_is_menu_effect(KF_ENUM_PARAM(ObjectId, s32) value);
 void player_update_actions_and_charge(void);
 void player_render_frame_and_release_pool(void);
 void player_begin_view_reaction(u8 map_object_index);
 void player_begin_rotation_reaction(const SVECTOR *rotation);
 void player_begin_moving_damage_reaction(const SVECTOR *rotation, const SVECTOR *motion,
-                   s16 duration);
+                                         s16 duration);
 void player_begin_rotation_only_damage_reaction(const SVECTOR *rotation, const SVECTOR *motion,
-                   s16 duration);
+                                                s16 duration);
 void player_update_frame(void);
+
 void render_frames_with_color_overlay(KF_ENUM_PARAM(ColorOverlayControl, s32) mode, s32 phase, s32 last_phase,
-    s32 step);
+                                      s32 step);
 void player_begin_weapon_attack(KF_ENUM_PARAM(AnimationClip, s32) mode);
 void player_reset_status(void);
 void player_get_camera_pose(VECTOR *position, SVECTOR *angles);

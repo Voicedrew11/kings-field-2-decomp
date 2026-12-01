@@ -38,7 +38,7 @@ b32 map_cell_visible(const VECTOR *position, s32 radius_x, s32 radius_z);
 
 void translate_active_world_positions(s32 dx, s32 dy, s32 dz);
 VALUELESS_S32 resource_request_transition(u8 map_region_id, u8 tmd_id, u8 tim_id, u8 vab_id,
-    u8 sequence_id, s8 offset_x, s8 offset_z, s8 offset_y);
+                                          u8 sequence_id, s8 offset_x, s8 offset_z, s8 offset_y);
 void resource_advance_transition(void);
 void resource_initialize_game_assets(void);
 void resource_run_initial_transition(void);
@@ -47,8 +47,8 @@ void tim_upload_images(u8 *tim_data);
 void resource_tmd_read_complete(u8 *data);
 void resource_tmd_queue_read(s32 archive_slot, s32 entry, s32 registry_index);
 void resource_vab_update_range(s32 archive_slot, s32 entry, s32 vab_slot,
-    s32 count, b8 *flags);
+                               s32 count, b8 *flags);
 void resource_tmd_update_range(s32 archive_slot, s32 entry, s32 registry_index,
-    s32 count, b8 *flags);
+                               s32 count, b8 *flags);
 
 #endif

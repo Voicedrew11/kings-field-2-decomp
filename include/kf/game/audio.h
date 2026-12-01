@@ -9,11 +9,11 @@
 /* GAME.EXE sound effects: sound ids index the loaded sound table; bit 15 of
  * a spatial sound id selects an alternate panning mode. */
 KF_ENUM_BEGIN(AudioPlaybackResult, s32)
-    AUDIO_NOT_PLAYED = 0,
-    AUDIO_PLAYED = 1
-KF_ENUM_END(AudioPlaybackResult)
+AUDIO_NOT_PLAYED = 0,
+AUDIO_PLAYED = 1
+    KF_ENUM_END(AudioPlaybackResult)
 
-enum {
+    enum {
     AUDIO_DEFAULT_MAX_DISTANCE = 0x4800,
     AUDIO_DEFAULT_ATTENUATION_DISTANCE = 0x6000,
     AUDIO_ALTERNATE_PAN_FLAG = 0x8000,
@@ -30,13 +30,13 @@ enum {
 
 /* Stream slots are queued, retained while requested, then made reclaimable. */
 KF_ENUM_BEGIN(AudioVabStreamState, s16)
-    AUDIO_VAB_STREAM_FREE = 0,
-    AUDIO_VAB_STREAM_IN_USE = 1,
-    AUDIO_VAB_STREAM_RECLAIMABLE = 2,
-    AUDIO_VAB_STREAM_LOADING = 3
-KF_ENUM_END(AudioVabStreamState)
+AUDIO_VAB_STREAM_FREE = 0,
+AUDIO_VAB_STREAM_IN_USE = 1,
+AUDIO_VAB_STREAM_RECLAIMABLE = 2,
+AUDIO_VAB_STREAM_LOADING = 3
+    KF_ENUM_END(AudioVabStreamState)
 
-enum {
+    enum {
     AUDIO_VAB_ID_STREAM_PENDING = 0xfe,
     AUDIO_VAB_STREAM_POOL_COUNT = 5,
     AUDIO_VAB_STREAM_SLOT_FOR_VAB_1 = 5,
@@ -52,9 +52,9 @@ typedef struct AudioVabStreamSlot {
 } AudioVabStreamSlot;
 
 typedef char audio_vab_stream_slot_size[
-    sizeof(AudioVabStreamSlot) == 8 ? 1 : -1];
+        sizeof(AudioVabStreamSlot) == 8 ? 1 : -1];
 typedef char audio_vab_stream_slot_buffer_offset[
-    offsetof(AudioVabStreamSlot, buffer) == 4 ? 1 : -1];
+        offsetof(AudioVabStreamSlot, buffer) == 4 ? 1 : -1];
 
 typedef struct AudioVabSlot {
     s16 vab_id;
@@ -63,7 +63,7 @@ typedef struct AudioVabSlot {
 
 typedef char audio_vab_slot_size[sizeof(AudioVabSlot) == 8 ? 1 : -1];
 typedef char audio_vab_slot_stream_slot_offset[
-    offsetof(AudioVabSlot, stream_slot) == 4 ? 1 : -1];
+        offsetof(AudioVabSlot, stream_slot) == 4 ? 1 : -1];
 
 typedef struct AudioVoiceHandle {
     s16 voice_id;
@@ -80,7 +80,7 @@ typedef struct AudioVoiceParams {
 
 typedef char audio_voice_params_size[sizeof(AudioVoiceParams) == 10 ? 1 : -1];
 typedef char audio_voice_priority_offset[
-    offsetof(AudioVoiceParams, priority) == 8 ? 1 : -1];
+        offsetof(AudioVoiceParams, priority) == 8 ? 1 : -1];
 
 typedef struct AudioVoiceState {
     AudioVoiceHandle handles[AUDIO_VOICE_HANDLE_COUNT];
@@ -105,25 +105,25 @@ typedef struct GameAudioState {
 
 typedef char game_audio_state_size[sizeof(GameAudioState) == 0xe9c ? 1 : -1];
 typedef char game_audio_sequence_active_offset[
-    offsetof(GameAudioState, sequence_active) == 8 ? 1 : -1];
+        offsetof(GameAudioState, sequence_active) == 8 ? 1 : -1];
 typedef char game_audio_vab_offset[
-    offsetof(GameAudioState, vab_slots) == 0x2c ? 1 : -1];
+        offsetof(GameAudioState, vab_slots) == 0x2c ? 1 : -1];
 typedef char game_audio_listener_position_offset[
-    offsetof(GameAudioState, listener_position) == 0x10 ? 1 : -1];
+        offsetof(GameAudioState, listener_position) == 0x10 ? 1 : -1];
 typedef char game_audio_listener_layer_offset[
-    offsetof(GameAudioState, listener_layer) == 0x20 ? 1 : -1];
+        offsetof(GameAudioState, listener_layer) == 0x20 ? 1 : -1];
 typedef char game_audio_listener_rotation_offset[
-    offsetof(GameAudioState, listener_rotation) == 0x22 ? 1 : -1];
+        offsetof(GameAudioState, listener_rotation) == 0x22 ? 1 : -1];
 typedef char game_audio_handles_offset[
-    offsetof(GameAudioState, voices.handles) == 0x43c ? 1 : -1];
+        offsetof(GameAudioState, voices.handles) == 0x43c ? 1 : -1];
 typedef char game_audio_params_offset[
-    offsetof(GameAudioState, voices.params) == 0x464 ? 1 : -1];
+        offsetof(GameAudioState, voices.params) == 0x464 ? 1 : -1];
 typedef char game_audio_params_236_offset[
-    offsetof(GameAudioState, voices.params[236].vab_slot_index) == 0xd9c ? 1 : -1];
+        offsetof(GameAudioState, voices.params[236].vab_slot_index) == 0xd9c ? 1 : -1];
 typedef char game_audio_params_239_offset[
-    offsetof(GameAudioState, voices.params[239].vab_slot_index) == 0xdba ? 1 : -1];
+        offsetof(GameAudioState, voices.params[239].vab_slot_index) == 0xdba ? 1 : -1];
 typedef char game_audio_stream_slots_offset[
-    offsetof(GameAudioState, vab_stream_slots) == 0xe64 ? 1 : -1];
+        offsetof(GameAudioState, vab_stream_slots) == 0xe64 ? 1 : -1];
 
 extern GameAudioState sound_status;
 
@@ -131,14 +131,11 @@ void audio_initialize_runtime(void);
 void audio_shutdown(void);
 void audio_start_sequence(void);
 void audio_stop_sequence(void);
-AudioPlaybackResult audio_play_spatial(
-    s32 sound, const VECTOR *position, s32 volume, s32 max_distance,
-    s32 attenuation_distance, s32 note_offset);
-AudioPlaybackResult audio_play_spatial_default_range(
-    s32 sound, const VECTOR *position, s16 volume, s32 note_offset);
-AudioPlaybackResult audio_play_spatial_range(
-    s32 sound, const VECTOR *position, s16 volume, s32 max_distance,
-    s32 attenuation_distance, s32 note_offset);
+AudioPlaybackResult audio_play_spatial(s32 sound, const VECTOR *position, s32 volume, s32 max_distance,
+                                       s32 attenuation_distance, s32 note_offset);
+AudioPlaybackResult audio_play_spatial_default_range(s32 sound, const VECTOR *position, s16 volume, s32 note_offset);
+AudioPlaybackResult audio_play_spatial_range(s32 sound, const VECTOR *position, s16 volume, s32 max_distance,
+                                             s32 attenuation_distance, s32 note_offset);
 void audio_play_sound(s32 sound, s32 volume);
 void audio_update_listener(const VECTOR *position, const SVECTOR *rotation);
 void audio_play_marker_consumed_sound(void);

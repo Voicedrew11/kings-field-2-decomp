@@ -22,7 +22,7 @@ typedef struct NotificationQuad {
 
 typedef char notification_quad_size[sizeof(NotificationQuad) == 18 ? 1 : -1];
 typedef char notification_quad_x_offset[
-    offsetof(NotificationQuad, x) == 6 ? 1 : -1];
+        offsetof(NotificationQuad, x) == 6 ? 1 : -1];
 
 extern NotificationQuad notification_quads[7];
 

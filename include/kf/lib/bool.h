@@ -7,40 +7,45 @@
 /* Preserve the retail integer representation while checking Boolean writes. */
 #if MODERN_TYPES
 template <typename Storage>
-    requires (__is_integral(Storage))
+requires(__is_integral(Storage))
 class BoolStorage {
 public:
-    BoolStorage() = default;
-    constexpr BoolStorage(bool value) : value_(static_cast<Storage>(value)) {}
+BoolStorage() = default;
+constexpr BoolStorage(bool value) : value_(static_cast<Storage>(value))
+{
+}
 
-    template <typename Other>
-    constexpr BoolStorage(BoolStorage<Other> value)
-        : BoolStorage(static_cast<bool>(value)) {}
+template <typename Other>
+constexpr BoolStorage(BoolStorage<Other> value)
+    : BoolStorage(static_cast<bool>(value))
+{
+}
 
-    template <typename Value>
-        requires (!__is_same(Value, bool))
-    BoolStorage(Value) = delete;
+template <typename Value>
+requires(!__is_same(Value, bool)) BoolStorage(Value) = delete;
 
-    constexpr operator bool() const { return value_ != 0; }
+constexpr operator bool() const {
+    return value_ != 0;
+}
 
-    constexpr BoolStorage& operator=(bool value)
-    {
-        value_ = static_cast<Storage>(value);
-        return *this;
-    }
+constexpr BoolStorage& operator=(bool value)
+{
+    value_ = static_cast<Storage>(value);
+    return *this;
+}
 
-    template <typename Other>
-    constexpr BoolStorage& operator=(BoolStorage<Other> value)
-    {
-        return *this = static_cast<bool>(value);
-    }
+template <typename Other>
+constexpr BoolStorage& operator=(BoolStorage<Other> value)
+{
+    return *this = static_cast<bool>(value);
+}
 
-    template <typename Value>
-        requires (!__is_same(Value, bool))
-    BoolStorage& operator=(Value) = delete;
+template <typename Value>
+requires(!__is_same(Value, bool))
+BoolStorage &operator=(Value) = delete;
 
 private:
-    Storage value_;
+Storage value_;
 };
 
 typedef BoolStorage<int> Bool;

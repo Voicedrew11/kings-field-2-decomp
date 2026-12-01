@@ -6,13 +6,13 @@
 
 /* game_main_loop runs frames while the word reads RUNNING. */
 KF_ENUM_BEGIN(GameMainState, u32)
-    GAME_MAIN_RUNNING = 0,
-    GAME_MAIN_EXIT_REQUESTED = 1,
-    /* Written by player_handle_interaction_and_menu on QUIT. */
-    GAME_MAIN_EXIT_ALTERNATE = 9
-KF_ENUM_END(GameMainState)
+GAME_MAIN_RUNNING = 0,
+GAME_MAIN_EXIT_REQUESTED = 1,
+/* Written by player_handle_interaction_and_menu on QUIT. */
+GAME_MAIN_EXIT_ALTERNATE = 9
+    KF_ENUM_END(GameMainState)
 
-extern GameMainState main_end_flag;
+    extern GameMainState main_end_flag;
 
 void game_main_loop(void);
 void game_shutdown(void);

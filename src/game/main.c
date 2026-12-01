@@ -19,12 +19,13 @@
 #include <psyq/pad.h>
 #include <psyq/sdk.h>
 
-
 /* Eight zero bytes open the game .sdata at the gp anchor, where OPEN's and
    END's main units keep their mailbox pointer and data-file name. Nothing in
    any GAME build reads them; their types are unresolved byte views. */
 static u32 main_unreferenced_sdata_word = 0;
-static u8 main_unreferenced_sdata_bytes[4] = {0};
+static u8 main_unreferenced_sdata_bytes[4] = {
+    0
+};
 u32 pad_action_mask = 0x40;
 u32 pad_menu_mask = 0x20;
 u32 pad_square_mask = 0x80;
@@ -47,8 +48,9 @@ s32 cd_wait_tile_y = 0x158;
 
 GameMainState main_end_flag;
 
-
-enum { GAME_INITIAL_MASTER_VOLUME = 0x7f };
+enum {
+    GAME_INITIAL_MASTER_VOLUME = 0x7f
+};
 
 /* GCC inserts the `__main` hook call for a function named main; the SDK start routine tail-calls here. */
 void main(void)

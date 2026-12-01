@@ -9,10 +9,11 @@
 #include <psyq/libc.h>
 #include <kf/game/asset.h>
 
-
 u32 effect_trail_next_slot = 0;
 
-static SVECTOR effect_zero_direction = {0, 0, 0, 0};
+static SVECTOR effect_zero_direction = {
+    0, 0, 0, 0
+};
 
 s32 effect_k102_sound_cooldown_time;
 
@@ -26,7 +27,6 @@ SVECTOR effects_collision_motion_vel;
 u8 unused_qword_801c7fb4[8];
 
 EffectTrailRow effect_trails_table[4][24];
-
 
 enum {
     EFFECT_SPATIAL_VOLUME = 110,
@@ -52,8 +52,7 @@ enum {
     EFFECT_RADIAL_DAMAGE_UNIT_SCALE = FIXED12_ONE
 };
 
-AudioPlaybackResult effect_play_spatial_sound(
-    EffectRecord *effect, s32 sound)
+AudioPlaybackResult effect_play_spatial_sound(EffectRecord *effect, s32 sound)
 {
     return audio_play_spatial_range(sound, &effect->position,
         EFFECT_SPATIAL_VOLUME, EFFECT_SPATIAL_MAX_DISTANCE,
@@ -92,14 +91,16 @@ KF_ENUM_PARAM(CollisionHitFlags, s32) effect_probe_collision_by_type(const VECTO
     }
 }
 
-enum { EFFECT_FIXED_MAGIC_POWER = 5 };
+enum {
+    EFFECT_FIXED_MAGIC_POWER = 5
+};
 
 void effect_dispatch_magic_impact(KF_ENUM_PARAM(CollisionHitFlags, s32) kind,
                                   KF_ENUM_PARAM(ActorDamageFlags, s32) source_flags,
-                   s32 radius, u16 power,
-                   u8 damage_multiplier_tenths, u16 damage_component_0, u16 damage_component_1, u16 damage_component_2,
-                   u16 magic_04, u16 damage_component_3, u16 damage_component_4, u16 damage_component_5,
-                   u16 damage_component_6, u16 damage_component_7, const VECTOR *position)
+                                  s32 radius, u16 power,
+                                  u8 damage_multiplier_tenths, u16 damage_component_0, u16 damage_component_1, u16 damage_component_2,
+                                  u16 magic_04, u16 damage_component_3, u16 damage_component_4, u16 damage_component_5,
+                                  u16 damage_component_6, u16 damage_component_7, const VECTOR *position)
 {
     CollisionHitFlags options = kind & COLLISION_IMPACT_OPTION_MASK;
     kind &= ~COLLISION_IMPACT_OPTION_MASK;
@@ -146,7 +147,6 @@ int effect_magic_power(EffectRecord *effect)
     return EFFECT_FIXED_MAGIC_POWER;
 }
 
-
 void effect_apply_current_magic(KF_ENUM_PARAM(CollisionHitFlags, s32) kind, s32 radius,
                                 const VECTOR *position)
 {
@@ -175,7 +175,6 @@ void effect_apply_current_magic_backstep(KF_ENUM_PARAM(CollisionHitFlags, s32) k
     effect_apply_current_magic(kind, 5000, &position);
 }
 
-
 void effect_apply_radial_magic_damage(VECTOR *position, s32 start, s32 end,
                                       s32 mode, s32 falloff, s32 scale_and_flags)
 {
@@ -201,7 +200,6 @@ void effect_apply_radial_magic_damage(VECTOR *position, s32 start, s32 end,
     }
 }
 
-
 void effect_sample_rotated_vertex(EffectRecord *record, s32 mode, VECTOR *output, const SVECTOR *scale)
 {
     struct EulerAngles angles;
@@ -224,7 +222,6 @@ void effect_sample_world_vertex(EffectRecord *record, s32 mode, VECTOR *position
     effect_sample_rotated_vertex(record, mode, position, scale);
     addVector(position, &record->position);
 }
-
 
 EffectRecord *effect_pool_find_free(void)
 {
@@ -344,8 +341,8 @@ enum {
 };
 
 EffectRecord *effect_construct_record(u8 damage_multiplier_tenths, EffectType type, EffectKind kind,
-                              const VECTOR *position,
-                              const SVECTOR *direction, ...)
+                                      const VECTOR *position,
+                                      const SVECTOR *direction, ...)
 {
     EffectRecord *record;
     s32 length_squared;
@@ -356,849 +353,883 @@ EffectRecord *effect_construct_record(u8 damage_multiplier_tenths, EffectType ty
     record = effect_pool_find_free();
 
     if (record != NULL) {
-    record->type = type;
-    record->kind = kind;
-    if (position != NULL) {
-        record->position = *position;
-    }
-    record->map_layer_mask = MAP_LAYER_BOTH;
-    if (direction != NULL) {
-        record->direction = *direction;
-    } else {
-        record->direction.vz = 0;
-        record->direction.vy = 0;
-        record->direction.vx = 0;
-    }
-    record->phase = EFFECT_PHASE_INITIAL;
-    record->damage_multiplier_tenths = damage_multiplier_tenths;
-    record->scale_z = FIXED12_ONE;
-    record->scale_y = FIXED12_ONE;
-    record->scale_x = FIXED12_ONE;
-    record->rotation.vz = 0;
-    record->rotation.vy = 0;
-    record->rotation.vx = 0;
-    record->animation_phase_q12 = 0;
-    record->zeroed_on_construct = 0;
-    record->render_flags = EFFECT_RENDER_VISIBLE;
-    if ((record->type & EFFECT_USE_PLAYER_MAGIC) != EFFECT_TYPE_NONE &&
-        cur_avatar_status.death_state == PLAYER_REACTION_MAP_OBJECT_FOLLOW) {
-        record->cooldown = 8;
-    } else {
-        record->cooldown = 1;
-    }
-    record->lighting_override_index = LIGHTING_NONE;
-    record->render_queue_mode = RENDER_QUEUE_TEXTURED;
-    record->updates_remaining = -1;
-    length_squared = (s32)record->direction.vx * record->direction.vx +
-        (s32)record->direction.vy * record->direction.vy +
-        (s32)record->direction.vz * record->direction.vz;
-    record->lighting_blend_q12 = 0;
-    if (length_squared >= 810001) {
-        record->midpoint_collision_enabled = TRUE;
-    } else {
-        record->midpoint_collision_enabled = FALSE;
-    }
-
-    switch (record->kind) {
-    case EFFECT_KIND_GROUND_GROWTH_SCATTER:
-    case EFFECT_KIND_GROUND_GROWTH_SCATTER_WEAPON:
-        effect_pool_initialize_scaled(record, EFFECT_MODEL_GROUND_GROWTH_SCATTER, EFFECT_SCALE_ONE_AND_HALF);
-        record->updates_remaining = 50;
-        record->midpoint_collision_enabled = TRUE;
-        effect_play_spatial_sound(record, EFFECT_SOUND_KIND_7);
-        break;
-    case EFFECT_KIND_GROUND_GROWTH_LARGE:
-        effect_pool_initialize_scaled(record, EFFECT_MODEL_PLAYER_HOMING, EFFECT_SCALE_ONE_AND_HALF);
-        record->updates_remaining = 50;
-        break;
-    case EFFECT_KIND_SPINNING_PROJECTILE:
-        record->render_flags = EFFECT_RENDER_VISIBLE;
-        record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
-        record->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
-        record->base_render_id = EFFECT_MODEL_SPINNING_PROJECTILE;
-        record->render_id = EFFECT_MODEL_SPINNING_PROJECTILE;
-        record->lighting_override_index = LIGHTING_EFFECT;
-        record->lighting_blend_q12 = FIXED12_ONE;
-        record->updates_remaining = EFFECT_KIND_4_UPDATES;
-        record->cache_tail.payload.collision_latch.impact_handled = 0;
-        record->scale_z = EFFECT_KIND_4_SCALE;
-        record->scale_y = EFFECT_KIND_4_SCALE;
-        record->scale_x = EFFECT_KIND_4_SCALE;
-        record->midpoint_collision_enabled = TRUE;
-        effect_play_spatial_sound(record, EFFECT_SOUND_KIND_4);
-        break;
-    case EFFECT_KIND_BOUNCE_FADE_SMALL:
-        record->scale_z = EFFECT_SCALE_ONE_HALF;
-        record->scale_y = EFFECT_SCALE_ONE_HALF;
-        record->scale_x = EFFECT_SCALE_ONE_HALF;
-        /* fall through */
-    case EFFECT_KIND_BOUNCE_FADE:
-        record->render_flags = EFFECT_RENDER_VISIBLE;
-        record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
-        record->base_render_id = EFFECT_MODEL_BOUNCE_FADE;
-        record->render_id = EFFECT_MODEL_BOUNCE_FADE;
-        record->cache_tail.payload.bounce_fade.collision_stage = EFFECT_STAGE_TRAVEL;
-        record->updates_remaining = 70;
-        effect_play_spatial_sound(record, EFFECT_SOUND_KIND_1);
-        break;
-    case EFFECT_KIND_RADIAL_HAZARD:
-        record->render_flags = EFFECT_RENDER_VISIBLE;
-        record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
-        record->base_render_id = EFFECT_MODEL_RADIAL_HAZARD;
-        record->render_id = EFFECT_MODEL_RADIAL_HAZARD;
-        record->cache_tail.payload.bounce_fade.collision_stage = EFFECT_STAGE_TRAVEL;
-        record->updates_remaining = 70;
-        record->scale_z = 600;
-        record->scale_y = 600;
-        record->scale_x = 600;
-        record->cache_tail.payload.radial_hazard.stage = EFFECT_STAGE_TRAVEL;
-        break;
-    case EFFECT_KIND_RADIAL_HAZARD_ZERO_SCALE:
-        record->render_flags = EFFECT_RENDER_VISIBLE;
-        record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
-        record->base_render_id = EFFECT_MODEL_RADIAL_PULSE;
-        record->render_id = EFFECT_MODEL_RADIAL_PULSE;
-        record->cache_tail.payload.radial_hazard.stage = EFFECT_STAGE_TRAVEL;
-        record->updates_remaining = 70;
-        record->scale_z = 0;
-        record->scale_y = 0;
-        record->scale_x = 0;
-        break;
-    case EFFECT_KIND_FALLING_DROP_EMITTER: {
-        u16 value = va[1];
-        record->render_flags = EFFECT_RENDER_HIDDEN;
-        record->updates_remaining = 50;
-        record->cache_tail.payload.falling_drop_emitter.actor_index = value;
-        effect_play_spatial_sound(record, EFFECT_SOUND_KIND_111);
-        break;
-    }
-    case EFFECT_KIND_GROUND_GROWTH:
-        effect_pool_initialize_scaled(record, EFFECT_MODEL_PLAYER_HOMING, FIXED12_ONE);
-        record->updates_remaining = 50;
-        effect_play_spatial_sound(record, EFFECT_SOUND_KIND_13);
-        break;
-    case EFFECT_KIND_FALLING_DROP:
-        effect_pool_initialize_scaled(record, EFFECT_MODEL_PARTICLE, EFFECT_SCALE_ONE_EIGHTH);
-        record->updates_remaining = 50;
-        record->cache_tail.payload.collision_latch.impact_handled = 0;
-        break;
-    case EFFECT_KIND_SPINNING_DESCENT: {
-        const SVECTOR *angles;
-
-        record->render_flags = EFFECT_RENDER_VISIBLE;
-        record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
-        record->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
-        record->base_render_id = EFFECT_MODEL_IMPACT_ORB;
-        record->render_id = EFFECT_MODEL_IMPACT_ORB;
-        record->lighting_override_index = LIGHTING_EFFECT;
-        record->lighting_blend_q12 = FIXED12_ONE;
-        record->updates_remaining = 45;
-        angles = (const SVECTOR *)va[1];
-        record->rotation = *angles;
-        record->rotation.vz = rand() >> RANDOM_ANGLE_SHIFT;
-        record->cache_tail.payload.collision_latch.impact_handled = 0;
-        break;
-    }
-    case EFFECT_KIND_VERTEX_SWARM: {
-        EffectVertexSwarmFanout *fanout = &record->cache_tail.payload.vertex_swarm;
-        u8 parameter;
-
-        record->render_flags = EFFECT_RENDER_HIDDEN;
-        parameter = va[1];
-        record->updates_remaining = 70;
-        fanout->actor_index = parameter;
-        effect_play_spatial_sound(record, EFFECT_SOUND_KIND_5);
-        break;
-    }
-    case EFFECT_KIND_VERTEX_SWARM_PARTICLE: {
-        EffectVertexSwarmParticleAttachment *attachment =
-            &record->cache_tail.payload.vertex_swarm_particle;
-
-        effect_pool_initialize_scaled(record, EFFECT_MODEL_PARTICLE, FIXED12_ONE);
-        record->rotation.vz = rand();
-        record->direction.vx += (rand() >> 9) - 32;
-        record->direction.vy += (rand() >> 9) - 32;
-        record->direction.vz += (rand() >> 9) - 32;
-        attachment->parent_index = va[1];
-        attachment->actor_index = va[2];
-        attachment->vertex_index = va[3];
-        record->updates_remaining = 70;
-        break;
-    }
-    case EFFECT_KIND_HOMING: {
-        EffectHomingTarget *target = &record->cache_tail.payload.homing;
-
-        effect_pool_initialize_scaled(record, EFFECT_MODEL_PROJECTILE, FIXED12_ONE);
-        record->direction.vx += (rand() >> 8) - 64;
-        record->direction.vy += (rand() >> 8) - 64;
-        record->direction.vz += (rand() >> 8) - 64;
-        target->actor_index = va[1];
-        record->updates_remaining = 100;
-        record->cooldown = 3;
-        effect_play_spatial_sound(record, EFFECT_SOUND_KIND_9);
-        break;
-    }
-    case EFFECT_KIND_PLAYER_HOMING_FAST: {
-        s32 random_z;
-
-        effect_pool_initialize_scaled(record, EFFECT_MODEL_PLAYER_HOMING, EFFECT_SCALE_DOUBLE);
-        record->direction.vx += (rand() >> 8) - 64;
-        record->direction.vy += (rand() >> 8) - 64;
-        random_z = rand();
-        record->updates_remaining = 100;
-        record->cooldown = 3;
-        record->direction.vz += (random_z >> 8) - 64;
-        effect_play_spatial_sound(record, EFFECT_SOUND_KIND_33_53);
-        break;
-    }
-    case EFFECT_KIND_PLAYER_HOMING: {
-        s32 random_z;
-
-        effect_pool_initialize_scaled(record, EFFECT_MODEL_PLAYER_HOMING, FIXED12_ONE);
-        record->direction.vx += (rand() >> 8) - 64;
-        record->direction.vy += (rand() >> 8) - 64;
-        random_z = rand();
-        record->updates_remaining = 100;
-        record->cooldown = 3;
-        record->direction.vz += (random_z >> 8) - 64;
-        effect_play_spatial_sound(record, EFFECT_SOUND_KIND_33_53);
-        break;
-    }
-    case EFFECT_KIND_RING_WAVE_BURST:
-        effect_pool_initialize_scaled(record, EFFECT_MODEL_PROJECTILE, EFFECT_SCALE_DOUBLE);
-        record->direction.vy -= 100;
-        effect_play_spatial_sound(record, EFFECT_SOUND_KIND_106);
-        record->updates_remaining = 100;
-        break;
-    case EFFECT_KIND_RING_WAVE: {
-        EffectRingWaveState *kind8 =
-            &record->cache_tail.payload.ring_wave;
-
-        effect_pool_initialize_scaled(record, EFFECT_MODEL_PROJECTILE, FIXED12_ONE);
-        kind8->parent_index = va[1];
-        kind8->vertical_step = va[2];
-        record->updates_remaining = 50;
-        break;
-    }
-    case EFFECT_KIND_ACTOR_TURRET: {
-        EffectActorTurretTargeting *targeting =
-            &record->cache_tail.payload.actor_turret;
-        const SVECTOR *angles;
-
-        record->render_flags = EFFECT_RENDER_VISIBLE;
-        record->animation_clip = ANIMATION_CLIP_FIRST;
-        record->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
-        record->base_render_id = EFFECT_MODEL_ACTOR_TURRET;
-        record->render_id = EFFECT_MODEL_ACTOR_TURRET;
-        record->lighting_override_index = LIGHTING_EFFECT;
-        record->lighting_blend_q12 = FIXED12_ONE;
-        record->scale_z = 3000;
-        record->scale_y = 3000;
-        record->scale_x = 3000;
-        angles = (const SVECTOR *)va[1];
-        record->rotation = *angles;
-        targeting->emissions_remaining = 0;
-        record->updates_remaining = 150;
-        effect_play_spatial_sound(record, EFFECT_SOUND_KIND_10);
-        break;
-    }
-    case EFFECT_KIND_HOLDING_TRAIL: {
-        const SVECTOR *angles;
-        EffectTrailRow *rows;
-        s32 index;
-        u32 slot;
-
-        record->render_flags = EFFECT_RENDER_HIDDEN;
-        record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
-        record->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
-        record->base_render_id = EFFECT_MODEL_HOLDING_TRAIL;
-        record->render_id = EFFECT_MODEL_HOLDING_TRAIL;
-        record->scale_z = FIXED12_ONE;
-        record->scale_y = FIXED12_ONE;
-        record->scale_x = FIXED12_ONE;
-        record->lighting_override_index = LIGHTING_EFFECT;
-        record->lighting_blend_q12 = FIXED12_ONE;
-        angles = (const SVECTOR *)va[1];
-        record->rotation = *angles;
-        slot = effect_trail_next_slot;
-        rows = record->cache_tail.payload.trail.rows = effect_trails_table[slot];
-        effect_trail_next_slot = (slot + 1) & 3;
-        for (index = 23; index != -1; index--, rows++) {
-            rows->position = record->position;
-            rows->rotation = record->rotation;
+        record->type = type;
+        record->kind = kind;
+        if (position != NULL) {
+            record->position = *position;
         }
-        record->cache_tail.payload.trail.frame_index = 0;
-        record->cache_tail.payload.trail.phase_counter = 0;
-        record->updates_remaining = 150;
-        effect_play_spatial_sound(record, EFFECT_SOUND_KIND_6);
-        break;
-    }
-    case EFFECT_KIND_HOLDING_TRAIL_SEGMENT: {
-        const SVECTOR *angles;
-
-        record->render_flags = EFFECT_RENDER_VISIBLE;
-        record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
-        record->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
-        record->base_render_id = EFFECT_MODEL_HOLDING_TRAIL_SEGMENT;
-        record->render_id = EFFECT_MODEL_HOLDING_TRAIL_SEGMENT;
-        record->lighting_override_index = LIGHTING_EFFECT;
-        record->lighting_blend_q12 = FIXED12_ONE;
+        record->map_layer_mask = MAP_LAYER_BOTH;
+        if (direction != NULL) {
+            record->direction = *direction;
+        } else {
+            record->direction.vz = 0;
+            record->direction.vy = 0;
+            record->direction.vx = 0;
+        }
+        record->phase = EFFECT_PHASE_INITIAL;
+        record->damage_multiplier_tenths = damage_multiplier_tenths;
         record->scale_z = FIXED12_ONE;
         record->scale_y = FIXED12_ONE;
         record->scale_x = FIXED12_ONE;
-        angles = (const SVECTOR *)va[1];
-        record->rotation = *angles;
-        break;
-    }
-    case EFFECT_KIND_DROP_THEN_SHRINK_ALT_MODEL:
-        effect_pool_initialize_scaled(record, EFFECT_MODEL_DROP_THEN_SHRINK_ALT, FIXED12_ONE);
-        record->updates_remaining = 100;
-        record->cache_tail.payload.drop_then_shrink.remaining = va[1];
-        effect_play_spatial_sound(record, EFFECT_SOUND_KIND_121);
-        break;
-    case EFFECT_KIND_DROP_THEN_SHRINK:
-        effect_pool_initialize_scaled(record, EFFECT_MODEL_DROP_THEN_SHRINK, FIXED12_ONE);
-        record->updates_remaining = 100;
-        record->cache_tail.payload.drop_then_shrink.remaining = va[1];
-        effect_play_spatial_sound(record, EFFECT_SOUND_KIND_103);
-        break;
-    case EFFECT_KIND_PULSE_COLUMN_ALT_MODEL:
-        effect_pool_initialize_scaled(record, EFFECT_MODEL_PULSE_COLUMN_ALT, FIXED12_ONE);
-        record->scale_y = va[1];
-        record->updates_remaining = 15;
-        break;
-    case EFFECT_KIND_PULSE_COLUMN:
-        effect_pool_initialize_scaled(record, EFFECT_MODEL_COLUMN, FIXED12_ONE);
-        record->scale_y = va[1];
-        record->updates_remaining = 15;
-        break;
-    case EFFECT_KIND_GROWING_SHOCK_ALT_MODEL: {
-        s32 value;
-        KF_ENUM_PROMOTED(EffectRenderId) render_id;
-
-        render_id = EFFECT_MODEL_STEPPED_BURST_ALT;
-        record->base_render_id = render_id;
-        record->render_id = render_id;
-        record->render_flags = EFFECT_RENDER_VISIBLE;
-        record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
-        record->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
-        record->lighting_override_index = LIGHTING_EFFECT;
-        record->lighting_blend_q12 = FIXED12_ONE;
-        record->scale_z = 0;
-        record->scale_y = 0;
-        record->scale_x = 0;
-        value = va[1];
-        record->cache_tail.payload.scale_step_argument.scale_step = value / 4;
-        break;
-    }
-    case EFFECT_KIND_GROWING_SHOCK: {
-        s32 value;
-        KF_ENUM_PROMOTED(EffectRenderId) render_id;
-
-        render_id = EFFECT_MODEL_STEPPED_BURST;
-        record->base_render_id = render_id;
-        record->render_id = render_id;
-        record->render_flags = EFFECT_RENDER_VISIBLE;
-        record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
-        record->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
-        record->lighting_override_index = LIGHTING_EFFECT;
-        record->lighting_blend_q12 = FIXED12_ONE;
-        record->scale_z = 0;
-        record->scale_y = 0;
-        record->scale_x = 0;
-        value = va[1];
-        record->cache_tail.payload.scale_step_argument.scale_step = value / 4;
-        break;
-    }
-    case EFFECT_KIND_IMPACT_BURST_SMALL:
-    case EFFECT_KIND_IMPACT_BURST_LARGE: {
-        const SVECTOR *angles;
-
-        record->render_flags = EFFECT_RENDER_VISIBLE;
-        record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
-        record->base_render_id = EFFECT_MODEL_IMPACT_BURST;
-        record->render_id = EFFECT_MODEL_IMPACT_BURST;
-        record->updates_remaining = EFFECT_KIND_118_UPDATES;
-        angles = (const SVECTOR *)va[1];
-        record->rotation = *angles;
-        effect_play_spatial_sound(record, EFFECT_SOUND_KIND_118);
-        break;
-    }
-    case EFFECT_KIND_RADIAL_GROWTH_SMALL:
-    case EFFECT_KIND_RADIAL_GROWTH_LARGE:
-        record->render_flags = EFFECT_RENDER_VISIBLE;
-        record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
-        record->base_render_id = EFFECT_MODEL_RADIAL_PULSE;
-        record->render_id = EFFECT_MODEL_RADIAL_PULSE;
-        record->cache_tail.payload.collision_latch.impact_handled = 0;
-        record->scale_z = 0;
-        record->scale_y = 0;
-        record->scale_x = 0;
-        break;
-    case EFFECT_KIND_EXPANDING_RING: {
-        record->render_flags = EFFECT_RENDER_VISIBLE;
-        record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
-        record->base_render_id = EFFECT_MODEL_EXPANDING_RING;
-        record->render_id = EFFECT_MODEL_EXPANDING_RING;
-        record->lighting_override_index = LIGHTING_EFFECT;
-        record->lighting_blend_q12 = FIXED12_ONE;
-        record->scale_z = 0;
-        record->scale_x = 0;
-        record->cache_tail.payload.expanding_ring.max_scale = va[1];
-        record->cache_tail.payload.expanding_ring.scale_step = va[2];
-        third_parameter = va[3];
-        record->cache_tail.payload.expanding_ring.radial_damage_parameter = third_parameter;
-        effect_play_spatial_sound(record, EFFECT_SOUND_KIND_2);
-        break;
-    }
-    case EFFECT_KIND_SPINNING_SCALE_BURST:
-        record->render_flags = EFFECT_RENDER_VISIBLE;
-        record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
-        record->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
-        record->base_render_id = EFFECT_MODEL_RADIAL_BURST;
-        record->render_id = EFFECT_MODEL_RADIAL_BURST;
-        record->lighting_override_index = LIGHTING_EFFECT;
-        record->lighting_blend_q12 = FIXED12_ONE;
-        record->scale_z = 0;
-        record->scale_y = 0;
-        record->scale_x = 0;
-        break;
-    case EFFECT_KIND_RELAY_SEEKER: {
-        EffectRelaySeekerAim *aim =
-            &record->cache_tail.payload.relay_seeker;
-        const SVECTOR *angles;
-
-        record->render_flags = EFFECT_RENDER_VISIBLE;
-        record->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
-        record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
-        record->base_render_id = EFFECT_MODEL_AIMED_MISSILE;
-        record->render_id = EFFECT_MODEL_AIMED_MISSILE;
-        record->lighting_override_index = LIGHTING_RELAY_SEEKER;
-        record->lighting_blend_q12 = FIXED12_ONE;
-        angles = (const SVECTOR *)va[1];
-        record->rotation = *angles;
-        record->scale_z = 30000;
-        record->scale_y = 30000;
-        record->scale_x = 30000;
-        aim->max_length = va[2];
-        aim->scale = va[3];
-        aim->turn_step = va[4];
-        aim->close_scale = va[5];
-        record->updates_remaining = va[6];
-        break;
-    }
-    case EFFECT_KIND_HOMING_DROP: {
-        const SVECTOR *angles;
-
-        record->render_flags = EFFECT_RENDER_VISIBLE;
-        record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
-        record->base_render_id = EFFECT_MODEL_AIMED_MISSILE;
-        record->render_id = EFFECT_MODEL_AIMED_MISSILE;
-        record->lighting_override_index = LIGHTING_EFFECT;
-        record->lighting_blend_q12 = FIXED12_ONE;
-        angles = (const SVECTOR *)va[1];
-        record->rotation = *angles;
-        record->rotation.vy += (rand() >> 7) - 128;
-        record->rotation.vx += (rand() >> 7) - 128;
         record->rotation.vz = 0;
-        effect_play_spatial_sound(record, EFFECT_SOUND_KIND_100);
-        break;
-    }
-    case EFFECT_KIND_DELAYED_BURST: {
+        record->rotation.vy = 0;
+        record->rotation.vx = 0;
+        record->animation_phase_q12 = 0;
+        record->zeroed_on_construct = 0;
         record->render_flags = EFFECT_RENDER_VISIBLE;
-        record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
-        record->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
-        record->base_render_id = EFFECT_MODEL_STEPPED_BURST;
-        record->render_id = EFFECT_MODEL_STEPPED_BURST;
-        record->lighting_override_index = LIGHTING_EFFECT;
-        record->lighting_blend_q12 = FIXED12_ONE;
-        record->scale_z = 0;
-        record->scale_y = 0;
-        record->scale_x = 0;
-        record->cache_tail.payload.delayed_burst.ticks_remaining = va[1];
-        break;
-    }
-    case EFFECT_KIND_TRIPLE_BURST_LINEAR:
-    case EFFECT_KIND_TRIPLE_BURST_SEEKER: {
-        const SVECTOR *angles;
+        if ((record->type & EFFECT_USE_PLAYER_MAGIC) != EFFECT_TYPE_NONE &&
+            cur_avatar_status.death_state == PLAYER_REACTION_MAP_OBJECT_FOLLOW) {
+            record->cooldown = 8;
+        } else {
+            record->cooldown = 1;
+        }
+        record->lighting_override_index = LIGHTING_NONE;
+        record->render_queue_mode = RENDER_QUEUE_TEXTURED;
+        record->updates_remaining = -1;
+        length_squared = (s32)record->direction.vx * record->direction.vx +
+            (s32)record->direction.vy * record->direction.vy +
+            (s32)record->direction.vz * record->direction.vz;
+        record->lighting_blend_q12 = 0;
+        if (length_squared >= 810001) {
+            record->midpoint_collision_enabled = TRUE;
+        } else {
+            record->midpoint_collision_enabled = FALSE;
+        }
 
-        record->render_flags = EFFECT_RENDER_VISIBLE;
-        record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
-        record->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
-        record->base_render_id = EFFECT_MODEL_IMPACT_ORB;
-        record->render_id = EFFECT_MODEL_IMPACT_ORB;
-        record->lighting_override_index = LIGHTING_EFFECT;
-        record->lighting_blend_q12 = FIXED12_ONE;
-        record->updates_remaining = 45;
-        angles = (const SVECTOR *)va[1];
-        record->rotation = *angles;
-        record->scale_z = 5000;
-        record->scale_y = 5000;
-        record->scale_x = 5000;
-        effect_play_spatial_sound(record, EFFECT_SOUND_KIND_113_115);
-        break;
-    }
-    case EFFECT_KIND_LINKED_COLUMN: {
-        EffectLinkedColumnState *kind46 = &record->cache_tail.payload.linked_column;
-        u8 parameter;
-
-        effect_pool_initialize_scaled(record, EFFECT_MODEL_COLUMN, FIXED12_ONE);
-        record->scale_y = 0;
-        kind46->phase = EFFECT_STAGE_TRACK;
-        parameter = va[1];
-        record->direction.vy = 0;
-        kind46->linked_effect_index = parameter;
-        break;
-    }
-    case EFFECT_KIND_RADIAL_GROWTH: {
-        record->render_flags = EFFECT_RENDER_VISIBLE;
-        record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
-        record->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
-        record->base_render_id = EFFECT_MODEL_STEPPED_BURST_ALT;
-        record->render_id = EFFECT_MODEL_STEPPED_BURST_ALT;
-        record->lighting_override_index = LIGHTING_EFFECT;
-        record->lighting_blend_q12 = FIXED12_ONE;
-        record->scale_z = 0;
-        record->scale_y = 0;
-        record->scale_x = 0;
-        effect_play_spatial_sound(record, EFFECT_SOUND_KIND_45);
-        record->cache_tail.payload.scale_step_argument.scale_step = va[1];
-        break;
-    }
-    case EFFECT_KIND_HIDDEN_GROWTH_TRAIL:
-        record->render_flags = EFFECT_RENDER_HIDDEN;
-        record->updates_remaining = 20;
-        break;
-    case EFFECT_KIND_ACTOR_SEEK_GROWTH:
-        record->base_render_id = EFFECT_MODEL_ACTOR_SEEK_GROWTH;
-        record->render_id = EFFECT_MODEL_ACTOR_SEEK_GROWTH;
-        record->render_flags = EFFECT_RENDER_VISIBLE;
-        record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
-        record->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
-        record->lighting_override_index = LIGHTING_EFFECT;
-        record->lighting_blend_q12 = FIXED12_ONE;
-        record->updates_remaining = 50;
+        switch (record->kind) {
+        case EFFECT_KIND_GROUND_GROWTH_SCATTER:
+        case EFFECT_KIND_GROUND_GROWTH_SCATTER_WEAPON:
+            effect_pool_initialize_scaled(record, EFFECT_MODEL_GROUND_GROWTH_SCATTER, EFFECT_SCALE_ONE_AND_HALF);
+            record->updates_remaining = 50;
+            record->midpoint_collision_enabled = TRUE;
+            effect_play_spatial_sound(record, EFFECT_SOUND_KIND_7);
+            break;
+        case EFFECT_KIND_GROUND_GROWTH_LARGE:
+            effect_pool_initialize_scaled(record, EFFECT_MODEL_PLAYER_HOMING, EFFECT_SCALE_ONE_AND_HALF);
+            record->updates_remaining = 50;
+            break;
+        case EFFECT_KIND_SPINNING_PROJECTILE:
+            record->render_flags = EFFECT_RENDER_VISIBLE;
+            record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
+            record->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
+            record->base_render_id = EFFECT_MODEL_SPINNING_PROJECTILE;
+            record->render_id = EFFECT_MODEL_SPINNING_PROJECTILE;
+            record->lighting_override_index = LIGHTING_EFFECT;
+            record->lighting_blend_q12 = FIXED12_ONE;
+            record->updates_remaining = EFFECT_KIND_4_UPDATES;
+            record->cache_tail.payload.collision_latch.impact_handled = 0;
+            record->scale_z = EFFECT_KIND_4_SCALE;
+            record->scale_y = EFFECT_KIND_4_SCALE;
+            record->scale_x = EFFECT_KIND_4_SCALE;
+            record->midpoint_collision_enabled = TRUE;
+            effect_play_spatial_sound(record, EFFECT_SOUND_KIND_4);
+            break;
+        case EFFECT_KIND_BOUNCE_FADE_SMALL:
+            record->scale_z = EFFECT_SCALE_ONE_HALF;
+            record->scale_y = EFFECT_SCALE_ONE_HALF;
+            record->scale_x = EFFECT_SCALE_ONE_HALF;
+        /* fall through */
+        case EFFECT_KIND_BOUNCE_FADE:
+            record->render_flags = EFFECT_RENDER_VISIBLE;
+            record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
+            record->base_render_id = EFFECT_MODEL_BOUNCE_FADE;
+            record->render_id = EFFECT_MODEL_BOUNCE_FADE;
+            record->cache_tail.payload.bounce_fade.collision_stage = EFFECT_STAGE_TRAVEL;
+            record->updates_remaining = 70;
+            effect_play_spatial_sound(record, EFFECT_SOUND_KIND_1);
+            break;
+        case EFFECT_KIND_RADIAL_HAZARD:
+            record->render_flags = EFFECT_RENDER_VISIBLE;
+            record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
+            record->base_render_id = EFFECT_MODEL_RADIAL_HAZARD;
+            record->render_id = EFFECT_MODEL_RADIAL_HAZARD;
+            record->cache_tail.payload.bounce_fade.collision_stage = EFFECT_STAGE_TRAVEL;
+            record->updates_remaining = 70;
+            record->scale_z = 600;
+            record->scale_y = 600;
+            record->scale_x = 600;
+            record->cache_tail.payload.radial_hazard.stage = EFFECT_STAGE_TRAVEL;
+            break;
+        case EFFECT_KIND_RADIAL_HAZARD_ZERO_SCALE:
+            record->render_flags = EFFECT_RENDER_VISIBLE;
+            record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
+            record->base_render_id = EFFECT_MODEL_RADIAL_PULSE;
+            record->render_id = EFFECT_MODEL_RADIAL_PULSE;
+            record->cache_tail.payload.radial_hazard.stage = EFFECT_STAGE_TRAVEL;
+            record->updates_remaining = 70;
+            record->scale_z = 0;
+            record->scale_y = 0;
+            record->scale_x = 0;
+            break;
+        case EFFECT_KIND_FALLING_DROP_EMITTER:
+        {
+            u16 value = va[1];
+            record->render_flags = EFFECT_RENDER_HIDDEN;
+            record->updates_remaining = 50;
+            record->cache_tail.payload.falling_drop_emitter.actor_index = value;
+            effect_play_spatial_sound(record, EFFECT_SOUND_KIND_111);
+            break;
+        }
+        case EFFECT_KIND_GROUND_GROWTH:
+            effect_pool_initialize_scaled(record, EFFECT_MODEL_PLAYER_HOMING, FIXED12_ONE);
+            record->updates_remaining = 50;
+            effect_play_spatial_sound(record, EFFECT_SOUND_KIND_13);
+            break;
+        case EFFECT_KIND_FALLING_DROP:
+            effect_pool_initialize_scaled(record, EFFECT_MODEL_PARTICLE, EFFECT_SCALE_ONE_EIGHTH);
+            record->updates_remaining = 50;
+            record->cache_tail.payload.collision_latch.impact_handled = 0;
+            break;
+        case EFFECT_KIND_SPINNING_DESCENT:
         {
             const SVECTOR *angles;
 
+            record->render_flags = EFFECT_RENDER_VISIBLE;
+            record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
+            record->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
+            record->base_render_id = EFFECT_MODEL_IMPACT_ORB;
+            record->render_id = EFFECT_MODEL_IMPACT_ORB;
+            record->lighting_override_index = LIGHTING_EFFECT;
+            record->lighting_blend_q12 = FIXED12_ONE;
+            record->updates_remaining = 45;
+            angles = (const SVECTOR *)va[1];
+            record->rotation = *angles;
+            record->rotation.vz = rand() >> RANDOM_ANGLE_SHIFT;
+            record->cache_tail.payload.collision_latch.impact_handled = 0;
+            break;
+        }
+        case EFFECT_KIND_VERTEX_SWARM:
+        {
+            EffectVertexSwarmFanout *fanout = &record->cache_tail.payload.vertex_swarm;
+            u8 parameter;
+
+            record->render_flags = EFFECT_RENDER_HIDDEN;
+            parameter = va[1];
+            record->updates_remaining = 70;
+            fanout->actor_index = parameter;
+            effect_play_spatial_sound(record, EFFECT_SOUND_KIND_5);
+            break;
+        }
+        case EFFECT_KIND_VERTEX_SWARM_PARTICLE:
+        {
+            EffectVertexSwarmParticleAttachment *attachment =
+                &record->cache_tail.payload.vertex_swarm_particle;
+
+            effect_pool_initialize_scaled(record, EFFECT_MODEL_PARTICLE, FIXED12_ONE);
+            record->rotation.vz = rand();
+            record->direction.vx += (rand() >> 9) - 32;
+            record->direction.vy += (rand() >> 9) - 32;
+            record->direction.vz += (rand() >> 9) - 32;
+            attachment->parent_index = va[1];
+            attachment->actor_index = va[2];
+            attachment->vertex_index = va[3];
+            record->updates_remaining = 70;
+            break;
+        }
+        case EFFECT_KIND_HOMING:
+        {
+            EffectHomingTarget *target = &record->cache_tail.payload.homing;
+
+            effect_pool_initialize_scaled(record, EFFECT_MODEL_PROJECTILE, FIXED12_ONE);
+            record->direction.vx += (rand() >> 8) - 64;
+            record->direction.vy += (rand() >> 8) - 64;
+            record->direction.vz += (rand() >> 8) - 64;
+            target->actor_index = va[1];
+            record->updates_remaining = 100;
+            record->cooldown = 3;
+            effect_play_spatial_sound(record, EFFECT_SOUND_KIND_9);
+            break;
+        }
+        case EFFECT_KIND_PLAYER_HOMING_FAST:
+        {
+            s32 random_z;
+
+            effect_pool_initialize_scaled(record, EFFECT_MODEL_PLAYER_HOMING, EFFECT_SCALE_DOUBLE);
+            record->direction.vx += (rand() >> 8) - 64;
+            record->direction.vy += (rand() >> 8) - 64;
+            random_z = rand();
+            record->updates_remaining = 100;
+            record->cooldown = 3;
+            record->direction.vz += (random_z >> 8) - 64;
+            effect_play_spatial_sound(record, EFFECT_SOUND_KIND_33_53);
+            break;
+        }
+        case EFFECT_KIND_PLAYER_HOMING:
+        {
+            s32 random_z;
+
+            effect_pool_initialize_scaled(record, EFFECT_MODEL_PLAYER_HOMING, FIXED12_ONE);
+            record->direction.vx += (rand() >> 8) - 64;
+            record->direction.vy += (rand() >> 8) - 64;
+            random_z = rand();
+            record->updates_remaining = 100;
+            record->cooldown = 3;
+            record->direction.vz += (random_z >> 8) - 64;
+            effect_play_spatial_sound(record, EFFECT_SOUND_KIND_33_53);
+            break;
+        }
+        case EFFECT_KIND_RING_WAVE_BURST:
+            effect_pool_initialize_scaled(record, EFFECT_MODEL_PROJECTILE, EFFECT_SCALE_DOUBLE);
+            record->direction.vy -= 100;
+            effect_play_spatial_sound(record, EFFECT_SOUND_KIND_106);
+            record->updates_remaining = 100;
+            break;
+        case EFFECT_KIND_RING_WAVE:
+        {
+            EffectRingWaveState *kind8 =
+                &record->cache_tail.payload.ring_wave;
+
+            effect_pool_initialize_scaled(record, EFFECT_MODEL_PROJECTILE, FIXED12_ONE);
+            kind8->parent_index = va[1];
+            kind8->vertical_step = va[2];
+            record->updates_remaining = 50;
+            break;
+        }
+        case EFFECT_KIND_ACTOR_TURRET:
+        {
+            EffectActorTurretTargeting *targeting =
+                &record->cache_tail.payload.actor_turret;
+            const SVECTOR *angles;
+
+            record->render_flags = EFFECT_RENDER_VISIBLE;
+            record->animation_clip = ANIMATION_CLIP_FIRST;
+            record->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
+            record->base_render_id = EFFECT_MODEL_ACTOR_TURRET;
+            record->render_id = EFFECT_MODEL_ACTOR_TURRET;
+            record->lighting_override_index = LIGHTING_EFFECT;
+            record->lighting_blend_q12 = FIXED12_ONE;
+            record->scale_z = 3000;
+            record->scale_y = 3000;
+            record->scale_x = 3000;
+            angles = (const SVECTOR *)va[1];
+            record->rotation = *angles;
+            targeting->emissions_remaining = 0;
+            record->updates_remaining = 150;
+            effect_play_spatial_sound(record, EFFECT_SOUND_KIND_10);
+            break;
+        }
+        case EFFECT_KIND_HOLDING_TRAIL:
+        {
+            const SVECTOR *angles;
+            EffectTrailRow *rows;
+            s32 index;
+            u32 slot;
+
+            record->render_flags = EFFECT_RENDER_HIDDEN;
+            record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
+            record->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
+            record->base_render_id = EFFECT_MODEL_HOLDING_TRAIL;
+            record->render_id = EFFECT_MODEL_HOLDING_TRAIL;
+            record->scale_z = FIXED12_ONE;
+            record->scale_y = FIXED12_ONE;
+            record->scale_x = FIXED12_ONE;
+            record->lighting_override_index = LIGHTING_EFFECT;
+            record->lighting_blend_q12 = FIXED12_ONE;
+            angles = (const SVECTOR *)va[1];
+            record->rotation = *angles;
+            slot = effect_trail_next_slot;
+            rows = record->cache_tail.payload.trail.rows = effect_trails_table[slot];
+            effect_trail_next_slot = (slot + 1) & 3;
+            for (index = 23; index != -1; index--, rows++) {
+                rows->position = record->position;
+                rows->rotation = record->rotation;
+            }
+            record->cache_tail.payload.trail.frame_index = 0;
+            record->cache_tail.payload.trail.phase_counter = 0;
+            record->updates_remaining = 150;
+            effect_play_spatial_sound(record, EFFECT_SOUND_KIND_6);
+            break;
+        }
+        case EFFECT_KIND_HOLDING_TRAIL_SEGMENT:
+        {
+            const SVECTOR *angles;
+
+            record->render_flags = EFFECT_RENDER_VISIBLE;
+            record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
+            record->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
+            record->base_render_id = EFFECT_MODEL_HOLDING_TRAIL_SEGMENT;
+            record->render_id = EFFECT_MODEL_HOLDING_TRAIL_SEGMENT;
+            record->lighting_override_index = LIGHTING_EFFECT;
+            record->lighting_blend_q12 = FIXED12_ONE;
+            record->scale_z = FIXED12_ONE;
+            record->scale_y = FIXED12_ONE;
+            record->scale_x = FIXED12_ONE;
+            angles = (const SVECTOR *)va[1];
+            record->rotation = *angles;
+            break;
+        }
+        case EFFECT_KIND_DROP_THEN_SHRINK_ALT_MODEL:
+            effect_pool_initialize_scaled(record, EFFECT_MODEL_DROP_THEN_SHRINK_ALT, FIXED12_ONE);
+            record->updates_remaining = 100;
+            record->cache_tail.payload.drop_then_shrink.remaining = va[1];
+            effect_play_spatial_sound(record, EFFECT_SOUND_KIND_121);
+            break;
+        case EFFECT_KIND_DROP_THEN_SHRINK:
+            effect_pool_initialize_scaled(record, EFFECT_MODEL_DROP_THEN_SHRINK, FIXED12_ONE);
+            record->updates_remaining = 100;
+            record->cache_tail.payload.drop_then_shrink.remaining = va[1];
+            effect_play_spatial_sound(record, EFFECT_SOUND_KIND_103);
+            break;
+        case EFFECT_KIND_PULSE_COLUMN_ALT_MODEL:
+            effect_pool_initialize_scaled(record, EFFECT_MODEL_PULSE_COLUMN_ALT, FIXED12_ONE);
+            record->scale_y = va[1];
+            record->updates_remaining = 15;
+            break;
+        case EFFECT_KIND_PULSE_COLUMN:
+            effect_pool_initialize_scaled(record, EFFECT_MODEL_COLUMN, FIXED12_ONE);
+            record->scale_y = va[1];
+            record->updates_remaining = 15;
+            break;
+        case EFFECT_KIND_GROWING_SHOCK_ALT_MODEL:
+        {
+            s32 value;
+            KF_ENUM_PROMOTED(EffectRenderId) render_id;
+
+            render_id = EFFECT_MODEL_STEPPED_BURST_ALT;
+            record->base_render_id = render_id;
+            record->render_id = render_id;
+            record->render_flags = EFFECT_RENDER_VISIBLE;
+            record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
+            record->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
+            record->lighting_override_index = LIGHTING_EFFECT;
+            record->lighting_blend_q12 = FIXED12_ONE;
+            record->scale_z = 0;
+            record->scale_y = 0;
+            record->scale_x = 0;
+            value = va[1];
+            record->cache_tail.payload.scale_step_argument.scale_step = value / 4;
+            break;
+        }
+        case EFFECT_KIND_GROWING_SHOCK:
+        {
+            s32 value;
+            KF_ENUM_PROMOTED(EffectRenderId) render_id;
+
+            render_id = EFFECT_MODEL_STEPPED_BURST;
+            record->base_render_id = render_id;
+            record->render_id = render_id;
+            record->render_flags = EFFECT_RENDER_VISIBLE;
+            record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
+            record->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
+            record->lighting_override_index = LIGHTING_EFFECT;
+            record->lighting_blend_q12 = FIXED12_ONE;
+            record->scale_z = 0;
+            record->scale_y = 0;
+            record->scale_x = 0;
+            value = va[1];
+            record->cache_tail.payload.scale_step_argument.scale_step = value / 4;
+            break;
+        }
+        case EFFECT_KIND_IMPACT_BURST_SMALL:
+        case EFFECT_KIND_IMPACT_BURST_LARGE:
+        {
+            const SVECTOR *angles;
+
+            record->render_flags = EFFECT_RENDER_VISIBLE;
+            record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
+            record->base_render_id = EFFECT_MODEL_IMPACT_BURST;
+            record->render_id = EFFECT_MODEL_IMPACT_BURST;
+            record->updates_remaining = EFFECT_KIND_118_UPDATES;
+            angles = (const SVECTOR *)va[1];
+            record->rotation = *angles;
+            effect_play_spatial_sound(record, EFFECT_SOUND_KIND_118);
+            break;
+        }
+        case EFFECT_KIND_RADIAL_GROWTH_SMALL:
+        case EFFECT_KIND_RADIAL_GROWTH_LARGE:
+            record->render_flags = EFFECT_RENDER_VISIBLE;
+            record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
+            record->base_render_id = EFFECT_MODEL_RADIAL_PULSE;
+            record->render_id = EFFECT_MODEL_RADIAL_PULSE;
+            record->cache_tail.payload.collision_latch.impact_handled = 0;
+            record->scale_z = 0;
+            record->scale_y = 0;
+            record->scale_x = 0;
+            break;
+        case EFFECT_KIND_EXPANDING_RING:
+        {
+            record->render_flags = EFFECT_RENDER_VISIBLE;
+            record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
+            record->base_render_id = EFFECT_MODEL_EXPANDING_RING;
+            record->render_id = EFFECT_MODEL_EXPANDING_RING;
+            record->lighting_override_index = LIGHTING_EFFECT;
+            record->lighting_blend_q12 = FIXED12_ONE;
+            record->scale_z = 0;
+            record->scale_x = 0;
+            record->cache_tail.payload.expanding_ring.max_scale = va[1];
+            record->cache_tail.payload.expanding_ring.scale_step = va[2];
+            third_parameter = va[3];
+            record->cache_tail.payload.expanding_ring.radial_damage_parameter = third_parameter;
+            effect_play_spatial_sound(record, EFFECT_SOUND_KIND_2);
+            break;
+        }
+        case EFFECT_KIND_SPINNING_SCALE_BURST:
+            record->render_flags = EFFECT_RENDER_VISIBLE;
+            record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
+            record->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
+            record->base_render_id = EFFECT_MODEL_RADIAL_BURST;
+            record->render_id = EFFECT_MODEL_RADIAL_BURST;
+            record->lighting_override_index = LIGHTING_EFFECT;
+            record->lighting_blend_q12 = FIXED12_ONE;
+            record->scale_z = 0;
+            record->scale_y = 0;
+            record->scale_x = 0;
+            break;
+        case EFFECT_KIND_RELAY_SEEKER:
+        {
+            EffectRelaySeekerAim *aim =
+                &record->cache_tail.payload.relay_seeker;
+            const SVECTOR *angles;
+
+            record->render_flags = EFFECT_RENDER_VISIBLE;
+            record->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
+            record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
+            record->base_render_id = EFFECT_MODEL_AIMED_MISSILE;
+            record->render_id = EFFECT_MODEL_AIMED_MISSILE;
+            record->lighting_override_index = LIGHTING_RELAY_SEEKER;
+            record->lighting_blend_q12 = FIXED12_ONE;
+            angles = (const SVECTOR *)va[1];
+            record->rotation = *angles;
+            record->scale_z = 30000;
+            record->scale_y = 30000;
+            record->scale_x = 30000;
+            aim->max_length = va[2];
+            aim->scale = va[3];
+            aim->turn_step = va[4];
+            aim->close_scale = va[5];
+            record->updates_remaining = va[6];
+            break;
+        }
+        case EFFECT_KIND_HOMING_DROP:
+        {
+            const SVECTOR *angles;
+
+            record->render_flags = EFFECT_RENDER_VISIBLE;
+            record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
+            record->base_render_id = EFFECT_MODEL_AIMED_MISSILE;
+            record->render_id = EFFECT_MODEL_AIMED_MISSILE;
+            record->lighting_override_index = LIGHTING_EFFECT;
+            record->lighting_blend_q12 = FIXED12_ONE;
+            angles = (const SVECTOR *)va[1];
+            record->rotation = *angles;
+            record->rotation.vy += (rand() >> 7) - 128;
+            record->rotation.vx += (rand() >> 7) - 128;
+            record->rotation.vz = 0;
+            effect_play_spatial_sound(record, EFFECT_SOUND_KIND_100);
+            break;
+        }
+        case EFFECT_KIND_DELAYED_BURST:
+        {
+            record->render_flags = EFFECT_RENDER_VISIBLE;
+            record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
+            record->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
+            record->base_render_id = EFFECT_MODEL_STEPPED_BURST;
+            record->render_id = EFFECT_MODEL_STEPPED_BURST;
+            record->lighting_override_index = LIGHTING_EFFECT;
+            record->lighting_blend_q12 = FIXED12_ONE;
+            record->scale_z = 0;
+            record->scale_y = 0;
+            record->scale_x = 0;
+            record->cache_tail.payload.delayed_burst.ticks_remaining = va[1];
+            break;
+        }
+        case EFFECT_KIND_TRIPLE_BURST_LINEAR:
+        case EFFECT_KIND_TRIPLE_BURST_SEEKER:
+        {
+            const SVECTOR *angles;
+
+            record->render_flags = EFFECT_RENDER_VISIBLE;
+            record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
+            record->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
+            record->base_render_id = EFFECT_MODEL_IMPACT_ORB;
+            record->render_id = EFFECT_MODEL_IMPACT_ORB;
+            record->lighting_override_index = LIGHTING_EFFECT;
+            record->lighting_blend_q12 = FIXED12_ONE;
+            record->updates_remaining = 45;
+            angles = (const SVECTOR *)va[1];
+            record->rotation = *angles;
+            record->scale_z = 5000;
+            record->scale_y = 5000;
+            record->scale_x = 5000;
+            effect_play_spatial_sound(record, EFFECT_SOUND_KIND_113_115);
+            break;
+        }
+        case EFFECT_KIND_LINKED_COLUMN:
+        {
+            EffectLinkedColumnState *kind46 = &record->cache_tail.payload.linked_column;
+            u8 parameter;
+
+            effect_pool_initialize_scaled(record, EFFECT_MODEL_COLUMN, FIXED12_ONE);
+            record->scale_y = 0;
+            kind46->phase = EFFECT_STAGE_TRACK;
+            parameter = va[1];
+            record->direction.vy = 0;
+            kind46->linked_effect_index = parameter;
+            break;
+        }
+        case EFFECT_KIND_RADIAL_GROWTH:
+        {
+            record->render_flags = EFFECT_RENDER_VISIBLE;
+            record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
+            record->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
+            record->base_render_id = EFFECT_MODEL_STEPPED_BURST_ALT;
+            record->render_id = EFFECT_MODEL_STEPPED_BURST_ALT;
+            record->lighting_override_index = LIGHTING_EFFECT;
+            record->lighting_blend_q12 = FIXED12_ONE;
+            record->scale_z = 0;
+            record->scale_y = 0;
+            record->scale_x = 0;
+            effect_play_spatial_sound(record, EFFECT_SOUND_KIND_45);
+            record->cache_tail.payload.scale_step_argument.scale_step = va[1];
+            break;
+        }
+        case EFFECT_KIND_HIDDEN_GROWTH_TRAIL:
+            record->render_flags = EFFECT_RENDER_HIDDEN;
+            record->updates_remaining = 20;
+            break;
+        case EFFECT_KIND_ACTOR_SEEK_GROWTH:
+            record->base_render_id = EFFECT_MODEL_ACTOR_SEEK_GROWTH;
+            record->render_id = EFFECT_MODEL_ACTOR_SEEK_GROWTH;
+            record->render_flags = EFFECT_RENDER_VISIBLE;
+            record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
+            record->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
+            record->lighting_override_index = LIGHTING_EFFECT;
+            record->lighting_blend_q12 = FIXED12_ONE;
+            record->updates_remaining = 50;
+            {
+                const SVECTOR *angles;
+
+                angles = (const SVECTOR *)va[1];
+                record->rotation = *angles;
+                record->cache_tail.payload.collision_latch.impact_handled = 0;
+                effect_play_spatial_sound(record, EFFECT_SOUND_KIND_34);
+            }
+            break;
+        case EFFECT_KIND_FLAT_SHOT:
+        {
+            const SVECTOR *angles;
+
+            record->base_render_id = EFFECT_MODEL_FLAT_SHOT;
+            record->render_id = EFFECT_MODEL_FLAT_SHOT;
+            record->render_flags = EFFECT_RENDER_VISIBLE;
+            record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
+            record->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
+            record->lighting_override_index = LIGHTING_EFFECT;
+            record->lighting_blend_q12 = FIXED12_ONE;
+            record->updates_remaining = 50;
+            angles = (const SVECTOR *)va[1];
+            record->rotation = *angles;
+            effect_play_spatial_sound(record, EFFECT_SOUND_KIND_40);
+            break;
+        }
+        case EFFECT_KIND_SPRAY_BURST:
+        case EFFECT_KIND_SPRAY_SEEKER:
+        {
+            const SVECTOR *angles;
+            s32 random_x;
+
+            record->render_flags = EFFECT_RENDER_VISIBLE;
+            record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
+            record->base_render_id = EFFECT_MODEL_SPRAY;
+            record->render_id = EFFECT_MODEL_SPRAY;
+            record->updates_remaining = 50;
+            angles = (const SVECTOR *)va[1];
+            record->rotation = *angles;
+            record->rotation.vy += (rand() >> 6) - 256;
+            random_x = rand();
+            record->rotation.vz = 0;
+            record->cache_tail.payload.collision_latch.impact_handled = 0;
+            record->scale_z = EFFECT_SCALE_DOUBLE;
+            record->scale_y = EFFECT_SCALE_DOUBLE;
+            record->scale_x = EFFECT_SCALE_DOUBLE;
+            record->rotation.vx += (random_x >> 6) - 256;
+            effect_play_spatial_sound(record, EFFECT_SOUND_KIND_38_39);
+            break;
+        }
+        case EFFECT_KIND_SPINNING_LEVEL:
+        {
+            const SVECTOR *angles;
+            KF_ENUM_PROMOTED(EffectRenderId) render_id;
+
+            render_id = EFFECT_MODEL_SPINNING_LEVEL;
+            record->base_render_id = render_id;
+            record->render_id = render_id;
+            record->render_flags = EFFECT_RENDER_VISIBLE;
+            record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
+            record->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
+            record->lighting_override_index = LIGHTING_EFFECT;
+            record->lighting_blend_q12 = FIXED12_ONE;
+            record->updates_remaining = 45;
             angles = (const SVECTOR *)va[1];
             record->rotation = *angles;
             record->cache_tail.payload.collision_latch.impact_handled = 0;
             effect_play_spatial_sound(record, EFFECT_SOUND_KIND_34);
-        }
-        break;
-    case EFFECT_KIND_FLAT_SHOT: {
-        const SVECTOR *angles;
-
-        record->base_render_id = EFFECT_MODEL_FLAT_SHOT;
-        record->render_id = EFFECT_MODEL_FLAT_SHOT;
-        record->render_flags = EFFECT_RENDER_VISIBLE;
-        record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
-        record->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
-        record->lighting_override_index = LIGHTING_EFFECT;
-        record->lighting_blend_q12 = FIXED12_ONE;
-        record->updates_remaining = 50;
-        angles = (const SVECTOR *)va[1];
-        record->rotation = *angles;
-        effect_play_spatial_sound(record, EFFECT_SOUND_KIND_40);
-        break;
-    }
-    case EFFECT_KIND_SPRAY_BURST:
-    case EFFECT_KIND_SPRAY_SEEKER: {
-        const SVECTOR *angles;
-        s32 random_x;
-
-        record->render_flags = EFFECT_RENDER_VISIBLE;
-        record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
-        record->base_render_id = EFFECT_MODEL_SPRAY;
-        record->render_id = EFFECT_MODEL_SPRAY;
-        record->updates_remaining = 50;
-        angles = (const SVECTOR *)va[1];
-        record->rotation = *angles;
-        record->rotation.vy += (rand() >> 6) - 256;
-        random_x = rand();
-        record->rotation.vz = 0;
-        record->cache_tail.payload.collision_latch.impact_handled = 0;
-        record->scale_z = EFFECT_SCALE_DOUBLE;
-        record->scale_y = EFFECT_SCALE_DOUBLE;
-        record->scale_x = EFFECT_SCALE_DOUBLE;
-        record->rotation.vx += (random_x >> 6) - 256;
-        effect_play_spatial_sound(record, EFFECT_SOUND_KIND_38_39);
-        break;
-    }
-    case EFFECT_KIND_SPINNING_LEVEL: {
-        const SVECTOR *angles;
-        KF_ENUM_PROMOTED(EffectRenderId) render_id;
-
-        render_id = EFFECT_MODEL_SPINNING_LEVEL;
-        record->base_render_id = render_id;
-        record->render_id = render_id;
-        record->render_flags = EFFECT_RENDER_VISIBLE;
-        record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
-        record->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
-        record->lighting_override_index = LIGHTING_EFFECT;
-        record->lighting_blend_q12 = FIXED12_ONE;
-        record->updates_remaining = 45;
-        angles = (const SVECTOR *)va[1];
-        record->rotation = *angles;
-        record->cache_tail.payload.collision_latch.impact_handled = 0;
-        effect_play_spatial_sound(record, EFFECT_SOUND_KIND_34);
-        break;
-    }
-    case EFFECT_KIND_SPINNING_LEVEL_ALT_MODEL: {
-        const SVECTOR *angles;
-        KF_ENUM_PROMOTED(EffectRenderId) render_id;
-
-        render_id = EFFECT_MODEL_SPINNING_LEVEL_ALT;
-        record->base_render_id = render_id;
-        record->render_id = render_id;
-        record->render_flags = EFFECT_RENDER_VISIBLE;
-        record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
-        record->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
-        record->lighting_override_index = LIGHTING_EFFECT;
-        record->lighting_blend_q12 = FIXED12_ONE;
-        record->updates_remaining = 45;
-        angles = (const SVECTOR *)va[1];
-        record->rotation = *angles;
-        record->cache_tail.payload.collision_latch.impact_handled = 0;
-        effect_play_spatial_sound(record, EFFECT_SOUND_KIND_34);
-        break;
-    }
-    case EFFECT_KIND_CHARGED_BURST:
-        record->render_flags = EFFECT_RENDER_VISIBLE;
-        record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
-        record->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
-        record->lighting_override_index = LIGHTING_EFFECT;
-        record->lighting_blend_q12 = FIXED12_ONE;
-        record->base_render_id = EFFECT_MODEL_RADIAL_BURST;
-        record->render_id = EFFECT_MODEL_RADIAL_BURST;
-        record->scale_z = 0;
-        record->scale_y = 0;
-        record->scale_x = 0;
-        record->cache_tail.payload.charged_burst.stage = EFFECT_STAGE_CHARGE;
-        effect_play_spatial_sound(record, EFFECT_SOUND_KIND_50);
-        break;
-    case EFFECT_KIND_PARTICLE: {
-        EffectParticleMotion *motion =
-            &record->cache_tail.payload.particle;
-        s32 scale = va[1];
-        KF_ENUM_PROMOTED(EffectRenderId) render_id =
-            KF_ENUM_DECODE(KF_ENUM_PROMOTED(EffectRenderId), va[4]);
-
-        effect_pool_initialize_scaled(record, render_id, scale);
-        motion->scale_step = *(u16 *)(va + 2);
-        record->updates_remaining = *(u16 *)(va + 3);
-        motion->vertical_step = *(u16 *)(va + 5);
-        break;
-    }
-    case EFFECT_KIND_LOWER_BOUND_RIPPLE: {
-        u16 scale;
-        s32 volume;
-        s16 slot;
-
-        record->render_flags = EFFECT_RENDER_VISIBLE;
-        record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
-        record->base_render_id = EFFECT_MODEL_LOWER_BOUND_RIPPLE;
-        record->render_id = EFFECT_MODEL_LOWER_BOUND_RIPPLE;
-        record->scale_y = 0;
-        scale = va[1];
-        record->scale_z = scale;
-        record->scale_x = scale;
-        record->cache_tail.payload.lower_bound_ripple.amplitude = va[2];
-        if ((s32)(effect_k102_sound_cooldown_time - cdrom_ctl.state.frame_count) >= 0) {
             break;
         }
-        effect_k102_sound_cooldown_time = cdrom_ctl.state.frame_count + 30;
-        volume = record->cache_tail.payload.lower_bound_ripple.amplitude / 90;
-        if (volume >= 128) {
-            volume = 127;
-        }
-        slot = sound_status.voices.params[236].vab_slot_index;
-        if (slot != AUDIO_VAB_SLOT_NONE && sound_status.vab_slots[slot].vab_id != AUDIO_VAB_ID_NONE &&
-            sound_status.vab_slots[slot].vab_id != AUDIO_VAB_ID_STREAM_PENDING) {
-            audio_play_spatial_range(EFFECT_SOUND_KIND_102_PRIMARY, &record->position, volume, 28000,
-                                     EFFECT_SPATIAL_ATTENUATION_DISTANCE, 0);
+        case EFFECT_KIND_SPINNING_LEVEL_ALT_MODEL:
+        {
+            const SVECTOR *angles;
+            KF_ENUM_PROMOTED(EffectRenderId) render_id;
+
+            render_id = EFFECT_MODEL_SPINNING_LEVEL_ALT;
+            record->base_render_id = render_id;
+            record->render_id = render_id;
+            record->render_flags = EFFECT_RENDER_VISIBLE;
+            record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
+            record->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
+            record->lighting_override_index = LIGHTING_EFFECT;
+            record->lighting_blend_q12 = FIXED12_ONE;
+            record->updates_remaining = 45;
+            angles = (const SVECTOR *)va[1];
+            record->rotation = *angles;
+            record->cache_tail.payload.collision_latch.impact_handled = 0;
+            effect_play_spatial_sound(record, EFFECT_SOUND_KIND_34);
             break;
         }
-        slot = sound_status.voices.params[239].vab_slot_index;
-        if (slot != AUDIO_VAB_SLOT_NONE && sound_status.vab_slots[slot].vab_id != AUDIO_VAB_ID_NONE &&
-            sound_status.vab_slots[slot].vab_id != AUDIO_VAB_ID_STREAM_PENDING) {
-            audio_play_spatial_range(EFFECT_SOUND_KIND_102_FALLBACK, &record->position, volume, 28000,
-                                     EFFECT_SPATIAL_ATTENUATION_DISTANCE, 0);
-        }
-        break;
-    }
-    case EFFECT_KIND_DEFENSE_BOOST:
-        effect_pool_initialize_fixed(record, EFFECT_MODEL_DEFENSE_BOOST);
-        break;
-    case EFFECT_KIND_ATTACK_BOOST:
-        effect_pool_initialize_fixed(record, EFFECT_MODEL_ATTACK_BOOST);
-        break;
-    case EFFECT_KIND_HEAL:
-        record->render_flags = EFFECT_RENDER_HIDDEN;
-        record->updates_remaining = 8;
-        audio_play_sound(EFFECT_SOUND_KIND_16, 120);
-        break;
-    case EFFECT_KIND_CURE_POISON:
-    case EFFECT_KIND_HEAL_AND_CURE:
-        record->render_flags = EFFECT_RENDER_HIDDEN;
-        record->updates_remaining = 16;
-        audio_play_sound(EFFECT_SOUND_KIND_14_19, 120);
-        break;
-    case EFFECT_KIND_GRAVITY_SHOT:
-        effect_pool_initialize_scaled(record, EFFECT_MODEL_GRAVITY_SHOT, FIXED12_ONE);
-        record->cooldown = 3;
-        record->updates_remaining = 30;
-        record->direction.vx += (rand() >> 9) - 32;
-        record->direction.vy += (rand() >> 9) - 32;
-        record->direction.vz += (rand() >> 9) - 32;
-        break;
-    case EFFECT_KIND_DROP_FROM_ABOVE_BURST:
-        record->render_flags = EFFECT_RENDER_VISIBLE;
-        record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
-        record->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
-        record->base_render_id = EFFECT_MODEL_RADIAL_BURST;
-        record->render_id = EFFECT_MODEL_RADIAL_BURST;
-        record->lighting_override_index = LIGHTING_EFFECT;
-        record->lighting_blend_q12 = FIXED12_ONE;
-        record->scale_z = 0;
-        record->scale_y = 0;
-        record->scale_x = 0;
-        effect_play_spatial_sound(record, EFFECT_SOUND_KIND_3);
-        break;
-    case EFFECT_KIND_DROP_FROM_ABOVE: {
-        VECTOR candidate_position;
+        case EFFECT_KIND_CHARGED_BURST:
+            record->render_flags = EFFECT_RENDER_VISIBLE;
+            record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
+            record->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
+            record->lighting_override_index = LIGHTING_EFFECT;
+            record->lighting_blend_q12 = FIXED12_ONE;
+            record->base_render_id = EFFECT_MODEL_RADIAL_BURST;
+            record->render_id = EFFECT_MODEL_RADIAL_BURST;
+            record->scale_z = 0;
+            record->scale_y = 0;
+            record->scale_x = 0;
+            record->cache_tail.payload.charged_burst.stage = EFFECT_STAGE_CHARGE;
+            effect_play_spatial_sound(record, EFFECT_SOUND_KIND_50);
+            break;
+        case EFFECT_KIND_PARTICLE:
+        {
+            EffectParticleMotion *motion =
+                &record->cache_tail.payload.particle;
+            s32 scale = va[1];
+            KF_ENUM_PROMOTED(EffectRenderId) render_id =
+                KF_ENUM_DECODE(KF_ENUM_PROMOTED(EffectRenderId), va[4]);
 
-        record->render_flags = EFFECT_RENDER_VISIBLE;
-        record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
-        record->base_render_id = EFFECT_MODEL_DROP_FROM_ABOVE;
-        record->render_id = EFFECT_MODEL_DROP_FROM_ABOVE;
-        record->updates_remaining = 45;
-        record->cache_tail.payload.drop_from_above.origin_y = record->position.vy;
-        candidate_position.vx = record->position.vx + (rand() >> 5) - 512;
-        candidate_position.vz = record->position.vz + (rand() >> 5) - 512;
-        if (collision_query_shapes_with_layer_sample(candidate_position.vx, record->position.vy,
+            effect_pool_initialize_scaled(record, render_id, scale);
+            motion->scale_step = *(u16 *)(va + 2);
+            record->updates_remaining = *(u16 *)(va + 3);
+            motion->vertical_step = *(u16 *)(va + 5);
+            break;
+        }
+        case EFFECT_KIND_LOWER_BOUND_RIPPLE:
+        {
+            u16 scale;
+            s32 volume;
+            s16 slot;
+
+            record->render_flags = EFFECT_RENDER_VISIBLE;
+            record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
+            record->base_render_id = EFFECT_MODEL_LOWER_BOUND_RIPPLE;
+            record->render_id = EFFECT_MODEL_LOWER_BOUND_RIPPLE;
+            record->scale_y = 0;
+            scale = va[1];
+            record->scale_z = scale;
+            record->scale_x = scale;
+            record->cache_tail.payload.lower_bound_ripple.amplitude = va[2];
+            if ((s32)(effect_k102_sound_cooldown_time - cdrom_ctl.state.frame_count) >= 0) {
+                break;
+            }
+            effect_k102_sound_cooldown_time = cdrom_ctl.state.frame_count + 30;
+            volume = record->cache_tail.payload.lower_bound_ripple.amplitude / 90;
+            if (volume >= 128) {
+                volume = 127;
+            }
+            slot = sound_status.voices.params[236].vab_slot_index;
+            if (slot != AUDIO_VAB_SLOT_NONE && sound_status.vab_slots[slot].vab_id != AUDIO_VAB_ID_NONE &&
+                sound_status.vab_slots[slot].vab_id != AUDIO_VAB_ID_STREAM_PENDING) {
+                audio_play_spatial_range(EFFECT_SOUND_KIND_102_PRIMARY, &record->position, volume, 28000,
+                                     EFFECT_SPATIAL_ATTENUATION_DISTANCE, 0);
+                break;
+            }
+            slot = sound_status.voices.params[239].vab_slot_index;
+            if (slot != AUDIO_VAB_SLOT_NONE && sound_status.vab_slots[slot].vab_id != AUDIO_VAB_ID_NONE &&
+                sound_status.vab_slots[slot].vab_id != AUDIO_VAB_ID_STREAM_PENDING) {
+                audio_play_spatial_range(EFFECT_SOUND_KIND_102_FALLBACK, &record->position, volume, 28000,
+                                     EFFECT_SPATIAL_ATTENUATION_DISTANCE, 0);
+            }
+            break;
+        }
+        case EFFECT_KIND_DEFENSE_BOOST:
+            effect_pool_initialize_fixed(record, EFFECT_MODEL_DEFENSE_BOOST);
+            break;
+        case EFFECT_KIND_ATTACK_BOOST:
+            effect_pool_initialize_fixed(record, EFFECT_MODEL_ATTACK_BOOST);
+            break;
+        case EFFECT_KIND_HEAL:
+            record->render_flags = EFFECT_RENDER_HIDDEN;
+            record->updates_remaining = 8;
+            audio_play_sound(EFFECT_SOUND_KIND_16, 120);
+            break;
+        case EFFECT_KIND_CURE_POISON:
+        case EFFECT_KIND_HEAL_AND_CURE:
+            record->render_flags = EFFECT_RENDER_HIDDEN;
+            record->updates_remaining = 16;
+            audio_play_sound(EFFECT_SOUND_KIND_14_19, 120);
+            break;
+        case EFFECT_KIND_GRAVITY_SHOT:
+            effect_pool_initialize_scaled(record, EFFECT_MODEL_GRAVITY_SHOT, FIXED12_ONE);
+            record->cooldown = 3;
+            record->updates_remaining = 30;
+            record->direction.vx += (rand() >> 9) - 32;
+            record->direction.vy += (rand() >> 9) - 32;
+            record->direction.vz += (rand() >> 9) - 32;
+            break;
+        case EFFECT_KIND_DROP_FROM_ABOVE_BURST:
+            record->render_flags = EFFECT_RENDER_VISIBLE;
+            record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
+            record->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
+            record->base_render_id = EFFECT_MODEL_RADIAL_BURST;
+            record->render_id = EFFECT_MODEL_RADIAL_BURST;
+            record->lighting_override_index = LIGHTING_EFFECT;
+            record->lighting_blend_q12 = FIXED12_ONE;
+            record->scale_z = 0;
+            record->scale_y = 0;
+            record->scale_x = 0;
+            effect_play_spatial_sound(record, EFFECT_SOUND_KIND_3);
+            break;
+        case EFFECT_KIND_DROP_FROM_ABOVE:
+        {
+            VECTOR candidate_position;
+
+            record->render_flags = EFFECT_RENDER_VISIBLE;
+            record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
+            record->base_render_id = EFFECT_MODEL_DROP_FROM_ABOVE;
+            record->render_id = EFFECT_MODEL_DROP_FROM_ABOVE;
+            record->updates_remaining = 45;
+            record->cache_tail.payload.drop_from_above.origin_y = record->position.vy;
+            candidate_position.vx = record->position.vx + (rand() >> 5) - 512;
+            candidate_position.vz = record->position.vz + (rand() >> 5) - 512;
+            if (collision_query_shapes_with_layer_sample(candidate_position.vx, record->position.vy,
                           candidate_position.vz, 10, 10) != COLLISION_HIT_NONE) {
-            candidate_position.vx = record->position.vx;
-            candidate_position.vz = record->position.vz;
+                candidate_position.vx = record->position.vx;
+                candidate_position.vz = record->position.vz;
+            }
+            record->position.vx = candidate_position.vx - 2730;
+            record->position.vz = candidate_position.vz - 2730;
+            record->position.vy -= 16384;
+            record->direction.vx = 100;
+            record->direction.vy = 600;
+            record->direction.vz = 100;
+            record->scale_z = EFFECT_SCALE_QUADRUPLE;
+            record->scale_y = EFFECT_SCALE_QUADRUPLE;
+            record->scale_x = EFFECT_SCALE_QUADRUPLE;
+            break;
         }
-        record->position.vx = candidate_position.vx - 2730;
-        record->position.vz = candidate_position.vz - 2730;
-        record->position.vy -= 16384;
-        record->direction.vx = 100;
-        record->direction.vy = 600;
-        record->direction.vz = 100;
-        record->scale_z = EFFECT_SCALE_QUADRUPLE;
-        record->scale_y = EFFECT_SCALE_QUADRUPLE;
-        record->scale_x = EFFECT_SCALE_QUADRUPLE;
-        break;
-    }
-    case EFFECT_KIND_ARROW_VARIANT: {
-        const SVECTOR *angles;
-        KF_ENUM_PROMOTED(EffectRenderId) render_id;
+        case EFFECT_KIND_ARROW_VARIANT:
+        {
+            const SVECTOR *angles;
+            KF_ENUM_PROMOTED(EffectRenderId) render_id;
 
-        render_id = EFFECT_MODEL_ARROW_VARIANT;
-        record->base_render_id = render_id;
-        record->render_flags = EFFECT_RENDER_VISIBLE;
-        record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
-        record->lighting_override_index = LIGHTING_NONE;
-        record->render_id = record->base_render_id;
-        angles = (const SVECTOR *)va[1];
-        record->rotation = *angles;
-        record->rotation.vz = 0;
-        record->cache_tail.payload.ballistic.age = 0;
-        break;
-    }
-    case EFFECT_KIND_BOLT_VARIANT: {
-        const SVECTOR *angles;
-        KF_ENUM_PROMOTED(EffectRenderId) render_id;
-
-        render_id = EFFECT_MODEL_BOLT_VARIANT;
-        record->base_render_id = render_id;
-        record->render_flags = EFFECT_RENDER_VISIBLE;
-        record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
-        record->lighting_override_index = LIGHTING_NONE;
-        record->render_id = record->base_render_id;
-        angles = (const SVECTOR *)va[1];
-        record->rotation = *angles;
-        record->rotation.vz = 0;
-        record->cache_tail.payload.ballistic.age = 0;
-        break;
-    }
-    case EFFECT_KIND_BOLT: {
-        const SVECTOR *angles;
-        KF_ENUM_PROMOTED(EffectRenderId) render_id;
-
-        render_id = EFFECT_MODEL_BOLT;
-        record->base_render_id = render_id;
-        record->render_flags = EFFECT_RENDER_VISIBLE;
-        record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
-        record->lighting_override_index = LIGHTING_NONE;
-        record->render_id = record->base_render_id;
-        angles = (const SVECTOR *)va[1];
-        record->rotation = *angles;
-        record->rotation.vz = 0;
-        record->cache_tail.payload.ballistic.age = 0;
-        break;
-    }
-    case EFFECT_KIND_BALLISTIC_ARC:
-    case EFFECT_KIND_ARROW: {
-        const SVECTOR *angles;
-        KF_ENUM_PROMOTED(EffectRenderId) render_id;
-
-        render_id = EFFECT_MODEL_ARROW;
-        record->base_render_id = render_id;
-        record->render_flags = EFFECT_RENDER_VISIBLE;
-        record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
-        record->lighting_override_index = LIGHTING_NONE;
-        record->render_id = record->base_render_id;
-        angles = (const SVECTOR *)va[1];
-        record->rotation = *angles;
-        record->rotation.vz = 0;
-        record->cache_tail.payload.ballistic.age = 0;
-        break;
-    }
-    case EFFECT_KIND_ATTACHED_RELEASE: {
-        effect_pool_initialize_scaled(record, EFFECT_MODEL_PROJECTILE, EFFECT_SCALE_ONE_QUARTER);
-        record->direction.vz = 0;
-        record->direction.vy = 0;
-        record->direction.vx = 0;
-        record->phase = EFFECT_KIND23_PHASE_ATTACHED;
-        record->cache_tail.payload.attached_release.actor_index = va[1];
-        record->cache_tail.payload.attached_release.vertex_index = va[2];
-        third_parameter = va[3];
-        record->cache_tail.payload.attached_release.release_animation_phase = third_parameter;
-        effect_play_spatial_sound(record, EFFECT_SOUND_KIND_23);
-        break;
-    }
-    case EFFECT_KIND_PLAYER_HOMING_WITH_FOLLOWERS:
-        record->render_flags = EFFECT_RENDER_HIDDEN;
-        record->updates_remaining = 70;
-        break;
-    case EFFECT_KIND_RECORD_FOLLOWER: {
-        EffectRecordFollowerTarget *target = &record->cache_tail.payload.record_follower;
-
-        effect_pool_initialize_scaled(record, EFFECT_MODEL_PARTICLE, EFFECT_SCALE_ONE_QUARTER);
-        record->updates_remaining = 20;
-        target->effect_index = va[1];
-        record->direction.vx += (rand() >> 8) - 64;
-        record->direction.vy += (rand() >> 8) - 64;
-        record->direction.vz += (rand() >> 8) - 64;
-        break;
-    }
-    case EFFECT_KIND_FALLING_DROP_BURST:
-        effect_pool_initialize_scaled(record, EFFECT_MODEL_FALLING_DROP_BURST, 0);
-        record->updates_remaining = 100;
-        if (rand() < 4096) {
-            effect_play_spatial_sound(record, EFFECT_SOUND_KIND_120);
+            render_id = EFFECT_MODEL_ARROW_VARIANT;
+            record->base_render_id = render_id;
+            record->render_flags = EFFECT_RENDER_VISIBLE;
+            record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
+            record->lighting_override_index = LIGHTING_NONE;
+            record->render_id = record->base_render_id;
+            angles = (const SVECTOR *)va[1];
+            record->rotation = *angles;
+            record->rotation.vz = 0;
+            record->cache_tail.payload.ballistic.age = 0;
+            break;
         }
-        break;
-    /* The remaining kinds reach the retail table's free-slot sentinel.
-     * The table dispatch itself remains indirect. */
-    default:
-        record->type = EFFECT_SLOT_FREE;
-        break;
-    }
+        case EFFECT_KIND_BOLT_VARIANT:
+        {
+            const SVECTOR *angles;
+            KF_ENUM_PROMOTED(EffectRenderId) render_id;
+
+            render_id = EFFECT_MODEL_BOLT_VARIANT;
+            record->base_render_id = render_id;
+            record->render_flags = EFFECT_RENDER_VISIBLE;
+            record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
+            record->lighting_override_index = LIGHTING_NONE;
+            record->render_id = record->base_render_id;
+            angles = (const SVECTOR *)va[1];
+            record->rotation = *angles;
+            record->rotation.vz = 0;
+            record->cache_tail.payload.ballistic.age = 0;
+            break;
+        }
+        case EFFECT_KIND_BOLT:
+        {
+            const SVECTOR *angles;
+            KF_ENUM_PROMOTED(EffectRenderId) render_id;
+
+            render_id = EFFECT_MODEL_BOLT;
+            record->base_render_id = render_id;
+            record->render_flags = EFFECT_RENDER_VISIBLE;
+            record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
+            record->lighting_override_index = LIGHTING_NONE;
+            record->render_id = record->base_render_id;
+            angles = (const SVECTOR *)va[1];
+            record->rotation = *angles;
+            record->rotation.vz = 0;
+            record->cache_tail.payload.ballistic.age = 0;
+            break;
+        }
+        case EFFECT_KIND_BALLISTIC_ARC:
+        case EFFECT_KIND_ARROW:
+        {
+            const SVECTOR *angles;
+            KF_ENUM_PROMOTED(EffectRenderId) render_id;
+
+            render_id = EFFECT_MODEL_ARROW;
+            record->base_render_id = render_id;
+            record->render_flags = EFFECT_RENDER_VISIBLE;
+            record->animation_clip = ANIMATION_CLIP_STATIC_OBJECT_FIRST;
+            record->lighting_override_index = LIGHTING_NONE;
+            record->render_id = record->base_render_id;
+            angles = (const SVECTOR *)va[1];
+            record->rotation = *angles;
+            record->rotation.vz = 0;
+            record->cache_tail.payload.ballistic.age = 0;
+            break;
+        }
+        case EFFECT_KIND_ATTACHED_RELEASE:
+        {
+            effect_pool_initialize_scaled(record, EFFECT_MODEL_PROJECTILE, EFFECT_SCALE_ONE_QUARTER);
+            record->direction.vz = 0;
+            record->direction.vy = 0;
+            record->direction.vx = 0;
+            record->phase = EFFECT_KIND23_PHASE_ATTACHED;
+            record->cache_tail.payload.attached_release.actor_index = va[1];
+            record->cache_tail.payload.attached_release.vertex_index = va[2];
+            third_parameter = va[3];
+            record->cache_tail.payload.attached_release.release_animation_phase = third_parameter;
+            effect_play_spatial_sound(record, EFFECT_SOUND_KIND_23);
+            break;
+        }
+        case EFFECT_KIND_PLAYER_HOMING_WITH_FOLLOWERS:
+            record->render_flags = EFFECT_RENDER_HIDDEN;
+            record->updates_remaining = 70;
+            break;
+        case EFFECT_KIND_RECORD_FOLLOWER:
+        {
+            EffectRecordFollowerTarget *target = &record->cache_tail.payload.record_follower;
+
+            effect_pool_initialize_scaled(record, EFFECT_MODEL_PARTICLE, EFFECT_SCALE_ONE_QUARTER);
+            record->updates_remaining = 20;
+            target->effect_index = va[1];
+            record->direction.vx += (rand() >> 8) - 64;
+            record->direction.vy += (rand() >> 8) - 64;
+            record->direction.vz += (rand() >> 8) - 64;
+            break;
+        }
+        case EFFECT_KIND_FALLING_DROP_BURST:
+            effect_pool_initialize_scaled(record, EFFECT_MODEL_FALLING_DROP_BURST, 0);
+            record->updates_remaining = 100;
+            if (rand() < 4096) {
+                effect_play_spatial_sound(record, EFFECT_SOUND_KIND_120);
+            }
+            break;
+        /* The remaining kinds reach the retail table's free-slot sentinel.
+         * The table dispatch itself remains indirect. */
+        default:
+            record->type = EFFECT_SLOT_FREE;
+            break;
+        }
     }
     return record;
 }
@@ -1392,8 +1423,8 @@ enum {
 };
 
 void effect_spawn_motion(EffectRecord *record, s32 position_mode,
-                   s32 motion_mode, s32 scale, s32 scale_step, s32 updates_remaining,
-                   s32 render_id, s32 vertical_step, ...)
+                         s32 motion_mode, s32 scale, s32 scale_step, s32 updates_remaining,
+                         s32 render_id, s32 vertical_step, ...)
 {
     s32 *args;
     SVECTOR motion;
@@ -1406,13 +1437,13 @@ void effect_spawn_motion(EffectRecord *record, s32 position_mode,
         position_delta.vx = position_delta.vy = position_delta.vz = 0;
     } else {
         effect_sample_rotated_vertex(record, position_mode, &position_delta,
-                      (const SVECTOR *)&record->scale_x);
+                                     (const SVECTOR *)&record->scale_x);
     }
 
     switch (motion_mode) {
     case EFFECT_MOTION_SAMPLED_VERTEX:
         effect_sample_rotated_vertex(record, args[2], &transformed,
-                      (const SVECTOR *)args[3]);
+                                     (const SVECTOR *)args[3]);
         copyVector(&motion, &transformed);
         motion_mode = args[1];
         break;
@@ -1448,7 +1479,7 @@ void effect_spawn_motion(EffectRecord *record, s32 position_mode,
 }
 
 b32 effect_scatter_lower_bound(const VECTOR *origin, s32 count, s32 spread,
-                  s32 scale_x, s32 scale_z, s32 variation)
+                               s32 scale_x, s32 scale_z, s32 variation)
 {
     s32 lower_bound = pl_ext_7540.collision_cache.heights.lower_bound;
     s32 offset_x = 0;
@@ -1722,7 +1753,8 @@ void effect_update_dispatch(void)
     switch (initial_kind) {
     case EFFECT_KIND_BALLISTIC_ARC:
     case EFFECT_KIND_ARROW:
-    case EFFECT_KIND_ARROW_VARIANT: {
+    case EFFECT_KIND_ARROW_VARIANT:
+    {
         VECTOR midpoint;
         s16 age;
         s32 prior_y;
@@ -1730,137 +1762,139 @@ void effect_update_dispatch(void)
 
         acceleration = 10;
         goto ballistic_update;
-    case EFFECT_KIND_BOLT:
-    case EFFECT_KIND_BOLT_VARIANT:
-        acceleration = 5;
-    ballistic_update:
-        if (initial_phase != 0) {
-            break;
-        }
-        /* These kinds overlay the record tail with a Y origin and age. */
-        if (record->cache_tail.payload.ballistic.age == 0) {
-            audio_play_spatial_range(5, &record->position, 110,
-                                     28000, 29000, 0);
-        }
-        age = record->cache_tail.payload.ballistic.age + 1;
-        record->cache_tail.payload.ballistic.age = age;
-        prior_y = record->position.vy;
-        work_position.vy = record->cache_tail.payload.ballistic.origin_y +
-                       record->direction.vy * age +
-                       ((acceleration * age * age) >> 1);
-        work_position.vx = record->position.vx + record->direction.vx;
-        work_position.vz = record->position.vz + record->direction.vz;
-        collision = effect_probe_collision_by_type(&work_position, 20, 20);
-        if (collision == COLLISION_HIT_NONE) {
-            midpoint.vx = (work_position.vx + record->position.vx) >> 1;
-            midpoint.vy = (work_position.vy + record->position.vy) >> 1;
-            midpoint.vz = (work_position.vz + record->position.vz) >> 1;
-            collision = effect_probe_collision_by_type(&midpoint, 20, 20);
-        }
-        record->position.vx = work_position.vx;
-        record->position.vy = work_position.vy;
-        record->position.vz = work_position.vz;
-        effect_spawn_at_lower_bound(&record->position, EFFECT_SCALE_DOUBLE, EFFECT_SPAWN_AMPLITUDE_DOUBLE, 500);
-        if (collision != COLLISION_HIT_NONE) {
-            effect_apply_current_magic_backstep(collision | COLLISION_IMPACT_COUNTS_AS_PHYSICAL);
-            record->type = EFFECT_SLOT_FREE;
-        } else {
-            MapLayerMask layer = MAP_LAYER_SECOND;
-            if (pl_ext_7540.collision_cache.layer == 0) {
-                layer = MAP_LAYER_FIRST;
-            }
-            record->map_layer_mask = layer;
-            vector_displacement_to_pitch_yaw(record->direction.vx,
-                          record->position.vy - prior_y,
-                          record->direction.vz,
-                          (struct EulerAngles *)&record->rotation);
-        }
-        break;
-    case EFFECT_KIND_GROUND_GROWTH_SCATTER:
-    case EFFECT_KIND_GROUND_GROWTH_SCATTER_WEAPON: {
-    shared_growth_entry:
-        if (initial_phase == 0) {
-            collision = effect_collision_step(180, COLLISION_HEIGHT_CHECK_FLOOR, -300);
-            if (collision == COLLISION_HIT_NONE) {
+        case EFFECT_KIND_BOLT:
+        case EFFECT_KIND_BOLT_VARIANT:
+            acceleration = 5;
+ballistic_update:
+            if (initial_phase != 0) {
                 break;
             }
-            effect_scatter_lower_bound(&record->position, 3, 400, EFFECT_SCALE_DOUBLE, EFFECT_SCALE_DOUBLE, EFFECT_KIND_7_SCATTER_VARIATION);
-            effect_collision_backtrack();
-            effect_apply_current_magic_backstep(collision);
-            record->phase = EFFECT_KIND7_PHASE_GROWING;
-            goto shared_growth_update;
-        }
-        if (initial_phase >= 3) {
-            record->type = EFFECT_SLOT_FREE;
-            break;
-        }
-        goto shared_growth_update;
-    }
-    case EFFECT_KIND_GROUND_GROWTH:
-    case EFFECT_KIND_GROUND_GROWTH_LARGE: {
-        if (initial_phase == 0) {
-            collision = effect_collision_step(180, 0, -300);
+            /* These kinds overlay the record tail with a Y origin and age. */
+            if (record->cache_tail.payload.ballistic.age == 0) {
+                audio_play_spatial_range(5, &record->position, 110,
+                                     28000, 29000, 0);
+            }
+            age = record->cache_tail.payload.ballistic.age + 1;
+            record->cache_tail.payload.ballistic.age = age;
+            prior_y = record->position.vy;
+            work_position.vy = record->cache_tail.payload.ballistic.origin_y +
+                record->direction.vy * age +
+                ((acceleration * age * age) >> 1);
+            work_position.vx = record->position.vx + record->direction.vx;
+            work_position.vz = record->position.vz + record->direction.vz;
+            collision = effect_probe_collision_by_type(&work_position, 20, 20);
+            if (collision == COLLISION_HIT_NONE) {
+                midpoint.vx = (work_position.vx + record->position.vx) >> 1;
+                midpoint.vy = (work_position.vy + record->position.vy) >> 1;
+                midpoint.vz = (work_position.vz + record->position.vz) >> 1;
+                collision = effect_probe_collision_by_type(&midpoint, 20, 20);
+            }
+            record->position.vx = work_position.vx;
+            record->position.vy = work_position.vy;
+            record->position.vz = work_position.vz;
+            effect_spawn_at_lower_bound(&record->position, EFFECT_SCALE_DOUBLE, EFFECT_SPAWN_AMPLITUDE_DOUBLE, 500);
             if (collision != COLLISION_HIT_NONE) {
+                effect_apply_current_magic_backstep(collision | COLLISION_IMPACT_COUNTS_AS_PHYSICAL);
+                record->type = EFFECT_SLOT_FREE;
+            } else {
+                MapLayerMask layer = MAP_LAYER_SECOND;
+                if (pl_ext_7540.collision_cache.layer == 0) {
+                    layer = MAP_LAYER_FIRST;
+                }
+                record->map_layer_mask = layer;
+                vector_displacement_to_pitch_yaw(record->direction.vx,
+                          record->position.vy - prior_y,
+                          record->direction.vz,
+                                                 (struct EulerAngles *)&record->rotation);
+            }
+            break;
+        case EFFECT_KIND_GROUND_GROWTH_SCATTER:
+        case EFFECT_KIND_GROUND_GROWTH_SCATTER_WEAPON:
+        {
+shared_growth_entry:
+            if (initial_phase == 0) {
+                collision = effect_collision_step(180, COLLISION_HEIGHT_CHECK_FLOOR, -300);
+                if (collision == COLLISION_HIT_NONE) {
+                    break;
+                }
+                effect_scatter_lower_bound(&record->position, 3, 400, EFFECT_SCALE_DOUBLE, EFFECT_SCALE_DOUBLE, EFFECT_KIND_7_SCATTER_VARIATION);
                 effect_collision_backtrack();
                 effect_apply_current_magic_backstep(collision);
-                record->phase = EFFECT_KIND13_PHASE_GROWING;
+                record->phase = EFFECT_KIND7_PHASE_GROWING;
                 goto shared_growth_update;
             }
-            effect_spawn_at_lower_bound(&record->position, EFFECT_SCALE_DOUBLE, EFFECT_SPAWN_AMPLITUDE_DOUBLE, 500);
-            break;
-        }
-        if (initial_phase >= 3) {
-            record->type = EFFECT_SLOT_FREE;
-            break;
-        }
-    shared_growth_update:
-        record->animation_clip = KF_ENUM_DECODE(KF_ENUM_PROMOTED(AnimationClip), initial_phase - 128);
-        record->scale_z = record->scale_y = record->scale_x = record->scale_x + 2048;
-        record->phase++;
-        break;
-    }
-    case EFFECT_KIND_ATTACHED_RELEASE:
-        if (initial_phase == 9) {
-            const EffectAttachedReleaseAttachment *attachment = &record->cache_tail.payload.attached_release;
-            Actor *actor = &actor_status.actors[attachment->actor_index];
-            VECTOR vertex_offset;
-            VECTOR actor_position;
-            VECTOR old_position;
-            VECTOR *position;
-
-            if (actor->lifecycle != ACTOR_LIFECYCLE_ACTIVE || actor->target_type != ACTOR_TARGET_EFFECT_SCRIPT) {
+            if (initial_phase >= 3) {
                 record->type = EFFECT_SLOT_FREE;
                 break;
             }
-            actor_sample_rotated_animation_vertex(actor, attachment->vertex_index,
-                          &vertex_offset);
-            position = actor_resolve_group_position(actor, &actor_position);
-            old_position = record->position;
-            record->position.vx = vertex_offset.vx + position->vx;
-            record->position.vy = vertex_offset.vy + position->vy;
-            record->position.vz = vertex_offset.vz + position->vz;
-            record->scale_x += 512;
-            if (record->scale_x > EFFECT_SCALE_ONE_AND_HALF) {
-                record->scale_x = EFFECT_SCALE_ONE_AND_HALF;
+            goto shared_growth_update;
+        }
+        case EFFECT_KIND_GROUND_GROWTH:
+        case EFFECT_KIND_GROUND_GROWTH_LARGE:
+        {
+            if (initial_phase == 0) {
+                collision = effect_collision_step(180, 0, -300);
+                if (collision != COLLISION_HIT_NONE) {
+                    effect_collision_backtrack();
+                    effect_apply_current_magic_backstep(collision);
+                    record->phase = EFFECT_KIND13_PHASE_GROWING;
+                    goto shared_growth_update;
+                }
+                effect_spawn_at_lower_bound(&record->position, EFFECT_SCALE_DOUBLE, EFFECT_SPAWN_AMPLITUDE_DOUBLE, 500);
+                break;
             }
-            record->scale_y = record->scale_z = record->scale_x;
-            record->direction.vx = record->position.vx - old_position.vx;
-            record->direction.vy = record->position.vy - old_position.vy;
-            record->direction.vz = record->position.vz - old_position.vz;
-            effect_spawn_motion(record, -1, -700, record->scale_x,
-                           -300, 3, 8, 0);
-            if (actor->animation_phase >= attachment->release_animation_phase) {
-                actor_compute_target_direction(actor, &cur_avatar_status.camera_position,
-                               650, &record->position, &record->direction,
-                               ACTOR_PITCH_TRACK_TARGET, ANGLE_QUARTER_TURN, 5);
-                record->phase = EFFECT_KIND23_PHASE_FLIGHT;
-                record->updates_remaining = 50;
+            if (initial_phase >= 3) {
+                record->type = EFFECT_SLOT_FREE;
+                break;
             }
+shared_growth_update:
+            record->animation_clip = KF_ENUM_DECODE(KF_ENUM_PROMOTED(AnimationClip), initial_phase - 128);
+            record->scale_z = record->scale_y = record->scale_x = record->scale_x + 2048;
+            record->phase++;
             break;
         }
-        effect_spawn_motion(record, -1, EFFECT_SCALE_ONE_SIXTEENTH, record->scale_x,
+        case EFFECT_KIND_ATTACHED_RELEASE:
+            if (initial_phase == 9) {
+                const EffectAttachedReleaseAttachment *attachment = &record->cache_tail.payload.attached_release;
+                Actor *actor = &actor_status.actors[attachment->actor_index];
+                VECTOR vertex_offset;
+                VECTOR actor_position;
+                VECTOR old_position;
+                VECTOR *position;
+
+                if (actor->lifecycle != ACTOR_LIFECYCLE_ACTIVE || actor->target_type != ACTOR_TARGET_EFFECT_SCRIPT) {
+                    record->type = EFFECT_SLOT_FREE;
+                    break;
+                }
+                actor_sample_rotated_animation_vertex(actor, attachment->vertex_index,
+                          &vertex_offset);
+                position = actor_resolve_group_position(actor, &actor_position);
+                old_position = record->position;
+                record->position.vx = vertex_offset.vx + position->vx;
+                record->position.vy = vertex_offset.vy + position->vy;
+                record->position.vz = vertex_offset.vz + position->vz;
+                record->scale_x += 512;
+                if (record->scale_x > EFFECT_SCALE_ONE_AND_HALF) {
+                    record->scale_x = EFFECT_SCALE_ONE_AND_HALF;
+                }
+                record->scale_y = record->scale_z = record->scale_x;
+                record->direction.vx = record->position.vx - old_position.vx;
+                record->direction.vy = record->position.vy - old_position.vy;
+                record->direction.vz = record->position.vz - old_position.vz;
+                effect_spawn_motion(record, -1, -700, record->scale_x,
+                           -300, 3, 8, 0);
+                if (actor->animation_phase >= attachment->release_animation_phase) {
+                    actor_compute_target_direction(actor, &cur_avatar_status.camera_position,
+                               650, &record->position, &record->direction,
+                               ACTOR_PITCH_TRACK_TARGET, ANGLE_QUARTER_TURN, 5);
+                    record->phase = EFFECT_KIND23_PHASE_FLIGHT;
+                    record->updates_remaining = 50;
+                }
+                break;
+            }
+            effect_spawn_motion(record, -1, EFFECT_SCALE_ONE_SIXTEENTH, record->scale_x,
                        -300, 2, 8, 0);
-        goto shared_growth_entry;
+            goto shared_growth_entry;
     }
     case EFFECT_KIND_SPINNING_PROJECTILE:
         collision = effect_collision_step(180, 0, 0);
@@ -1879,28 +1913,29 @@ void effect_update_dispatch(void)
         effect_spawn_at_lower_bound(&record->position, EFFECT_SCALE_DOUBLE, EFFECT_SPAWN_AMPLITUDE_DOUBLE, 500);
         break;
     case EFFECT_KIND_SPINNING_LEVEL:
-    case EFFECT_KIND_SPINNING_LEVEL_ALT_MODEL: {
+    case EFFECT_KIND_SPINNING_LEVEL_ALT_MODEL:
+    {
         s32 vertical_step;
 
         vertical_step = 0;
         goto collision_kind25_update;
-    case EFFECT_KIND_SPINNING_DESCENT:
-        vertical_step = -30;
-    collision_kind25_update:
-        collision = effect_collision_step(250, 100, vertical_step);
-        if (collision != COLLISION_HIT_NONE) {
-            if ((collision & COLLISION_HIT_SHAPE_MASK) != COLLISION_HIT_NONE) {
-                record->type = EFFECT_SLOT_FREE;
+        case EFFECT_KIND_SPINNING_DESCENT:
+            vertical_step = -30;
+collision_kind25_update:
+            collision = effect_collision_step(250, 100, vertical_step);
+            if (collision != COLLISION_HIT_NONE) {
+                if ((collision & COLLISION_HIT_SHAPE_MASK) != COLLISION_HIT_NONE) {
+                    record->type = EFFECT_SLOT_FREE;
+                }
+                if (record->cache_tail.payload.collision_latch.impact_handled == 0) {
+                    record->cache_tail.payload.collision_latch.impact_handled = 1;
+                    effect_apply_current_magic_backstep(collision);
+                }
+            } else {
+                record->cache_tail.payload.collision_latch.impact_handled = 0;
             }
-            if (record->cache_tail.payload.collision_latch.impact_handled == 0) {
-                record->cache_tail.payload.collision_latch.impact_handled = 1;
-                effect_apply_current_magic_backstep(collision);
-            }
-        } else {
-            record->cache_tail.payload.collision_latch.impact_handled = 0;
-        }
-        effect_spawn_at_lower_bound(&record->position, EFFECT_SCALE_DOUBLE, EFFECT_SPAWN_AMPLITUDE_DOUBLE, 500);
-        break;
+            effect_spawn_at_lower_bound(&record->position, EFFECT_SCALE_DOUBLE, EFFECT_SPAWN_AMPLITUDE_DOUBLE, 500);
+            break;
     }
     case EFFECT_KIND_DELAYED_BURST:
         if (record->cache_tail.payload.delayed_burst.ticks_remaining == 0) {
@@ -1941,7 +1976,8 @@ void effect_update_dispatch(void)
             effect_spawn_at_lower_bound(&record->position, EFFECT_SCALE_DOUBLE, EFFECT_SPAWN_AMPLITUDE_DOUBLE, 500);
         }
         break;
-    case EFFECT_KIND_LINKED_COLUMN: {
+    case EFFECT_KIND_LINKED_COLUMN:
+    {
         EffectRecord *selected =
             &effect_status.records[record->cache_tail.payload.linked_column.linked_effect_index];
         s32 height;
@@ -1950,7 +1986,8 @@ void effect_update_dispatch(void)
         record->position.vx += record->direction.vx;
         record->position.vz += record->direction.vz;
         switch (record->cache_tail.payload.linked_column.phase) {
-        case EFFECT_STAGE_TRACK: {
+        case EFFECT_STAGE_TRACK:
+        {
             collision = collision_query_world(record->position.vx, record->position.vy,
                                       record->position.vz, 10,
                                       record->scale_y,
@@ -1960,7 +1997,7 @@ void effect_update_dispatch(void)
                           record->position.vz, 0, 0);
             record->position.vy = pl_ext_7540.collision_cache.heights.result;
             height = pl_ext_7540.collision_cache.heights.result -
-                     pl_ext_7540.collision_cache.heights.height_limit;
+                pl_ext_7540.collision_cache.heights.height_limit;
             if (height <= 32767) {
                 record->scale_y = height;
             } else {
@@ -1973,7 +2010,8 @@ void effect_update_dispatch(void)
             }
             break;
         }
-        case EFFECT_STAGE_COLLAPSE: {
+        case EFFECT_STAGE_COLLAPSE:
+        {
             record->scale_y = fixed_lerp_q12(
                 record->scale_threshold.interpolation_start_y, 0,
                 (s16)record->cache_tail.payload.linked_column.age_q12);
@@ -1993,7 +2031,8 @@ void effect_update_dispatch(void)
         effect_scale_step(EFFECT_KIND_45_MULTIPLIER, record->cache_tail.payload.scale_step_argument.scale_step,
                        EFFECT_KIND_45_INCREMENT, EFFECT_KIND_45_FALLOFF, RADIAL_MODE_REACH);
         break;
-    case EFFECT_KIND_HIDDEN_GROWTH_TRAIL: {
+    case EFFECT_KIND_HIDDEN_GROWTH_TRAIL:
+    {
         VECTOR midpoint;
 
         midpoint.vx = record->position.vx + (record->direction.vx >> 1);
@@ -2011,7 +2050,8 @@ void effect_update_dispatch(void)
         effect_construct_record(10, record->type, EFFECT_KIND_RADIAL_GROWTH, &record->position, NULL, EFFECT_KIND_116_SCALE_STEP);
         break;
     }
-    case EFFECT_KIND_ACTOR_SEEK_GROWTH: {
+    case EFFECT_KIND_ACTOR_SEEK_GROWTH:
+    {
         s32 actor_index;
 
         record->position.vx += record->direction.vx;
@@ -2039,7 +2079,8 @@ void effect_update_dispatch(void)
             effect_spawn_at_lower_bound(&record->position, EFFECT_SCALE_DOUBLE, EFFECT_SPAWN_AMPLITUDE_DOUBLE, 500);
         }
         break;
-    case EFFECT_KIND_SPRAY_SEEKER: {
+    case EFFECT_KIND_SPRAY_SEEKER:
+    {
         s32 count;
         CollisionHitFlags flags;
 
@@ -2047,41 +2088,42 @@ void effect_update_dispatch(void)
             goto kind39_spawn;
         }
         record->direction.vy += 10;
-    case EFFECT_KIND_SPRAY_BURST:
-        if (effect_collision_step(100, 0, 0) != COLLISION_HIT_NONE) {
-            goto kind38_response;
-        }
-        goto kind38_finish;
-    kind39_spawn:
-        if (effect_aim_and_move(EFFECT_AIM_MAX_LENGTH, EFFECT_AIM_SCALE, EFFECT_AIM_TURN_STEP, EFFECT_KIND_39_AIM_PROBE_RADIUS,
-                          100, EFFECT_AIM_PROXIMITY, EFFECT_AIM_CLOSE_SCALE, EFFECT_AIM_TARGET_FILTER) != EFFECT_MOTION_BLOCKED) {
+        case EFFECT_KIND_SPRAY_BURST:
+            if (effect_collision_step(100, 0, 0) != COLLISION_HIT_NONE) {
+                goto kind38_response;
+            }
             goto kind38_finish;
-        }
-    kind38_response:
-        {
-            flags = pl_ext_7540.collision_cache.flags;
-            if ((flags & COLLISION_HIT_ACTOR) != COLLISION_HIT_NONE) {
-                if (record->cache_tail.payload.collision_latch.impact_handled == 0) {
-                    effect_apply_current_magic_backstep(flags);
+kind39_spawn:
+            if (effect_aim_and_move(EFFECT_AIM_MAX_LENGTH, EFFECT_AIM_SCALE, EFFECT_AIM_TURN_STEP, EFFECT_KIND_39_AIM_PROBE_RADIUS,
+                          100, EFFECT_AIM_PROXIMITY, EFFECT_AIM_CLOSE_SCALE, EFFECT_AIM_TARGET_FILTER) != EFFECT_MOTION_BLOCKED) {
+                goto kind38_finish;
+            }
+kind38_response:
+            {
+                flags = pl_ext_7540.collision_cache.flags;
+                if ((flags & COLLISION_HIT_ACTOR) != COLLISION_HIT_NONE) {
+                    if (record->cache_tail.payload.collision_latch.impact_handled == 0) {
+                        effect_apply_current_magic_backstep(flags);
+                    } else {
+                        record->cache_tail.payload.collision_latch.impact_handled = 1;
+                    }
                 } else {
-                    record->cache_tail.payload.collision_latch.impact_handled = 1;
+                    record->cache_tail.payload.collision_latch.impact_handled = 0;
                 }
-            } else {
-                record->cache_tail.payload.collision_latch.impact_handled = 0;
-            }
-            for (count = 11; count != -1; count--) {
-                effect_spawn_motion(record, -1, -2, EFFECT_SCALE_THREE_QUARTERS, -90, 16, 14, 5,
+                for (count = 11; count != -1; count--) {
+                    effect_spawn_motion(record, -1, -2, EFFECT_SCALE_THREE_QUARTERS, -90, 16, 14, 5,
                                EFFECT_SPRAY_RANGE, -256, EFFECT_SPRAY_RANGE, -256, EFFECT_SPRAY_RANGE, -256);
+                }
+                if ((pl_ext_7540.collision_cache.flags & COLLISION_HIT_SHAPE_MASK) != COLLISION_HIT_NONE) {
+                    record->type = EFFECT_SLOT_FREE;
+                }
             }
-            if ((pl_ext_7540.collision_cache.flags & COLLISION_HIT_SHAPE_MASK) != COLLISION_HIT_NONE) {
-                record->type = EFFECT_SLOT_FREE;
-            }
-        }
-    kind38_finish:
-        effect_spawn_at_lower_bound(&record->position, EFFECT_SCALE_DOUBLE, EFFECT_SPAWN_AMPLITUDE_DOUBLE, 500);
-        break;
+kind38_finish:
+            effect_spawn_at_lower_bound(&record->position, EFFECT_SCALE_DOUBLE, EFFECT_SPAWN_AMPLITUDE_DOUBLE, 500);
+            break;
     }
-    case EFFECT_KIND_CHARGED_BURST: {
+    case EFFECT_KIND_CHARGED_BURST:
+    {
         s32 distance;
 
         switch (record->cache_tail.payload.charged_burst.stage) {
@@ -2110,45 +2152,46 @@ void effect_update_dispatch(void)
         }
         break;
     }
-    case EFFECT_KIND_BOUNCE_FADE_SMALL: {
+    case EFFECT_KIND_BOUNCE_FADE_SMALL:
+    {
         s32 radius;
         EffectStage stage;
 
         radius = 250;
         goto kind_one_update;
-    case EFFECT_KIND_BOUNCE_FADE:
-        radius = 500;
-    kind_one_update:
-        stage = record->cache_tail.payload.bounce_fade.collision_stage;
-        if (stage == EFFECT_STAGE_FADE) {
-            record->lighting_blend_q12 += 256;
-            if (record->lighting_blend_q12 >= FIXED12_ONE) {
-                record->type = EFFECT_SLOT_FREE;
-            }
-            break;
-        }
-        if (stage == EFFECT_STAGE_BOUNCED) {
-            record->direction.vy += 13;
-        }
-        record->rotation.vx += 200;
-        collision = effect_collision_step(radius, radius * 2, 250);
-        if (collision != COLLISION_HIT_NONE) {
-            effect_apply_current_magic_backstep(collision);
-            if (record->cache_tail.payload.bounce_fade.collision_stage == EFFECT_STAGE_BOUNCED) {
-                record->cache_tail.payload.bounce_fade.collision_stage = EFFECT_STAGE_FADE;
-                record->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
-                record->lighting_override_index = LIGHTING_UNLIT_ADDITIVE;
-                record->lighting_blend_q12 = EFFECT_KIND_1_FADE_BLEND;
+        case EFFECT_KIND_BOUNCE_FADE:
+            radius = 500;
+kind_one_update:
+            stage = record->cache_tail.payload.bounce_fade.collision_stage;
+            if (stage == EFFECT_STAGE_FADE) {
+                record->lighting_blend_q12 += 256;
+                if (record->lighting_blend_q12 >= FIXED12_ONE) {
+                    record->type = EFFECT_SLOT_FREE;
+                }
                 break;
             }
-            effect_collision_backtrack();
-            record->cache_tail.payload.bounce_fade.collision_stage = EFFECT_STAGE_BOUNCED;
-            record->direction.vz = 0;
-            record->direction.vx = 0;
-            record->direction.vy = -100;
-        }
-        effect_spawn_at_lower_bound(&record->position, EFFECT_SCALE_QUADRUPLE, EFFECT_SPAWN_AMPLITUDE_QUADRUPLE, 500);
-        break;
+            if (stage == EFFECT_STAGE_BOUNCED) {
+                record->direction.vy += 13;
+            }
+            record->rotation.vx += 200;
+            collision = effect_collision_step(radius, radius * 2, 250);
+            if (collision != COLLISION_HIT_NONE) {
+                effect_apply_current_magic_backstep(collision);
+                if (record->cache_tail.payload.bounce_fade.collision_stage == EFFECT_STAGE_BOUNCED) {
+                    record->cache_tail.payload.bounce_fade.collision_stage = EFFECT_STAGE_FADE;
+                    record->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
+                    record->lighting_override_index = LIGHTING_UNLIT_ADDITIVE;
+                    record->lighting_blend_q12 = EFFECT_KIND_1_FADE_BLEND;
+                    break;
+                }
+                effect_collision_backtrack();
+                record->cache_tail.payload.bounce_fade.collision_stage = EFFECT_STAGE_BOUNCED;
+                record->direction.vz = 0;
+                record->direction.vx = 0;
+                record->direction.vy = -100;
+            }
+            effect_spawn_at_lower_bound(&record->position, EFFECT_SCALE_QUADRUPLE, EFFECT_SPAWN_AMPLITUDE_QUADRUPLE, 500);
+            break;
     }
     case EFFECT_KIND_RADIAL_HAZARD:
     case EFFECT_KIND_RADIAL_HAZARD_ZERO_SCALE:
@@ -2175,7 +2218,8 @@ void effect_update_dispatch(void)
             break;
         }
         break;
-    case EFFECT_KIND_FALLING_DROP_EMITTER: {
+    case EFFECT_KIND_FALLING_DROP_EMITTER:
+    {
         SVECTOR spawn_direction;
         s32 spread;
 
@@ -2232,7 +2276,8 @@ void effect_update_dispatch(void)
         record->rotation.vz += 2700;
         break;
     case EFFECT_KIND_DROP_THEN_SHRINK:
-    case EFFECT_KIND_DROP_THEN_SHRINK_ALT_MODEL: {
+    case EFFECT_KIND_DROP_THEN_SHRINK_ALT_MODEL:
+    {
         s32 index;
         VECTOR spawn_position;
         s32 distance;
@@ -2285,7 +2330,7 @@ void effect_update_dispatch(void)
             if (distance >= 7000) {
                 SVECTOR spawn_direction;
 
-            kind103_spawn:
+kind103_spawn:
                 record->phase = EFFECT_KIND103_PHASE_SHRINK;
                 spawn_position.vx = record->position.vx;
                 spawn_position.vz = record->position.vz;
@@ -2349,7 +2394,8 @@ void effect_update_dispatch(void)
             break;
         }
     case EFFECT_KIND_GROWING_SHOCK:
-    case EFFECT_KIND_GROWING_SHOCK_ALT_MODEL: {
+    case EFFECT_KIND_GROWING_SHOCK_ALT_MODEL:
+    {
         SVECTOR random_direction;
 
         effect_scale_step(EFFECT_KIND_11_54_MULTIPLIER, record->cache_tail.payload.scale_step_argument.scale_step,
@@ -2369,21 +2415,22 @@ void effect_update_dispatch(void)
     case EFFECT_KIND_RADIAL_GROWTH_LARGE:
         effect_scale_step(FIXED12_ONE, EFFECT_KIND_52_LIMIT, EFFECT_KIND_52_INCREMENT, EFFECT_KIND_52_FALLOFF, RADIAL_MODE_REACH);
         break;
-    case EFFECT_KIND_IMPACT_BURST_SMALL: {
+    case EFFECT_KIND_IMPACT_BURST_SMALL:
+    {
         KF_ENUM_PROMOTED(EffectKind) child_kind;
 
         child_kind = EFFECT_KIND_RADIAL_GROWTH_SMALL;
         goto child_impact_update;
-    case EFFECT_KIND_IMPACT_BURST_LARGE:
-        child_kind = EFFECT_KIND_RADIAL_GROWTH_LARGE;
-    child_impact_update:
-        if (effect_collision_step(140, 0, -200) != COLLISION_HIT_NONE) {
-            effect_construct_record(10, record->type | EFFECT_TARGET_ACTORS_AND_PLAYER,
+        case EFFECT_KIND_IMPACT_BURST_LARGE:
+            child_kind = EFFECT_KIND_RADIAL_GROWTH_LARGE;
+child_impact_update:
+            if (effect_collision_step(140, 0, -200) != COLLISION_HIT_NONE) {
+                effect_construct_record(10, record->type | EFFECT_TARGET_ACTORS_AND_PLAYER,
                            child_kind,
                            &record->position, NULL);
-            record->type = EFFECT_SLOT_FREE;
-        }
-        break;
+                record->type = EFFECT_SLOT_FREE;
+            }
+            break;
     }
     case EFFECT_KIND_EXPANDING_RING:
         record->scale_z = record->scale_x = record->scale_x + record->cache_tail.payload.expanding_ring.scale_step;
@@ -2394,8 +2441,8 @@ void effect_update_dispatch(void)
             elevated.vy = record->position.vy + 1000;
             elevated.vz = record->position.vz;
             effect_apply_radial_magic_damage(&elevated,
-                           (record->scale_x -
-                            record->cache_tail.payload.expanding_ring.scale_step) * 4,
+                                             (record->scale_x -
+                                              record->cache_tail.payload.expanding_ring.scale_step) * 4,
                            record->scale_x * 4 - 1,
                            2000, EFFECT_KIND_2_FALLOFF,
                            record->cache_tail.payload.expanding_ring.radial_damage_parameter);
@@ -2408,14 +2455,16 @@ void effect_update_dispatch(void)
         effect_scale_step(EFFECT_KIND_20_MULTIPLIER, EFFECT_KIND_20_LIMIT, EFFECT_KIND_20_INCREMENT, EFFECT_KIND_20_FALLOFF, RADIAL_MODE_REACH);
         record->rotation.vy += 64;
         break;
-    case EFFECT_KIND_RELAY_SEEKER: {
+    case EFFECT_KIND_RELAY_SEEKER:
+    {
         s32 prior_phase = initial_phase;
 
         switch (prior_phase) {
         case EFFECT_KIND12_PHASE_CHILD_HANDOFF:
             record->phase++;
             break;
-        case EFFECT_KIND12_PHASE_LAUNCH_CHILD: {
+        case EFFECT_KIND12_PHASE_LAUNCH_CHILD:
+        {
             EffectRecord *child = effect_construct_record(
                 10, record->type | EFFECT_TARGET_ACTORS_AND_PLAYER, EFFECT_KIND_RELAY_SEEKER, &record->position,
                 NULL, &record->rotation);
@@ -2424,7 +2473,7 @@ void effect_update_dispatch(void)
             goto kind12_reset;
         }
         case EFFECT_KIND12_PHASE_SCALE:
-        kind12_scale:
+kind12_scale:
             effect_scale_step(EFFECT_KIND_12_MULTIPLIER, EFFECT_KIND_12_LIMIT, EFFECT_KIND_12_INCREMENT, EFFECT_KIND_12_FALLOFF, RADIAL_MODE_REACH);
             record->rotation.vy += 64;
             break;
@@ -2452,9 +2501,9 @@ void effect_update_dispatch(void)
                                       &record->rotation);
                 child->phase = EFFECT_KIND12_PHASE_CHILD_HANDOFF;
             }
-            /* fall through */
+        /* fall through */
         case EFFECT_KIND12_PHASE_RESET:
-        kind12_reset:
+kind12_reset:
             record->render_id = EFFECT_MODEL_STEPPED_BURST;
             record->scale_z = 0;
             record->scale_y = 0;
@@ -2462,7 +2511,7 @@ void effect_update_dispatch(void)
             record->phase = EFFECT_KIND12_PHASE_SCALE;
             record->type |= EFFECT_TARGET_ACTORS_AND_PLAYER;
             goto kind12_scale;
-        kind12_collision:
+kind12_collision:
             effect_spawn_at_lower_bound(&record->position, EFFECT_SCALE_DOUBLE, EFFECT_SPAWN_AMPLITUDE_DOUBLE, 500);
             record->rotation.vz += 128;
             effect_spawn_motion(record, 2, EFFECT_SCALE_ONE_QUARTER, EFFECT_SCALE_THREE_QUARTERS, -300, 5, 33, 0);
@@ -2470,7 +2519,8 @@ void effect_update_dispatch(void)
         }
         break;
     }
-    case EFFECT_KIND_HOMING_DROP: {
+    case EFFECT_KIND_HOMING_DROP:
+    {
         SVECTOR local_direction;
         s32 phase = initial_phase;
 
@@ -2489,7 +2539,7 @@ void effect_update_dispatch(void)
                 goto kind100_success;
             }
         }
-    kind100_miss:
+kind100_miss:
         /* Retail passes this stack local without a visible write on this path. */
         effect_construct_record(10, record->type | EFFECT_TARGET_ACTORS_AND_PLAYER, EFFECT_KIND_SPINNING_SCALE_BURST,
                                 &record->position,
@@ -2497,14 +2547,15 @@ void effect_update_dispatch(void)
         effect_play_spatial_sound(record, EFFECT_SOUND_KIND_100_MISS);
         record->type = EFFECT_SLOT_FREE;
         goto shared_phase_increment;
-    kind100_success:
+kind100_success:
         effect_spawn_at_lower_bound(&record->position, EFFECT_SCALE_DOUBLE, EFFECT_SPAWN_AMPLITUDE_DOUBLE, 500);
         record->rotation.vz += 128;
         effect_spawn_motion(record, 5, EFFECT_SCALE_ONE_QUARTER, EFFECT_SCALE_ONE_HALF, -150, 10, 8, 0);
         record->phase++;
         break;
     }
-    case EFFECT_KIND_VERTEX_SWARM: {
+    case EFFECT_KIND_VERTEX_SWARM:
+    {
         s32 count;
         s32 step_size;
         s32 progress;
@@ -2512,17 +2563,18 @@ void effect_update_dispatch(void)
         const Actor *actor;
 
         switch (initial_phase) {
-        case EFFECT_KIND5_PHASE_SPAWN_CHILDREN: {
+        case EFFECT_KIND5_PHASE_SPAWN_CHILDREN:
+        {
             progress = 0;
             if (record->cache_tail.payload.vertex_swarm.actor_index != EFFECT_TARGET_ACTOR_NONE) {
                 goto kind5_actor_count;
             }
-        kind5_default_count:
+kind5_default_count:
             count = 16;
             step_size = 0;
             record->updates_remaining = 1;
             goto kind5_count_ready;
-        kind5_actor_count:
+kind5_actor_count:
             actor = &actor_status.actors[record->cache_tail.payload.vertex_swarm.actor_index];
             count = asset_vertex_count(actor->definition_id + 128,
                                        actor->animation_id);
@@ -2535,7 +2587,7 @@ void effect_update_dispatch(void)
             }
             step_size = (count << 12) / 32;
             count = 32;
-        kind5_count_ready:
+kind5_count_ready:
             record->cache_tail.payload.vertex_swarm.initial_child_count =
                 record->cache_tail.payload.vertex_swarm.children_remaining = count;
             for (count--; count != -1; count--) {
@@ -2548,7 +2600,8 @@ void effect_update_dispatch(void)
             record->phase = EFFECT_KIND5_PHASE_AWAIT_CHILDREN;
             break;
         }
-        case EFFECT_KIND5_PHASE_AWAIT_CHILDREN: {
+        case EFFECT_KIND5_PHASE_AWAIT_CHILDREN:
+        {
             EffectRecord *child;
             s32 index;
 
@@ -2579,12 +2632,12 @@ void effect_update_dispatch(void)
                 actor = &actor_status.actors[record->cache_tail.payload.vertex_swarm.actor_index];
                 if (record->cache_tail.payload.vertex_swarm.initial_child_count != 0) {
                     actor_apply_magic_to_actor(record->cache_tail.payload.vertex_swarm.actor_index,
-                                  (u16)effect_magic_power(record),
+                                               (u16)effect_magic_power(record),
                                   magic->damage_components[0], magic->damage_components[1],
                                   magic->damage_components[2], magic->damage_components[3],
                                   magic->damage_components[4], magic->damage_components[5],
                                   magic->damage_components[6], magic->damage_components[7],
-                                  (matches << 12) / record->cache_tail.payload.vertex_swarm.initial_child_count,
+                                               (matches << 12) / record->cache_tail.payload.vertex_swarm.initial_child_count,
                                   KF_ENUM_DECODE(KF_ENUM_PROMOTED(ActorDamageFlags),
                               KF_ENUM_ENCODE(u8, record->type & EFFECT_SOURCE_MASK)) | ACTOR_DAMAGE_MAGIC,
                                   &actor->position);
@@ -2596,7 +2649,8 @@ void effect_update_dispatch(void)
         }
         break;
     }
-    case EFFECT_KIND_VERTEX_SWARM_PARTICLE: {
+    case EFFECT_KIND_VERTEX_SWARM_PARTICLE:
+    {
         VECTOR next_position;
         Actor *actor;
         VECTOR vertex_offset;
@@ -2621,14 +2675,14 @@ void effect_update_dispatch(void)
         }
         record->scale_y = record->scale_x = record->scale_x - 128;
         record->direction.vy += 5;
-    kind105_collision:
+kind105_collision:
         collision = effect_collision_step(100, 0, 0);
         if (collision != COLLISION_HIT_NONE
-            && (collision & COLLISION_HIT_SHAPE_MASK) != COLLISION_HIT_NONE) {
+           && (collision & COLLISION_HIT_SHAPE_MASK) != COLLISION_HIT_NONE) {
             record->type = EFFECT_SLOT_FREE;
         }
         break;
-    kind105_actor_phase:
+kind105_actor_phase:
         if (initial_phase != 0) {
             if (initial_phase == 1) {
                 goto kind105_phase1;
@@ -2658,7 +2712,7 @@ void effect_update_dispatch(void)
             }
             break;
         }
-    kind105_phase1:
+kind105_phase1:
         /* Retail copies all four VECTOR words, including the pad;
          * no defining pad store is visible on this path. */
         record->position = next_position;
@@ -2671,7 +2725,8 @@ void effect_update_dispatch(void)
         }
         break;
     }
-    case EFFECT_KIND_HOMING: {
+    case EFFECT_KIND_HOMING:
+    {
         const EffectHomingTarget *target =
             &record->cache_tail.payload.homing;
         u8 actor_index = target->actor_index;
@@ -2701,7 +2756,7 @@ void effect_update_dispatch(void)
                                 6, 8, 0, EFFECT_SCALE_ONE_QUARTER);
             break;
         }
-    kind9_impact:
+kind9_impact:
         {
             s32 index;
 
@@ -2715,7 +2770,7 @@ void effect_update_dispatch(void)
             record->type = EFFECT_SLOT_FREE;
         }
         break;
-    kind9_unbound:
+kind9_unbound:
         record->direction.vy += 10;
         collision = effect_collision_step(10, COLLISION_HEIGHT_CHECK_FLOOR, 0);
         if (collision != COLLISION_HIT_NONE) {
@@ -2725,31 +2780,32 @@ void effect_update_dispatch(void)
                        6, 8, 0, EFFECT_SCALE_ONE_QUARTER);
         break;
     }
-    case EFFECT_KIND_PLAYER_HOMING_FAST: {
+    case EFFECT_KIND_PLAYER_HOMING_FAST:
+    {
         s32 motion_scale;
         s32 count;
 
         motion_scale = 7600;
         goto kind33_update;
-    case EFFECT_KIND_PLAYER_HOMING:
-        motion_scale = 3800;
-    kind33_update:
-        work_target.vx = cur_avatar_status.camera_position.vx;
-        work_target.vy = cur_avatar_status.camera_position.vy - PLAYER_CAMERA_EYE_OFFSET;
-        work_target.vz = cur_avatar_status.camera_position.vz;
-        motion = effect_target_motion(&work_target, 400, 60, 3000, 0, 10, 0);
-        effect_spawn_at_lower_bound(&record->position, EFFECT_SCALE_DOUBLE, EFFECT_SPAWN_AMPLITUDE_DOUBLE, 500);
-        if (motion == EFFECT_MOTION_BLOCKED) {
-            effect_apply_current_magic_backstep(pl_ext_7540.collision_cache.flags);
-            for (count = 11; count != -1; count--) {
-                effect_spawn_motion(record, -1, -2, EFFECT_SCALE_THREE_QUARTERS, -90, 16, 33, 5,
+        case EFFECT_KIND_PLAYER_HOMING:
+            motion_scale = 3800;
+kind33_update:
+            work_target.vx = cur_avatar_status.camera_position.vx;
+            work_target.vy = cur_avatar_status.camera_position.vy - PLAYER_CAMERA_EYE_OFFSET;
+            work_target.vz = cur_avatar_status.camera_position.vz;
+            motion = effect_target_motion(&work_target, 400, 60, 3000, 0, 10, 0);
+            effect_spawn_at_lower_bound(&record->position, EFFECT_SCALE_DOUBLE, EFFECT_SPAWN_AMPLITUDE_DOUBLE, 500);
+            if (motion == EFFECT_MOTION_BLOCKED) {
+                effect_apply_current_magic_backstep(pl_ext_7540.collision_cache.flags);
+                for (count = 11; count != -1; count--) {
+                    effect_spawn_motion(record, -1, -2, EFFECT_SCALE_THREE_QUARTERS, -90, 16, 33, 5,
                                EFFECT_SPRAY_RANGE, -256, EFFECT_SPRAY_RANGE, -256, EFFECT_SPRAY_RANGE, -256);
+                }
+                record->type = EFFECT_SLOT_FREE;
             }
-            record->type = EFFECT_SLOT_FREE;
-        }
-        effect_spawn_motion(record, -1, -3, motion_scale,
+            effect_spawn_motion(record, -1, -3, motion_scale,
                        -motion_scale / 48, 6, 33, 0, EFFECT_SCALE_ONE_QUARTER);
-        break;
+            break;
     }
     case EFFECT_KIND_RING_WAVE_BURST:
         switch (initial_phase) {
@@ -2779,23 +2835,25 @@ void effect_update_dispatch(void)
             break;
         }
         break;
-    case EFFECT_KIND_RING_WAVE: {
+    case EFFECT_KIND_RING_WAVE:
+    {
         EffectRecord *parent;
 
         switch (initial_phase) {
-        case EFFECT_KIND8_PHASE_TRAVEL: {
+        case EFFECT_KIND8_PHASE_TRAVEL:
+        {
             const EffectRingWaveState *kind8 =
                 &record->cache_tail.payload.ring_wave;
             VECTOR next;
 
             record->direction.vy +=
-                                   kind8->vertical_step;
+                kind8->vertical_step;
             next.vx = record->position.vx + record->direction.vx;
             next.vy = record->position.vy + record->direction.vy;
             next.vz = record->position.vz + record->direction.vz;
             collision = effect_probe_collision_by_type(&next, 140, COLLISION_HEIGHT_CHECK_FLOOR);
             if (collision != COLLISION_HIT_NONE
-                && (collision & COLLISION_HIT_SHAPE_MASK) != COLLISION_HIT_NONE) {
+               && (collision & COLLISION_HIT_SHAPE_MASK) != COLLISION_HIT_NONE) {
                 next.vx = record->position.vx;
                 next.vz = record->position.vz;
                 if ((effect_probe_collision_by_type(&next, 140,
@@ -2838,10 +2896,10 @@ void effect_update_dispatch(void)
                 }
             }
             goto kind8_apply_next;
-        kind8_reset_axes:
+kind8_reset_axes:
             record->direction.vz = 0;
             record->direction.vx = 0;
-        kind8_apply_next:
+kind8_apply_next:
             record->position.vx = next.vx;
             record->position.vy = next.vy;
             record->position.vz = next.vz;
@@ -2851,7 +2909,8 @@ void effect_update_dispatch(void)
             break;
             break;
         }
-        case EFFECT_KIND8_PHASE_SPREAD: {
+        case EFFECT_KIND8_PHASE_SPREAD:
+        {
             const EffectRingWaveState *kind8 =
                 &record->cache_tail.payload.ring_wave;
             struct VecXZi forward;
@@ -2859,9 +2918,9 @@ void effect_update_dispatch(void)
             parent = &effect_status.records[kind8->parent_index];
             angle_to_forward_xz(record->direction.vx, &forward);
             record->position.vx = parent->position.vx +
-                                  ((record->direction.vz * forward.x) >> 12);
+                ((record->direction.vz * forward.x) >> 12);
             record->position.vz = parent->position.vz +
-                                  ((record->direction.vz * forward.z) >> 12);
+                ((record->direction.vz * forward.z) >> 12);
             record->direction.vz = fixed_lerp_q12(
                 record->direction.vy, 0, record->scale_z);
             record->scale_y = ((u32)(rsin(record->scale_z >> 1) * 25)) >> 5;
@@ -2893,7 +2952,8 @@ void effect_update_dispatch(void)
         }
         break;
     }
-    case EFFECT_KIND_ACTOR_TURRET: {
+    case EFFECT_KIND_ACTOR_TURRET:
+    {
         EffectActorTurretTargeting *targeting =
             &record->cache_tail.payload.actor_turret;
         s32 distance;
@@ -2917,7 +2977,7 @@ void effect_update_dispatch(void)
                 child->phase = EFFECT_KIND10_PHASE_CHILD_WAIT;
                 effect_play_spatial_sound(record, EFFECT_SOUND_KIND_10_TARGETING);
             }
-            /* fall through */
+        /* fall through */
         case EFFECT_KIND10_PHASE_ACTIVATE:
             record->phase = EFFECT_KIND10_PHASE_EXPAND;
             record->render_id = EFFECT_MODEL_RADIAL_BURST;
@@ -2928,16 +2988,16 @@ void effect_update_dispatch(void)
             record->updates_remaining = -1;
             record->type |= EFFECT_TARGET_ACTORS_AND_PLAYER;
             goto kind10_phase1;
-        kind10_normal:
+kind10_normal:
             record->animation_phase_q12 = (record->animation_phase_q12 + 128)
-                                          & EFFECT_ANIMATION_PHASE_MASK;
+                & EFFECT_ANIMATION_PHASE_MASK;
             if (targeting->emissions_remaining != 0) {
                 VECTOR target;
                 VECTOR origin;
                 SVECTOR direction;
 
                 effect_sample_world_vertex(record, 0, &origin,
-                               (const SVECTOR *)&record->scale_x);
+                                           (const SVECTOR *)&record->scale_x);
                 actor = &actor_status.actors[targeting->actor_index];
                 target.vx = actor->position.vx;
                 target.vy = actor->position.vy - (actor->collision_height >> 1);
@@ -2965,7 +3025,7 @@ void effect_update_dispatch(void)
             }
             break;
         case EFFECT_KIND10_PHASE_EXPAND:
-        kind10_phase1:
+kind10_phase1:
             effect_scale_step(EFFECT_KIND_10_MULTIPLIER, EFFECT_KIND_10_LIMIT, 75, EFFECT_KIND_10_FALLOFF, RADIAL_MODE_REACH);
             record->rotation.vy += 64;
             break;
@@ -2975,16 +3035,18 @@ void effect_update_dispatch(void)
         }
         break;
     }
-    shared_phase_increment:
+shared_phase_increment:
         record->phase++;
         break;
-    case EFFECT_KIND_HOLDING_TRAIL: {
+    case EFFECT_KIND_HOLDING_TRAIL:
+    {
         EffectTrailRow *row;
         s32 angle;
         Actor *actor;
 
         switch (initial_phase) {
-        case EFFECT_KIND6_PHASE_SPAWN_TRAIL: {
+        case EFFECT_KIND6_PHASE_SPAWN_TRAIL:
+        {
             s32 index;
             EffectRecord *child;
             EffectTrailChildLink *link;
@@ -3009,7 +3071,7 @@ void effect_update_dispatch(void)
         /* The spawn tick also runs the phase-one update. */
         case EFFECT_KIND6_PHASE_TRAIL_FLIGHT:
             if (record->updates_remaining < 3) {
-            kind6_phase3:
+kind6_phase3:
                 record->phase = EFFECT_KIND6_PHASE_RELEASE_COUNTDOWN;
                 record->updates_remaining = -1;
                 record->cache_tail.payload.trail.phase_counter = 24;
@@ -3062,55 +3124,56 @@ void effect_update_dispatch(void)
             }
             break;
         case EFFECT_KIND6_PHASE_HOLD_ACTOR:
-        phase_two: {
-            VECTOR scratch;
-            VECTOR *position;
-            u8 frame;
-            s32 radius;
+phase_two:  {
+                VECTOR scratch;
+                VECTOR *position;
+                u8 frame;
+                s32 radius;
 
-            actor = &actor_status.actors[record->cache_tail.payload.trail.actor_index];
-            actor->flags |= ACTOR_FLAG_EFFECT_ANIMATION_HOLD;
-            frame = record->cache_tail.payload.trail.frame_index + 1;
-            radius = actor->collision_radius;
-            record->cache_tail.payload.trail.frame_index = frame;
-            if (frame >= 24) {
-                record->cache_tail.payload.trail.frame_index = 0;
-            }
-            position = actor_resolve_group_position(actor, &scratch);
-            record->position = *position;
-            record->position.vy -= actor->collision_height >> 1;
-            if (record->cache_tail.payload.trail.phase_counter < 17) {
-                s32 scale = fixed_lerp_q12(
+                actor = &actor_status.actors[record->cache_tail.payload.trail.actor_index];
+                actor->flags |= ACTOR_FLAG_EFFECT_ANIMATION_HOLD;
+                frame = record->cache_tail.payload.trail.frame_index + 1;
+                radius = actor->collision_radius;
+                record->cache_tail.payload.trail.frame_index = frame;
+                if (frame >= 24) {
+                    record->cache_tail.payload.trail.frame_index = 0;
+                }
+                position = actor_resolve_group_position(actor, &scratch);
+                record->position = *position;
+                record->position.vy -= actor->collision_height >> 1;
+                if (record->cache_tail.payload.trail.phase_counter < 17) {
+                    s32 scale = fixed_lerp_q12(
                     0, radius, record->cache_tail.payload.trail.phase_counter << 9);
 
-                record->scale_z = scale;
-                record->scale_x = scale;
-                record->scale_y = fixed_lerp_q12(
+                    record->scale_z = scale;
+                    record->scale_x = scale;
+                    record->scale_y = fixed_lerp_q12(
                     0, actor->collision_height,
                     record->cache_tail.payload.trail.phase_counter * 350);
-            } else if (record->cache_tail.payload.trail.phase_counter >= 60) {
-                record->phase = EFFECT_KIND6_PHASE_BURST;
+                } else if (record->cache_tail.payload.trail.phase_counter >= 60) {
+                    record->phase = EFFECT_KIND6_PHASE_BURST;
+                    break;
+                }
+                {
+                    angle = record->rotation.pad;
+                    record->rotation.pad += 100000 / radius;
+                    record->cache_tail.payload.trail.phase_counter++;
+                    row = &record->cache_tail.payload.trail.rows[record->cache_tail.payload.trail.frame_index];
+                    radius = (radius * 25 << 8) >> 12;
+                    row->position.vx = record->position.vx +
+                        ((rsin(angle) * radius) >> FIXED12_BITS);
+                    row->position.vz = record->position.vz +
+                        ((rcos(angle) * radius) >> FIXED12_BITS);
+                    row->position.vy = record->position.vy +
+                        (rsin(angle << 1) >> 4);
+                    row->rotation.vy = -angle - ANGLE_QUARTER_TURN;
+                    row->rotation.vz = 0;
+                    row->rotation.vx = rcos(angle << 1) >> 4;
+                }
                 break;
             }
-            {
-                angle = record->rotation.pad;
-                record->rotation.pad += 100000 / radius;
-                record->cache_tail.payload.trail.phase_counter++;
-                row = &record->cache_tail.payload.trail.rows[record->cache_tail.payload.trail.frame_index];
-                radius = (radius * 25 << 8) >> 12;
-                row->position.vx = record->position.vx +
-                                   ((rsin(angle) * radius) >> FIXED12_BITS);
-                row->position.vz = record->position.vz +
-                                   ((rcos(angle) * radius) >> FIXED12_BITS);
-                row->position.vy = record->position.vy +
-                                   (rsin(angle << 1) >> 4);
-                row->rotation.vy = -angle - ANGLE_QUARTER_TURN;
-                row->rotation.vz = 0;
-                row->rotation.vx = rcos(angle << 1) >> 4;
-            }
-            break;
-        }
-        case EFFECT_KIND6_PHASE_RELEASE_COUNTDOWN: {
+        case EFFECT_KIND6_PHASE_RELEASE_COUNTDOWN:
+        {
             u8 frame = ++record->cache_tail.payload.trail.frame_index;
 
             if (frame >= 24) {
@@ -3122,7 +3185,8 @@ void effect_update_dispatch(void)
             }
             goto kind6_release_actor;
         }
-        case EFFECT_KIND6_PHASE_BURST: {
+        case EFFECT_KIND6_PHASE_BURST:
+        {
             s32 index;
 
             for (index = 31; index != -1; index--) {
@@ -3134,13 +3198,14 @@ void effect_update_dispatch(void)
         }
         }
         break;
-    kind6_release_actor:
+kind6_release_actor:
         actor = &actor_status.actors[record->cache_tail.payload.trail.actor_index];
         actor->flags &= ~ACTOR_FLAG_EFFECT_ANIMATION_HOLD;
         record->type = EFFECT_SLOT_FREE;
         break;
     }
-    case EFFECT_KIND_HOLDING_TRAIL_SEGMENT: {
+    case EFFECT_KIND_HOLDING_TRAIL_SEGMENT:
+    {
         EffectRecord *selected = &effect_status.records[
             record->cache_tail.payload.trail_child.parent_index];
         const EffectTrailRow *snapshot;
@@ -3156,7 +3221,7 @@ void effect_update_dispatch(void)
             break;
         }
         frame_index = selected->cache_tail.payload.trail.frame_index -
-                      record->cache_tail.payload.trail_child.lag_index * 3;
+            record->cache_tail.payload.trail_child.lag_index * 3;
         if (frame_index < 0) {
             frame_index += 24;
         }
@@ -3165,12 +3230,13 @@ void effect_update_dispatch(void)
         record->rotation = snapshot->rotation;
         break;
     }
-    case EFFECT_KIND_PARTICLE: {
+    case EFFECT_KIND_PARTICLE:
+    {
         const EffectParticleMotion *motion =
             &record->cache_tail.payload.particle;
 
         record->direction.vy +=
-                               motion->vertical_step;
+            motion->vertical_step;
         record->position.vx += record->direction.vx;
         record->position.vz += record->direction.vz;
         record->scale_x += motion->scale_step;
@@ -3178,7 +3244,8 @@ void effect_update_dispatch(void)
         record->position.vy += record->direction.vy;
         break;
     }
-    case EFFECT_KIND_LOWER_BOUND_RIPPLE: {
+    case EFFECT_KIND_LOWER_BOUND_RIPPLE:
+    {
         record->phase++;
         record->scale_y = (rsin(record->phase << 8) *
                            record->cache_tail.payload.lower_bound_ripple.amplitude) >> 12;
@@ -3211,7 +3278,8 @@ void effect_update_dispatch(void)
         interpolate_collision_filter_rows(EFFECT_KIND_16_FILTER_ROW_0, EFFECT_KIND_16_FILTER_ROW_1, EFFECT_KIND_16_FILTER_ROW_2, EFFECT_KIND_16_FILTER_ANGLE,
                        rsin(record->updates_remaining << 8));
         break;
-    case EFFECT_KIND_CURE_POISON: {
+    case EFFECT_KIND_CURE_POISON:
+    {
         VECTOR spawn_position;
         SVECTOR spawn_direction;
         EffectRecord *spawned;
@@ -3233,7 +3301,8 @@ void effect_update_dispatch(void)
                        rsin(record->updates_remaining << 7));
         break;
     }
-    case EFFECT_KIND_HEAL_AND_CURE: {
+    case EFFECT_KIND_HEAL_AND_CURE:
+    {
         VECTOR spawn_position;
         SVECTOR spawn_direction;
         EffectRecord *spawned;
@@ -3276,7 +3345,8 @@ void effect_update_dispatch(void)
     case EFFECT_KIND_DROP_FROM_ABOVE_BURST:
         effect_scale_step(EFFECT_KIND_3_MULTIPLIER, EFFECT_KIND_3_LIMIT, EFFECT_KIND_3_INCREMENT, EFFECT_KIND_3_FALLOFF, RADIAL_MODE_REACH);
         break;
-    case EFFECT_KIND_DROP_FROM_ABOVE: {
+    case EFFECT_KIND_DROP_FROM_ABOVE:
+    {
         s32 count;
 
         record->position.vx += record->direction.vx;
@@ -3299,14 +3369,15 @@ void effect_update_dispatch(void)
                                 &record->position, NULL, 0);
         record->type = EFFECT_SLOT_FREE;
         break;
-    kind114_particles:
+kind114_particles:
         for (count = 1; count != -1; count--) {
             effect_spawn_motion(record, (rand() * 20) >> 15,
                            -3, 6000, -200, 5, 39, 0, EFFECT_SCALE_ONE_SIXTEENTH);
         }
         break;
     }
-    case EFFECT_KIND_PLAYER_HOMING_WITH_FOLLOWERS: {
+    case EFFECT_KIND_PLAYER_HOMING_WITH_FOLLOWERS:
+    {
         VECTOR target;
         KF_ENUM_PROMOTED(EffectMotionResult) result;
         s32 count;
@@ -3328,7 +3399,8 @@ void effect_update_dispatch(void)
         }
         break;
     }
-    case EFFECT_KIND_RECORD_FOLLOWER: {
+    case EFFECT_KIND_RECORD_FOLLOWER:
+    {
         const EffectRecordFollowerTarget *target =
             &record->cache_tail.payload.record_follower;
 
@@ -3337,7 +3409,8 @@ void effect_update_dispatch(void)
             500, 15, -1, 0, 0, -1);
         break;
     }
-    case EFFECT_KIND_FALLING_DROP_BURST: {
+    case EFFECT_KIND_FALLING_DROP_BURST:
+    {
         record->direction.vy += 20;
         if (record->scale_x < FIXED12_ONE) {
             record->scale_x = record->scale_y = record->scale_z = record->scale_z + EFFECT_SCALE_ONE_EIGHTH;
@@ -3345,7 +3418,7 @@ void effect_update_dispatch(void)
         if (rand() >= 400) {
             collision = effect_collision_step(180, 0, -300);
             if (collision == COLLISION_HIT_NONE
-                || (collision & (COLLISION_HIT_AXIS | COLLISION_HIT_FLOOR)) == COLLISION_HIT_NONE) {
+               || (collision & (COLLISION_HIT_AXIS | COLLISION_HIT_FLOOR)) == COLLISION_HIT_NONE) {
                 goto kind120_rotate;
             }
             record->position.vy = pl_ext_7540.collision_cache.heights.result;
@@ -3358,7 +3431,7 @@ void effect_update_dispatch(void)
             effect_play_spatial_sound(record, EFFECT_SOUND_KIND_120_BURST);
         }
         record->type = EFFECT_SLOT_FREE;
-    kind120_rotate:
+kind120_rotate:
         record->rotation.vz += 2700;
         break;
     }
@@ -3366,7 +3439,6 @@ void effect_update_dispatch(void)
         break;
     }
     return;
-
 }
 
 void effect_pool_reset(void)
@@ -3390,7 +3462,6 @@ void magic_load_records(const MagicRecord *records)
         *destination++ = *source++;
     }
 }
-
 
 void effect_pool_sweep(void)
 {

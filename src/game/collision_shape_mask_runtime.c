@@ -10,14 +10,13 @@
 
 /* Lower the query floor to FLOOR, reporting FLAG when the probe is below it. */
 #define SHAPE_LOWER_FLOOR(heights, floor, y, flags, flag) do { \
-    if ((floor) < (heights)->result) {                         \
-        (heights)->result = (floor);                           \
-        if ((floor) < (y)) {                                   \
-            (flags) |= (flag);                                 \
-        }                                                      \
-    }                                                          \
+            if ((floor) < (heights)->result) { \
+                (heights)->result = (floor); \
+                if ((floor) < (y)) { \
+                    (flags) |= (flag); \
+                } \
+            } \
 } while (0)
-
 
 KF_ENUM_PARAM(CollisionHitFlags, s32) collision_evaluate_shape_records(s32 x, s32 y, s32 z,
                                                                    s32 radius, s32 height)
@@ -60,8 +59,8 @@ KF_ENUM_PARAM(CollisionHitFlags, s32) collision_evaluate_shape_records(s32 x, s3
 
 next_layer:
     record = (s16 *)(COLLISION_SHAPE_BANK +
-        ((CollisionShapeOffsetTable *)COLLISION_SHAPE_BANK)
-            ->offsets[layer->collision_shape_id]);
+                     ((CollisionShapeOffsetTable *)COLLISION_SHAPE_BANK)
+                     ->offsets[layer->collision_shape_id]);
     radius = radius * *record++ >> 12;
     bottom = y - height;
     records_left = *record++;
@@ -72,7 +71,8 @@ next_layer:
         local_x = x & MAP_CELL_LOCAL_MASK;
         local_z = z & MAP_CELL_LOCAL_MASK;
         switch (KF_ENUM_DECODE(ShapeRecordKind, *record++)) {
-        case SHAPE_RECORD_FLOOR: {
+        case SHAPE_RECORD_FLOOR:
+        {
             ShapeHeightRecord *level = (ShapeHeightRecord *)record;
 
             record = (s16 *)(level + 1);
@@ -86,7 +86,8 @@ next_layer:
             }
             break;
         }
-        case SHAPE_RECORD_CEILING: {
+        case SHAPE_RECORD_CEILING:
+        {
             ShapeCeilingRecord *ceiling = (ShapeCeilingRecord *)record;
             s32 top;
 
@@ -118,7 +119,7 @@ next_layer:
                 if (wall->offset + radius < cell_x) {
                     break;
                 }
-            wall_hit:
+wall_hit:
                 limit = wall->limit;
                 limit += heights->height;
                 floor = wall->floor + heights->height;
@@ -152,25 +153,25 @@ next_layer:
             switch (KF_ENUM_DECODE(QuarterTurn, (layer->quarter_turns + wall->quarter_turns) & MAP_CELL_QUARTER_TURN_MASK)) {
             case QUARTER_TURN_0:
                 if (cell_x <= wall->offset + radius
-                    || MAP_CELL_SIZE - wall->offset - radius <= cell_z) {
+                   || MAP_CELL_SIZE - wall->offset - radius <= cell_z) {
                     goto wall_hit;
                 }
                 break;
             case QUARTER_TURN_1:
                 if (MAP_CELL_SIZE - wall->offset - radius <= cell_z
-                    || MAP_CELL_SIZE - wall->offset - radius <= cell_x) {
+                   || MAP_CELL_SIZE - wall->offset - radius <= cell_x) {
                     goto wall_hit;
                 }
                 break;
             case QUARTER_TURN_2:
                 if (MAP_CELL_SIZE - wall->offset - radius <= cell_x
-                    || cell_z <= wall->offset + radius) {
+                   || cell_z <= wall->offset + radius) {
                     goto wall_hit;
                 }
                 break;
             case QUARTER_TURN_3:
                 if (cell_z <= wall->offset + radius
-                    || cell_x <= wall->offset + radius) {
+                   || cell_x <= wall->offset + radius) {
                     goto wall_hit;
                 }
                 break;
@@ -183,31 +184,32 @@ next_layer:
             switch (KF_ENUM_DECODE(QuarterTurn, (layer->quarter_turns + wall->quarter_turns) & MAP_CELL_QUARTER_TURN_MASK)) {
             case QUARTER_TURN_0:
                 if (cell_x <= wall->offset + radius
-                    && MAP_CELL_SIZE - wall->offset - radius <= cell_z) {
+                   && MAP_CELL_SIZE - wall->offset - radius <= cell_z) {
                     goto wall_hit;
                 }
                 break;
             case QUARTER_TURN_1:
                 if (MAP_CELL_SIZE - wall->offset - radius <= cell_z
-                    && MAP_CELL_SIZE - wall->offset - radius <= cell_x) {
+                   && MAP_CELL_SIZE - wall->offset - radius <= cell_x) {
                     goto wall_hit;
                 }
                 break;
             case QUARTER_TURN_2:
                 if (MAP_CELL_SIZE - wall->offset - radius <= cell_x
-                    && cell_z <= wall->offset + radius) {
+                   && cell_z <= wall->offset + radius) {
                     goto wall_hit;
                 }
                 break;
             case QUARTER_TURN_3:
                 if (cell_z <= wall->offset + radius
-                    && cell_x <= wall->offset + radius) {
+                   && cell_x <= wall->offset + radius) {
                     goto wall_hit;
                 }
                 break;
             }
             break;
-        case SHAPE_RECORD_DIAGONAL_WALL: {
+        case SHAPE_RECORD_DIAGONAL_WALL:
+        {
             s32 reach;
 
             wall = (ShapeWallRecord *)record;
@@ -249,21 +251,21 @@ next_layer:
                     break;
                 }
                 step = cell_z / slope->run;
-            stair_floor:
+stair_floor:
                 step = (step + 1) * slope->rise;
                 floor = slope->floor + heights->height - step;
                 SHAPE_LOWER_FLOOR(heights, floor, y, flags, COLLISION_HIT_FLOOR);
                 break;
             case QUARTER_TURN_1:
                 if (MAP_CELL_SIZE - slope->start + radius < local_z
-                    || local_z < MAP_CELL_SIZE - slope->end - radius) {
+                   || local_z < MAP_CELL_SIZE - slope->end - radius) {
                     break;
                 }
                 step = cell_x / slope->run;
                 goto stair_floor;
             case QUARTER_TURN_2:
                 if (MAP_CELL_SIZE - slope->start + radius < local_x
-                    || local_x < MAP_CELL_SIZE - slope->end - radius) {
+                   || local_x < MAP_CELL_SIZE - slope->end - radius) {
                     break;
                 }
                 step = (MAP_CELL_SIZE - cell_z) / slope->run;
@@ -282,7 +284,7 @@ next_layer:
             switch (KF_ENUM_DECODE(QuarterTurn, (layer->quarter_turns + slope->quarter_turns) & MAP_CELL_QUARTER_TURN_MASK)) {
             case QUARTER_TURN_0:
                 step = MAP_CELL_SIZE - local_x + local_z;
-            ramp_floor:
+ramp_floor:
                 if (step < slope->start) {
                     step = slope->start;
                 } else if (slope->end < step) {
@@ -316,9 +318,9 @@ next_layer:
                 x_distance = cell_x;
                 switch (KF_ENUM_DECODE(QuarterTurn, (layer->quarter_turns + ledge->quarter_turns) & MAP_CELL_QUARTER_TURN_MASK)) {
                 case QUARTER_TURN_0:
-                ledge_floor:
+ledge_floor:
                     if (distance >= ledge->start + radius
-                        && distance <= ledge->end - radius) {
+                       && distance <= ledge->end - radius) {
                         COLLISION_CACHE_RESULT =
                             ledge->floor + COLLISION_CACHE_HEIGHT;
                         COLLISION_CACHE_HEIGHT_LIMIT =
@@ -357,7 +359,8 @@ next_layer:
             COLLISION_CACHE_HEIGHT = -layer->elevation * (1 << MAP_CELL_ELEVATION_SHIFT);
             other_layer_visited = TRUE;
             goto next_layer;
-        case SHAPE_RECORD_BASE_FLOOR: {
+        case SHAPE_RECORD_BASE_FLOOR:
+        {
             ShapeHeightRecord *level = (ShapeHeightRecord *)record;
 
             record = (s16 *)(level + 1);
@@ -378,7 +381,8 @@ next_layer:
             }
             break;
         }
-        case SHAPE_RECORD_UPPER_BOUND: {
+        case SHAPE_RECORD_UPPER_BOUND:
+        {
             ShapeHeightRecord *level = (ShapeHeightRecord *)record;
 
             record = (s16 *)(level + 1);
@@ -592,8 +596,8 @@ void refresh_collision_row_rotations(void)
 }
 
 void interpolate_collision_row_fields(KF_ENUM_PARAM(CollisionRowFields, s32) flags,
-    const CollisionFilterPayload *payload,
-                   CollisionRow *row, s32 amount)
+                                      const CollisionFilterPayload *payload,
+                                      CollisionRow *row, s32 amount)
 {
     if ((flags & COLLISION_ROW_MOTION) != COLLISION_ROW_NONE) {
         fixed_lerp_nine_halfwords_q12(row->motion.values, payload->motion.values,
@@ -617,7 +621,7 @@ void interpolate_collision_row_fields(KF_ENUM_PARAM(CollisionRowFields, s32) fla
 }
 
 void interpolate_collision_rows(KF_ENUM_PARAM(CollisionRowFields, s32) flags,
-    const CollisionFilterPayload *payload, s32 amount)
+                                const CollisionFilterPayload *payload, s32 amount)
 {
     CollisionRow *row = scene_display_sys.collision_rows;
     s32 index;
@@ -668,7 +672,7 @@ void clear_map_cell_layer_masks(void)
 }
 
 void rasterize_map_cell_layer_mask_line(const CollisionMaskPoint *start,
-                   const CollisionMaskPoint *end, MapLayerMask value)
+                                        const CollisionMaskPoint *end, MapLayerMask value)
 {
     /* The rasterizer reads 16-bit origins and steps 16-bit grid coordinates. */
     u16 x = ((u32)start->x >> 12) + (u16)scene_display_sys.render_state.cell_origin_x;
@@ -726,7 +730,7 @@ void rasterize_map_cell_layer_mask_line(const CollisionMaskPoint *start,
 }
 
 s32 find_map_cell_layer_mask_run_boundary(const MapLayerMask *row, s32 index, s32 step,
-                   MapLayerMask value)
+                                          MapLayerMask value)
 {
     KF_ENUM_STORAGE(MaskRunScan, s32) state = MASK_RUN_SEEK;
 
@@ -795,9 +799,9 @@ void update_current_map_cell_layer_mask(s32 cursor_offset)
         (u32)render_masks_scan_state.map_z < MAP_WORLD_GRID_SIDE) {
         value = mask[cursor_offset];
         cell = &pl_ext_7540.map_cells[render_masks_scan_state.map_z]
-                                            [render_masks_scan_state.map_x];
+            [render_masks_scan_state.map_x];
         first_layer = (MapOccupancyLayer *)((u8 *)cell +
-                          render_masks_scan_state.first_layer_byte_offset);
+                                            render_masks_scan_state.first_layer_byte_offset);
         if ((value & render_masks_scan_state.first_layer_mask) != MAP_LAYER_NONE) {
             goto check_first_layer;
         }
@@ -818,7 +822,7 @@ set_second_layer:
         return;
 check_second_layer:
         second_layer = (MapOccupancyLayer *)((u8 *)cell +
-                           render_masks_scan_state.second_layer_byte_offset);
+                                             render_masks_scan_state.second_layer_byte_offset);
         if (second_layer->object_index != MAP_CELL_NO_OBJECT_INDEX &&
             (value & render_masks_scan_state.second_layer_mask) != MAP_LAYER_NONE) {
             goto set_second_layer;
@@ -829,7 +833,7 @@ check_second_layer:
 }
 
 void sweep_map_cell_layer_mask_line(s32 first_offset, s32 second_offset, s32 map_step,
-                   s8 window_step, s32 mask_stride, s32 count)
+                                    s8 window_step, s32 mask_stride, s32 count)
 {
     s32 window_x = render_masks_scan_state.window_x;
     s32 window_z = render_masks_scan_state.window_z;
@@ -854,25 +858,25 @@ void sweep_map_cell_layer_mask_line(s32 first_offset, s32 second_offset, s32 map
                     goto check_first_layer;
                 }
                 cell = &pl_ext_7540.map_cells[map_z][map_x];
-    clear_first_layer:
+clear_first_layer:
                 *cursor &= ~render_masks_scan_state.first_layer_mask;
                 goto check_second_layer;
-    check_first_layer:
+check_first_layer:
                 cell = &pl_ext_7540.map_cells[map_z][map_x];
                 first_layer = (MapOccupancyLayer *)((u8 *)cell +
-                              render_masks_scan_state.first_layer_byte_offset);
+                                                    render_masks_scan_state.first_layer_byte_offset);
                 if (first_layer->object_index == MAP_CELL_NO_OBJECT_INDEX) {
                     goto clear_first_layer;
                 }
                 if (!(first_layer->lighting_index & MAP_CELL_LAYER_REVEALS_OTHER_LAYER)) {
                     goto check_second_layer;
                 }
-    set_second_layer:
+set_second_layer:
                 *cursor |= render_masks_scan_state.second_layer_mask;
                 goto advance_iteration;
-    check_second_layer:
+check_second_layer:
                 if (((MapOccupancyLayer *)((u8 *)cell +
-                     render_masks_scan_state.second_layer_byte_offset))->object_index != MAP_CELL_NO_OBJECT_INDEX) {
+                                           render_masks_scan_state.second_layer_byte_offset))->object_index != MAP_CELL_NO_OBJECT_INDEX) {
                     if ((first & render_masks_scan_state.second_layer_mask) != MAP_LAYER_NONE ||
                         (second & render_masks_scan_state.second_layer_mask) != MAP_LAYER_NONE) {
                         goto set_second_layer;
@@ -882,7 +886,7 @@ void sweep_map_cell_layer_mask_line(s32 first_offset, s32 second_offset, s32 map
                 *cursor = MAP_LAYER_NONE;
             }
         }
-    advance_iteration:
+advance_iteration:
         cursor += mask_stride;
         window_x += map_step;
         window_z += window_step;
@@ -898,15 +902,13 @@ void sweep_map_cell_layer_mask_line(s32 first_offset, s32 second_offset, s32 map
     render_masks_scan_state.mask_cursor = cursor;
 }
 
-
-
 /* Moves the mask scan one cell, updating both map and window coordinates. */
 #define MASK_SCAN_STEP(dx, dz) ( \
-    render_masks_scan_state.map_x += (dx), \
-    render_masks_scan_state.map_z += (dz), \
-    render_masks_scan_state.window_x += (dx), \
-    render_masks_scan_state.window_z += (dz), \
-    render_masks_scan_state.mask_cursor += (dz) * MAP_CELL_GRID_SIDE + (dx))
+            render_masks_scan_state.map_x += (dx), \
+            render_masks_scan_state.map_z += (dz), \
+            render_masks_scan_state.window_x += (dx), \
+            render_masks_scan_state.window_z += (dz), \
+            render_masks_scan_state.mask_cursor += (dz) * MAP_CELL_GRID_SIDE + (dx))
 
 void build_camera_map_cell_layer_masks(void)
 {
@@ -996,7 +998,7 @@ void build_camera_map_cell_layer_masks(void)
         render_masks_scan_state.first_layer_byte_offset;
     /* The scan stores a byte offset (0 or 5) into the two-layer cell. */
     first_lighting = &((MapOccupancyLayer *)
-        ((u8 *)pl_ext_7540.map_cells + lighting_offset))->lighting_index;
+                       ((u8 *)pl_ext_7540.map_cells + lighting_offset))->lighting_index;
     if (*first_lighting & MAP_CELL_LAYER_REVEALS_OTHER_LAYER) {
         *render_masks_scan_state.mask_cursor = MAP_LAYER_BOTH;
     } else {

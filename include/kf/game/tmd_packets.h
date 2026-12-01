@@ -35,8 +35,8 @@ enum {
 
 #define TMD_PACKET_BODY(packet) ((packet) + TMD_PACKET_HEADER_BYTES)
 #define TMD_PACKET_BODY_BYTES(header_word) \
-    (((header_word) >> TMD_INPUT_LENGTH_TO_BYTES_SHIFT) & \
-     TMD_PACKET_BODY_BYTES_MASK)
+        (((header_word) >> TMD_INPUT_LENGTH_TO_BYTES_SHIFT) & \
+         TMD_PACKET_BODY_BYTES_MASK)
 #define tmd_packet_kind(word) (((word) >> 24) & TMD_MODE_MASK)
 
 typedef union TmdPacketHeader {
@@ -50,11 +50,11 @@ typedef union TmdPacketHeader {
 } TmdPacketHeader;
 
 typedef char tmd_packet_header_size[
-    sizeof(TmdPacketHeader) == TMD_PACKET_HEADER_BYTES ? 1 : -1];
+        sizeof(TmdPacketHeader) == TMD_PACKET_HEADER_BYTES ? 1 : -1];
 typedef char tmd_packet_input_length_offset[
-    offsetof(TmdPacketHeader, bytes.input_length) == 1 ? 1 : -1];
+        offsetof(TmdPacketHeader, bytes.input_length) == 1 ? 1 : -1];
 typedef char tmd_packet_mode_offset[
-    offsetof(TmdPacketHeader, bytes.mode) == 3 ? 1 : -1];
+        offsetof(TmdPacketHeader, bytes.mode) == 3 ? 1 : -1];
 
 /* The cell renderer supplies a complete temporary TMD to its packet helper. */
 typedef struct TmdPreparedAsset {
@@ -64,11 +64,11 @@ typedef struct TmdPreparedAsset {
 } TmdPreparedAsset;
 
 typedef char tmd_prepared_asset_size[
-    sizeof(TmdPreparedAsset) == MAP_CELL_PREPARED_BYTES ? 1 : -1];
+        sizeof(TmdPreparedAsset) == MAP_CELL_PREPARED_BYTES ? 1 : -1];
 typedef char tmd_prepared_object_offset[
-    offsetof(TmdPreparedAsset, object) == TMD_HEADER_BYTES ? 1 : -1];
+        offsetof(TmdPreparedAsset, object) == TMD_HEADER_BYTES ? 1 : -1];
 typedef char tmd_prepared_payload_offset[
-    offsetof(TmdPreparedAsset, payload) == 0x28 ? 1 : -1];
+        offsetof(TmdPreparedAsset, payload) == 0x28 ? 1 : -1];
 
 typedef struct TmdFt3 {
     u16 uv0;
@@ -127,11 +127,11 @@ typedef struct TmdFt4TexWords {
 typedef char tmd_tex_coord_size[sizeof(TmdTexCoord) == 2 ? 1 : -1];
 typedef char tmd_tex_word_size[sizeof(TmdTexWord) == 4 ? 1 : -1];
 typedef char tmd_tex_word_parts_aux_offset[
-    offsetof(TmdTexWordParts, texture_aux) == 2 ? 1 : -1];
+        offsetof(TmdTexWordParts, texture_aux) == 2 ? 1 : -1];
 typedef char tmd_ft4_tex_words_size[
-    sizeof(TmdFt4TexWords) == 16 ? 1 : -1];
+        sizeof(TmdFt4TexWords) == 16 ? 1 : -1];
 typedef char tmd_ft4_tex_uv3_offset[
-    offsetof(TmdFt4TexWords, uv3) == 12 ? 1 : -1];
+        offsetof(TmdFt4TexWords, uv3) == 12 ? 1 : -1];
 
 /* On-disk primitive bodies. Each index is a halfword until the preparation
  * pass converts it to a byte offset into the projected-vector array. */
@@ -227,32 +227,32 @@ typedef char tmd_g4_size[sizeof(TmdG4) == 20 ? 1 : -1];
 typedef char tmd_gt3_size[sizeof(TmdGt3) == 24 ? 1 : -1];
 typedef char tmd_gt4_size[sizeof(TmdGt4) == 32 ? 1 : -1];
 typedef char tmd_f3_normal_offset[
-    offsetof(TmdF3, normal) == 4 ? 1 : -1];
+        offsetof(TmdF3, normal) == 4 ? 1 : -1];
 typedef char tmd_g3_last_vertex_offset[
-    offsetof(TmdG3, vertex2) == 14 ? 1 : -1];
+        offsetof(TmdG3, vertex2) == 14 ? 1 : -1];
 typedef char tmd_f4_last_vertex_offset[
-    offsetof(TmdF4, vertex3) == 12 ? 1 : -1];
+        offsetof(TmdF4, vertex3) == 12 ? 1 : -1];
 typedef char tmd_g4_last_vertex_offset[
-    offsetof(TmdG4, vertex3) == 18 ? 1 : -1];
+        offsetof(TmdG4, vertex3) == 18 ? 1 : -1];
 typedef char tmd_gt3_normal_offset[
-    offsetof(TmdGt3, normal0) == 12 ? 1 : -1];
+        offsetof(TmdGt3, normal0) == 12 ? 1 : -1];
 typedef char tmd_gt4_normal_offset[
-    offsetof(TmdGt4, normal0) == 16 ? 1 : -1];
+        offsetof(TmdGt4, normal0) == 16 ? 1 : -1];
 
 typedef struct GpuGT3Packed {
-        u_long tag;
-        CVECTOR color0;
-        long xy0;
-        u16 uv0;
-        u16 clut;
-        CVECTOR color1;
-        long xy1;
-        u16 uv1;
-        u16 tpage;
-        CVECTOR color2;
-        long xy2;
-        u16 uv2;
-        u16 pad;
+    u_long tag;
+    CVECTOR color0;
+    long xy0;
+    u16 uv0;
+    u16 clut;
+    CVECTOR color1;
+    long xy1;
+    u16 uv1;
+    u16 tpage;
+    CVECTOR color2;
+    long xy2;
+    u16 uv2;
+    u16 pad;
 } GpuGT3Packed;
 
 typedef union GpuGT3 {
@@ -261,23 +261,23 @@ typedef union GpuGT3 {
 } GpuGT3;
 
 typedef struct GpuGT4Packed {
-        u_long tag;
-        CVECTOR color0;
-        long xy0;
-        u16 uv0;
-        u16 clut;
-        CVECTOR color1;
-        long xy1;
-        u16 uv1;
-        u16 tpage;
-        CVECTOR color2;
-        long xy2;
-        u16 uv2;
-        u16 pad0;
-        CVECTOR color3;
-        long xy3;
-        u16 uv3;
-        u16 pad1;
+    u_long tag;
+    CVECTOR color0;
+    long xy0;
+    u16 uv0;
+    u16 clut;
+    CVECTOR color1;
+    long xy1;
+    u16 uv1;
+    u16 tpage;
+    CVECTOR color2;
+    long xy2;
+    u16 uv2;
+    u16 pad0;
+    CVECTOR color3;
+    long xy3;
+    u16 uv3;
+    u16 pad1;
 } GpuGT4Packed;
 
 typedef union GpuGT4 {
@@ -288,30 +288,30 @@ typedef union GpuGT4 {
 typedef char tmd_ft3_size[sizeof(TmdFt3) == 20 ? 1 : -1];
 typedef char tmd_ft4_size[sizeof(TmdFt4) == 28 ? 1 : -1];
 typedef char tmd_ft3_normal_offset[
-    offsetof(TmdFt3, normal) == 12 ? 1 : -1];
+        offsetof(TmdFt3, normal) == 12 ? 1 : -1];
 typedef char tmd_ft4_normal_offset[
-    offsetof(TmdFt4, normal) == 16 ? 1 : -1];
+        offsetof(TmdFt4, normal) == 16 ? 1 : -1];
 typedef char tmd_ft4_last_vertex_offset[
-    offsetof(TmdFt4, vertex3) == 24 ? 1 : -1];
+        offsetof(TmdFt4, vertex3) == 24 ? 1 : -1];
 typedef char gpu_gt3_size[sizeof(GpuGT3) == 40 ? 1 : -1];
 typedef char gpu_gt4_size[sizeof(GpuGT4) == 52 ? 1 : -1];
 typedef char gpu_gt3_color2_offset[
-    offsetof(GpuGT3, packed.color2) == 28 ? 1 : -1];
+        offsetof(GpuGT3, packed.color2) == 28 ? 1 : -1];
 typedef char gpu_gt4_color3_offset[
-    offsetof(GpuGT4, packed.color3) == 40 ? 1 : -1];
+        offsetof(GpuGT4, packed.color3) == 40 ? 1 : -1];
 typedef char gpu_gt4_last_uv_offset[
-    offsetof(GpuGT4, packed.uv3) == 48 ? 1 : -1];
+        offsetof(GpuGT4, packed.uv3) == 48 ? 1 : -1];
 
 extern CVECTOR map_textured_primitive_color;
 void render_enqueue_blended_tmd(u16 object_index, s32 depth_bias,
-                   KF_ENUM_PARAM(RenderQueueMode, s32) render_mode);
+                                KF_ENUM_PARAM(RenderQueueMode, s32) render_mode);
 void render_enqueue_textured_tmd(u16 object_index, s32 depth_bias);
 void render_enqueue_tmd_fixed_depth(u16 object_index, s32 blend_mode, s32 fixed_depth);
 void render_enqueue_map(u16 object_index);
 void render_enqueue_clipped_tmd_polygon(s32 vertex_count, SVECTOR *normal, u16 clut, u16 tpage,
-                   u32 mode, s32 depth_bias);
+                                        u32 mode, s32 depth_bias);
 void render_enqueue_tmd_with_clipping(u16 object_index, s32 depth_bias,
-                   TmdPreparedAsset *prepared_asset);
+                                      TmdPreparedAsset *prepared_asset);
 void tmd_prepare_subdivided_object(TmdHeader *asset, s32 object_index, u8 *out);
 
 #endif

@@ -10,7 +10,6 @@
 #include <kf/lib/math.h>
 #include <kf/game/animation.h>
 
-
 AudioPlaybackResult map_object_play_spatial_sound(MapObject *object, s32 sound)
 {
     return audio_play_spatial_default_range(sound, &object->position, 120, 0);
@@ -253,7 +252,8 @@ void map_object_initialize_from_placements(const MapObjectPlacement *placements)
             object->action_scratch.hinge.base_yaw = object->rotation.vy;
             map_cell_add_layer_occupancy(object->position.vx, object->position.vz, 3000, 1);
             break;
-        case MAP_OBJECT_OP_SIGNAL_DOOR: {
+        case MAP_OBJECT_OP_SIGNAL_DOOR:
+        {
             object->asset_clip_selector = ANIMATION_CLIP_FIRST;
             map_cell_copy_rotated_fields(object->layer_mask,
                           object->tail.params.cell_copy.source_x +
@@ -346,8 +346,8 @@ void map_object_initialize_from_placements(const MapObjectPlacement *placements)
             map_cell_apply_rotated_pattern(object->action_scratch.saved_layer.layer_mask, object->position.vx,
                           object->position.vz, object->rotation.vy,
                           map_object_cell_patterns[
-                              object_template->params.pattern.pattern_pair_index * 2 +
-                              (object->tail.params.pattern_gate.pattern_flags & MAP_OBJECT_PATTERN_VARIANT)],
+                                               object_template->params.pattern.pattern_pair_index * 2 +
+                                               (object->tail.params.pattern_gate.pattern_flags & MAP_OBJECT_PATTERN_VARIANT)],
                           MAP_OBJECT_PATTERN_OFF, PATTERN_LIGHTING_CLEAR_FLAGS);
             object->scale.vz = 0;
             object->scale.vy = 0;
@@ -367,7 +367,8 @@ void map_object_initialize_from_placements(const MapObjectPlacement *placements)
             object->action = MAP_OBJECT_OP_CELL_COPY_TOGGLE;
             object->action_timer = 1;
             break;
-        case MAP_OBJECT_OP_LAYER_FADE: {
+        case MAP_OBJECT_OP_LAYER_FADE:
+        {
             MapOccupancyCell *kind59_row;
             MapOccupancyCell *kind59_cell;
             MapOccupancyLayer *kind59_layer;
@@ -417,14 +418,14 @@ void map_object_initialize_from_placements(const MapObjectPlacement *placements)
             break;
         case MAP_OBJECT_OP_HIDDEN_ITEM_CONTAINER:
             object->action = MAP_OBJECT_OP_ITEM_CONTAINER;
-            /* Fall through: this kind saves the original layer. */
+        /* Fall through: this kind saves the original layer. */
         case MAP_OBJECT_OP_SCENE_INSPECT:
             object->action_scratch.saved_layer.layer_mask = object->layer_mask;
             object->layer_mask = MAP_LAYER_NONE;
             break;
         default:
             ((void (*)(MapObject *, const MapObjectTemplate *))
-                 asset_status.active_table[8])(object, object_template);
+             asset_status.active_table[8])(object, object_template);
             break;
         case MAP_OBJECT_OP_INERT:
         case MAP_OBJECT_OP_NONE:
@@ -464,10 +465,12 @@ s32 map_object_find_collision_at_point(s32 x, s32 y, s32 z, s32 radius, s32 poin
     return -1;
 }
 
-enum { MAP_OBJECT_HINGE_INTERACTION_FORWARD = 0x700 };
+enum {
+    MAP_OBJECT_HINGE_INTERACTION_FORWARD = 0x700
+};
 
 s32 map_object_find_interaction_target(s32 first_index, const VECTOR *position, s32 radius,
-                   s32 point_height, s32 angle, s32 tolerance)
+                                       s32 point_height, s32 angle, s32 tolerance)
 {
     MapObject *object;
     MapObjectTemplate *object_template;
@@ -612,9 +615,9 @@ void map_object_spawn_effect(MapObjectDropSource source, KF_ENUM_PARAM(ObjectId,
     object->tail.params.fields.event_mask = MAP_OBJECT_EVENT_ARMED;
 }
 
-enum { MAP_OBJECT_SCATTER_RADIUS = 600 };
-
-
+enum {
+    MAP_OBJECT_SCATTER_RADIUS = 600
+};
 
 void map_object_spawn_scattered_effect(u16 effect_id, const VECTOR *origin,
                                        s32 height_offset)
@@ -716,7 +719,7 @@ MapObjectMarkerCheck map_object_check_and_consume_marker(MapObject *object, s32 
         if (object->action_timer != 0) {
             return MAP_OBJECT_MARKER_NOT_APPLICABLE;
         }
-        /* Fall through to the active marker check. */
+    /* Fall through to the active marker check. */
     case MAP_OBJECT_OP_ANIMATED_CONTAINER:
     case MAP_OBJECT_OP_HINGED_CONTAINER:
     case MAP_OBJECT_OP_SLIDING_CONTAINER:
@@ -751,7 +754,9 @@ void map_object_process_marker_all(u8 marker)
     } while (remaining-- != 0);
 }
 
-enum { OBJECT_ANIMATION_MODEL_BASE = 0x100 };
+enum {
+    OBJECT_ANIMATION_MODEL_BASE = 0x100
+};
 
 void map_object_sample_world_vertex(MapObject *object, s32 vertex_index, VECTOR *world_vertex)
 {
@@ -808,8 +813,8 @@ enum {
 };
 
 b32 map_object_step_offset_motion(MapObject *source, MapObject *target,
-                   SVECTOR *start_offset, SVECTOR *end_offset,
-                   b32 brighten, s32 duration)
+                                  SVECTOR *start_offset, SVECTOR *end_offset,
+                                  b32 brighten, s32 duration)
 {
     VECTOR start_position;
     VECTOR end_position;
@@ -880,51 +885,159 @@ b32 map_object_step_offset_motion(MapObject *source, MapObject *target,
 static const u32 map_object_unreferenced_rodata_word = 0;
 
 MapCellPattern map_object_cell_patterns
-    [MAP_OBJECT_PATTERN_GROUPS][MAP_OBJECT_PATTERN_ROWS] = {
+[MAP_OBJECT_PATTERN_GROUPS][MAP_OBJECT_PATTERN_ROWS] = {
     {
-        { {{0x01, 0x01, 0x14, 0x01}, {0x68, 0x69, 0xfe, 0xfe}}, 0, 0 },
-        { {{0x01, 0x01, 0x14, 0x01}, {0x68, 0x69, 0xfe, 0xfe}}, -1, 0 },
-        { {{0xff, 0xff, 0xff, 0xff}, {0xff, 0xff, 0xff, 0xff}}, 0, 0 },
+        { { {
+                0x01, 0x01, 0x14, 0x01
+            }, {
+                0x68, 0x69, 0xfe, 0xfe
+            } }, 0, 0 },
+        { { {
+                0x01, 0x01, 0x14, 0x01
+            }, {
+                0x68, 0x69, 0xfe, 0xfe
+            } }, -1, 0 },
+        { { {
+                0xff, 0xff, 0xff, 0xff
+            }, {
+                0xff, 0xff, 0xff, 0xff
+            } }, 0, 0 },
     },
     {
-        { {{0x01, 0x6b, 0x14, 0x01}, {0x68, 0x69, 0xfe, 0xfe}}, 0, 0 },
-        { {{0x01, 0x6b, 0x14, 0x01}, {0x68, 0x69, 0xfe, 0xfe}}, -1, 0 },
-        { {{0xff, 0xff, 0xff, 0xff}, {0xff, 0xff, 0xff, 0xff}}, 0, 0 },
+        { { {
+                0x01, 0x6b, 0x14, 0x01
+            }, {
+                0x68, 0x69, 0xfe, 0xfe
+            } }, 0, 0 },
+        { { {
+                0x01, 0x6b, 0x14, 0x01
+            }, {
+                0x68, 0x69, 0xfe, 0xfe
+            } }, -1, 0 },
+        { { {
+                0xff, 0xff, 0xff, 0xff
+            }, {
+                0xff, 0xff, 0xff, 0xff
+            } }, 0, 0 },
     },
     {
-        { {{0x01, 0x01, 0x15, 0x17}, {0x68, 0x69, 0xfe, 0xfe}}, 0, 0 },
-        { {{0x01, 0x01, 0x15, 0x17}, {0x68, 0x69, 0xfe, 0xfe}}, -1, 0 },
-        { {{0xff, 0xff, 0xff, 0xff}, {0xff, 0xff, 0xff, 0xff}}, 0, 0 },
+        { { {
+                0x01, 0x01, 0x15, 0x17
+            }, {
+                0x68, 0x69, 0xfe, 0xfe
+            } }, 0, 0 },
+        { { {
+                0x01, 0x01, 0x15, 0x17
+            }, {
+                0x68, 0x69, 0xfe, 0xfe
+            } }, -1, 0 },
+        { { {
+                0xff, 0xff, 0xff, 0xff
+            }, {
+                0xff, 0xff, 0xff, 0xff
+            } }, 0, 0 },
     },
     {
-        { {{0x01, 0x6b, 0x15, 0x17}, {0x68, 0x69, 0xfe, 0xfe}}, 0, 0 },
-        { {{0x01, 0x6b, 0x15, 0x17}, {0x68, 0x69, 0xfe, 0xfe}}, -1, 0 },
-        { {{0xff, 0xff, 0xff, 0xff}, {0xff, 0xff, 0xff, 0xff}}, 0, 0 },
+        { { {
+                0x01, 0x6b, 0x15, 0x17
+            }, {
+                0x68, 0x69, 0xfe, 0xfe
+            } }, 0, 0 },
+        { { {
+                0x01, 0x6b, 0x15, 0x17
+            }, {
+                0x68, 0x69, 0xfe, 0xfe
+            } }, -1, 0 },
+        { { {
+                0xff, 0xff, 0xff, 0xff
+            }, {
+                0xff, 0xff, 0xff, 0xff
+            } }, 0, 0 },
     },
     {
-        { {{0x00, 0x00, 0x18, 0x00}, {0xaa, 0xab, 0xfe, 0xfe}}, 0, 0 },
-        { {{0x00, 0x00, 0x18, 0x00}, {0xaa, 0xab, 0xfe, 0xfe}}, -1, 0 },
-        { {{0xff, 0xff, 0xff, 0xff}, {0xff, 0xff, 0xff, 0xff}}, 0, 0 },
+        { { {
+                0x00, 0x00, 0x18, 0x00
+            }, {
+                0xaa, 0xab, 0xfe, 0xfe
+            } }, 0, 0 },
+        { { {
+                0x00, 0x00, 0x18, 0x00
+            }, {
+                0xaa, 0xab, 0xfe, 0xfe
+            } }, -1, 0 },
+        { { {
+                0xff, 0xff, 0xff, 0xff
+            }, {
+                0xff, 0xff, 0xff, 0xff
+            } }, 0, 0 },
     },
     {
-        { {{0x00, 0x00, 0x00, 0x00}, {0x00, 0x00, 0x00, 0x00}}, 0, 0 },
-        { {{0x00, 0x00, 0x00, 0x00}, {0x00, 0x00, 0x00, 0x00}}, 0, 0 },
-        { {{0x00, 0x00, 0x00, 0x00}, {0x00, 0x00, 0x00, 0x00}}, 0, 0 },
+        { { {
+                0x00, 0x00, 0x00, 0x00
+            }, {
+                0x00, 0x00, 0x00, 0x00
+            } }, 0, 0 },
+        { { {
+                0x00, 0x00, 0x00, 0x00
+            }, {
+                0x00, 0x00, 0x00, 0x00
+            } }, 0, 0 },
+        { { {
+                0x00, 0x00, 0x00, 0x00
+            }, {
+                0x00, 0x00, 0x00, 0x00
+            } }, 0, 0 },
     },
     {
-        { {{0x00, 0x00, 0x19, 0x16}, {0xaa, 0xab, 0xfe, 0xfe}}, 0, 0 },
-        { {{0x00, 0x00, 0x19, 0x16}, {0xaa, 0xab, 0xfe, 0xfe}}, -1, 0 },
-        { {{0xff, 0xff, 0xff, 0xff}, {0xff, 0xff, 0xff, 0xff}}, 0, 0 },
+        { { {
+                0x00, 0x00, 0x19, 0x16
+            }, {
+                0xaa, 0xab, 0xfe, 0xfe
+            } }, 0, 0 },
+        { { {
+                0x00, 0x00, 0x19, 0x16
+            }, {
+                0xaa, 0xab, 0xfe, 0xfe
+            } }, -1, 0 },
+        { { {
+                0xff, 0xff, 0xff, 0xff
+            }, {
+                0xff, 0xff, 0xff, 0xff
+            } }, 0, 0 },
     },
     {
-        { {{0x00, 0x00, 0x00, 0x00}, {0x00, 0x00, 0x00, 0x00}}, 0, 0 },
-        { {{0x00, 0x00, 0x00, 0x00}, {0x00, 0x00, 0x00, 0x00}}, 0, 0 },
-        { {{0x00, 0x00, 0x00, 0x00}, {0x00, 0x00, 0x00, 0x00}}, 0, 0 },
+        { { {
+                0x00, 0x00, 0x00, 0x00
+            }, {
+                0x00, 0x00, 0x00, 0x00
+            } }, 0, 0 },
+        { { {
+                0x00, 0x00, 0x00, 0x00
+            }, {
+                0x00, 0x00, 0x00, 0x00
+            } }, 0, 0 },
+        { { {
+                0x00, 0x00, 0x00, 0x00
+            }, {
+                0x00, 0x00, 0x00, 0x00
+            } }, 0, 0 },
     },
     {
-        { {{0x01, 0xfe, 0xff, 0xff}, {0x3c, 0xfe, 0xff, 0xff}}, 0, 0 },
-        { {{0x01, 0xfe, 0xff, 0xff}, {0x3c, 0xfe, 0xff, 0xff}}, -1, 0 },
-        { {{0xff, 0xff, 0xff, 0xff}, {0xff, 0xff, 0xff, 0xff}}, 0, 0 },
+        { { {
+                0x01, 0xfe, 0xff, 0xff
+            }, {
+                0x3c, 0xfe, 0xff, 0xff
+            } }, 0, 0 },
+        { { {
+                0x01, 0xfe, 0xff, 0xff
+            }, {
+                0x3c, 0xfe, 0xff, 0xff
+            } }, -1, 0 },
+        { { {
+                0xff, 0xff, 0xff, 0xff
+            }, {
+                0xff, 0xff, 0xff, 0xff
+            } }, 0, 0 },
     },
 };
 

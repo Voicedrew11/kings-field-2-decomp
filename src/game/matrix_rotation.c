@@ -6,8 +6,16 @@
 /* GAME .data opens with these two objects, ahead of every later unit's
    contribution; the renderer passes the matrix as its world transform. */
 MATRIX render_world_identity_matrix = {
-    {{FIXED12_ONE, 0, 0}, {0, FIXED12_ONE, 0}, {0, 0, FIXED12_ONE}},
-    {0, 0, 0}
+    { {
+          FIXED12_ONE, 0, 0
+      }, {
+          0, FIXED12_ONE, 0
+      }, {
+          0, 0, FIXED12_ONE
+      } },
+    {
+        0, 0, 0
+    }
 };
 
 static u8 matrix_rotation_unreferenced_bytes[20] = {
@@ -110,7 +118,7 @@ void vector_direction_scaled(VECTOR *from, VECTOR *to, s32 scale, SVECTOR *direc
 s32 angle_velocity_step(s32 current, s32 target, s32 velocity, s32 acceleration, s32 damping)
 {
     if (angle_within_tolerance(current, target, acceleration >> 1)
-        && velocity <= acceleration && -acceleration <= velocity) {
+       && velocity <= acceleration && -acceleration <= velocity) {
         return current - target;
     }
     if (target != current) {
@@ -136,7 +144,7 @@ void angle_to_forward_xz(s16 angle, struct VecXZi *direction)
 
 /* DESTINATION = SOURCE turned by TURNS quarter turns about Y. */
 void matrix_rotate_quarter_turns(MATRIX *source, MATRIX *destination,
-    KF_ENUM_PARAM(QuarterTurn, s32) turns)
+                                 KF_ENUM_PARAM(QuarterTurn, s32) turns)
 {
     switch (turns) {
     case QUARTER_TURN_0:
@@ -187,7 +195,7 @@ void matrix_rotate_quarter_turns(MATRIX *source, MATRIX *destination,
 }
 
 void svector_rotate_quarter_turns(SVECTOR *source, SVECTOR *destination,
-    KF_ENUM_PARAM(QuarterTurn, s32) turns)
+                                  KF_ENUM_PARAM(QuarterTurn, s32) turns)
 {
     switch (turns) {
     case QUARTER_TURN_0:
@@ -429,9 +437,8 @@ Bool directed_intervals_overlap(s32 first, s32 first_width, s32 second, s32 seco
     return TRUE;
 }
 
-s32 vector_distance_to_point(
-    const VECTOR *position, s32 point_x, s32 point_y, s32 point_z,
-    s32 max_distance, s32 height, s32 point_height)
+s32 vector_distance_to_point(const VECTOR *position, s32 point_x, s32 point_y, s32 point_z,
+                             s32 max_distance, s32 height, s32 point_height)
 {
     s32 dx;
     s32 dz;
@@ -466,7 +473,7 @@ reject:
 }
 
 s32 vector_distance_between_with_reach(const VECTOR *first, s32 reach, const VECTOR *second,
-                  s32 offset, s32 height)
+                                       s32 offset, s32 height)
 {
     s32 limit = reach + offset;
     s32 x = second->vx - first->vx;
@@ -489,7 +496,7 @@ s32 vector_distance_between_with_reach(const VECTOR *first, s32 reach, const VEC
     z >>= LENGTH_SQUARE_DOWNSHIFT;
     y >>= LENGTH_SQUARE_DOWNSHIFT;
     distance = SquareRoot0(x * x + z * z + y * y)
-             << LENGTH_SQUARE_DOWNSHIFT;
+        << LENGTH_SQUARE_DOWNSHIFT;
     if (limit >= distance) {
         if (distance > offset) {
             return distance - offset;
@@ -589,7 +596,7 @@ KF_ENUM_PARAM(TrajectoryResult, s32) trajectory_solve_time_angle(KF_ENUM_PARAM(T
     result_time = SquareRoot0(chosen_time << 14);
     horizontal_component = ((horizontal_distance << 14) / amplitude) / result_time;
     vertical_component = (((vertical_distance + ((speed * chosen_time) << 1)) << 12)
-        / (amplitude >> 1)) / (result_time >> 1);
+                          / (amplitude >> 1)) / (result_time >> 1);
     *travel_time = result_time;
     *angle = vector_xz_to_angle(vertical_component, horizontal_component);
     return TRAJECTORY_SOLVED;
@@ -617,7 +624,7 @@ KF_ENUM_PARAM(TrajectoryResult, s32) trajectory_solve_motion_between_points(
 }
 
 void vector_add_scaled_delta(const VECTOR *origin, const SVECTOR *delta, s32 scale,
-    VECTOR *output)
+                             VECTOR *output)
 {
     setVector(output, delta->vx * scale + origin->vx,
               delta->vy * scale + origin->vy,

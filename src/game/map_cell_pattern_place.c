@@ -15,8 +15,8 @@ enum {
 };
 
 void map_cell_apply_rotated_pattern(MapLayerMask mode, s32 world_x, s32 world_z, s32 angle,
-                   const MapCellPattern *patterns, s32 variant_index,
-                   s32 layer_flag)
+                                    const MapCellPattern *patterns, s32 variant_index,
+                                    s32 layer_flag)
 {
     s32 cosine;
     s32 sine;
@@ -36,9 +36,9 @@ void map_cell_apply_rotated_pattern(MapLayerMask mode, s32 world_x, s32 world_z,
         s32 offset_x = patterns->offset_x;
         s32 offset_z = patterns->offset_z;
         s32 cell_x = ((offset_x * cosine - offset_z * sine) >> FIXED12_BITS) +
-                     world_x;
+            world_x;
         s32 cell_z = ((offset_z * cosine + offset_x * sine) >> FIXED12_BITS) +
-                     world_z;
+            world_z;
         MapOccupancyCell *cell = &pl_ext_7540.map_cells[cell_z][cell_x];
         const MapCellPatternVariant *variant = &patterns->variant[variant_index];
         MapOccupancyLayer *first_layer =
@@ -70,10 +70,9 @@ void map_cell_apply_rotated_pattern(MapLayerMask mode, s32 world_x, s32 world_z,
     }
 }
 
-
 void map_cell_copy_rotated_fields(MapLayerMask layer_select, s32 source_x, s32 source_z,
-                   s32 destination_x, s32 destination_z,
-                   s32 width, s32 height, s32 rotation, u32 field_mask)
+                                  s32 destination_x, s32 destination_z,
+                                  s32 width, s32 height, s32 rotation, u32 field_mask)
 {
     MapOccupancyCell *source_row;
     MapOccupancyCell *destination_row;

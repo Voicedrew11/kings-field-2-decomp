@@ -23,23 +23,23 @@ typedef struct ResourceTransitionOffset {
     s8 y;
 } ResourceTransitionOffset;
 typedef char resource_transition_offset_size[
-    sizeof(ResourceTransitionOffset) == 3 ? 1 : -1];
+        sizeof(ResourceTransitionOffset) == 3 ? 1 : -1];
 
 /* resource_advance_transition steps; each CD completion callback advances the phase and PENDING_IO waits for the queued read. */
 KF_ENUM_BEGIN(ResourceTransitionPhase, s16)
-    RESOURCE_TRANSITION_BEGIN_MAP = 0,
-    RESOURCE_TRANSITION_LOAD_MAP_CELLS = 1,
-    RESOURCE_TRANSITION_QUEUE_MAP_ACTORS = 2,
-    RESOURCE_TRANSITION_LOAD_MAP_ACTORS = 3,
-    RESOURCE_TRANSITION_QUEUE_TIM = 4,
-    RESOURCE_TRANSITION_FADE_AUDIO = 5,
-    RESOURCE_TRANSITION_FINISH_AUDIO = 6,
-    RESOURCE_TRANSITION_PENDING_IO = 0xf0
-KF_ENUM_END(ResourceTransitionPhase)
+RESOURCE_TRANSITION_BEGIN_MAP = 0,
+RESOURCE_TRANSITION_LOAD_MAP_CELLS = 1,
+RESOURCE_TRANSITION_QUEUE_MAP_ACTORS = 2,
+RESOURCE_TRANSITION_LOAD_MAP_ACTORS = 3,
+RESOURCE_TRANSITION_QUEUE_TIM = 4,
+RESOURCE_TRANSITION_FADE_AUDIO = 5,
+RESOURCE_TRANSITION_FINISH_AUDIO = 6,
+RESOURCE_TRANSITION_PENDING_IO = 0xf0
+    KF_ENUM_END(ResourceTransitionPhase)
 
 /* Startup clears this 0x1c-byte runtime state. Its active table pointer is
  * replaced by both an initialized table and a BSS table. */
-typedef struct ResourceState {
+    typedef struct ResourceState {
     BoolS16 transition_active;
     ResourceTransitionPhase transition_phase;
     u8 active_resource_ids[RESOURCE_SLOT_COUNT];
@@ -67,6 +67,7 @@ extern Callback callback_default_table[32];
 
 void callback_invoke_slot_04_zero(void);
 void resource_noop_callback();
+
 /* CD request completion callbacks; the finished request is unused. */
 struct CdRequest;
 void resource_transition_set_load_map_cells(struct CdRequest *request);

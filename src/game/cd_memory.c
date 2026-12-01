@@ -31,7 +31,6 @@ enum {
     CD_EVENT_MODE_INTERRUPT = 0x1000
 };
 
-
 char cd_path_prefix[5] = "\\CD\\";
 char cd_version_suffix[3] = ";1";
 
@@ -77,7 +76,7 @@ void cd_request_service_stream(void)
     EnterCriticalSection();
     request = cdrom_ctl.state.current;
     if (request->kind != CD_REQUEST_IMAGE_STREAM
-        || request->stream_complete != CD_STREAM_CHUNK_READY) {
+       || request->stream_complete != CD_STREAM_CHUNK_READY) {
         goto leave_critical;
     }
     consumed = 0;
@@ -467,7 +466,7 @@ void cd_complete_handler(void)
                     break;
                 }
                 if (request->on_complete != NULL) {
-                    ((void (*)(u_long *))request->on_complete)(request->destination);
+                    ((void (*)(u_long *)) request->on_complete)(request->destination);
                 }
                 cd_request_advance(request);
             } else if (request->on_complete != NULL) {
@@ -529,8 +528,8 @@ u32 cd_int_to_bcd(u8 value)
 u32 cd_location_to_sector(CdlLOC *location)
 {
     return cd_bcd_to_int(location->minute) * CD_SECTORS_PER_MINUTE
-        + cd_bcd_to_int(location->second) * CD_SECTORS_PER_SECOND
-        + cd_bcd_to_int(location->sector);
+           + cd_bcd_to_int(location->second) * CD_SECTORS_PER_SECOND
+           + cd_bcd_to_int(location->sector);
 }
 
 void cd_sector_to_location(CdlLOC *location, u32 sector)
@@ -596,7 +595,7 @@ b32 cd_sectors_corrupt(u32 *words, s32 sector_count)
 }
 
 CdRequest *cd_request_enqueue(KF_ENUM_PARAM(CdRequestKind, s32) kind, CdlLOC *location, u32 byte_size,
-    u_long *destination, CdRequestCallback on_complete)
+                              u_long *destination, CdRequestCallback on_complete)
 {
     CdRequest *request = cdrom_ctl.state.tail;
 
@@ -615,7 +614,7 @@ CdRequest *cd_request_enqueue(KF_ENUM_PARAM(CdRequestKind, s32) kind, CdlLOC *lo
     }
     if (cdrom_ctl.state.current == request) {
         ExitCriticalSection();
-    CdSeekP(location);
+        CdSeekP(location);
     } else {
         ExitCriticalSection();
     }
@@ -634,7 +633,7 @@ u32 cd_archive_entry_extent(u16 slot, u16 archive_entry, CdlLOC *location)
 }
 
 void cd_archive_queue_read(u16 slot, u16 archive_entry, u_long *destination,
-    CdRequestCallback on_complete)
+                           CdRequestCallback on_complete)
 {
     CdlLOC location;
     u32 size = cd_archive_entry_extent(slot, archive_entry, &location);
@@ -643,7 +642,7 @@ void cd_archive_queue_read(u16 slot, u16 archive_entry, u_long *destination,
 }
 
 void cd_archive_queue_sector_callback_read(u16 slot, u16 archive_entry, u_long *destination,
-    CdRequestCallback on_complete)
+                                           CdRequestCallback on_complete)
 {
     CdlLOC location;
     u32 size = cd_archive_entry_extent(slot, archive_entry, &location);
@@ -652,7 +651,7 @@ void cd_archive_queue_sector_callback_read(u16 slot, u16 archive_entry, u_long *
 }
 
 void cd_archive_queue_stream_read(u16 slot, u16 archive_entry, u_long *destination,
-    CdRequestCallback on_complete)
+                                  CdRequestCallback on_complete)
 {
     CdlLOC location;
     u32 size = cd_archive_entry_extent(slot, archive_entry, &location);
@@ -661,7 +660,7 @@ void cd_archive_queue_stream_read(u16 slot, u16 archive_entry, u_long *destinati
 }
 
 void cd_archive_read_chunked(u16 slot, u16 archive_entry, u8 *destination,
-    CdRequestCallback on_complete)
+                             CdRequestCallback on_complete)
 {
     CdRequest *request = cdrom_ctl.state.tail;
     CdlLOC location;
@@ -676,11 +675,11 @@ void cd_archive_read_chunked(u16 slot, u16 archive_entry, u8 *destination,
     if (request->remaining_sectors <= CD_STREAM_CHUNK_SECTORS) {
         request->remaining_sectors = 0;
         cd_request_enqueue(CD_REQUEST_IMAGE_STREAM, &location, size,
-            (u_long *)destination, on_complete);
+                           (u_long *)destination, on_complete);
     } else {
         request->remaining_sectors -= CD_STREAM_CHUNK_SECTORS;
         cd_request_enqueue(CD_REQUEST_IMAGE_STREAM, &location, CD_STREAM_CHUNK_BYTES,
-            (u_long *)destination, on_complete);
+                           (u_long *)destination, on_complete);
     }
 }
 
@@ -749,7 +748,7 @@ void cd_extent_read_into(u_long *destination, CdExtent *extent, u32 size)
         size = extent->size;
     }
     cd_read_sectors(&extent->pos, destination,
-        (size + CD_SECTOR_BYTES - 1) >> CD_SECTOR_SHIFT);
+                    (size + CD_SECTOR_BYTES - 1) >> CD_SECTOR_SHIFT);
 }
 
 /* Reads archive entry ENTRY until its checksum holds. */
@@ -808,7 +807,7 @@ s32 cd_file_load_into(u_long *destination, const char *name, u32 size)
         size = file.size;
     }
     cd_read_sectors(&file.pos, destination,
-        (size + CD_SECTOR_BYTES - 1) >> CD_SECTOR_SHIFT);
+                    (size + CD_SECTOR_BYTES - 1) >> CD_SECTOR_SHIFT);
     return 0;
 }
 

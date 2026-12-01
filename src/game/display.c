@@ -27,7 +27,6 @@
 #include <kf/game/notification_quad.h>
 #include <kf/game/notify.h>
 
-
 enum {
     MAP_CELL_PREPARED_LIMIT = 16
 };
@@ -84,138 +83,535 @@ enum {
 #define GRAPHICS scene_display_sys
 #define DISPLAY scene_display_sys.display_state
 
-
 NotificationQuad notification_quads[7] = {
-    {SPRITE_HIDDEN, 0, 0, 127, 14, 96, 203, 127, 14, 0x7f24, 0x1b},
-    {SPRITE_HIDDEN, 0, 0, 127, 14, 160, 203, 127, 14, 0x7f24, 0x1b},
-    {SPRITE_HIDDEN, 240, 0, 7, 14, 143, 203, 7, 14, 0x7f64, 0x1d},
-    {SPRITE_HIDDEN, 240, 0, 7, 14, 134, 203, 7, 14, 0x7f64, 0x1d},
-    {SPRITE_HIDDEN, 240, 0, 7, 14, 125, 203, 7, 14, 0x7f64, 0x1d},
-    {SPRITE_HIDDEN, 240, 0, 7, 14, 116, 203, 7, 14, 0x7f64, 0x1d},
-    {SPRITE_END, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+    {
+        SPRITE_HIDDEN, 0, 0, 127, 14, 96, 203, 127, 14, 0x7f24, 0x1b
+    },
+    {
+        SPRITE_HIDDEN, 0, 0, 127, 14, 160, 203, 127, 14, 0x7f24, 0x1b
+    },
+    {
+        SPRITE_HIDDEN, 240, 0, 7, 14, 143, 203, 7, 14, 0x7f64, 0x1d
+    },
+    {
+        SPRITE_HIDDEN, 240, 0, 7, 14, 134, 203, 7, 14, 0x7f64, 0x1d
+    },
+    {
+        SPRITE_HIDDEN, 240, 0, 7, 14, 125, 203, 7, 14, 0x7f64, 0x1d
+    },
+    {
+        SPRITE_HIDDEN, 240, 0, 7, 14, 116, 203, 7, 14, 0x7f64, 0x1d
+    },
+    {
+        SPRITE_END, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    }
 };
 
 RenderModelRow render_model_rows[RENDER_MODEL_ROW_COUNT] = {
-    {SPRITE_VISIBLE, 0, LIGHTING_HUD_COMPASS,  0, 0, { 85,  85, 85, 0}, {290, 32, 50, 0}, {0}, NULL},
-    {SPRITE_VISIBLE, 0, LIGHTING_HUD,  1, 0, {256, 256,256, 0}, { 28, 25, 32, 0}, {0}, NULL},
-    {SPRITE_VISIBLE, 0, LIGHTING_HUD,  2, 0, {256, 256,256, 0}, { 28, 42, 32, 0}, {0}, NULL},
-    {SPRITE_VISIBLE, 0, LIGHTING_HUD,  3, 0, {256, 256,256, 0}, { 52, 25, 32, 0}, {0}, NULL},
-    {SPRITE_VISIBLE, 0, LIGHTING_HUD,  3, 0, {256, 256,256, 0}, { 64, 25, 32, 0}, {0}, NULL},
-    {SPRITE_VISIBLE, 0, LIGHTING_HUD,  3, 0, {256, 256,256, 0}, { 76, 25, 32, 0}, {0}, NULL},
-    {SPRITE_VISIBLE, 0, LIGHTING_HUD,  3, 0, {256, 256,256, 0}, { 52, 42, 32, 0}, {0}, NULL},
-    {SPRITE_VISIBLE, 0, LIGHTING_HUD,  3, 0, {256, 256,256, 0}, { 64, 42, 32, 0}, {0}, NULL},
-    {SPRITE_VISIBLE, 0, LIGHTING_HUD,  3, 0, {256, 256,256, 0}, { 76, 42, 32, 0}, {0}, NULL},
-    {SPRITE_VISIBLE, 0, LIGHTING_HUD, 13, 0, { 64,   8,  2, 0}, { 16, 35, 24, 0}, {0}, NULL},
-    {SPRITE_VISIBLE, 0, LIGHTING_HUD, 14, 0, { 64,   8,  2, 0}, { 16, 52, 24, 0}, {0}, NULL},
-    {SPRITE_VISIBLE, 0, LIGHTING_HUD, 15, 0, {204,   8,  2, 0}, { 16, 35, 32, 0}, {0}, NULL},
-    {SPRITE_VISIBLE, 0, LIGHTING_HUD, 15, 0, {204,   8,  2, 0}, { 16, 52, 32, 0}, {0}, NULL},
-    {SPRITE_VISIBLE, 0, LIGHTING_HUD_GAUGE_BRIGHT, 16, 0, {178, 200,  2, 0}, {  5, 12, 40, 0}, {0}, NULL},
-    {SPRITE_END}
+    {
+        SPRITE_VISIBLE, 0, LIGHTING_HUD_COMPASS, 0, 0, {
+            85, 85, 85, 0
+        }, {
+            290, 32, 50, 0
+        }, {
+            0
+        }, NULL
+    },
+    {
+        SPRITE_VISIBLE, 0, LIGHTING_HUD, 1, 0, {
+            256, 256, 256, 0
+        }, {
+            28, 25, 32, 0
+        }, {
+            0
+        }, NULL
+    },
+    {
+        SPRITE_VISIBLE, 0, LIGHTING_HUD, 2, 0, {
+            256, 256, 256, 0
+        }, {
+            28, 42, 32, 0
+        }, {
+            0
+        }, NULL
+    },
+    {
+        SPRITE_VISIBLE, 0, LIGHTING_HUD, 3, 0, {
+            256, 256, 256, 0
+        }, {
+            52, 25, 32, 0
+        }, {
+            0
+        }, NULL
+    },
+    {
+        SPRITE_VISIBLE, 0, LIGHTING_HUD, 3, 0, {
+            256, 256, 256, 0
+        }, {
+            64, 25, 32, 0
+        }, {
+            0
+        }, NULL
+    },
+    {
+        SPRITE_VISIBLE, 0, LIGHTING_HUD, 3, 0, {
+            256, 256, 256, 0
+        }, {
+            76, 25, 32, 0
+        }, {
+            0
+        }, NULL
+    },
+    {
+        SPRITE_VISIBLE, 0, LIGHTING_HUD, 3, 0, {
+            256, 256, 256, 0
+        }, {
+            52, 42, 32, 0
+        }, {
+            0
+        }, NULL
+    },
+    {
+        SPRITE_VISIBLE, 0, LIGHTING_HUD, 3, 0, {
+            256, 256, 256, 0
+        }, {
+            64, 42, 32, 0
+        }, {
+            0
+        }, NULL
+    },
+    {
+        SPRITE_VISIBLE, 0, LIGHTING_HUD, 3, 0, {
+            256, 256, 256, 0
+        }, {
+            76, 42, 32, 0
+        }, {
+            0
+        }, NULL
+    },
+    {
+        SPRITE_VISIBLE, 0, LIGHTING_HUD, 13, 0, {
+            64, 8, 2, 0
+        }, {
+            16, 35, 24, 0
+        }, {
+            0
+        }, NULL
+    },
+    {
+        SPRITE_VISIBLE, 0, LIGHTING_HUD, 14, 0, {
+            64, 8, 2, 0
+        }, {
+            16, 52, 24, 0
+        }, {
+            0
+        }, NULL
+    },
+    {
+        SPRITE_VISIBLE, 0, LIGHTING_HUD, 15, 0, {
+            204, 8, 2, 0
+        }, {
+            16, 35, 32, 0
+        }, {
+            0
+        }, NULL
+    },
+    {
+        SPRITE_VISIBLE, 0, LIGHTING_HUD, 15, 0, {
+            204, 8, 2, 0
+        }, {
+            16, 52, 32, 0
+        }, {
+            0
+        }, NULL
+    },
+    {
+        SPRITE_VISIBLE, 0, LIGHTING_HUD_GAUGE_BRIGHT, 16, 0, {
+            178, 200, 2, 0
+        }, {
+            5, 12, 40, 0
+        }, {
+            0
+        }, NULL
+    },
+    {
+        SPRITE_END
+    }
 };
 
-static RECT render_palette_rects[2] = {{0, 500, 16, 1}, {0, 499, 16, 1}};
+static RECT render_palette_rects[2] = { {
+                                            0, 500, 16, 1
+                                        }, {
+                                            0, 499, 16, 1
+                                        } };
 
 /* Startup may replace this load-image table from the archive. */
 CollisionDefaultRow collision_default_rows[COLLISION_ROW_COUNT] = {
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
-    {{{{0, 0, -4096}, {0, 0, -3800}, {0, 0, -3800}}, 0}, {{900, 900, 900, 900, 900, 900, 900, 900, 900}}, {{{60, 60, 60}, 0}, 32000}},
-    {{{{0, 0, -4096}, {0, 0, -3800}, {0, 0, -3800}}, 0}, {{500, 500, 500, 500, 500, 500, 500, 500, 500}}, {{{60, 60, 60}, 0}, 32000}},
-    {{{{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, 0}, {{0, 0, 0, 0, 0, 0, 0, 0, 0}}, {{{60, 60, 60}, 0}, 0}},
-    {{{{0, 0, -4096}, {0, 0, -3800}, {0, 0, -3800}}, 0}, {{900, 900, 900, 900, 900, 900, 900, 900, 900}}, {{{90, 90, 90}, 0}, 32000}},
-    {{{{3800, -2800, 1024}, {-3000, -3600, -3400}, {-1300, 2700, 1024}}, 0}, {{1024, 1024, 1024, 1024, 1024, 1024, 1024, 1024, 1024}}, {{{90, 90, 90}, 0}, 32000}},
-    {{{{0, 3800, 0}, {-500, 3600, 0}, {0, 3700, 500}}, 0}, {{1200, 1200, 1200, 1200, 1200, 1200, 1200, 1200, 1200}}, {{{10, 10, 10}, 0}, 32000}},
-    {{{{0, 0, -4096}, {0, 0, -3800}, {0, 0, -3800}}, 0}, {{800, 800, 800, 600, 600, 600, 500, 500, 500}}, {{{30, 25, 20}, 0}, 64268}},
-    {{{{3000, 3700, -1500}, {-2000, 3700, -3000}, {-1300, -1000, 1024}}, 0}, {{4095, 4095, 4095, 4095, 4095, 4095, 4095, 4095, 4095}}, {{{100, 100, 100}, 0}, 65535}},
-    {{{{0, 0, -4096}, {0, 0, -3800}, {0, 0, -3800}}, 0}, {{3095, 3095, 3095, 3095, 3095, 3095, 3095, 3095, 3095}}, {{{60, 60, 60}, 0}, 32000}},
-    {{{{3800, -2800, 1024}, {-3000, -3600, -3400}, {-1300, 2700, 1024}}, 0}, {{3072, 3072, 3072, 3072, 3072, 3072, 3072, 3072, 3072}}, {{{100, 100, 100}, 0}, 32000}},
-    {{{{0, 3800, 0}, {0, -3600, 0}, {0, 3700, 0}}, 0}, {{3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000}}, {{{0, 0, 0}, 0}, 32000}},
-    {0},
-    {0},
-    {0},
-    {0},
-    {0},
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    { { { {
+              0, 0, -4096
+          }, {
+              0, 0, -3800
+          }, {
+              0, 0, -3800
+          } }, 0 }, { {
+                          900, 900, 900, 900, 900, 900, 900, 900, 900
+                      } }, { { {
+                                   60, 60, 60
+                               }, 0 }, 32000 } },
+    { { { {
+              0, 0, -4096
+          }, {
+              0, 0, -3800
+          }, {
+              0, 0, -3800
+          } }, 0 }, { {
+                          500, 500, 500, 500, 500, 500, 500, 500, 500
+                      } }, { { {
+                                   60, 60, 60
+                               }, 0 }, 32000 } },
+    { { { {
+              0, 0, 0
+          }, {
+              0, 0, 0
+          }, {
+              0, 0, 0
+          } }, 0 }, { {
+                          0, 0, 0, 0, 0, 0, 0, 0, 0
+                      } }, { { {
+                                   60, 60, 60
+                               }, 0 }, 0 } },
+    { { { {
+              0, 0, -4096
+          }, {
+              0, 0, -3800
+          }, {
+              0, 0, -3800
+          } }, 0 }, { {
+                          900, 900, 900, 900, 900, 900, 900, 900, 900
+                      } }, { { {
+                                   90, 90, 90
+                               }, 0 }, 32000 } },
+    { { { {
+              3800, -2800, 1024
+          }, {
+              -3000, -3600, -3400
+          }, {
+              -1300, 2700, 1024
+          } }, 0 }, { {
+                          1024, 1024, 1024, 1024, 1024, 1024, 1024, 1024, 1024
+                      } }, { { {
+                                   90, 90, 90
+                               }, 0 }, 32000 } },
+    { { { {
+              0, 3800, 0
+          }, {
+              -500, 3600, 0
+          }, {
+              0, 3700, 500
+          } }, 0 }, { {
+                          1200, 1200, 1200, 1200, 1200, 1200, 1200, 1200, 1200
+                      } }, { { {
+                                   10, 10, 10
+                               }, 0 }, 32000 } },
+    { { { {
+              0, 0, -4096
+          }, {
+              0, 0, -3800
+          }, {
+              0, 0, -3800
+          } }, 0 }, { {
+                          800, 800, 800, 600, 600, 600, 500, 500, 500
+                      } }, { { {
+                                   30, 25, 20
+                               }, 0 }, 64268 } },
+    { { { {
+              3000, 3700, -1500
+          }, {
+              -2000, 3700, -3000
+          }, {
+              -1300, -1000, 1024
+          } }, 0 }, { {
+                          4095, 4095, 4095, 4095, 4095, 4095, 4095, 4095, 4095
+                      } }, { { {
+                                   100, 100, 100
+                               }, 0 }, 65535 } },
+    { { { {
+              0, 0, -4096
+          }, {
+              0, 0, -3800
+          }, {
+              0, 0, -3800
+          } }, 0 }, { {
+                          3095, 3095, 3095, 3095, 3095, 3095, 3095, 3095, 3095
+                      } }, { { {
+                                   60, 60, 60
+                               }, 0 }, 32000 } },
+    { { { {
+              3800, -2800, 1024
+          }, {
+              -3000, -3600, -3400
+          }, {
+              -1300, 2700, 1024
+          } }, 0 }, { {
+                          3072, 3072, 3072, 3072, 3072, 3072, 3072, 3072, 3072
+                      } }, { { {
+                                   100, 100, 100
+                               }, 0 }, 32000 } },
+    { { { {
+              0, 3800, 0
+          }, {
+              0, -3600, 0
+          }, {
+              0, 3700, 0
+          } }, 0 }, { {
+                          3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000
+                      } }, { { {
+                                   0, 0, 0
+                               }, 0 }, 32000 } },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
+    {
+        0
+    },
 };
 
 MapMaskShapePair map_mask_pitch_shape_pairs[7] = {
-    {0x0500, 0x0000},
-    {(s16)0xf720, (s16)0xfb20},
-    {0x0920, 0x0520},
-    {0x0a80, 0x0480},
-    {(s16)0xff20, (s16)0xfb20},
-    {0x0120, 0x0520},
-    {(s16)0xff80, (s16)0xfb80},
+    {
+        0x0500, 0x0000
+    },
+    {
+        (s16)0xf720, (s16)0xfb20
+    },
+    {
+        0x0920, 0x0520
+    },
+    {
+        0x0a80, 0x0480
+    },
+    {
+        (s16)0xff20, (s16)0xfb20
+    },
+    {
+        0x0120, 0x0520
+    },
+    {
+        (s16)0xff80, (s16)0xfb80
+    },
 };
 
-CVECTOR map_textured_primitive_color = {128, 128, 128, 0};
+CVECTOR map_textured_primitive_color = {
+    128, 128, 128, 0
+};
 
 s32 render_model_yaw_smoothing_accumulator = 0;
 
 static s32 display_unreferenced_sdata_word = 0;
 
-RECT menu_transition_rect = {DISPLAY_WIDTH, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT};
+RECT menu_transition_rect = {
+    DISPLAY_WIDTH, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT
+};
 
 u8 ot_packet_memory[DISPLAY_BUFFER_COUNT * GAME_PRIMITIVE_BUFFER_BYTES];
 
@@ -223,8 +619,9 @@ GraphicsRuntimeGame scene_display_sys;
 
 s32 frame_cleared_state;
 
-enum { TMD_DEPTH_SHIFT = 2 };
-
+enum {
+    TMD_DEPTH_SHIFT = 2
+};
 
 void fog_set_near(s32 distance)
 {
@@ -373,14 +770,16 @@ void tmd_prepare_primitive_indices(TmdHeader *tmd)
             header.word = *(u32 *)packet;
             packet = (u8 *)primitive + header.bytes.input_length * TMD_WORD_BYTES;
             switch (tmd_packet_kind(header.word)) {
-            case TMD_MODE_F3: {
+            case TMD_MODE_F3:
+            {
                 primitive->f3.vertex0 <<= TMD_VECTOR_OFFSET_SHIFT;
                 primitive->f3.vertex1 <<= TMD_VECTOR_OFFSET_SHIFT;
                 primitive->f3.vertex2 <<= TMD_VECTOR_OFFSET_SHIFT;
                 primitive->f3.normal <<= TMD_VECTOR_OFFSET_SHIFT;
                 break;
             }
-            case TMD_MODE_G3: {
+            case TMD_MODE_G3:
+            {
                 primitive->g3.vertex0 <<= TMD_VECTOR_OFFSET_SHIFT;
                 primitive->g3.vertex1 <<= TMD_VECTOR_OFFSET_SHIFT;
                 primitive->g3.vertex2 <<= TMD_VECTOR_OFFSET_SHIFT;
@@ -389,14 +788,16 @@ void tmd_prepare_primitive_indices(TmdHeader *tmd)
                 primitive->g3.normal2 <<= TMD_VECTOR_OFFSET_SHIFT;
                 break;
             }
-            case TMD_MODE_FT3: {
+            case TMD_MODE_FT3:
+            {
                 primitive->ft3.vertex0 <<= TMD_VECTOR_OFFSET_SHIFT;
                 primitive->ft3.vertex1 <<= TMD_VECTOR_OFFSET_SHIFT;
                 primitive->ft3.vertex2 <<= TMD_VECTOR_OFFSET_SHIFT;
                 primitive->ft3.normal <<= TMD_VECTOR_OFFSET_SHIFT;
                 break;
             }
-            case TMD_MODE_GT3: {
+            case TMD_MODE_GT3:
+            {
                 primitive->gt3.vertex0 <<= TMD_VECTOR_OFFSET_SHIFT;
                 primitive->gt3.vertex1 <<= TMD_VECTOR_OFFSET_SHIFT;
                 primitive->gt3.vertex2 <<= TMD_VECTOR_OFFSET_SHIFT;
@@ -405,7 +806,8 @@ void tmd_prepare_primitive_indices(TmdHeader *tmd)
                 primitive->gt3.normal2 <<= TMD_VECTOR_OFFSET_SHIFT;
                 break;
             }
-            case TMD_MODE_F4: {
+            case TMD_MODE_F4:
+            {
                 primitive->f4.vertex0 <<= TMD_VECTOR_OFFSET_SHIFT;
                 primitive->f4.vertex1 <<= TMD_VECTOR_OFFSET_SHIFT;
                 primitive->f4.vertex2 <<= TMD_VECTOR_OFFSET_SHIFT;
@@ -413,7 +815,8 @@ void tmd_prepare_primitive_indices(TmdHeader *tmd)
                 primitive->f4.normal <<= TMD_VECTOR_OFFSET_SHIFT;
                 break;
             }
-            case TMD_MODE_G4: {
+            case TMD_MODE_G4:
+            {
                 primitive->g4.vertex0 <<= TMD_VECTOR_OFFSET_SHIFT;
                 primitive->g4.vertex1 <<= TMD_VECTOR_OFFSET_SHIFT;
                 primitive->g4.vertex2 <<= TMD_VECTOR_OFFSET_SHIFT;
@@ -424,7 +827,8 @@ void tmd_prepare_primitive_indices(TmdHeader *tmd)
                 primitive->g4.normal3 <<= TMD_VECTOR_OFFSET_SHIFT;
                 break;
             }
-            case TMD_MODE_FT4: {
+            case TMD_MODE_FT4:
+            {
                 primitive->ft4.vertex0 <<= TMD_VECTOR_OFFSET_SHIFT;
                 primitive->ft4.vertex1 <<= TMD_VECTOR_OFFSET_SHIFT;
                 primitive->ft4.vertex2 <<= TMD_VECTOR_OFFSET_SHIFT;
@@ -432,7 +836,8 @@ void tmd_prepare_primitive_indices(TmdHeader *tmd)
                 primitive->ft4.normal <<= TMD_VECTOR_OFFSET_SHIFT;
                 break;
             }
-            case TMD_MODE_GT4: {
+            case TMD_MODE_GT4:
+            {
                 primitive->gt4.vertex0 <<= TMD_VECTOR_OFFSET_SHIFT;
                 primitive->gt4.vertex1 <<= TMD_VECTOR_OFFSET_SHIFT;
                 primitive->gt4.vertex2 <<= TMD_VECTOR_OFFSET_SHIFT;
@@ -616,7 +1021,7 @@ void tmd_project_vertices(s32 count)
 #define TMD_XY(vertex) (*(long *)(vertex))
 
 void render_enqueue_blended_tmd(u16 object_index, s32 depth_bias,
-                   KF_ENUM_PARAM(RenderQueueMode, s32) render_mode)
+                                KF_ENUM_PARAM(RenderQueueMode, s32) render_mode)
 {
     TmdObject *object;
     u8 *normals;
@@ -645,7 +1050,8 @@ void render_enqueue_blended_tmd(u16 object_index, s32 depth_bias,
         packet += TMD_PACKET_HEADER_BYTES;
         face = (TmdPrimitive *)packet;
         switch (mode & TMD_MODE_MASK) {
-        case TMD_MODE_FT3: {
+        case TMD_MODE_FT3:
+        {
             POLY_FT3 *prim;
 
             va = TMD_VERTEX(vertices, face->ft3.vertex0);
@@ -659,15 +1065,15 @@ void render_enqueue_blended_tmd(u16 object_index, s32 depth_bias,
             if (scene_display_sys.display_state.primitive_buffer->cursor >
                 scene_display_sys.display_state.primitive_buffer->end) {
                 return;
-                }
+            }
             prim->clut = face->ft3.clut;
             prim->tpage = (face->ft3.tpage & GPU_TPAGE_WITHOUT_ABR) | blend_bits;
-            *(long *)&prim->x0 = TMD_XY(va);
-            *(long *)&prim->x1 = TMD_XY(vb);
-            *(long *)&prim->x2 = TMD_XY(vc);
-            *(u16 *)&prim->u0 = face->ft3.uv0;
-            *(u16 *)&prim->u1 = face->ft3.uv1;
-            *(u16 *)&prim->u2 = face->ft3.uv2;
+            *(long *) &prim->x0 = TMD_XY(va);
+            *(long *) &prim->x1 = TMD_XY(vb);
+            *(long *) &prim->x2 = TMD_XY(vc);
+            *(u16 *) &prim->u0 = face->ft3.uv0;
+            *(u16 *) &prim->u1 = face->ft3.uv1;
+            *(u16 *) &prim->u2 = face->ft3.uv2;
             NormalColorDpq(TMD_VECTOR(normals, face->ft3.normal),
                            &map_textured_primitive_color,
                            (va->depth_cue + vb->depth_cue + vc->depth_cue) / 3,
@@ -684,7 +1090,8 @@ void render_enqueue_blended_tmd(u16 object_index, s32 depth_bias,
             }
             break;
         }
-        case TMD_MODE_GT3: {
+        case TMD_MODE_GT3:
+        {
             GpuGT3 *prim;
 
             va = TMD_VERTEX(vertices, face->gt3.vertex0);
@@ -698,7 +1105,7 @@ void render_enqueue_blended_tmd(u16 object_index, s32 depth_bias,
             if (scene_display_sys.display_state.primitive_buffer->cursor >
                 scene_display_sys.display_state.primitive_buffer->end) {
                 return;
-                }
+            }
             prim->packed.clut = face->gt3.clut;
             prim->packed.tpage = (face->gt3.tpage & GPU_TPAGE_WITHOUT_ABR) | blend_bits;
             prim->packed.xy0 = TMD_XY(va);
@@ -725,7 +1132,8 @@ void render_enqueue_blended_tmd(u16 object_index, s32 depth_bias,
             }
             break;
         }
-        case TMD_MODE_GT4: {
+        case TMD_MODE_GT4:
+        {
             GpuGT4 *prim;
 
             va = TMD_VERTEX(vertices, face->gt4.vertex0);
@@ -740,7 +1148,7 @@ void render_enqueue_blended_tmd(u16 object_index, s32 depth_bias,
             if (scene_display_sys.display_state.primitive_buffer->cursor >
                 scene_display_sys.display_state.primitive_buffer->end) {
                 return;
-                }
+            }
             prim->packed.clut = face->gt4.clut;
             prim->packed.tpage = (face->gt4.tpage & GPU_TPAGE_WITHOUT_ABR) | blend_bits;
             prim->packed.xy0 = TMD_XY(va);
@@ -772,7 +1180,8 @@ void render_enqueue_blended_tmd(u16 object_index, s32 depth_bias,
             }
             break;
         }
-        case TMD_MODE_FT4: {
+        case TMD_MODE_FT4:
+        {
             POLY_FT4 *prim;
 
             va = TMD_VERTEX(vertices, face->ft4.vertex0);
@@ -787,17 +1196,17 @@ void render_enqueue_blended_tmd(u16 object_index, s32 depth_bias,
             if (scene_display_sys.display_state.primitive_buffer->cursor >
                 scene_display_sys.display_state.primitive_buffer->end) {
                 return;
-                }
+            }
             prim->clut = face->ft4.clut;
             prim->tpage = (face->ft4.tpage & GPU_TPAGE_WITHOUT_ABR) | blend_bits;
-            *(long *)&prim->x0 = TMD_XY(va);
-            *(long *)&prim->x1 = TMD_XY(vb);
-            *(long *)&prim->x2 = TMD_XY(vc);
-            *(long *)&prim->x3 = TMD_XY(vd);
-            *(u16 *)&prim->u0 = face->ft4.uv0;
-            *(u16 *)&prim->u1 = face->ft4.uv1;
-            *(u16 *)&prim->u2 = face->ft4.uv2;
-            *(u16 *)&prim->u3 = face->ft4.uv3;
+            *(long *) &prim->x0 = TMD_XY(va);
+            *(long *) &prim->x1 = TMD_XY(vb);
+            *(long *) &prim->x2 = TMD_XY(vc);
+            *(long *) &prim->x3 = TMD_XY(vd);
+            *(u16 *) &prim->u0 = face->ft4.uv0;
+            *(u16 *) &prim->u1 = face->ft4.uv1;
+            *(u16 *) &prim->u2 = face->ft4.uv2;
+            *(u16 *) &prim->u3 = face->ft4.uv3;
             NormalColorDpq(TMD_VECTOR(normals, face->ft4.normal),
                            &map_textured_primitive_color,
                            (va->depth_cue + vb->depth_cue + vc->depth_cue + vd->depth_cue) >> 2,
@@ -847,7 +1256,8 @@ void render_enqueue_textured_tmd(u16 object_index, s32 depth_bias)
         packet += TMD_PACKET_HEADER_BYTES;
         face = (TmdPrimitive *)packet;
         switch (mode & TMD_MODE_MASK) {
-        case TMD_MODE_FT3: {
+        case TMD_MODE_FT3:
+        {
             POLY_FT3 *prim;
 
             va = TMD_VERTEX(vertices, face->ft3.vertex0);
@@ -861,15 +1271,15 @@ void render_enqueue_textured_tmd(u16 object_index, s32 depth_bias)
             if (scene_display_sys.display_state.primitive_buffer->cursor >
                 scene_display_sys.display_state.primitive_buffer->end) {
                 return;
-                }
+            }
             prim->clut = face->ft3.clut;
             prim->tpage = face->ft3.tpage;
-            *(long *)&prim->x0 = TMD_XY(va);
-            *(long *)&prim->x1 = TMD_XY(vb);
-            *(long *)&prim->x2 = TMD_XY(vc);
-            *(u16 *)&prim->u0 = face->ft3.uv0;
-            *(u16 *)&prim->u1 = face->ft3.uv1;
-            *(u16 *)&prim->u2 = face->ft3.uv2;
+            *(long *) &prim->x0 = TMD_XY(va);
+            *(long *) &prim->x1 = TMD_XY(vb);
+            *(long *) &prim->x2 = TMD_XY(vc);
+            *(u16 *) &prim->u0 = face->ft3.uv0;
+            *(u16 *) &prim->u1 = face->ft3.uv1;
+            *(u16 *) &prim->u2 = face->ft3.uv2;
             NormalColorDpq(TMD_VECTOR(normals, face->ft3.normal),
                            &map_textured_primitive_color,
                            (va->depth_cue + vb->depth_cue + vc->depth_cue) / 3,
@@ -886,7 +1296,8 @@ void render_enqueue_textured_tmd(u16 object_index, s32 depth_bias)
             }
             break;
         }
-        case TMD_MODE_GT3: {
+        case TMD_MODE_GT3:
+        {
             GpuGT3 *prim;
 
             va = TMD_VERTEX(vertices, face->gt3.vertex0);
@@ -900,7 +1311,7 @@ void render_enqueue_textured_tmd(u16 object_index, s32 depth_bias)
             if (scene_display_sys.display_state.primitive_buffer->cursor >
                 scene_display_sys.display_state.primitive_buffer->end) {
                 return;
-                }
+            }
             prim->packed.clut = face->gt3.clut;
             prim->packed.tpage = face->gt3.tpage;
             prim->packed.xy0 = TMD_XY(va);
@@ -927,7 +1338,8 @@ void render_enqueue_textured_tmd(u16 object_index, s32 depth_bias)
             }
             break;
         }
-        case TMD_MODE_GT4: {
+        case TMD_MODE_GT4:
+        {
             GpuGT4 *prim;
 
             va = TMD_VERTEX(vertices, face->gt4.vertex0);
@@ -942,7 +1354,7 @@ void render_enqueue_textured_tmd(u16 object_index, s32 depth_bias)
             if (scene_display_sys.display_state.primitive_buffer->cursor >
                 scene_display_sys.display_state.primitive_buffer->end) {
                 return;
-                }
+            }
             prim->packed.clut = face->gt4.clut;
             prim->packed.tpage = face->gt4.tpage;
             prim->packed.xy0 = TMD_XY(va);
@@ -974,7 +1386,8 @@ void render_enqueue_textured_tmd(u16 object_index, s32 depth_bias)
             }
             break;
         }
-        case TMD_MODE_FT4: {
+        case TMD_MODE_FT4:
+        {
             POLY_FT4 *prim;
 
             va = TMD_VERTEX(vertices, face->ft4.vertex0);
@@ -989,17 +1402,17 @@ void render_enqueue_textured_tmd(u16 object_index, s32 depth_bias)
             if (scene_display_sys.display_state.primitive_buffer->cursor >
                 scene_display_sys.display_state.primitive_buffer->end) {
                 return;
-                }
+            }
             prim->clut = face->ft4.clut;
             prim->tpage = face->ft4.tpage;
-            *(long *)&prim->x0 = TMD_XY(va);
-            *(long *)&prim->x1 = TMD_XY(vb);
-            *(long *)&prim->x2 = TMD_XY(vc);
-            *(long *)&prim->x3 = TMD_XY(vd);
-            *(u16 *)&prim->u0 = face->ft4.uv0;
-            *(u16 *)&prim->u1 = face->ft4.uv1;
-            *(u16 *)&prim->u2 = face->ft4.uv2;
-            *(u16 *)&prim->u3 = face->ft4.uv3;
+            *(long *) &prim->x0 = TMD_XY(va);
+            *(long *) &prim->x1 = TMD_XY(vb);
+            *(long *) &prim->x2 = TMD_XY(vc);
+            *(long *) &prim->x3 = TMD_XY(vd);
+            *(u16 *) &prim->u0 = face->ft4.uv0;
+            *(u16 *) &prim->u1 = face->ft4.uv1;
+            *(u16 *) &prim->u2 = face->ft4.uv2;
+            *(u16 *) &prim->u3 = face->ft4.uv3;
             NormalColorDpq(TMD_VECTOR(normals, face->ft4.normal),
                            &map_textured_primitive_color,
                            (va->depth_cue + vb->depth_cue + vc->depth_cue + vd->depth_cue) >> 2,
@@ -1049,7 +1462,8 @@ void render_enqueue_tmd_fixed_depth(u16 object_index, s32 blend_mode, s32 fixed_
         packet += TMD_PACKET_HEADER_BYTES;
         face = (TmdPrimitive *)packet;
         switch (mode & TMD_MODE_MASK) {
-        case TMD_MODE_GT3: {
+        case TMD_MODE_GT3:
+        {
             GpuGT3 *prim;
 
             va = TMD_VERTEX(vertices, face->gt3.vertex0);
@@ -1063,7 +1477,7 @@ void render_enqueue_tmd_fixed_depth(u16 object_index, s32 blend_mode, s32 fixed_
             if (scene_display_sys.display_state.primitive_buffer->cursor >
                 scene_display_sys.display_state.primitive_buffer->end) {
                 return;
-                }
+            }
             prim->packed.clut = face->gt3.clut;
             prim->packed.tpage = (face->gt3.tpage & GPU_TPAGE_WITHOUT_ABR) | blend_mode;
             prim->packed.xy0 = TMD_XY(va);
@@ -1087,7 +1501,8 @@ void render_enqueue_tmd_fixed_depth(u16 object_index, s32 blend_mode, s32 fixed_
             }
             break;
         }
-        case TMD_MODE_GT4: {
+        case TMD_MODE_GT4:
+        {
             GpuGT4 *prim;
 
             va = TMD_VERTEX(vertices, face->gt4.vertex0);
@@ -1102,7 +1517,7 @@ void render_enqueue_tmd_fixed_depth(u16 object_index, s32 blend_mode, s32 fixed_
             if (scene_display_sys.display_state.primitive_buffer->cursor >
                 scene_display_sys.display_state.primitive_buffer->end) {
                 return;
-                }
+            }
             prim->packed.clut = face->gt4.clut;
             prim->packed.tpage = (face->gt4.tpage & GPU_TPAGE_WITHOUT_ABR) | blend_mode;
             prim->packed.xy0 = TMD_XY(va);
@@ -1131,7 +1546,8 @@ void render_enqueue_tmd_fixed_depth(u16 object_index, s32 blend_mode, s32 fixed_
             }
             break;
         }
-        case TMD_MODE_G3: {
+        case TMD_MODE_G3:
+        {
             POLY_G3 *prim;
 
             va = TMD_VERTEX(vertices, face->g3.vertex0);
@@ -1145,10 +1561,10 @@ void render_enqueue_tmd_fixed_depth(u16 object_index, s32 blend_mode, s32 fixed_
             if (scene_display_sys.display_state.primitive_buffer->cursor >
                 scene_display_sys.display_state.primitive_buffer->end) {
                 return;
-                }
-            *(long *)&prim->x0 = TMD_XY(va);
-            *(long *)&prim->x1 = TMD_XY(vb);
-            *(long *)&prim->x2 = TMD_XY(vc);
+            }
+            *(long *) &prim->x0 = TMD_XY(va);
+            *(long *) &prim->x1 = TMD_XY(vb);
+            *(long *) &prim->x2 = TMD_XY(vc);
             NormalColorCol3(TMD_VECTOR(normals, face->g3.normal0),
                             TMD_VECTOR(normals, face->g3.normal1),
                             TMD_VECTOR(normals, face->g3.normal2),
@@ -1164,7 +1580,8 @@ void render_enqueue_tmd_fixed_depth(u16 object_index, s32 blend_mode, s32 fixed_
             }
             break;
         }
-        case TMD_MODE_G4: {
+        case TMD_MODE_G4:
+        {
             POLY_G4 *prim;
 
             va = TMD_VERTEX(vertices, face->g4.vertex0);
@@ -1179,11 +1596,11 @@ void render_enqueue_tmd_fixed_depth(u16 object_index, s32 blend_mode, s32 fixed_
             if (scene_display_sys.display_state.primitive_buffer->cursor >
                 scene_display_sys.display_state.primitive_buffer->end) {
                 return;
-                }
-            *(long *)&prim->x0 = TMD_XY(va);
-            *(long *)&prim->x1 = TMD_XY(vb);
-            *(long *)&prim->x2 = TMD_XY(vc);
-            *(long *)&prim->x3 = TMD_XY(vd);
+            }
+            *(long *) &prim->x0 = TMD_XY(va);
+            *(long *) &prim->x1 = TMD_XY(vb);
+            *(long *) &prim->x2 = TMD_XY(vc);
+            *(long *) &prim->x3 = TMD_XY(vd);
             NormalColorCol3(TMD_VECTOR(normals, face->g4.normal0),
                             TMD_VECTOR(normals, face->g4.normal1),
                             TMD_VECTOR(normals, face->g4.normal2),
@@ -1231,7 +1648,8 @@ void render_enqueue_map(u16 object_index)
         header.word = *(u32 *)packet;
         packet += TMD_PACKET_HEADER_BYTES;
         switch (header.bytes.mode & TMD_MODE_MASK) {
-        case TMD_MODE_FT4: {
+        case TMD_MODE_FT4:
+        {
             TmdFt4 *face = (TmdFt4 *)packet;
             GpuGT4 *prim;
             s32 depth;
@@ -1275,7 +1693,8 @@ void render_enqueue_map(u16 object_index)
             }
             break;
         }
-        case TMD_MODE_FT3: {
+        case TMD_MODE_FT3:
+        {
             TmdFt3 *face = (TmdFt3 *)packet;
             GpuGT3 *prim;
             s32 depth;
@@ -1321,11 +1740,11 @@ void render_enqueue_map(u16 object_index)
 
 /* The clipping SDK returns EVECTOR pointers; NormalClip takes packed screen XY. */
 #define CLIPPED_MAP_VERTEX(index) \
-    (scene_display_sys.clip_result_vertices[index])
+        (scene_display_sys.clip_result_vertices[index])
 #define CLIPPED_MAP_XY(vertex) (*(long *)&(vertex)->sxy)
 
 void render_enqueue_clipped_tmd_polygon(s32 vertex_count, SVECTOR *normal, u16 clut, u16 tpage,
-                   u32 mode, s32 depth_bias)
+                                        u32 mode, s32 depth_bias)
 {
     EVECTOR *first;
     EVECTOR *second;
@@ -1367,12 +1786,12 @@ void render_enqueue_clipped_tmd_polygon(s32 vertex_count, SVECTOR *normal, u16 c
         packet->packed.xy0 = CLIPPED_MAP_XY(first);
         packet->packed.xy1 = CLIPPED_MAP_XY(second);
         packet->packed.xy2 = CLIPPED_MAP_XY(third);
-        *(u16 *)&packet->sdk.u0 = first->txuv;
-        *(u16 *)&packet->sdk.u1 = second->txuv;
-        *(u16 *)&packet->sdk.u2 = third->txuv;
-        *(u32 *)&packet->packed.color0 = *(u32 *)&first_color;
-        *(u32 *)&packet->packed.color1 = *(u32 *)&second->rgb;
-        *(u32 *)&packet->packed.color2 = *(u32 *)&third->rgb;
+        *(u16 *) &packet->sdk.u0 = first->txuv;
+        *(u16 *) &packet->sdk.u1 = second->txuv;
+        *(u16 *) &packet->sdk.u2 = third->txuv;
+        *(u32 *) &packet->packed.color0 = *(u32 *)&first_color;
+        *(u32 *) &packet->packed.color1 = *(u32 *)&second->rgb;
+        *(u32 *) &packet->packed.color2 = *(u32 *)&third->rgb;
         setlen(&packet->sdk, 9);
         packet->sdk.code = packet_code;
         summed_depth = first->sxyz.vz + second->sxyz.vz + third->sxyz.vz;
@@ -1395,7 +1814,7 @@ void render_enqueue_clipped_tmd_polygon(s32 vertex_count, SVECTOR *normal, u16 c
 #define FT3_FACE ((TmdFt3 *)packet)
 
 void render_enqueue_tmd_with_clipping(u16 object_index, s32 depth_bias,
-                   TmdPreparedAsset *prepared_asset)
+                                      TmdPreparedAsset *prepared_asset)
 {
     TmdPacketHeader header;
     TmdObject *object;
@@ -1438,7 +1857,8 @@ void render_enqueue_tmd_with_clipping(u16 object_index, s32 depth_bias,
         header.word = *(u32 *)packet;
         packet += TMD_PACKET_HEADER_BYTES;
         switch (header.bytes.mode & TMD_MODE_MASK) {
-        case TMD_MODE_FT4: {
+        case TMD_MODE_FT4:
+        {
             s32 clipped_count;
             s32 depth;
             GpuGT4 *prim;
@@ -1458,11 +1878,11 @@ void render_enqueue_tmd_with_clipping(u16 object_index, s32 depth_bias,
             dx3 = vc->x - va->x;
             dx4 = vb->x - vc->x;
             if (!((s16)(va->sz | vb->sz | vc->sz | vd->sz) == -1 ||
-                MAP_OUTSIDE_Y(dy0) || MAP_OUTSIDE_Y(dy1) ||
-                MAP_OUTSIDE_Y(dy2) || MAP_OUTSIDE_Y(dy3) ||
-                MAP_OUTSIDE_Y(dy4) || MAP_OUTSIDE_X(dx0) ||
-                MAP_OUTSIDE_X(dx1) || MAP_OUTSIDE_X(dx2) ||
-                MAP_OUTSIDE_X(dx3) || MAP_OUTSIDE_X(dx4))) {
+                  MAP_OUTSIDE_Y(dy0) || MAP_OUTSIDE_Y(dy1) ||
+                  MAP_OUTSIDE_Y(dy2) || MAP_OUTSIDE_Y(dy3) ||
+                  MAP_OUTSIDE_Y(dy4) || MAP_OUTSIDE_X(dx0) ||
+                  MAP_OUTSIDE_X(dx1) || MAP_OUTSIDE_X(dx2) ||
+                  MAP_OUTSIDE_X(dx3) || MAP_OUTSIDE_X(dx4))) {
                 if (NormalClip(TMD_XY(va), TMD_XY(vb), TMD_XY(vc)) <= 0) {
                     break;
                 }
@@ -1515,7 +1935,8 @@ void render_enqueue_tmd_with_clipping(u16 object_index, s32 depth_bias,
             }
             break;
         }
-        case TMD_MODE_FT3: {
+        case TMD_MODE_FT3:
+        {
             s32 clipped_count;
             s32 depth;
             GpuGT3 *prim;
@@ -1530,9 +1951,9 @@ void render_enqueue_tmd_with_clipping(u16 object_index, s32 depth_bias,
             dx1 = vb->x - vc->x;
             dx2 = vc->x - va->x;
             if (!((s16)(va->sz | vb->sz | vc->sz) == -1 ||
-                MAP_OUTSIDE_Y(dy0) || MAP_OUTSIDE_Y(dy1) ||
-                MAP_OUTSIDE_Y(dy2) || MAP_OUTSIDE_X(dx0) ||
-                MAP_OUTSIDE_X(dx1) || MAP_OUTSIDE_X(dx2))) {
+                  MAP_OUTSIDE_Y(dy0) || MAP_OUTSIDE_Y(dy1) ||
+                  MAP_OUTSIDE_Y(dy2) || MAP_OUTSIDE_X(dx0) ||
+                  MAP_OUTSIDE_X(dx1) || MAP_OUTSIDE_X(dx2))) {
                 if (NormalClip(TMD_XY(va), TMD_XY(vb), TMD_XY(vc)) <= 0) {
                     break;
                 }
@@ -1593,50 +2014,50 @@ void render_enqueue_tmd_with_clipping(u16 object_index, s32 depth_bias,
 #define WORD_HALF(n) (((s16 *)&packet_word)[n])
 
 #define SUBDIVIDE_CORNER(corner, half) do { \
-    SVECTOR *vertex = (SVECTOR *)(base + source->vertex_offset + WORD_HALF(half)); \
-    *(u32 *)&(corner).vx = *(u32 *)&vertex->vx; \
-    *(u32 *)&(corner).vz = *(u32 *)&vertex->vz; \
+            SVECTOR *vertex = (SVECTOR *)(base + source->vertex_offset + WORD_HALF(half)); \
+            *(u32 *)&(corner).vx = *(u32 *)&vertex->vx; \
+            *(u32 *)&(corner).vz = *(u32 *)&vertex->vz; \
 } while (0)
 /* The last corner forms its vertex address in its own contour and copies the vertex after it; the earlier corners copy inside theirs. */
 #define SUBDIVIDE_LAST_CORNER(corner, half) { \
-    SVECTOR *vertex; \
-    do { \
-        vertex = (SVECTOR *)(base + source->vertex_offset + WORD_HALF(half)); \
-    } while (0); \
-    *(u32 *)&(corner).vx = *(u32 *)&vertex->vx; \
-    *(u32 *)&(corner).vz = *(u32 *)&vertex->vz; \
+            SVECTOR *vertex; \
+            do { \
+                vertex = (SVECTOR *)(base + source->vertex_offset + WORD_HALF(half)); \
+            } while (0); \
+            *(u32 *)&(corner).vx = *(u32 *)&vertex->vx; \
+            *(u32 *)&(corner).vz = *(u32 *)&vertex->vz; \
 }
 #define SUBDIVIDE_MIDPOINT(lhs, rhs) { \
-    midpoint_end->vx = ((lhs).vx + (rhs).vx) >> 1; \
-    midpoint_end->vy = ((lhs).vy + (rhs).vy) >> 1; \
-    midpoint_end->vz = ((lhs).vz + (rhs).vz) >> 1; \
-    midpoint_end++; \
+            midpoint_end->vx = ((lhs).vx + (rhs).vx) >> 1; \
+            midpoint_end->vy = ((lhs).vy + (rhs).vy) >> 1; \
+            midpoint_end->vz = ((lhs).vz + (rhs).vz) >> 1; \
+            midpoint_end++; \
 }
 #define SUBDIVIDE_UV(dst, lhs, rhs) { \
-    (dst).parts.uv.v = ((lhs).parts.uv.v + (rhs).parts.uv.v) >> 1; \
-    (dst).parts.uv.u = ((lhs).parts.uv.u + (rhs).parts.uv.u) >> 1; \
+            (dst).parts.uv.v = ((lhs).parts.uv.v + (rhs).parts.uv.v) >> 1; \
+            (dst).parts.uv.u = ((lhs).parts.uv.u + (rhs).parts.uv.u) >> 1; \
 }
 #define SUBDIVIDE_INDEX(n) ((count + (n)) << 3)
 #define SUBDIVIDE_WRITE_UV(offset, value) { \
-    out[offset] = (value).parts.uv.u; \
-    out[(offset) + 1] = (value).parts.uv.v; \
+            out[offset] = (value).parts.uv.u; \
+            out[(offset) + 1] = (value).parts.uv.v; \
 }
 #define SUBDIVIDE_WRITE_INDEX(offset, value) { \
-    WORD_HALF(((offset) >> 1) & 1) = (value); \
-    out[offset] = WORD_BYTE((offset) & 3); \
-    out[(offset) + 1] = WORD_BYTE(((offset) & 3) + 1); \
+            WORD_HALF(((offset) >> 1) & 1) = (value); \
+            out[offset] = WORD_BYTE((offset) & 3); \
+            out[(offset) + 1] = WORD_BYTE(((offset) & 3) + 1); \
 }
 #define SUBDIVIDE_WRITE_INDEX_WORD(offset, lo, hi) { \
-    WORD_HALF(0) = (lo); \
-    WORD_HALF(1) = (hi); \
-    out[offset] = WORD_BYTE(0); \
-    out[(offset) + 1] = WORD_BYTE(1); \
-    out[(offset) + 2] = WORD_BYTE(2); \
-    out[(offset) + 3] = WORD_BYTE(3); \
+            WORD_HALF(0) = (lo); \
+            WORD_HALF(1) = (hi); \
+            out[offset] = WORD_BYTE(0); \
+            out[(offset) + 1] = WORD_BYTE(1); \
+            out[(offset) + 2] = WORD_BYTE(2); \
+            out[(offset) + 3] = WORD_BYTE(3); \
 }
 #define SUBDIVIDE_NEXT_PACKET() do { \
-    packet_word = *(u32 *)packet; \
-    packet += (WORD_BYTE(1) + 1) * TMD_WORD_BYTES; \
+            packet_word = *(u32 *)packet; \
+            packet += (WORD_BYTE(1) + 1) * TMD_WORD_BYTES; \
 } while (0)
 
 void tmd_prepare_subdivided_object(TmdHeader *asset, s32 object_index, u8 *out)
@@ -1793,6 +2214,7 @@ void tmd_prepare_subdivided_object(TmdHeader *asset, s32 object_index, u8 *out)
     resource_copy_words((u32 *)(out + midpoint_count * sizeof(SVECTOR)),
                         (u32 *)(base + source->normal_offset), source->normal_count * 2);
 }
+
 #undef WORD_BYTE
 #undef WORD_HALF
 #undef SUBDIVIDE_CORNER
@@ -1872,20 +2294,20 @@ void render_map_cell_layers(s32 x, s32 z, MapLayerMask flags)
     if ((flags & MAP_LAYER_FIRST) != MAP_LAYER_NONE &&
         object_index < MAP_GRID_EMPTY_OBJECT) {
         position.vx = x * MAP_GRID_CELL_LENGTH -
-                      scene_display_sys.render_state.view_position.vx +
-                      MAP_GRID_CELL_MIDPOINT;
+            scene_display_sys.render_state.view_position.vx +
+            MAP_GRID_CELL_MIDPOINT;
         position.vy = -cell->layer[0].elevation * MAP_GRID_ELEVATION_LENGTH -
-                      scene_display_sys.render_state.view_position.vy;
+            scene_display_sys.render_state.view_position.vy;
         position.vz = z * MAP_GRID_CELL_LENGTH -
-                      scene_display_sys.render_state.view_position.vz +
-                      MAP_GRID_CELL_MIDPOINT;
+            scene_display_sys.render_state.view_position.vz +
+            MAP_GRID_CELL_MIDPOINT;
         render_map_cell_object(&cell->layer[0], &position, flags);
 
         object_index = cell->layer[1].object_index;
         if ((flags & MAP_LAYER_SECOND) != MAP_LAYER_NONE &&
             object_index < MAP_GRID_EMPTY_OBJECT) {
             position.vy = -cell->layer[1].elevation * MAP_GRID_ELEVATION_LENGTH -
-                          scene_display_sys.render_state.view_position.vy;
+                scene_display_sys.render_state.view_position.vy;
             render_map_cell_object(&cell->layer[1], &position, flags);
         }
     } else {
@@ -1893,13 +2315,13 @@ void render_map_cell_layers(s32 x, s32 z, MapLayerMask flags)
         if ((flags & MAP_LAYER_SECOND) != MAP_LAYER_NONE &&
             object_index < MAP_GRID_EMPTY_OBJECT) {
             position.vx = x * MAP_GRID_CELL_LENGTH -
-                          scene_display_sys.render_state.view_position.vx +
-                          MAP_GRID_CELL_MIDPOINT;
+                scene_display_sys.render_state.view_position.vx +
+                MAP_GRID_CELL_MIDPOINT;
             position.vy = -cell->layer[1].elevation * MAP_GRID_ELEVATION_LENGTH -
-                          scene_display_sys.render_state.view_position.vy;
+                scene_display_sys.render_state.view_position.vy;
             position.vz = z * MAP_GRID_CELL_LENGTH -
-                          scene_display_sys.render_state.view_position.vz +
-                          MAP_GRID_CELL_MIDPOINT;
+                scene_display_sys.render_state.view_position.vz +
+                MAP_GRID_CELL_MIDPOINT;
             render_map_cell_object(&cell->layer[1], &position, flags);
         }
     }
@@ -1985,9 +2407,9 @@ void render_active_model_rows(void)
 }
 
 void render_textured_quad(s32 x, s32 y, s32 right, s32 bottom,
-                   u8 texture_u, u8 texture_v, u8 texture_width,
-                   u8 texture_height, u8 semitrans, u16 tpage,
-                   u16 clut, u8 red, u8 green, u8 blue, s32 depth)
+                          u8 texture_u, u8 texture_v, u8 texture_width,
+                          u8 texture_height, u8 semitrans, u16 tpage,
+                          u16 clut, u8 red, u8 green, u8 blue, s32 depth)
 {
     POLY_FT4 *quad = (POLY_FT4 *)scene_display_sys.display_state.primitive_buffer->cursor;
 
@@ -2056,7 +2478,7 @@ void render_color_overlay(void)
         render_textured_quad(0, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT,
                              COLOR_OVERLAY_TEXTURE_U, COLOR_OVERLAY_TEXTURE_V, COLOR_OVERLAY_TEXTURE_SIZE, COLOR_OVERLAY_TEXTURE_SIZE, TEXTURED_QUAD_SEMI_TRANSPARENT,
                              GPU_TPAGE_ABR(scene_display_sys.color_overlay_control & COLOR_OVERLAY_BLEND_MASK)
-                                 | COLOR_OVERLAY_TPAGE,
+                             | COLOR_OVERLAY_TPAGE,
                              OVERLAY_CLUT,
                              scene_display_sys.color_overlay_rgb[0],
                              scene_display_sys.color_overlay_rgb[1],
@@ -2143,10 +2565,10 @@ void render_player_weapon(void)
 }
 
 void render_world_model(MapLayerMask map_layer, u16 asset_index, const VECTOR *position,
-                   const struct EulerAngles *rotation, const SVECTOR *scale,
-                   PoolRecord **cache, MATRIX *world_matrix, KF_ENUM_PARAM(AnimationClip, u16) clip,
-                   u16 phase, LightingIndex lighting_override, s16 lighting_blend,
-                   RenderQueueMode render_mode, s32 depth)
+                        const struct EulerAngles *rotation, const SVECTOR *scale,
+                        PoolRecord **cache, MATRIX *world_matrix, KF_ENUM_PARAM(AnimationClip, u16) clip,
+                        u16 phase, LightingIndex lighting_override, s16 lighting_blend,
+                        RenderQueueMode render_mode, s32 depth)
 {
     /* Retail reads vy after a null world_matrix path without initializing it. */
     SVECTOR relative;
@@ -2193,7 +2615,7 @@ void render_world_model(MapLayerMask map_layer, u16 asset_index, const VECTOR *p
                 &pl_ext_7540.map_cells[
                     scene_display_sys.render_state.view_position.vz >> MAP_CELL_POSITION_SHIFT][
                     scene_display_sys.render_state.view_position.vx >> MAP_CELL_POSITION_SHIFT]
-                    .layer[0].lighting_index + layer_offset);
+                .layer[0].lighting_index + layer_offset);
             lighting = &scene_display_sys.collision_rows[lighting_index & MAP_CELL_LIGHTING_MASK];
         }
     }
@@ -2289,8 +2711,8 @@ void render_world_model(MapLayerMask map_layer, u16 asset_index, const VECTOR *p
 }
 
 void render_animated_object(u16 asset_index, const struct EulerAngles *rotation,
-                   PoolRecord **cache, KF_ENUM_PARAM(AnimationClip, u16) clip, u16 phase,
-                   s32 blend_mode, s32 lighting_flags, s16 depth)
+                            PoolRecord **cache, KF_ENUM_PARAM(AnimationClip, u16) clip, u16 phase,
+                            s32 blend_mode, s32 lighting_flags, s16 depth)
 {
     MATRIX model;
     CollisionRotation reversed_light;
@@ -2428,18 +2850,18 @@ void resource_tmd_queue_read(s32 archive_slot, s32 archive_entry, s32 registry_i
     u8 *block;
 
     block = memory_arena_allocate_block(GAME_RESOURCE_ARENA_BASE, size,
-        (u8 **)&scene_display_sys.asset_registry_entries[registry_index]);
+                                        (u8 **)&scene_display_sys.asset_registry_entries[registry_index]);
     if (block != NULL) {
         memory_block_set_kind(block, MEMORY_BLOCK_PENDING);
         memory_block_set_tag(block, registry_index);
         /* Kind 0x10 completion passes the destination, not the request. */
         cd_archive_queue_read(archive_slot, archive_entry, (u_long *)block,
-            (CdRequestCallback)resource_tmd_read_complete);
+                              (CdRequestCallback)resource_tmd_read_complete);
     }
 }
 
 void resource_vab_update_range(s32 archive_slot, s32 archive_entry, s32 vab_slot,
-    s32 count, b8 *flags)
+                               s32 count, b8 *flags)
 {
     s32 end = count + archive_entry;
 
@@ -2462,7 +2884,7 @@ void resource_vab_update_range(s32 archive_slot, s32 archive_entry, s32 vab_slot
 }
 
 void resource_tmd_update_range(s32 archive_slot, s32 archive_entry, s32 registry_index,
-    s32 count, b8 *flags)
+                               s32 count, b8 *flags)
 {
     s32 end = count + archive_entry;
 
@@ -2486,6 +2908,7 @@ void resource_tmd_update_range(s32 archive_slot, s32 archive_entry, s32 registry
         registry_index++;
     }
 }
+
 /* The two flag ranges are consumed as byte arrays by the resource updaters. */
 void render_scene_and_update_resources(void)
 {
@@ -2559,8 +2982,8 @@ actor_visible:
 actor_radius_check:
         if ((map_cell_layer_mask_radius(&actor->position, 3) &
              actor->current_map_layer) != MAP_LAYER_NONE) {
-                 goto actor_visible;
-             }
+            goto actor_visible;
+        }
     }
     resource_tmd_update_range(RESOURCE_ARCHIVE_MO, 0, ACTOR_MODEL_REGISTRY_BASE, ACTOR_MODEL_COUNT, tmd_flags);
     resource_vab_update_range(RESOURCE_ARCHIVE_VAB, ACTOR_VAB_ENTRY, 2, ACTOR_VAB_COUNT, vab_flags);
@@ -2584,7 +3007,7 @@ actor_radius_check:
                 (object->layer_mask & render_masks_scan_state.first_layer_mask) != MAP_LAYER_NONE) {
                 if (resource_registry_get(KF_ENUM_ENCODE(u16, object->object_id) + MAP_OBJECT_MODEL_REGISTRY_BASE) != NULL) {
                     render_animated_object(KF_ENUM_ENCODE(u16, object->object_id) + MAP_OBJECT_MODEL_REGISTRY_BASE,
-                                   (const struct EulerAngles *)&object->rotation,
+                                           (const struct EulerAngles *)&object->rotation,
                                    &object->tail.animation_cache,
                                    object->asset_clip_selector, object->phase_q12,
                                    object->tail.params.animated.blend_mode,
@@ -2595,7 +3018,8 @@ actor_radius_check:
                 tmd_flags[KF_ENUM_ENCODE(u16, object->object_id)] = TRUE;
             }
             break;
-        case MAP_OBJECT_OP_AMBIENT_SOUND: {
+        case MAP_OBJECT_OP_AMBIENT_SOUND:
+        {
             s32 sound;
             s32 distance;
             s32 nearest;
@@ -2607,7 +3031,7 @@ actor_radius_check:
                               object->tail.params.ambient_sound.region_depth, MAP_REGION_HEIGHT_ANY) != 0) {
                 sound = object->tail.params.ambient_sound.sound_id;
                 if (sound_status.voices.params[sound].vab_slot_index >= AMBIENT_VAB_SLOT_FIRST
-                    && sound_status.voices.params[sound].vab_slot_index < AMBIENT_VAB_SLOT_LIMIT) {
+                   && sound_status.voices.params[sound].vab_slot_index < AMBIENT_VAB_SLOT_LIMIT) {
                     /* This update starts at the first ambient VAB slot. */
                     vab_flags[sound_status.voices.params[sound].vab_slot_index - AMBIENT_VAB_SLOT_FIRST] = TRUE;
                 }
@@ -2657,7 +3081,8 @@ actor_radius_check:
             }
             break;
         }
-        default: {
+        default:
+        {
             RenderQueueMode render_mode;
             MapObjectTemplate *object_template;
             SVECTOR *scale;
@@ -2733,7 +3158,7 @@ map_radius_check:
         case EFFECT_RENDER_IDENTITY_TRANSFORM:
             render_world_model(effect->map_layer_mask, KF_ENUM_ENCODE(u8, effect->render_id) + EFFECT_MODEL_REGISTRY_BASE,
                            &effect->position, (const struct EulerAngles *)&effect->rotation,
-                           (SVECTOR *)&effect->scale_x, &effect->cache_tail.animation_cache,
+                               (SVECTOR *)&effect->scale_x, &effect->cache_tail.animation_cache,
                            &render_world_identity_matrix,
                            effect->animation_clip, effect->animation_phase_q12,
                            effect->lighting_override_index, effect->lighting_blend_q12,
@@ -2742,7 +3167,7 @@ map_radius_check:
         case EFFECT_RENDER_PITCH_TRANSFORM:
             render_world_model(effect->map_layer_mask, KF_ENUM_ENCODE(u8, effect->render_id) + EFFECT_MODEL_REGISTRY_BASE,
                            &effect->position, (const struct EulerAngles *)&effect->rotation,
-                           (SVECTOR *)&effect->scale_x, &effect->cache_tail.animation_cache,
+                               (SVECTOR *)&effect->scale_x, &effect->cache_tail.animation_cache,
                            &scene_display_sys.render_state.pitch_matrix,
                            effect->animation_clip, effect->animation_phase_q12,
                            effect->lighting_override_index, effect->lighting_blend_q12,
@@ -2751,8 +3176,8 @@ map_radius_check:
         case EFFECT_RENDER_SCREEN_SPACE:
             render_world_model(effect->map_layer_mask, KF_ENUM_ENCODE(u8, effect->render_id) + EFFECT_MODEL_REGISTRY_BASE,
                            &effect->position,
-                           (const struct EulerAngles *)&effect->rotation,
-                           (SVECTOR *)&effect->scale_x,
+                               (const struct EulerAngles *)&effect->rotation,
+                               (SVECTOR *)&effect->scale_x,
                            &effect->cache_tail.animation_cache, NULL,
                            effect->animation_clip, effect->animation_phase_q12,
                            effect->lighting_override_index, effect->lighting_blend_q12,
@@ -2878,14 +3303,15 @@ static inline void notification_dequeue_group(void)
             NOTIFICATION_NONE;
         control->queue_tail = (control->queue_tail + 1) & (NOTIFICATION_CAPACITY - 1);
     } while (id == scene_display_sys.notification_message_ids[control->queue_tail]
-             && id != NOTIFICATION_PAYLOAD_ID);
+            && id != NOTIFICATION_PAYLOAD_ID);
     control->effect_phase = NOTIFICATION_IDLE;
 }
 
 void notification_update(void)
 {
     switch (scene_display_sys.notification_control.effect_phase) {
-    case NOTIFICATION_IDLE: {
+    case NOTIFICATION_IDLE:
+    {
         u8 tail = scene_display_sys.notification_control.queue_tail;
         NotificationId id = scene_display_sys.notification_message_ids[tail];
         if (id == NOTIFICATION_NONE) {
@@ -3000,7 +3426,7 @@ void render_game_frame(const VECTOR *position, const SVECTOR *rotation)
     render_model_rows[1].state = row_state;
 
     yaw_delta = render_model_yaw_smoothing_accumulator +
-                angle_shortest_delta(render_model_rows[0].rotation.vy,
+        angle_shortest_delta(render_model_rows[0].rotation.vy,
                                      scene_display_sys.render_state.view_rotation.vy);
     render_model_yaw_smoothing_accumulator = yaw_delta;
     if (yaw_delta > 0) {
@@ -3095,11 +3521,13 @@ void asset_registry_select(u16 index)
     scene_display_sys.tmd_state.current_asset = ASSET_TMD(asset);
 }
 
-enum { ANIMATION_BLEND_ONE = 0x1000, ANIMATION_BLEND_SHIFT = 12 };
+enum {
+    ANIMATION_BLEND_ONE = 0x1000, ANIMATION_BLEND_SHIFT = 12
+};
 
 AnimKeyframe *animation_select_keyframe(AssetHeader *asset,
-    KF_ENUM_PARAM(AnimationClip, s32) clip_index, s32 phase, s32 *keyframe_index,
-    u32 *blend_fraction)
+                                        KF_ENUM_PARAM(AnimationClip, s32) clip_index, s32 phase, s32 *keyframe_index,
+                                        u32 *blend_fraction)
 {
     u32 *clip_table = ASSET_CLIP_TABLE(asset);
     AnimClip *clip = ASSET_CLIP(asset, clip_table[KF_ENUM_ENCODE(s32, clip_index)]);
@@ -3135,7 +3563,9 @@ selected:
     return keyframe;
 }
 
-enum { ANIMATION_SPARSE_SKIP = -32768 };
+enum {
+    ANIMATION_SPARSE_SKIP = -32768
+};
 
 void animation_expand_sparse_vertices(SVECTOR *vertices, const SVECTOR *base,
                                       const s16 *encoded)
@@ -3287,10 +3717,9 @@ const s16 *animation_find_sparse_vertex(const s16 *encoded, s32 vertex_index)
     return NULL;
 }
 
-
 s32 animation_prepare_asset_vertices(PoolRecord **owner_slot, s32 asset_index,
-                  KF_ENUM_PARAM(AnimationClip, s32) clip,
-                  s32 phase, s32 vertex_count)
+                                     KF_ENUM_PARAM(AnimationClip, s32) clip,
+                                     s32 phase, s32 vertex_count)
 {
     AssetHeader *asset = scene_display_sys.asset_registry_entries[asset_index];
     PoolRecord *cache_slot = *owner_slot;
@@ -3383,7 +3812,7 @@ allocate_vertices:
 
 b32 animation_sample_vertex(s32 asset_index, KF_ENUM_PARAM(AnimationClip, s32) clip, s32 phase,
                             s32 vertex_index,
-                  SVECTOR *output)
+                            SVECTOR *output)
 {
     AssetHeader *asset = resource_registry_get(asset_index);
     TmdHeader *tmd;

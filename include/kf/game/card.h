@@ -63,17 +63,17 @@ typedef struct CardHeader {
 } CardHeader;
 typedef char card_header_size[sizeof(CardHeader) == 0x280 ? 1 : -1];
 typedef char card_header_icon_type_offset[
-    offsetof(CardHeader, icon_type) == 2 ? 1 : -1];
+        offsetof(CardHeader, icon_type) == 2 ? 1 : -1];
 typedef char card_header_block_count_offset[
-    offsetof(CardHeader, block_count) == 3 ? 1 : -1];
+        offsetof(CardHeader, block_count) == 3 ? 1 : -1];
 typedef char card_header_title_offset[
-    offsetof(CardHeader, title) == 4 ? 1 : -1];
+        offsetof(CardHeader, title) == 4 ? 1 : -1];
 typedef char card_header_palette_offset[
-    offsetof(CardHeader, icon_palette) == 0x60 ? 1 : -1];
+        offsetof(CardHeader, icon_palette) == 0x60 ? 1 : -1];
 typedef char card_header_frames_offset[
-    offsetof(CardHeader, icon_frames) == 0x80 ? 1 : -1];
+        offsetof(CardHeader, icon_frames) == 0x80 ? 1 : -1];
 typedef char card_header_checksum_offset[
-    offsetof(CardHeader, payload_checksum) == 0x200 ? 1 : -1];
+        offsetof(CardHeader, payload_checksum) == 0x200 ? 1 : -1];
 
 /* Initialized card-file title and one icon palette per save slot. */
 typedef struct CardAssets {
@@ -82,7 +82,7 @@ typedef struct CardAssets {
 } CardAssets;
 typedef char card_assets_size[sizeof(CardAssets) == 0x120 ? 1 : -1];
 typedef char card_assets_icon_palette_offset[
-    offsetof(CardAssets, icon_palette) == 0x40 ? 1 : -1];
+        offsetof(CardAssets, icon_palette) == 0x40 ? 1 : -1];
 
 /* Set to 1 after nonzero PadRead; cleared by input-release/menu handlers. */
 extern b32 input_press_pending;
@@ -94,7 +94,7 @@ extern u8 memory_card_loaded_slot;
 struct DIRENTRY;
 b32 memory_card_scan_save_entries(struct DIRENTRY *entries, s32 *matching_count);
 b32 memory_card_read_slot_summary(const char *filename, s32 *experience, s32 *level,
-    s32 *slot_id);
+                                  s32 *slot_id);
 s32 memory_card_write_slot(s32 slot);
 void input_wait_release(void);
 u32 input_read_mark_active(void);

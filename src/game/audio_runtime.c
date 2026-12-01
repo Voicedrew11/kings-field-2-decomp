@@ -32,7 +32,7 @@ char ss_sep_area[SS_SEQ_TABSIZ * AUDIO_SEQUENCE_CAPACITY * AUDIO_TRACKS_PER_SEQU
 /* Five pooled VAB headers and the dedicated stream-slot-6 header use 0x1000 bytes each. */
 u8 sound_bank_transfer_buffer[AUDIO_VAB_STREAM_BUFFER_COUNT][AUDIO_VAB_STREAM_BUFFER_BYTES];
 typedef char audio_vab_stream_buffers_size[
-    sizeof(sound_bank_transfer_buffer) == 0x6000 ? 1 : -1];
+        sizeof(sound_bank_transfer_buffer) == 0x6000 ? 1 : -1];
 
 /* Unreferenced: retail reserves an exported COMMON slot here that no retail
  * code reads or writes. Its type, purpose and original spelling are unknown;
@@ -147,9 +147,8 @@ void audio_shutdown(void)
     SsEnd();
 }
 
-AudioPlaybackResult audio_play_spatial(
-    s32 sound, const VECTOR *position, s32 volume, s32 max_distance,
-    s32 attenuation_distance, s32 note_offset)
+AudioPlaybackResult audio_play_spatial(s32 sound, const VECTOR *position, s32 volume, s32 max_distance,
+                                       s32 attenuation_distance, s32 note_offset)
 {
     s32 delta_x = (position->vx - sound_status.listener_position.vx) >> 3;
     s32 delta_y = (position->vy - sound_status.listener_position.vy) >> 3;
@@ -169,7 +168,7 @@ AudioPlaybackResult audio_play_spatial(
     }
 
     attenuation = ((attenuation_distance - attenuation) << 7) /
-                  attenuation_distance;
+        attenuation_distance;
     level = (attenuation * volume) >> 7;
     collision_sample_map_cell_layer(position->vx, position->vy, position->vz);
     if (COLLISION_CACHE_LAYER != sound_status.listener_layer) {
@@ -207,16 +206,14 @@ AudioPlaybackResult audio_play_spatial(
     return AUDIO_PLAYED;
 }
 
-AudioPlaybackResult audio_play_spatial_default_range(
-    s32 sound, const VECTOR *position, s16 volume, s32 note_offset)
+AudioPlaybackResult audio_play_spatial_default_range(s32 sound, const VECTOR *position, s16 volume, s32 note_offset)
 {
     return audio_play_spatial(sound, position, volume, AUDIO_DEFAULT_MAX_DISTANCE,
         AUDIO_DEFAULT_ATTENUATION_DISTANCE, note_offset);
 }
 
-AudioPlaybackResult audio_play_spatial_range(
-    s32 sound, const VECTOR *position, s16 volume, s32 max_distance,
-    s32 attenuation_distance, s32 note_offset)
+AudioPlaybackResult audio_play_spatial_range(s32 sound, const VECTOR *position, s16 volume, s32 max_distance,
+                                             s32 attenuation_distance, s32 note_offset)
 {
     return audio_play_spatial(
         sound, position, volume, max_distance, attenuation_distance, note_offset);

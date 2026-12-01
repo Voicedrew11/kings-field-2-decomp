@@ -38,16 +38,17 @@ enum {
 /* Retail toggles the index with an equality, so UNINITIALIZED selects FIRST
  * on the first frame. */
 KF_ENUM_BEGIN(DisplayBufferIndex, u8)
-    DISPLAY_BUFFER_FIRST = 0,
-    DISPLAY_BUFFER_SECOND = 1,
-    DISPLAY_BUFFER_UNINITIALIZED = 0xff
-KF_ENUM_END(DisplayBufferIndex)
+DISPLAY_BUFFER_FIRST = 0,
+DISPLAY_BUFFER_SECOND = 1,
+DISPLAY_BUFFER_UNINITIALIZED = 0xff
+    KF_ENUM_END(DisplayBufferIndex)
 
 #if MODERN_TYPES
-constexpr DisplayBufferIndex display_next_buffer(DisplayBufferIndex current)
+    constexpr DisplayBufferIndex display_next_buffer(DisplayBufferIndex current)
 {
     return static_cast<DisplayBufferIndex>(current == DISPLAY_BUFFER_FIRST);
 }
+
 #else
 #define display_next_buffer(current) ((current) == DISPLAY_BUFFER_FIRST)
 #endif
@@ -85,7 +86,7 @@ typedef struct ScreenVertex {
 } ScreenVertex;
 typedef char screen_vertex_size[sizeof(ScreenVertex) == 8 ? 1 : -1];
 typedef char screen_vertex_depth_cue_offset[
-    offsetof(ScreenVertex, depth_cue) == 6 ? 1 : -1];
+        offsetof(ScreenVertex, depth_cue) == 6 ? 1 : -1];
 
 typedef struct NotificationControl {
     u8 queue_tail;
@@ -172,16 +173,16 @@ typedef struct CollisionDefaultRow {
  * rotation matrix (which also marks the rotations dirty), the motion
  * halfwords, the three filter types and the filter angle. */
 KF_ENUM_BEGIN(CollisionRowFields, s32)
-    COLLISION_ROW_NONE = 0,
-    COLLISION_ROW_ROTATION = 1,
-    COLLISION_ROW_MOTION = 2,
-    COLLISION_ROW_FILTER_TYPES = 4,
-    COLLISION_ROW_FILTER_ANGLE = 8
-KF_ENUM_END(CollisionRowFields)
-KF_ENUM_FLAGS(CollisionRowFields, s32)
+COLLISION_ROW_NONE = 0,
+COLLISION_ROW_ROTATION = 1,
+COLLISION_ROW_MOTION = 2,
+COLLISION_ROW_FILTER_TYPES = 4,
+COLLISION_ROW_FILTER_ANGLE = 8
+    KF_ENUM_END(CollisionRowFields)
+    KF_ENUM_FLAGS(CollisionRowFields, s32)
 
-void interpolate_collision_rows(KF_ENUM_PARAM(CollisionRowFields, s32) flags,
-    const CollisionFilterPayload *payload, s32 value);
+    void interpolate_collision_rows(KF_ENUM_PARAM(CollisionRowFields, s32) flags,
+                                    const CollisionFilterPayload *payload, s32 value);
 void reset_collision_rows_and_overlay(void);
 void build_camera_map_cell_layer_masks(void);
 void floor_item_update_textures(void);
@@ -196,9 +197,9 @@ void render_player_weapon(void);
 void accumulate_color_overlay(s32 first, s32 second, s32 third, s32 scale);
 void render_scene_and_update_resources(void);
 void render_textured_quad(s32 x, s32 y, s32 right, s32 bottom,
-                   u8 texture_u, u8 texture_v, u8 texture_width,
-                   u8 texture_height, u8 semitrans, u16 tpage,
-                   u16 clut, u8 red, u8 green, u8 blue, s32 depth);
+                          u8 texture_u, u8 texture_v, u8 texture_width,
+                          u8 texture_height, u8 semitrans, u16 tpage,
+                          u16 clut, u8 red, u8 green, u8 blue, s32 depth);
 void render_sliding_panel_primary(void);
 void render_sliding_panel_secondary(void);
 void render_game_frame(const VECTOR *position, const SVECTOR *rotation);
@@ -241,56 +242,56 @@ typedef struct GraphicsRuntimeGame {
 
 typedef char display_state_size[sizeof(DisplayState) == 0x10028 ? 1 : -1];
 typedef char display_asset_load_buffer_offset[
-    offsetof(DisplayState, asset_load_buffer) == 4 ? 1 : -1];
+        offsetof(DisplayState, asset_load_buffer) == 4 ? 1 : -1];
 typedef char render_state_size[sizeof(RenderState) == 0x88 ? 1 : -1];
 typedef char render_grid_size[sizeof(RenderGridState) == 0x24c ? 1 : -1];
 typedef char collision_row_size[sizeof(CollisionRow) == 104 ? 1 : -1];
 typedef char floor_item_size[sizeof(FloorItem) == 24 ? 1 : -1];
 typedef char floor_item_update_interval_offset[
-    offsetof(FloorItem, update_interval) == 1 ? 1 : -1];
+        offsetof(FloorItem, update_interval) == 1 ? 1 : -1];
 typedef char floor_item_frames_until_update_offset[
-    offsetof(FloorItem, frames_until_update) == 2 ? 1 : -1];
+        offsetof(FloorItem, frames_until_update) == 2 ? 1 : -1];
 typedef char floor_item_row_step_offset[
-    offsetof(FloorItem, row_step) == 3 ? 1 : -1];
+        offsetof(FloorItem, row_step) == 3 ? 1 : -1];
 typedef char floor_item_row_offset_offset[
-    offsetof(FloorItem, row_offset) == 4 ? 1 : -1];
+        offsetof(FloorItem, row_offset) == 4 ? 1 : -1];
 typedef char floor_item_rect_offset[
-    offsetof(FloorItem, rect) == 6 ? 1 : -1];
+        offsetof(FloorItem, rect) == 6 ? 1 : -1];
 typedef char floor_item_pixels_offset[
-    offsetof(FloorItem, pixels) == 16 ? 1 : -1];
+        offsetof(FloorItem, pixels) == 16 ? 1 : -1];
 typedef char collision_row_types_offset[
-    offsetof(CollisionRow, filter.kinds.types) == 98 ? 1 : -1];
+        offsetof(CollisionRow, filter.kinds.types) == 98 ? 1 : -1];
 typedef char collision_row_angle_offset[
-    offsetof(CollisionRow, filter.angle) == 102 ? 1 : -1];
+        offsetof(CollisionRow, filter.angle) == 102 ? 1 : -1];
 typedef char collision_filter_payload_size[
-    sizeof(CollisionFilterPayload) == 44 ? 1 : -1];
+        sizeof(CollisionFilterPayload) == 44 ? 1 : -1];
 typedef char collision_filter_payload_motion_offset[
-    offsetof(CollisionFilterPayload, motion) == 20 ? 1 : -1];
+        offsetof(CollisionFilterPayload, motion) == 20 ? 1 : -1];
 typedef char collision_filter_payload_filter_offset[
-    offsetof(CollisionFilterPayload, filter) == 38 ? 1 : -1];
+        offsetof(CollisionFilterPayload, filter) == 38 ? 1 : -1];
 typedef char collision_default_row_size[
-    sizeof(CollisionDefaultRow) == 44 ? 1 : -1];
+        sizeof(CollisionDefaultRow) == 44 ? 1 : -1];
 typedef char collision_rows_offset[
-    offsetof(GraphicsRuntimeGame, collision_rows) == 0x1506c ? 1 : -1];
+        offsetof(GraphicsRuntimeGame, collision_rows) == 0x1506c ? 1 : -1];
 typedef char collision_control_offset[
-    offsetof(GraphicsRuntimeGame, color_overlay_red_sum) == 0x14cc6 ? 1 : -1];
+        offsetof(GraphicsRuntimeGame, color_overlay_red_sum) == 0x14cc6 ? 1 : -1];
 typedef char graphics_runtime_size[sizeof(GraphicsRuntimeGame) == 0x17cf0 ? 1 : -1];
 typedef char animation_vertex_scratch_offset[
-    offsetof(GraphicsRuntimeGame, animation_vertex_scratch) == 0x12a54 ? 1 : -1];
+        offsetof(GraphicsRuntimeGame, animation_vertex_scratch) == 0x12a54 ? 1 : -1];
 typedef char clip_result_vertices_offset[
-    offsetof(GraphicsRuntimeGame, clip_result_vertices) == 0x14994 ? 1 : -1];
+        offsetof(GraphicsRuntimeGame, clip_result_vertices) == 0x14994 ? 1 : -1];
 /* The SDK clip result is a complete EVECTOR, including its trailing window fields. */
 typedef char clip_evector_size[sizeof(EVECTOR) == 0x2c ? 1 : -1];
 typedef char clip_evector_depth_offset[
-    offsetof(EVECTOR, sxyz.vz) == 16 ? 1 : -1];
+        offsetof(EVECTOR, sxyz.vz) == 16 ? 1 : -1];
 typedef char clip_evector_perspective_offset[
-    offsetof(EVECTOR, sxyz.pad) == 20 ? 1 : -1];
+        offsetof(EVECTOR, sxyz.pad) == 20 ? 1 : -1];
 typedef char clip_evector_xy_offset[
-    offsetof(EVECTOR, sxy) == 24 ? 1 : -1];
+        offsetof(EVECTOR, sxy) == 24 ? 1 : -1];
 typedef char clip_evector_color_offset[
-    offsetof(EVECTOR, rgb) == 28 ? 1 : -1];
+        offsetof(EVECTOR, rgb) == 28 ? 1 : -1];
 typedef char clip_evector_uv_offset[
-    offsetof(EVECTOR, txuv) == 32 ? 1 : -1];
+        offsetof(EVECTOR, txuv) == 32 ? 1 : -1];
 
 extern GraphicsRuntimeGame scene_display_sys;
 extern CollisionDefaultRow collision_default_rows[COLLISION_ROW_COUNT];
@@ -313,7 +314,7 @@ void display_initialize(void);
 void display_reset(void);
 void refresh_collision_row_rotations(void);
 void floor_item_capture_image(s32 x, s32 y, u8 update_interval, u8 row_step,
-                   s32 kind, ...);
+                              s32 kind, ...);
 void display_begin_frame(void);
 void display_present_frame(void);
 void display_set_view_transform(const VECTOR *position, const SVECTOR *rotation);

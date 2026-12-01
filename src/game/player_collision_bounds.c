@@ -14,7 +14,7 @@ void player_update_collision_bounds(void)
 
     lower = COLLISION_CACHE_LOWER_BOUND + PLAYER_CAMERA_EYE_OFFSET;
     lower -= cur_avatar_status.camera_vertical_offset + cur_avatar_status.camera_position.vy
-           + cur_avatar_status.landing_vertical_offset;
+        + cur_avatar_status.landing_vertical_offset;
     cur_avatar_status.collision_lower_clearance = lower;
     if (lower < COLLISION_LOWER_DEATH_LIMIT) {
         player_death_begin(NULL);
@@ -22,16 +22,15 @@ void player_update_collision_bounds(void)
 
     upper = COLLISION_CACHE_UPPER_BOUND + PLAYER_CAMERA_EYE_OFFSET;
     upper -= cur_avatar_status.camera_vertical_offset + cur_avatar_status.camera_position.vy
-           + cur_avatar_status.landing_vertical_offset;
+        + cur_avatar_status.landing_vertical_offset;
     cur_avatar_status.collision_upper_clearance = upper;
     if (upper <= 0) {
         player_death_begin(NULL);
     }
 }
 
-s32 player_distance_to_point_with_margin(
-    s32 point_x, s32 point_y, s32 point_z, s32 max_distance,
-    s32 point_height)
+s32 player_distance_to_point_with_margin(s32 point_x, s32 point_y, s32 point_z, s32 max_distance,
+                                         s32 point_height)
 {
     return vector_distance_to_point(
         &cur_avatar_status.camera_position, point_x, point_y, point_z,

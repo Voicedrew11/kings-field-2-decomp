@@ -112,7 +112,9 @@ PoolRecord *pool_allocate(void)
     return NULL;
 }
 
-enum { MAP_PLACED_RANDOM_SHIFT = 15 };
+enum {
+    MAP_PLACED_RANDOM_SHIFT = 15
+};
 
 void map_placed_expand_sources(const MapPlacedSource *sources)
 {
@@ -154,12 +156,12 @@ void tim_upload_images(u8 *tim_data)
 }
 
 #define MENU_FADE_NEXT_QUAD() { \
-    quad = (POLY_FT4 *)scene_display_sys.display_state.primitive_buffer->cursor; \
-    scene_display_sys.display_state.primitive_buffer->cursor += sizeof(POLY_FT4); \
-    if (scene_display_sys.display_state.primitive_buffer->cursor > \
-        scene_display_sys.display_state.primitive_buffer->end) \
-        break; \
-    SetPolyFT4(quad); \
+            quad = (POLY_FT4 *)scene_display_sys.display_state.primitive_buffer->cursor; \
+            scene_display_sys.display_state.primitive_buffer->cursor += sizeof(POLY_FT4); \
+            if (scene_display_sys.display_state.primitive_buffer->cursor > \
+                scene_display_sys.display_state.primitive_buffer->end) \
+            break; \
+            SetPolyFT4(quad); \
 }
 
 enum {
@@ -256,7 +258,7 @@ void menu_show_transition_image(u16 archive_slot, u16 archive_entry)
 
     DrawSync(0);
     cd_archive_read(archive_slot, archive_entry,
-        (u_long *)scene_display_sys.display_state.asset_load_buffer);
+                    (u_long *)scene_display_sys.display_state.asset_load_buffer);
     tim_upload_images(scene_display_sys.display_state.asset_load_buffer);
     DrawSync(0);
 
@@ -269,7 +271,7 @@ void menu_show_transition_image(u16 archive_slot, u16 archive_entry)
     StoreImage(&menu_transition_rect, (u_long *)scratch);
     DrawSync(0);
     MoveImage(&scene_display_sys.display_draw_environments[
-            KF_ENUM_ENCODE(u8, scene_display_sys.display_state.buffer_index)].clip,
+                  KF_ENUM_ENCODE(u8, scene_display_sys.display_state.buffer_index)].clip,
         menu_transition_rect.x, menu_transition_rect.y);
     DrawSync(0);
 
@@ -293,7 +295,7 @@ void menu_show_transition_image(u16 archive_slot, u16 archive_entry)
     }
     menu_fade_transition(frame, -MENU_TRANSITION_FADE_STEP);
     LoadImage(&menu_transition_rect,
-        (u_long *)scene_display_sys.display_state.primitive_buffers[1].end);
+              (u_long *)scene_display_sys.display_state.primitive_buffers[1].end);
     scene_display_sys.display_state.primitive_buffers[0].end =
         scene_display_sys.display_state.primitive_buffers[0].start
         + GAME_PRIMITIVE_BUFFER_BYTES;

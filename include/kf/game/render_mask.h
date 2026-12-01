@@ -20,19 +20,19 @@ typedef struct RenderMaskScanState {
 } RenderMaskScanState;
 
 typedef char render_mask_scan_state_size[
-    sizeof(RenderMaskScanState) == 0x20 ? 1 : -1];
+        sizeof(RenderMaskScanState) == 0x20 ? 1 : -1];
 typedef char render_mask_scan_map_x_offset[
-    offsetof(RenderMaskScanState, map_x) == 0x0c ? 1 : -1];
+        offsetof(RenderMaskScanState, map_x) == 0x0c ? 1 : -1];
 typedef char render_mask_scan_cursor_offset[
-    offsetof(RenderMaskScanState, mask_cursor) == 0x1c ? 1 : -1];
+        offsetof(RenderMaskScanState, mask_cursor) == 0x1c ? 1 : -1];
 
 /* find_map_cell_layer_mask_run_boundary scans for the first cell holding the value, then for the first cell past that run. */
 KF_ENUM_BEGIN(MaskRunScan, s32)
-    MASK_RUN_SEEK = 0,
-    MASK_RUN_INSIDE = 1
-KF_ENUM_END(MaskRunScan)
+MASK_RUN_SEEK = 0,
+MASK_RUN_INSIDE = 1
+    KF_ENUM_END(MaskRunScan)
 
-typedef struct CollisionMaskPoint {
+    typedef struct CollisionMaskPoint {
     s32 x;
     s32 z;
 } CollisionMaskPoint;
@@ -49,10 +49,10 @@ extern MapMaskShapePair map_mask_pitch_shape_pairs[7];
 
 void clear_map_cell_layer_masks(void);
 void rasterize_map_cell_layer_mask_line(const CollisionMaskPoint *start,
-                   const CollisionMaskPoint *end, MapLayerMask value);
+                                        const CollisionMaskPoint *end, MapLayerMask value);
 void fill_map_cell_layer_mask_interior(MapLayerMask value);
 void update_current_map_cell_layer_mask(s32 cursor_offset);
 void sweep_map_cell_layer_mask_line(s32 first_offset, s32 second_offset, s32 map_step,
-                   s8 window_step, s32 mask_stride, s32 count);
+                                    s8 window_step, s32 mask_stride, s32 count);
 
 #endif

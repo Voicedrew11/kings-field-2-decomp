@@ -42,38 +42,40 @@ typedef struct CdArchive {
 
 typedef char cd_archive_size[sizeof(CdArchive) == 12 ? 1 : -1];
 
-enum { CD_REQUEST_CAPACITY = 16 };
+enum {
+    CD_REQUEST_CAPACITY = 16
+};
 
 /* Ring entry kind; the service switch dispatches on it and IDLE frees it. */
 KF_ENUM_BEGIN(CdRequestKind, u8)
-    CD_REQUEST_IDLE = 0,
-    CD_REQUEST_CHECKSUM_READ = 0x10,
-    CD_REQUEST_SECTOR_CALLBACK = 0x20,
-    CD_REQUEST_VAB_READ = 0x30,
-    CD_REQUEST_IMAGE_STREAM = 0x40
-KF_ENUM_END(CdRequestKind)
+CD_REQUEST_IDLE = 0,
+CD_REQUEST_CHECKSUM_READ = 0x10,
+CD_REQUEST_SECTOR_CALLBACK = 0x20,
+CD_REQUEST_VAB_READ = 0x30,
+CD_REQUEST_IMAGE_STREAM = 0x40
+    KF_ENUM_END(CdRequestKind)
 
 /* Completion callbacks first acknowledge the seek, then the sector read. */
-KF_ENUM_BEGIN(CdRequestPhase, u8)
+    KF_ENUM_BEGIN(CdRequestPhase, u8)
     CD_REQUEST_PHASE_SEEK = 0,
-    CD_REQUEST_PHASE_READ = 1
-KF_ENUM_END(CdRequestPhase)
+CD_REQUEST_PHASE_READ = 1
+    KF_ENUM_END(CdRequestPhase)
 
 /* VAB request payload phases, advanced by the CD completion callback. */
-KF_ENUM_BEGIN(CdVabPhase, u8)
+    KF_ENUM_BEGIN(CdVabPhase, u8)
     CD_VAB_PHASE_HEAD = 0,
-    CD_VAB_PHASE_BODY_READ = 1,
-    CD_VAB_PHASE_BODY_READY = 2
-KF_ENUM_END(CdVabPhase)
+CD_VAB_PHASE_BODY_READ = 1,
+CD_VAB_PHASE_BODY_READY = 2
+    KF_ENUM_END(CdVabPhase)
 
 /* Image-stream handshake: the sector callback marks a chunk ready and the
  * stream service consumes it. */
-KF_ENUM_BEGIN(CdStreamState, u8)
+    KF_ENUM_BEGIN(CdStreamState, u8)
     CD_STREAM_WAITING = 0,
-    CD_STREAM_CHUNK_READY = 1
-KF_ENUM_END(CdStreamState)
+CD_STREAM_CHUNK_READY = 1
+    KF_ENUM_END(CdStreamState)
 
-enum {
+    enum {
     CD_VAB_BODY_CHUNK_SECTORS = 18,
     CD_VAB_BODY_CHUNK_BYTES = CD_VAB_BODY_CHUNK_SECTORS * CD_SECTOR_BYTES
 };
@@ -94,11 +96,11 @@ typedef union CdRequestPayload {
 } CdRequestPayload;
 
 typedef char cd_request_payload_size[
-    sizeof(CdRequestPayload) == 8 ? 1 : -1];
+        sizeof(CdRequestPayload) == 8 ? 1 : -1];
 typedef char cd_vab_slot_index_offset[
-    offsetof(CdRequestPayloadVab, slot_index) == 2 ? 1 : -1];
+        offsetof(CdRequestPayloadVab, slot_index) == 2 ? 1 : -1];
 typedef char cd_vab_stream_slot_offset[
-    offsetof(CdRequestPayloadVab, stream_slot) == 4 ? 1 : -1];
+        offsetof(CdRequestPayloadVab, stream_slot) == 4 ? 1 : -1];
 
 /* One queued asynchronous CD request. */
 struct CdRequest {
@@ -117,9 +119,9 @@ struct CdRequest {
 
 typedef char cd_request_size[sizeof(CdRequest) == 40 ? 1 : -1];
 typedef char cd_request_destination_offset[
-    offsetof(CdRequest, destination) == 0x0c ? 1 : -1];
+        offsetof(CdRequest, destination) == 0x0c ? 1 : -1];
 typedef char cd_request_stream_complete_offset[
-    offsetof(CdRequest, stream_complete) == 0x24 ? 1 : -1];
+        offsetof(CdRequest, stream_complete) == 0x24 ? 1 : -1];
 
 void cd_stream_limit_chunk(CdRequest *request);
 
@@ -151,9 +153,9 @@ typedef struct CdMemory {
 
 typedef char cd_memory_size[sizeof(CdMemory) == 0x11304 ? 1 : -1];
 typedef char cd_memory_archives_offset[
-    offsetof(CdMemory, archives) == 0x2a4 ? 1 : -1];
+        offsetof(CdMemory, archives) == 0x2a4 ? 1 : -1];
 typedef char cd_memory_stream_offset[
-    offsetof(CdMemory, stream_work_buffer) == 0x304 ? 1 : -1];
+        offsetof(CdMemory, stream_work_buffer) == 0x304 ? 1 : -1];
 
 extern char cd_path_prefix[5];
 extern char cd_version_suffix[3];
@@ -173,19 +175,20 @@ void cd_data_ready_handler(void);
 void cd_error_handler(void);
 void cd_request_wait_idle(void);
 void cd_request_wait_done(CdRequest *request);
+
 CdRequest *cd_request_enqueue(KF_ENUM_PARAM(CdRequestKind, s32) kind, CdlLOC *location, u32 byte_size,
-    u_long *destination, CdRequestCallback on_complete);
+                              u_long *destination, CdRequestCallback on_complete);
 void cd_request_yield(void);
 void cd_request_service_vab(void);
 void cd_request_service_stream(void);
 b32 cd_sectors_corrupt(u32 *data, s32 sector_count);
 u32 cd_archive_entry_extent(u16 slot, u16 entry, CdlLOC *location);
 void cd_archive_queue_read(u16 slot, u16 entry, u_long *destination,
-    CdRequestCallback on_complete);
+                           CdRequestCallback on_complete);
 void cd_archive_queue_sector_callback_read(u16 slot, u16 entry, u_long *destination,
-    CdRequestCallback on_complete);
+                                           CdRequestCallback on_complete);
 void cd_archive_queue_stream_read(u16 slot, u16 entry, u_long *destination,
-    CdRequestCallback on_complete);
+                                  CdRequestCallback on_complete);
 u32 cd_archive_entry_size(u16 slot, u16 entry);
 void cd_report_error(s32 code);
 void cd_read_sectors(CdlLOC *location, u_long *destination, s32 sector_count);
@@ -196,7 +199,7 @@ u8 *cd_file_load(const char *name);
 s32 cd_file_load_into(u_long *destination, const char *name, u32 size);
 void cd_archive_open(u16 slot, const char *name);
 void cd_archive_read_chunked(u16 slot, u16 entry, u8 *destination,
-    CdRequestCallback on_complete);
+                             CdRequestCallback on_complete);
 void cd_stream_mark_complete(CdRequest *request);
 void cd_map_stream_read(s32 slot, s32 entry);
 void cd_initialize(void);

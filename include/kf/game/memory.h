@@ -5,16 +5,16 @@
 
 /* Arena block state. */
 KF_ENUM_BEGIN(MemoryBlockKind, u8)
-    MEMORY_BLOCK_FREE = 0,
-    MEMORY_BLOCK_RECLAIMABLE = 1,
-    MEMORY_BLOCK_OWNED = 2,
-    MEMORY_BLOCK_PENDING = 3,
-    MEMORY_BLOCK_KIND_COUNT = 4,
-    MEMORY_BLOCK_END = 0xff
-KF_ENUM_END(MemoryBlockKind)
+MEMORY_BLOCK_FREE = 0,
+MEMORY_BLOCK_RECLAIMABLE = 1,
+MEMORY_BLOCK_OWNED = 2,
+MEMORY_BLOCK_PENDING = 3,
+MEMORY_BLOCK_KIND_COUNT = 4,
+MEMORY_BLOCK_END = 0xff
+    KF_ENUM_END(MemoryBlockKind)
 
 /* Header in front of every block handed out by the GAME arena allocator. */
-typedef struct MemoryBlock {
+    typedef struct MemoryBlock {
     MemoryBlockKind kind;
     u8 flags;
     u16 tag;
@@ -42,8 +42,10 @@ void memory_block_set_flags(u8 *data, u8 flags);
 u8 memory_block_flags(u8 *data);
 void memory_block_set_tag(u8 *data, u16 tag);
 u16 memory_block_tag(u8 *data);
+
 /* malloc, or NULL outside the 2 MiB RAM window. */
 u8 *memory_malloc_checked(u32 size);
+
 /* Word-rounded allocation through memory_malloc_checked. */
 u8 *memory_allocate(u32 size);
 void memory_free(u8 *data);

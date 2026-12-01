@@ -25,16 +25,16 @@ enum {
  * settings; SHOP (buy/sell) lists buy / sell / return. The card browser's
  * two-row prompt has no title; the last record is zero-filled. */
 KF_ENUM_BEGIN(MenuWindowKind, s32)
-    MENU_WINDOW_ROOT = 0,
-    MENU_WINDOW_SYSTEM = 1,
-    MENU_WINDOW_OPTIONS = 2,
-    MENU_WINDOW_SHOP = 3,
-    MENU_WINDOW_STOCK = 4,
-    MENU_WINDOW_TRADE = 5,
-    MENU_WINDOW_CARD_BROWSER = 6
-KF_ENUM_END(MenuWindowKind)
+MENU_WINDOW_ROOT = 0,
+MENU_WINDOW_SYSTEM = 1,
+MENU_WINDOW_OPTIONS = 2,
+MENU_WINDOW_SHOP = 3,
+MENU_WINDOW_STOCK = 4,
+MENU_WINDOW_TRADE = 5,
+MENU_WINDOW_CARD_BROWSER = 6
+    KF_ENUM_END(MenuWindowKind)
 
-enum {
+    enum {
     MENU_SPRITE_NUMBER_ATLAS = 0,
     MENU_SPRITE_GLYPH_ATLAS = 1,
     MENU_SPRITE_SELECTION_CURSOR = 2,
@@ -52,59 +52,59 @@ enum {
 /* menu_render_list layout, one per list screen (the controller that passes
  * it): which detail, price, count and number columns follow each row. */
 KF_ENUM_BEGIN(MenuListMode, s32)
-    MENU_LIST_USE_ITEM = 1,
-    MENU_LIST_USE_MAGIC = 2,
-    MENU_LIST_EQUIPMENT = 3,
-    MENU_LIST_MAGIC_SHORTCUT = 4,
-    MENU_LIST_EQUIPMENT_CATEGORY = 5,
-    MENU_LIST_DROP_ITEM = 7,
-    MENU_LIST_CARD_LOAD = 8,
-    MENU_LIST_CARD_SAVE = 9,
-    MENU_LIST_SHOP_BUY = 10,
-    MENU_LIST_SHOP_SELL = 11,
-    MENU_LIST_INVENTORY = 12,
-    MENU_LIST_STOCK_BUY = 13,
-    MENU_LIST_STOCK_OWNED = 14,
-    MENU_LIST_TRADE = 15,
-    MENU_LIST_ITEM_MAGIC = 16
-KF_ENUM_END(MenuListMode)
+MENU_LIST_USE_ITEM = 1,
+MENU_LIST_USE_MAGIC = 2,
+MENU_LIST_EQUIPMENT = 3,
+MENU_LIST_MAGIC_SHORTCUT = 4,
+MENU_LIST_EQUIPMENT_CATEGORY = 5,
+MENU_LIST_DROP_ITEM = 7,
+MENU_LIST_CARD_LOAD = 8,
+MENU_LIST_CARD_SAVE = 9,
+MENU_LIST_SHOP_BUY = 10,
+MENU_LIST_SHOP_SELL = 11,
+MENU_LIST_INVENTORY = 12,
+MENU_LIST_STOCK_BUY = 13,
+MENU_LIST_STOCK_OWNED = 14,
+MENU_LIST_TRADE = 15,
+MENU_LIST_ITEM_MAGIC = 16
+    KF_ENUM_END(MenuListMode)
 
 /* Accept label of menu_preview_choice's two-option footer, then load and save, then the
  * inventory, trade and copy prompts named by their callers. The US
  * menu_preview_choice never reads the kind and always draws YES and NO. */
-KF_ENUM_BEGIN(MenuConfirmKind, s32)
+    KF_ENUM_BEGIN(MenuConfirmKind, s32)
     MENU_CONFIRM_USE = 0,
-    MENU_CONFIRM_DROP = 1,
-    MENU_CONFIRM_YES_NO = 2,
-    MENU_CONFIRM_BUY = 3,
-    MENU_CONFIRM_SELL = 4,
-    MENU_CONFIRM_EQUIP = 5,
-    MENU_CONFIRM_LOAD = 6,
-    MENU_CONFIRM_SAVE = 7,
-    MENU_CONFIRM_INVENTORY = 8,
-    MENU_CONFIRM_TRADE = 9,
-    MENU_CONFIRM_COPY = 10
-KF_ENUM_END(MenuConfirmKind)
+MENU_CONFIRM_DROP = 1,
+MENU_CONFIRM_YES_NO = 2,
+MENU_CONFIRM_BUY = 3,
+MENU_CONFIRM_SELL = 4,
+MENU_CONFIRM_EQUIP = 5,
+MENU_CONFIRM_LOAD = 6,
+MENU_CONFIRM_SAVE = 7,
+MENU_CONFIRM_INVENTORY = 8,
+MENU_CONFIRM_TRADE = 9,
+MENU_CONFIRM_COPY = 10
+    KF_ENUM_END(MenuConfirmKind)
 
 /* menu_format_number pads with the blank glyph or with zero digits. */
-KF_ENUM_BEGIN(FormatPaddingMode, s32)
+    KF_ENUM_BEGIN(FormatPaddingMode, s32)
     FORMAT_PAD_SPACES = 0,
-    FORMAT_PAD_ZEROES = 1
-KF_ENUM_END(FormatPaddingMode)
+FORMAT_PAD_ZEROES = 1
+    KF_ENUM_END(FormatPaddingMode)
 
 /* Number-font glyphs menu_format_number adds around the digits; members name the glyph codes until the number atlas is decoded. */
-KF_ENUM_BEGIN(MenuFormatStyle, s32)
+    KF_ENUM_BEGIN(MenuFormatStyle, s32)
     MENU_FORMAT_STYLE_PLAIN = 0,
-    MENU_FORMAT_STYLE_SINGLE_PREFIX = 1,
-    MENU_FORMAT_STYLE_TRAILING_13 = 2,
-    MENU_FORMAT_STYLE_PAIR_15_16 = 3,
-    MENU_FORMAT_STYLE_TRIPLE_12_18_16 = 4,
-    MENU_FORMAT_STYLE_PAIR_14_17 = 5,
-    MENU_FORMAT_STYLE_TRAILING_11 = 6
-KF_ENUM_END(MenuFormatStyle)
+MENU_FORMAT_STYLE_SINGLE_PREFIX = 1,
+MENU_FORMAT_STYLE_TRAILING_13 = 2,
+MENU_FORMAT_STYLE_PAIR_15_16 = 3,
+MENU_FORMAT_STYLE_TRIPLE_12_18_16 = 4,
+MENU_FORMAT_STYLE_PAIR_14_17 = 5,
+MENU_FORMAT_STYLE_TRAILING_11 = 6
+    KF_ENUM_END(MenuFormatStyle)
 
 /* Menu sound cues; each nonzero cue is also the sound ID it keys on. */
-enum {
+    enum {
     MENU_SOUND_NONE = 0,
     MENU_SOUND_ITEM_USED = 13,
     MENU_SOUND_CURSOR = 16,
@@ -150,7 +150,9 @@ enum {
 };
 
 /* menu_confirm_card_format kind: the save path asks with explanatory rows. */
-enum { MENU_CARD_FORMAT_WITH_NOTICE = 1 };
+enum {
+    MENU_CARD_FORMAT_WITH_NOTICE = 1
+};
 
 /* Startup card-browser prompt: start a new game or load a save. */
 enum {
@@ -168,13 +170,13 @@ enum {
 /* menu_frame_begin advances the cursor animation forward, then backward,
  * and holds it on frame zero; cursor moves restart it. */
 KF_ENUM_BEGIN(MenuCursorAnimation, s32)
-    MENU_CURSOR_ANIMATION_HOLD = -1,
-    MENU_CURSOR_ANIMATION_FORWARD = 0,
-    MENU_CURSOR_ANIMATION_BACKWARD = 1
-KF_ENUM_END(MenuCursorAnimation)
+MENU_CURSOR_ANIMATION_HOLD = -1,
+MENU_CURSOR_ANIMATION_FORWARD = 0,
+MENU_CURSOR_ANIMATION_BACKWARD = 1
+    KF_ENUM_END(MenuCursorAnimation)
 
 /* Root window rows. Each row titles the list or window it opens. */
-enum {
+    enum {
     MENU_ROOT_USE_ITEM = 0,
     MENU_ROOT_USE_MAGIC = 1,
     MENU_ROOT_EQUIPMENT = 2,
@@ -350,7 +352,7 @@ typedef char card_menu_list_size[sizeof(CardMenuList) == 52 ? 1 : -1];
 typedef char card_menu_list_rows_offset[offsetof(CardMenuList, rows) == 0x24 ? 1 : -1];
 typedef char card_menu_list_levels_offset[offsetof(CardMenuList, levels) == 0x2c ? 1 : -1];
 typedef char card_menu_list_experience_values_offset[
-    offsetof(CardMenuList, experience_values) == 0x30 ? 1 : -1];
+        offsetof(CardMenuList, experience_values) == 0x30 ? 1 : -1];
 typedef char magic_menu_list_size[sizeof(MagicMenuList) == 52 ? 1 : -1];
 typedef char magic_menu_list_rows_offset[offsetof(MagicMenuList, rows) == 0x24 ? 1 : -1];
 typedef char magic_menu_list_values_offset[offsetof(MagicMenuList, values) == 0x30 ? 1 : -1];
@@ -376,16 +378,18 @@ extern MenuGlyphRow menu_equipment_category_labels[11];
 extern MenuLabelSuffix menu_none_option_glyphs;
 extern u8 menu_item_mask_pages[6][ITEM_ID_COUNT];
 void menu_build_equipped_label_rows(MenuLabelSuffix *rows);
+
 extern u16 menu_item_code_primary[6][ITEM_ID_COUNT];
 extern u16 menu_item_code_secondary[5][ITEM_ID_COUNT];
 
 void menu_list_init(MenuList *list, MenuWindowKind window_kind, s32 row);
 u32 menu_update_list_input(MenuList *list, const u8 *item_ids,
-    b32 *confirmed, s32 *result);
+                           b32 *confirmed, s32 *result);
 s32 menu_preview_choice(const MenuList *list, MenuConfirmKind label_kind,
-    MenuListMode render_mode, u8 item_id);
+                        MenuListMode render_mode, u8 item_id);
 void menu_show_map_preview(s32 menu_code);
 s32 menu_card_browser(void);
+
 /* Menu modes reinterpret the four payload words after the common list prefix. */
 void menu_render_list(const MenuList *menu, MenuListMode render_mode);
 void menu_blit_sprite(const MenuSpriteDef *sprite, const MenuPoint *position);
@@ -400,16 +404,17 @@ void menu_present_frame(void);
 void menu_frame_begin(void);
 void menu_render_list_mode_8_9_noop(void);
 void menu_format_number(s32 value, s32 count, FormatPaddingMode padding_mode,
-    MenuFormatStyle style, u8 *out);
+                        MenuFormatStyle style, u8 *out);
 void menu_draw_two_option(const MenuGlyphString *accept_label,
-    const MenuGlyphString *decline_label, s32 selected_choice, b32 confirmation);
+                          const MenuGlyphString *decline_label, s32 selected_choice, b32 confirmation);
 void menu_draw_window(MenuWindowKind window_kind, s32 count, s32 highlight,
-    b32 confirmation);
+                      b32 confirmation);
 void menu_show_combat_attributes(void);
 s32 menu_collect_masked_item_rows(const u8 *mask, MenuGlyphRow *rows,
-    u8 *values, u8 *indices, s32 first, s32 last);
+                                  u8 *values, u8 *indices, s32 first, s32 last);
 s32 menu_collect_available_item_rows(const u8 *mask, MenuGlyphRow *rows,
-    u8 *values, u8 *indices, s32 first, s32 last);
+                                     u8 *values, u8 *indices, s32 first, s32 last);
+
 void menu_apply_item_effect(KF_ENUM_PARAM(ObjectId, s32) item_id);
 s32 menu_item_selection_controller(void);
 s32 menu_choose_magic_action(void);
@@ -420,22 +425,22 @@ void menu_options_controller(void);
 void menu_draw_player_status(void);
 void menu_draw_location_number(void);
 s32 menu_collect_available_magic_rows(const struct MagicRecord *records,
-    MenuGlyphRow *rows, s32 *values, u8 *indices, s32 first, s32 last);
+                                      MenuGlyphRow *rows, s32 *values, u8 *indices, s32 first, s32 last);
 void menu_fill_item_counts_and_prices(const u8 *source, u8 *counts, s32 *prices,
-    const u8 *indices, s32 first, s32 last, s32 group);
+                                      const u8 *indices, s32 first, s32 last, s32 group);
 void menu_fill_item_prices(s32 *prices, const u8 *indices,
-    s32 first, s32 last, s32 group);
+                           s32 first, s32 last, s32 group);
 s32 menu_card_build_slot_rows(const struct DIRENTRY *card_entries, u8 *glyph_rows,
-    s32 *experience_values, u8 *levels, s32 *slot_ids);
+                              s32 *experience_values, u8 *levels, s32 *slot_ids);
 void menu_show_dialog_panel(s32 panel, const MenuGlyphString *rows, s32 count,
-    s32 detail0, s32 detail1, s32 detail2, s32 detail3, s32 detail4,
-    s32 detail5);
+                            s32 detail0, s32 detail1, s32 detail2, s32 detail3, s32 detail4,
+                            s32 detail5);
 void menu_build_card_probe_error_rows(MenuGlyphString *rows);
 void menu_build_card_full_rows(MenuGlyphString *rows);
 s32 menu_card_load_slot_browser(void);
 void menu_prepare_card_browser_rows(MenuGlyphString *rows);
 void menu_draw_nine_slice_panel(s32 x, s32 y, s32 width, s32 height,
-    s32 overlap_x, s32 overlap_y);
+                                s32 overlap_x, s32 overlap_y);
 void menu_enter_display_state(s32 mode);
 void menu_exit_display_state(b32 stop_sequence);
 s32 menu_load_item_model(u8 item_id);
@@ -443,7 +448,7 @@ void menu_release_item_model(void);
 void menu_play_sound_cue(s32 cue);
 void input_wait_brief_release(void);
 s32 menu_poll_choice_input(s32 index, s32 last, s32 *selection, b32 *confirmed,
-    s32 *cancelled);
+                           s32 *cancelled);
 void menu_card_save_browser(void);
 void menu_item_buy_sell_controller(s32 kind);
 s32 menu_choose_inventory_item(void);
@@ -469,13 +474,13 @@ void menu_prepare_card_read_row(MenuGlyphString *rows);
 void menu_prepare_card_read_failure_rows(MenuGlyphString *rows, s32 kind);
 void menu_prepare_card_exit_rows(MenuGlyphString *rows);
 void menu_draw_card_dialog_rows(const MenuGlyphString *rows, s32 count,
-    s32 x, s32 y, s32 width, s32 height, s32 overlap_x, s32 overlap_y);
+                                s32 x, s32 y, s32 width, s32 height, s32 overlap_x, s32 overlap_y);
 void menu_item_buy_controller(s32 kind);
 void menu_item_sell_controller(s32 kind);
 void menu_buy_masked_stock_items(void);
 void menu_buy_owned_items(void);
 void menu_draw_combat_attributes(void);
 void menu_draw_options_rows(MenuGlyphString *left, MenuGlyphString *right,
-    const PlayerOption *selected);
+                            const PlayerOption *selected);
 
 #endif

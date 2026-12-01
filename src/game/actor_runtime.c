@@ -12,8 +12,6 @@
 #include <kf/game/effect.h>
 #include <kf/game/map_object.h>
 
-
-
 ActorStateGame actor_status;
 
 enum {
@@ -49,9 +47,9 @@ enum {
 void actor_set_home_position(Actor *actor)
 {
     actor->position.vx = (actor->home_cell_x << ACTOR_HOME_CELL_SHIFT)
-                       + actor->anchor.home.local_x;
+        + actor->anchor.home.local_x;
     actor->position.vz = (actor->home_cell_z << ACTOR_HOME_CELL_SHIFT)
-                       + actor->anchor.home.local_z;
+        + actor->anchor.home.local_z;
     actor->position.vy = collision_sample_map_layer_height(actor->home_map_layer,
                                         actor->position.vx,
                                         actor->position.vz,
@@ -137,7 +135,7 @@ void actor_disable_type3_transition_actors(void)
             actor->target_action_state == ACTOR_TARGET_ACTION_RETARGET_BLOCKED &&
             (actor->action_state.signed_state != ACTOR_DEATH_STATE_ANIMATE ||
              actor->animation_phase > ACTOR_ANIMATION_PHASE_PERIOD / 2)) {
-            ((void (*)(Actor *))asset_status.active_table[19])(actor);
+            ((void (*)(Actor *)) asset_status.active_table[19])(actor);
             actor_set_lifecycle_and_home_position(actor);
         }
         actor++;
@@ -177,10 +175,8 @@ void actor_pool_clear(void)
     actor_status.actor_overlap_exclusion_flags = ACTOR_FLAGS_NONE;
 }
 
-
 typedef s32 (*CandidateScoreCallback)(TargetCandidate *target,
-                                         s32 player_distance);
-
+                                      s32 player_distance);
 
 void actor_set_target(Actor *actor, TargetCandidate *target)
 {
@@ -351,7 +347,7 @@ s32 actor_score_target_candidate(TargetCandidate *target, s32 player_distance)
         if (player_distance >= target->params.return_home.return_distance) {
             goto score_target;
         }
-        /* Fall through to the zero-score cases. */
+    /* Fall through to the zero-score cases. */
     case ACTOR_TARGET_DAMAGE_REACTION:
     case ACTOR_TARGET_DEATH:
     case ACTOR_TARGET_MAGIC_REACTION:
@@ -483,8 +479,8 @@ void actor_set_animation_if_changed(AnimationClip animation_id)
 
 /* Puts an actor back to sleep at its home position. */
 #define ACTOR_RETURN_HOME(actor) do { \
-    (actor)->lifecycle = ACTOR_LIFECYCLE_DORMANT; \
-    actor_set_home_position(actor); \
+            (actor)->lifecycle = ACTOR_LIFECYCLE_DORMANT; \
+            actor_set_home_position(actor); \
 } while (0)
 
 void actor_update_lifecycle_for_player_range(void)
@@ -557,7 +553,7 @@ void actor_update_lifecycle_for_player_range(void)
         actor_select_best_target(distance);
         return;
 
-    set_dormant:
+set_dormant:
         if (slot_state != ACTOR_SLOT_RESPAWNING) {
             actor->lifecycle = ACTOR_LIFECYCLE_WAIT_FOR_RANGE_EXIT;
         }
@@ -639,8 +635,8 @@ s32 actor_magic_component_curve(s32 base, s32 amount, s32 divisor)
 }
 
 typedef void (*MagicRecipientCallback)(Actor *actor, s32 amount,
-    u16 damage_component_0, u16 damage_component_1, u16 damage_component_2, u16 damage_component_3,
-    u16 damage_component_4, u16 damage_component_5, u16 damage_component_6, u16 damage_component_7);
+                                       u16 damage_component_0, u16 damage_component_1, u16 damage_component_2, u16 damage_component_3,
+                                       u16 damage_component_4, u16 damage_component_5, u16 damage_component_6, u16 damage_component_7);
 
 /* action_state.signed_state while the target type is ACTOR_TARGET_WEAPON_WAIT. */
 enum {
@@ -663,9 +659,9 @@ enum {
 };
 
 void actor_apply_magic_to_actor(s32 actor_index, u16 power, u16 damage_component_0,
-    u16 damage_component_1, u16 damage_component_2, u16 damage_component_3, u16 damage_component_4,
-    u16 damage_component_5, u16 damage_component_6, u16 damage_component_7, u16 amount,
-    KF_ENUM_PARAM(ActorDamageFlags, s32) effect_flags, const VECTOR *position)
+                                u16 damage_component_1, u16 damage_component_2, u16 damage_component_3, u16 damage_component_4,
+                                u16 damage_component_5, u16 damage_component_6, u16 damage_component_7, u16 amount,
+                                KF_ENUM_PARAM(ActorDamageFlags, s32) effect_flags, const VECTOR *position)
 {
     Actor *actor = &actor_status.actors[(u16)actor_index];
     TargetGroup *group;
@@ -822,14 +818,14 @@ enum {
 /* Strips the flag bits from a packed area-magic amount. The do-while
    contour weights the packed word's use, so it outranks `falloff`. */
 #define AREA_MAGIC_AMOUNT(amount, amount_and_flags) do { \
-    (amount) = (u32)(amount_and_flags) & AREA_MAGIC_AMOUNT_MASK; \
+            (amount) = (u32)(amount_and_flags) & AREA_MAGIC_AMOUNT_MASK; \
 } while (0)
 
 void actor_apply_area_magic(VECTOR *position, s32 minimum_distance, s32 reach,
-                   s32 mode, u16 falloff, u16 power, u16 damage_component_0,
-                   u16 damage_component_1, u16 damage_component_2, u16 damage_component_3, u16 damage_component_4,
-                   u16 damage_component_5, u16 damage_component_6, u16 damage_component_7,
-                   s32 amount_and_flags, KF_ENUM_PARAM(ActorDamageFlags, u16) effect_flags)
+                            s32 mode, u16 falloff, u16 power, u16 damage_component_0,
+                            u16 damage_component_1, u16 damage_component_2, u16 damage_component_3, u16 damage_component_4,
+                            u16 damage_component_5, u16 damage_component_6, u16 damage_component_7,
+                            s32 amount_and_flags, KF_ENUM_PARAM(ActorDamageFlags, u16) effect_flags)
 {
     Actor *actor;
     s16 index;
@@ -873,21 +869,21 @@ void actor_apply_area_magic(VECTOR *position, s32 minimum_distance, s32 reach,
         if (falloff != FIXED12_ONE) {
             u32 ratio = (u16)((distance << FIXED12_BITS) / reach);
             u16 weight = FIXED12_ONE -
-                         ((ratio * (FIXED12_ONE - falloff)) >> FIXED12_BITS);
+                ((ratio * (FIXED12_ONE - falloff)) >> FIXED12_BITS);
             scaled_amount = (amount * weight) >> FIXED12_BITS;
         } else {
             scaled_amount = amount;
         }
         actor_apply_magic_to_actor(index, power, damage_component_0, damage_component_1, damage_component_2,
                       damage_component_3, damage_component_4, damage_component_5, damage_component_6, damage_component_7,
-                      (u16)scaled_amount, effect_flags,
+                                   (u16)scaled_amount, effect_flags,
                       damage_position);
     }
 }
 
 b32 actor_try_damage_player_in_cone(s32 minimum_distance, s32 maximum_distance, s32 y_offset,
-                  s32 angle_tolerance, u16 damage0, u16 damage1,
-                  u16 damage2, u16 damage_flags)
+                                    s32 angle_tolerance, u16 damage0, u16 damage1,
+                                    u16 damage2, u16 damage_flags)
 {
     s32 offset = y_offset << 5;
     Actor *actor = actor_status.current;
@@ -924,8 +920,8 @@ b32 actor_try_damage_player_in_cone(s32 minimum_distance, s32 maximum_distance, 
 }
 
 Actor *actor_find_best_in_cone(const VECTOR *position, s16 yaw, s16 pitch,
-                       s32 max_distance, s32 yaw_limit, s32 pitch_limit,
-                       s32 *distance, s32 variation)
+                               s32 max_distance, s32 yaw_limit, s32 pitch_limit,
+                               s32 *distance, s32 variation)
 {
     Actor *best = NULL;
     s32 best_score = 30000;
@@ -990,7 +986,7 @@ Actor *actor_find_best_in_cone(const VECTOR *position, s16 yaw, s16 pitch,
 }
 
 s32 actor_find_overlap_excluding_target_type3(s32 x, s32 y, s32 z,
-                                             s32 radius, s32 height)
+                                              s32 radius, s32 height)
 {
     Actor *actor = actor_status.actors;
     s32 index;
@@ -999,8 +995,8 @@ s32 actor_find_overlap_excluding_target_type3(s32 x, s32 y, s32 z,
         VECTOR alternate;
 
         if (actor->lifecycle != ACTOR_LIFECYCLE_ACTIVE || actor->target_type == ACTOR_TARGET_DEATH
-            || (actor_status.actor_overlap_exclusion_flags & actor->flags) != ACTOR_FLAGS_NONE
-            || actor == actor_status.current) {
+           || (actor_status.actor_overlap_exclusion_flags & actor->flags) != ACTOR_FLAGS_NONE
+           || actor == actor_status.current) {
             continue;
         }
         if ((actor->flags & ACTOR_FLAG_LINKED) != ACTOR_FLAGS_NONE) {
@@ -1033,8 +1029,8 @@ s32 actor_find_overlap(s32 x, s32 y, s32 z, s32 radius, s32 height)
         VECTOR alternate;
 
         if (actor->lifecycle != ACTOR_LIFECYCLE_ACTIVE
-            || (actor_status.actor_overlap_exclusion_flags & actor->flags) != ACTOR_FLAGS_NONE
-            || actor == actor_status.current) {
+           || (actor_status.actor_overlap_exclusion_flags & actor->flags) != ACTOR_FLAGS_NONE
+           || actor == actor_status.current) {
             continue;
         }
         if ((actor->flags & ACTOR_FLAG_LINKED) != ACTOR_FLAGS_NONE) {
@@ -1113,7 +1109,7 @@ void actor_advance_animation_clamped(Actor *actor, s16 delta)
 Bool32 actor_animation_crossed_phase(const Actor *actor, u16 phase)
 {
     return phase < actor->animation_phase
-        && phase >= actor->animation_phase - actor->animation_step;
+           && phase >= actor->animation_phase - actor->animation_step;
 }
 
 KF_ENUM_PARAM(CollisionHitFlags, s32) actor_move_horizontal_with_collision(SVECTOR *motion,
@@ -1148,9 +1144,9 @@ retry_move:
         actor->collision_height | (KF_ENUM_ENCODE(u32, actor->flags & ACTOR_FLAG_COLLISION_HEIGHT_MASK) << 16),
         actor_status.actor_collision_query_flags);
     if (collision == COLLISION_HIT_NONE) {
-    check_floor:
+check_floor:
         if (actor->vertical_motion_state == ACTOR_VERTICAL_MOTION_NONE
-            && (flags & (ACTOR_MOVE_AVOID_LEDGE | ACTOR_MOVE_PROBE_LEDGE)) != ACTOR_MOVE_NONE) {
+           && (flags & (ACTOR_MOVE_AVOID_LEDGE | ACTOR_MOVE_PROBE_LEDGE)) != ACTOR_MOVE_NONE) {
             s32 floor_height = COLLISION_CACHE_RESULT;
             s32 probe_x;
             s32 probe_z;
@@ -1246,7 +1242,7 @@ try_axis:
         motion_x = 0;
         if ((flags & ACTOR_MOVE_SLIDE_KEEP_SPEED) != ACTOR_MOVE_NONE) {
             s32 length = SquareRoot0(original_x * original_x
-                                    + original_z * original_z);
+                                     + original_z * original_z);
             motion_z = length;
             if (original_z <= 0) {
                 motion_z = -motion_z;
@@ -1260,7 +1256,7 @@ try_axis:
         motion_z = 0;
         if ((flags & ACTOR_MOVE_SLIDE_KEEP_SPEED) != ACTOR_MOVE_NONE) {
             s32 length = SquareRoot0(original_x * original_x
-                                    + original_z * original_z);
+                                     + original_z * original_z);
             motion_x = length;
             if (original_x <= 0) {
                 motion_x = -motion_x;
@@ -1342,7 +1338,7 @@ enum {
 };
 
 s32 actor_start_ballistic_motion(KF_ENUM_PARAM(TrajectoryMode, s32) mode, s32 target_x,
-    s32 target_y, s32 target_z, s32 trajectory_parameter, s32 trajectory_speed)
+                                 s32 target_y, s32 target_z, s32 trajectory_parameter, s32 trajectory_speed)
 {
     Actor *actor = actor_status.current;
     s16 result;
@@ -1382,7 +1378,8 @@ void actor_update_vertical_motion(void)
 
     vertical_state = actor->vertical_motion_state;
     switch (vertical_state) {
-    case ACTOR_VERTICAL_MOTION_NONE: {
+    case ACTOR_VERTICAL_MOTION_NONE:
+    {
         s32 next_y;
         next_y = COLLISION_CACHE_RESULT - actor->position.vy;
         if (next_y < 0) {
@@ -1395,17 +1392,18 @@ void actor_update_vertical_motion(void)
         return;
     }
 
-    case ACTOR_VERTICAL_MOTION_VELOCITY: {
+    case ACTOR_VERTICAL_MOTION_VELOCITY:
+    {
         s32 next_y;
         KF_ENUM_PARAM(CollisionHitFlags, s32) collision;
         next_y = actor->position.vy + actor->motion.vector.vy;
         collision = collision_query_world(actor->position.vx, next_y,
                                   actor->position.vz, actor->collision_radius,
                                   actor->collision_height |
-                                      (KF_ENUM_ENCODE(u32, actor->flags & ACTOR_FLAG_COLLISION_HEIGHT_MASK) << 16),
+                                          (KF_ENUM_ENCODE(u32, actor->flags & ACTOR_FLAG_COLLISION_HEIGHT_MASK) << 16),
                                   actor_status.actor_collision_query_flags);
         if (collision == COLLISION_HIT_NONE) {
-        advance_rise:
+advance_rise:
             actor->position.vy = next_y;
             actor->motion.vector.vy += group->vertical_acceleration;
             return;
@@ -1445,7 +1443,8 @@ reset_vertical_motion_state:
         actor->vertical_motion_state = ACTOR_VERTICAL_MOTION_NONE;
         return;
 
-    case ACTOR_VERTICAL_MOTION_BALLISTIC: {
+    case ACTOR_VERTICAL_MOTION_BALLISTIC:
+    {
         s32 phase;
         s32 launch_speed;
         s32 next_y;
@@ -1453,11 +1452,11 @@ reset_vertical_motion_state:
         launch_speed = actor->ballistic_launch_speed_y;
         phase = actor->motion.ballistic.phase;
         next_y = actor->ballistic_origin_y - launch_speed * phase +
-                 ((actor->ballistic_acceleration * phase * phase) >> 1);
+            ((actor->ballistic_acceleration * phase * phase) >> 1);
         collision = collision_query_world(actor->position.vx, next_y,
                                   actor->position.vz, actor->collision_radius,
                                   actor->collision_height |
-                                      (KF_ENUM_ENCODE(u32, actor->flags & ACTOR_FLAG_COLLISION_HEIGHT_MASK) << 16),
+                                          (KF_ENUM_ENCODE(u32, actor->flags & ACTOR_FLAG_COLLISION_HEIGHT_MASK) << 16),
                                   actor_status.actor_collision_query_flags);
         if (collision == COLLISION_HIT_NONE) {
             actor->position.vy = next_y;
@@ -1486,14 +1485,14 @@ KF_ENUM_PARAM(CollisionHitFlags, s32) actor_damp_horizontal_motion(s32 decay,
 
     if (actor->vertical_motion_state == ACTOR_VERTICAL_MOTION_NONE) {
         length = SquareRoot0(actor->motion.vector.vx * actor->motion.vector.vx
-                           + actor->motion.vector.vz * actor->motion.vector.vz);
+                             + actor->motion.vector.vz * actor->motion.vector.vz);
         if (length == 0) {
             return COLLISION_HIT_NONE;
         }
         actor->motion.vector.vx = value_approach(actor->motion.vector.vx, 0,
-            (actor->motion.vector.vx * decay * 2) / length);
+                                                 (actor->motion.vector.vx * decay * 2) / length);
         actor->motion.vector.vz = value_approach(actor->motion.vector.vz, 0,
-            (actor->motion.vector.vz * decay * 2) / length);
+                                                 (actor->motion.vector.vz * decay * 2) / length);
     }
     return actor_move_horizontal_with_collision(&actor->motion.vector, move_flags);
 }
@@ -1517,7 +1516,7 @@ KF_ENUM_PARAM(CollisionHitFlags, s32) actor_move_along_heading(s16 angle, s32 sp
 }
 
 void actor_turn_toward_angle(Actor *actor, s32 target_angle, s32 max_speed,
-    s32 acceleration)
+                             s32 acceleration)
 {
     if (angle_shortest_delta(target_angle, actor->rotation.y) != 0) {
         s32 old_angle;
@@ -1566,7 +1565,7 @@ enum {
 };
 
 s32 actor_turn_and_move_toward_point(s32 world_x, s32 world_z, s32 speed, s32 range,
-    s16 reference_angle, s32 step, s32 mode, KF_ENUM_PARAM(ActorMoveFlags, s32) move_flags)
+                                     s16 reference_angle, s32 step, s32 mode, KF_ENUM_PARAM(ActorMoveFlags, s32) move_flags)
 {
     Actor *actor = actor_status.current;
     s32 dx = world_x - actor->position.vx;
@@ -1575,7 +1574,7 @@ s32 actor_turn_and_move_toward_point(s32 world_x, s32 world_z, s32 speed, s32 ra
     s32 distance = abs(dx) + abs(dz);
 
     if (reference_angle != ACTOR_HEADING_NONE && distance <= 600
-        && !angle_within_tolerance(angle, reference_angle, ACTOR_HEADING_TOLERANCE_ANGLE)) {
+       && !angle_within_tolerance(angle, reference_angle, ACTOR_HEADING_TOLERANCE_ANGLE)) {
         return ACTOR_HEADING_NONE;
     }
     actor_turn_and_move_along_heading(angle, speed, range, step, mode, move_flags);
@@ -1678,9 +1677,9 @@ VECTOR *actor_resolve_group_position(Actor *actor, VECTOR *output)
 }
 
 void actor_update_motion_animation(KF_ENUM_PARAM(AnimationClip, s32) first,
-    KF_ENUM_PARAM(AnimationClip, s32) reverse, KF_ENUM_PARAM(AnimationClip, s32) forward,
-    KF_ENUM_PARAM(AnimationClip, s32) fast, KF_ENUM_PARAM(AnimationClip, s32) slow,
-    s32 phase_step)
+                                   KF_ENUM_PARAM(AnimationClip, s32) reverse, KF_ENUM_PARAM(AnimationClip, s32) forward,
+                                   KF_ENUM_PARAM(AnimationClip, s32) fast, KF_ENUM_PARAM(AnimationClip, s32) slow,
+                                   s32 phase_step)
 {
     Actor *actor = actor_status.current;
     KF_ENUM_PROMOTED(AnimationClip) selected = first;
@@ -1749,8 +1748,8 @@ void actor_update_motion_animation(KF_ENUM_PARAM(AnimationClip, s32) first,
 }
 
 s32 actor_compute_target_direction(Actor *actor, const VECTOR *origin, s32 step,
-                  const VECTOR *target, SVECTOR *direction,
-                  s32 pitch_override, u16 yaw_limit, s32 iterations)
+                                   const VECTOR *target, SVECTOR *direction,
+                                   s32 pitch_override, u16 yaw_limit, s32 iterations)
 {
     VECTOR position = *origin;
     struct EulerAngles angles;
@@ -1802,9 +1801,6 @@ s32 actor_compute_target_direction(Actor *actor, const VECTOR *origin, s32 step,
     }
     return angles.y;
 }
-
-
-
 
 enum {
     ACTOR_EFFECT_POSITION_ROTATED_OFFSET = -1,
@@ -1884,11 +1880,11 @@ void actor_dispatch_group_effect(KF_ENUM_PARAM(EffectKind, s32) kind, s32 damage
         arguments += 3;
         third = *arguments;
         predicted.vx = fixed_lerp_q12(player->vx,
-            ((offset.vx - target.vx) << 8) + current->position.vx, third);
+                                      ((offset.vx - target.vx) << 8) + current->position.vx, third);
         predicted.vy = fixed_lerp_q12(player->vy,
-            ((offset.vy - target.vy) << 8) + current->position.vy, third);
+                                      ((offset.vy - target.vy) << 8) + current->position.vy, third);
         predicted.vz = fixed_lerp_q12(player->vz,
-            ((offset.vz - target.vz) << 8) + current->position.vz, third);
+                                      ((offset.vz - target.vz) << 8) + current->position.vz, third);
         player = &predicted;
     } else {
         actor_sample_rotated_animation_vertex(current, position_mode, &offset);
@@ -1904,11 +1900,11 @@ void actor_dispatch_group_effect(KF_ENUM_PARAM(EffectKind, s32) kind, s32 damage
         if (arguments[2] != 0) {
             goto target_effect;
         }
-        /* fall through */
+    /* fall through */
     case EFFECT_KIND_GROUND_GROWTH_SCATTER:
     case EFFECT_KIND_GROUND_GROWTH_LARGE:
         audio_play_spatial_default_range(ACTOR_HAZARD_SOUND_ID, &position, ACTOR_SOUND_DEFAULT_VOLUME, 0);
-    target_effect:
+target_effect:
         actor_compute_target_direction(current, player, 500, &position, &direction,
             ACTOR_PITCH_TRACK_TARGET, ANGLE_QUARTER_TURN, 1);
         effect = effect_construct_record(damage_multiplier_tenths,
@@ -1941,7 +1937,8 @@ void actor_dispatch_group_effect(KF_ENUM_PARAM(EffectKind, s32) kind, s32 damage
                                 EFFECT_SOURCE_HAZARD | EFFECT_TARGET_ACTORS_AND_PLAYER, kind,
                                 &position, &direction);
         break;
-    case EFFECT_KIND_FLAT_SHOT: {
+    case EFFECT_KIND_FLAT_SHOT:
+    {
         s32 raised_y = position.vy + 1600;
         vector_displacement_to_pitch_yaw(player->vx - position.vx,
                       player->vy - raised_y,
@@ -1988,7 +1985,7 @@ void actor_dispatch_group_effect(KF_ENUM_PARAM(EffectKind, s32) kind, s32 damage
         effect_construct_record(damage_multiplier_tenths,
                                 EFFECT_SOURCE_HAZARD | EFFECT_TARGET_ACTORS_AND_PLAYER, kind, &position, NULL,
                       actor_status.current_actor_slot_index, position_mode,
-                      ((const u16 *)arguments[1])[2]);
+                                ((const u16 *)arguments[1])[2]);
         break;
     case EFFECT_KIND_ACTOR_FORWARD_SHOT:
         pitch_yaw_to_forward_vector(&current->rotation, &direction);
@@ -2061,7 +2058,7 @@ void actor_dispatch_group_effect(KF_ENUM_PARAM(EffectKind, s32) kind, s32 damage
             spawned->position.vz = position.vz;
             actor_initialize_from_group(spawned);
             spawned->motion.vector = direction;
-            *(ActorOrientation *)&spawned->rotation =
+            *(ActorOrientation *) &spawned->rotation =
                 *(const ActorOrientation *)&current->rotation;
             actor_select_target_type_in_own_group(spawned, ACTOR_TARGET_ASCENDING_SPIN);
         }
@@ -2088,7 +2085,7 @@ void actor_dispatch_group_effect(KF_ENUM_PARAM(EffectKind, s32) kind, s32 damage
             spawned->position.vz = position.vz;
             actor_initialize_from_group(spawned);
             spawned->motion.vector = direction;
-            *(ActorOrientation *)&spawned->rotation =
+            *(ActorOrientation *) &spawned->rotation =
                 *(const ActorOrientation *)&current->rotation;
             actor_select_target_type_in_own_group(spawned, ACTOR_TARGET_COLLISION_MOVE);
         }
@@ -2129,9 +2126,6 @@ void actor_dispatch_group_effect(KF_ENUM_PARAM(EffectKind, s32) kind, s32 damage
         break;
     }
 }
-
-
-
 
 enum {
     TARGET_SOUND_BASE_ID = 96,
@@ -2273,7 +2267,8 @@ void actor_update_behavior(void)
                 actor_play_target_sound(actor);
             }
             break;
-        case TARGET_SOUND_TRIGGER_STAGGERED: {
+        case TARGET_SOUND_TRIGGER_STAGGERED:
+        {
             s32 phase = (interval * actor_status.current_actor_slot_index / 3) % interval;
 
             if ((s32)actor_status.actor_update_frame_count % interval == phase) {
@@ -2300,7 +2295,8 @@ void actor_update_behavior(void)
         actor_damp_horizontal_motion(group->movement_step * 2,
                                      ACTOR_MOVE_STORE_MOTION | ACTOR_MOVE_SLIDE);
         break;
-    case ACTOR_TARGET_DEATH: {
+    case ACTOR_TARGET_DEATH:
+    {
         s32 old_state = actor->action_state.signed_state;
 
         if (actor->target_action_state == ACTOR_TARGET_ACTION_ENTRY) {
@@ -2324,7 +2320,7 @@ void actor_update_behavior(void)
                                    -(actor->collision_height >> 1));
                 }
                 if (actor->slot_state == ACTOR_SLOT_CHANCE_SPAWN
-                    || actor->slot_state == ACTOR_SLOT_LINKED_COMPANION) {
+                   || actor->slot_state == ACTOR_SLOT_LINKED_COMPANION) {
                     if (target->params.death_drop.object_id != OBJECT_NONE &&
                         (rand() >> 7) < target->params.death_drop.chance) {
                         map_object_spawn_effect(
@@ -2367,7 +2363,7 @@ void actor_update_behavior(void)
                     actor->lighting_blend = FIXED12_ONE;
                 }
             } else {
-                ((void (*)(Actor *))asset_status.active_table[19])(actor);
+                ((void (*)(Actor *)) asset_status.active_table[19])(actor);
                 if (actor->slot_state == ACTOR_SLOT_PERSISTENT) {
                     actor_set_lifecycle_and_home_position(actor);
                 } else if (actor->slot_state == ACTOR_SLOT_RESPAWNING) {
@@ -2408,14 +2404,15 @@ void actor_update_behavior(void)
                                   group->movement_step,
                                   group->turn_acceleration,
                                   ACTOR_MOVE_AVOID_LEDGE | ACTOR_MOVE_SLIDE_KEEP_SPEED) !=
-                       COLLISION_HIT_NONE ||
+                   COLLISION_HIT_NONE ||
                    (rand() >> 5) < target->params.heading_move.heading_change_chance) {
             actor->movement_yaw = rand() >> RANDOM_ANGLE_SHIFT;
         }
         actor_advance_animation_wrapped(actor, target->animation_step);
         break;
     case ACTOR_TARGET_FLYING_WANDER:
-    case ACTOR_TARGET_FLYING_WANDER_ANIMATED: {
+    case ACTOR_TARGET_FLYING_WANDER_ANIMATED:
+    {
         KF_ENUM_PARAM(ActorEulerMoveResult, s32) motion_flags;
 
         if (actor->target_action_state == ACTOR_TARGET_ACTION_ENTRY) {
@@ -2425,8 +2422,8 @@ void actor_update_behavior(void)
             actor->action_tail.angles.x = 0;
             actor->action_tail.hover.baseline = actor->vertical_anchor_offset +
                 collision_sample_map_layer_height(actor->home_map_layer,
-                    (actor->home_cell_x << MAP_CELL_POSITION_SHIFT) + actor->anchor.home.local_x,
-                    (actor->home_cell_z << MAP_CELL_POSITION_SHIFT) + actor->anchor.home.local_z,
+                                                  (actor->home_cell_x << MAP_CELL_POSITION_SHIFT) + actor->anchor.home.local_x,
+                                                  (actor->home_cell_z << MAP_CELL_POSITION_SHIFT) + actor->anchor.home.local_z,
                     actor->collision_radius, actor->collision_height);
             actor_set_animation_if_changed(target->animation_id);
             actor_suspend_vertical_motion();
@@ -2468,7 +2465,8 @@ void actor_update_behavior(void)
         }
         break;
     }
-    case ACTOR_TARGET_KEEP_RANGE: {
+    case ACTOR_TARGET_KEEP_RANGE:
+    {
         s32 distance;
         s32 angle;
         KF_ENUM_PARAM(ActorMoveFlags, s32) mode;
@@ -2530,12 +2528,13 @@ void actor_update_behavior(void)
         if (motion_flags != COLLISION_HIT_NONE) {
             actor->action_state.keep_range.retreating = actor->action_state.keep_range.retreating == 0;
         }
-    case5_advance:
+case5_advance:
         actor_advance_animation_wrapped(actor, target->animation_step);
         break;
     }
     case ACTOR_TARGET_FLYING_KEEP_RANGE:
-    case ACTOR_TARGET_FLYING_KEEP_RANGE_ANIMATED: {
+    case ACTOR_TARGET_FLYING_KEEP_RANGE_ANIMATED:
+    {
         s32 delta_x;
         s32 delta_y;
         s32 delta_z;
@@ -2654,7 +2653,8 @@ void actor_update_behavior(void)
             break;
         }
         break;
-    case ACTOR_TARGET_DRIFT: {
+    case ACTOR_TARGET_DRIFT:
+    {
         s32 random_value;
 
         if (actor->target_action_state == ACTOR_TARGET_ACTION_ENTRY) {
@@ -2759,7 +2759,8 @@ void actor_update_behavior(void)
         actor_damp_horizontal_motion(target->params.attack.motion_step,
                                      ACTOR_MOVE_STORE_MOTION | ACTOR_MOVE_SLIDE);
         break;
-    case ACTOR_TARGET_PURSUIT_ATTACK: {
+    case ACTOR_TARGET_PURSUIT_ATTACK:
+    {
         s32 step;
         s32 speed;
         s32 angle;
@@ -2798,7 +2799,8 @@ void actor_update_behavior(void)
         }
         break;
     }
-    case ACTOR_TARGET_LUNGE: {
+    case ACTOR_TARGET_LUNGE:
+    {
         if (actor->target_action_state == ACTOR_TARGET_ACTION_ENTRY) {
             actor->target_action_state = ACTOR_TARGET_ACTION_RETARGET_BLOCKED;
             actor_set_animation_if_changed(target->animation_id);
@@ -2821,7 +2823,8 @@ void actor_update_behavior(void)
                 actor->action_state.signed_state = ACTOR_LUNGE_STATE_LUNGE;
             }
             break;
-        case ACTOR_LUNGE_STATE_LUNGE: {
+        case ACTOR_LUNGE_STATE_LUNGE:
+        {
             SVECTOR forward;
             SVECTOR outer;
             KF_ENUM_PARAM(CollisionHitFlags, s32) collision;
@@ -2851,7 +2854,8 @@ void actor_update_behavior(void)
             actor->rotation.x = (actor->rotation.x + 256) & ANGLE_WRAP_MASK;
             goto case11_turn;
         }
-        case ACTOR_LUNGE_STATE_PITCH_RECOVER: {
+        case ACTOR_LUNGE_STATE_PITCH_RECOVER:
+        {
             u32 pitch_phase = ((u16)actor->rotation.x + 256) & ANGLE_WRAP_MASK;
             actor->rotation.x = pitch_phase;
             if (pitch_phase < 256) {
@@ -2870,14 +2874,15 @@ void actor_update_behavior(void)
             goto case11_turn;
         }
         actor_move_with_collision(&actor->motion.vector);
-    case11_turn:
+case11_turn:
         actor_turn_toward_angle(actor, vector_xz_to_angle(actor->motion.vector.vx,
                                                 actor->motion.vector.vz),
                         target->params.lunge.turn_speed,
                         group->turn_acceleration);
         break;
     }
-    case ACTOR_TARGET_FLYING_PURSUIT_ATTACK: {
+    case ACTOR_TARGET_FLYING_PURSUIT_ATTACK:
+    {
         s32 delta_x;
         s32 delta_y;
         s32 delta_z;
@@ -2909,7 +2914,8 @@ void actor_update_behavior(void)
         }
         break;
     }
-    case ACTOR_TARGET_PARTNER_TURN: {
+    case ACTOR_TARGET_PARTNER_TURN:
+    {
         Actor *other = actor_status.other_actor;
         if (actor->target_action_state == ACTOR_TARGET_ACTION_ENTRY) {
             actor->target_action_state = ACTOR_TARGET_ACTION_RETARGET_ALLOWED;
@@ -3059,7 +3065,8 @@ void actor_update_behavior(void)
                 actor_status.actor_collision_query_flags = saved_flags;
             }
             break;
-        case ACTOR_AMBUSH_STATE_HOLD_TIMER: {
+        case ACTOR_AMBUSH_STATE_HOLD_TIMER:
+        {
             CollisionQuery saved_flags = actor_status.actor_collision_query_flags;
             s32 next_timer;
             actor_status.actor_collision_query_flags &= ~COLLISION_QUERY_MAP_OBJECTS;
@@ -3087,7 +3094,8 @@ void actor_update_behavior(void)
             actor->model_scale_x = 0;
         }
         switch (actor->action_state.signed_state) {
-        case ACTOR_RISE_STATE_AWAIT_OBJECT: {
+        case ACTOR_RISE_STATE_AWAIT_OBJECT:
+        {
             MapObject *object = &map_objects_slots.objects[actor->anchor.object_link.rise_object_slot];
             u16 group_scale;
 
@@ -3106,13 +3114,14 @@ void actor_update_behavior(void)
             actor->model_scale_x = group_scale;
             actor->rotation.y = object->rotation.vy;
         }
-            /* fall through */
+        /* fall through */
         case ACTOR_RISE_STATE_DESCEND:
             actor->vertical_motion_state = ACTOR_VERTICAL_MOTION_NONE;
             goto case29_shared_motion;
         }
         break;
-    case ACTOR_TARGET_EFFECT_SCRIPT: {
+    case ACTOR_TARGET_EFFECT_SCRIPT:
+    {
         const u16 *cursor;
         s32 repeat;
 
@@ -3179,7 +3188,7 @@ void actor_update_behavior(void)
                     actor_dispatch_group_effect(target->params.effect_script.effect_kind,
                                    target->params.effect_script.damage_multiplier_tenths, opcode,
                                    cursor + repeat - 1,
-                                   (s16)actor->action_tail.script.effect_cycle_index);
+                                                (s16)actor->action_tail.script.effect_cycle_index);
                 }
                 if (--repeat == 0) {
                     break;
@@ -3226,7 +3235,8 @@ void actor_update_behavior(void)
                 actor->action_state.signed_state = ACTOR_RETURN_STATE_RESIZE;
             }
             break;
-        case ACTOR_RETURN_STATE_RESIZE: {
+        case ACTOR_RETURN_STATE_RESIZE:
+        {
             TargetCandidate *next_target;
             actor_advance_animation_clamped(actor, target->animation_step);
             actor->collision_radius = fixed_lerp_q12(
@@ -3258,18 +3268,19 @@ void actor_update_behavior(void)
         }
         actor->rotation.x += 128;
         actor->rotation.y += 64;
-    case29_shared_motion: {
-        s32 next_y = actor->position.vy - 256;
-        s32 next_timer = actor->action_tail.unsigned_state - 1;
+case29_shared_motion: {
+            s32 next_y = actor->position.vy - 256;
+            s32 next_timer = actor->action_tail.unsigned_state - 1;
 
-        actor->position.vy = next_y;
-        actor->action_tail.unsigned_state = next_timer;
-        if ((s16)next_timer == 0) {
-            actor_reset_target_and_reselect();
+            actor->position.vy = next_y;
+            actor->action_tail.unsigned_state = next_timer;
+            if ((s16)next_timer == 0) {
+                actor_reset_target_and_reselect();
+            }
+            break;
         }
-        break;
-    }
-    case ACTOR_TARGET_SPINNING_CONTACT: {
+    case ACTOR_TARGET_SPINNING_CONTACT:
+    {
         KF_ENUM_PARAM(CollisionHitFlags, s32) collision;
 
         if (actor->target_action_state == ACTOR_TARGET_ACTION_ENTRY) {
@@ -3297,7 +3308,8 @@ void actor_update_behavior(void)
         }
         break;
     }
-    case ACTOR_TARGET_COLLISION_MOVE: {
+    case ACTOR_TARGET_COLLISION_MOVE:
+    {
         VECTOR next;
         KF_ENUM_PARAM(CollisionHitFlags, s32) collision;
 
@@ -3314,7 +3326,7 @@ void actor_update_behavior(void)
             actor->collision_height | (KF_ENUM_ENCODE(u32, actor->flags & ACTOR_FLAG_COLLISION_HEIGHT_MASK) << 16),
             actor_status.actor_collision_query_flags);
         if (collision == COLLISION_HIT_NONE) {
-        case30_position:
+case30_position:
             actor->position.vx = next.vx;
             actor->position.vy = next.vy;
             actor->position.vz = next.vz;
@@ -3403,7 +3415,7 @@ void actor_update_behavior(void)
             VECTOR vertex_offset;
 
             /* Copy the two trailing orientation bytes with the three angles. */
-            *(ActorOrientation *)&actor->rotation =
+            *(ActorOrientation *) &actor->rotation =
                 *(const ActorOrientation *)&other->rotation;
             rotation.x = actor->rotation.x;
             rotation.y = actor->rotation.y;
@@ -3412,11 +3424,11 @@ void actor_update_behavior(void)
                               &group_offset);
             actor_sample_rotated_animation_vertex(other, actor->anchor.linked_actor.vertex_index, &vertex_offset);
             actor->position.vx = other->position.vx + vertex_offset.vx -
-                                 group_offset.vx;
+                group_offset.vx;
             actor->position.vy = other->position.vy + vertex_offset.vy -
-                                 group_offset.vy;
+                group_offset.vy;
             actor->position.vz = other->position.vz + vertex_offset.vz -
-                                 group_offset.vz;
+                group_offset.vz;
         }
     } else if ((actor->flags & ACTOR_FLAG_MAP_OBJECT_ATTACHED) == ACTOR_FLAGS_NONE) {
         actor_update_vertical_motion();

@@ -16,7 +16,9 @@ enum {
     EVENT_CONTROL_OBJECT_NONE = 0xffff
 };
 
-enum { EVENT_POST_DEATH_RELOAD_ENABLED = 0x08 };
+enum {
+    EVENT_POST_DEATH_RELOAD_ENABLED = 0x08
+};
 
 /* The startup clear and the event initializer bound one BSS object. The
  * control bytes are still mostly unclassified; the arena and saved offset
@@ -26,9 +28,9 @@ typedef struct EventControlObjectSlot {
     u8 resource_id;
 } EventControlObjectSlot;
 typedef char event_control_object_slot_size[
-    sizeof(EventControlObjectSlot) == 4 ? 1 : -1];
+        sizeof(EventControlObjectSlot) == 4 ? 1 : -1];
 typedef char event_control_object_slot_resource_offset[
-    offsetof(EventControlObjectSlot, resource_id) == 2 ? 1 : -1];
+        offsetof(EventControlObjectSlot, resource_id) == 2 ? 1 : -1];
 
 typedef struct EventControlFields {
     u8 highest_requested_map_region_id;
@@ -41,17 +43,17 @@ typedef struct EventControlFields {
     u8 stream_actor_definition_id;
 } EventControlFields;
 typedef char event_control_fields_size[
-    sizeof(EventControlFields) == 0x40 ? 1 : -1];
+        sizeof(EventControlFields) == 0x40 ? 1 : -1];
 typedef char event_control_post_death_reload_offset[
-    offsetof(EventControlFields, post_death_reload_flags) == 1 ? 1 : -1];
+        offsetof(EventControlFields, post_death_reload_flags) == 1 ? 1 : -1];
 typedef char event_control_object_slots_offset[
-    offsetof(EventControlFields, object_slots) == 0x28 ? 1 : -1];
+        offsetof(EventControlFields, object_slots) == 0x28 ? 1 : -1];
 typedef char event_control_fall_survival_consumable_decreased_offset[
-    offsetof(EventControlFields, fall_survival_consumable_decreased) == 0x1c ? 1 : -1];
+        offsetof(EventControlFields, fall_survival_consumable_decreased) == 0x1c ? 1 : -1];
 typedef char event_control_last_slot_resource_offset[
-    offsetof(EventControlFields, object_slots[2].resource_id) == 0x32 ? 1 : -1];
+        offsetof(EventControlFields, object_slots[2].resource_id) == 0x32 ? 1 : -1];
 typedef char event_control_stream_actor_definition_offset[
-    offsetof(EventControlFields, stream_actor_definition_id) == 0x3f ? 1 : -1];
+        offsetof(EventControlFields, stream_actor_definition_id) == 0x3f ? 1 : -1];
 
 typedef union EventControl {
     u32 clear_words[0x40];
@@ -74,11 +76,11 @@ typedef struct EventState {
 
 typedef char event_state_size[sizeof(EventState) == 0x3918 ? 1 : -1];
 typedef char event_state_control_offset[
-    offsetof(EventState, control) == 0x04 ? 1 : -1];
+        offsetof(EventState, control) == 0x04 ? 1 : -1];
 typedef char event_state_arena_offset[
-    offsetof(EventState, arena) == 0x104 ? 1 : -1];
+        offsetof(EventState, arena) == 0x104 ? 1 : -1];
 typedef char event_state_saved_offsets_offset[
-    offsetof(EventState, saved_offsets) == 0x3904 ? 1 : -1];
+        offsetof(EventState, saved_offsets) == 0x3904 ? 1 : -1];
 
 extern EventState cur_evt_state;
 
