@@ -185,6 +185,12 @@ source = "src/game/display.c"
 profile = "probe-gcc257-o2-g8"
 
 [[unit]]
+unit = "game.render_models"
+image = "GAME.EXE"
+source = "src/game/render_models.c"
+profile = "probe-gcc257-o2-g8"
+
+[[unit]]
 unit = "game.resource_streaming"
 image = "GAME.EXE"
 source = "src/game/resource_streaming.c"
