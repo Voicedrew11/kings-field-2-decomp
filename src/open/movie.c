@@ -41,7 +41,7 @@ s32 opening_play_movie(s32 movie)
     u_char mode;
     s32 volume;
     s32 frame = 0;
-    s32 result = 0;
+    s32 exit_reason = 0;
     u_long pad;
     CdlFILE *found;
 
@@ -89,11 +89,11 @@ s32 opening_play_movie(s32 movie)
         }
         pad = PadRead(1);
         if (pad & PADstart) {
-            result = OPENING_MOVIE_START_PRESSED;
+            exit_reason = OPENING_MOVIE_START_PRESSED;
             break;
         }
         if ((pad & PADRup) || (pad & PADRleft) || (pad & PADRright) || (pad & PADRdown) || (pad & PADselect)) {
-            result = OPENING_MOVIE_BUTTON_PRESSED;
+            exit_reason = OPENING_MOVIE_BUTTON_PRESSED;
             break;
         }
         if (StrFrame > movie_last_frame) {
@@ -119,7 +119,7 @@ s32 opening_play_movie(s32 movie)
     SetDefDispEnv(&display_buffers[1].disp, 0, 0, OPENING_TITLE_DISPLAY_WIDTH, KF_DISPLAY_HEIGHT);
     display_buffers[0].draw.isbg = display_buffers[1].draw.isbg = 1;
     display_current = &display_buffers[0];
-    return result;
+    return exit_reason;
 }
 
 #include "../lib/movie_stream.inc"
