@@ -113,6 +113,12 @@ source = "src/game/audio_runtime.c"
 profile = "probe-gcc257-o2-g0"
 
 [[unit]]
+unit = "game.audio_voices"
+image = "GAME.EXE"
+source = "src/game/audio_voices.c"
+profile = "probe-gcc257-o2-g0"
+
+[[unit]]
 unit = "game.audio_vab_stream"
 image = "GAME.EXE"
 source = "src/game/audio_vab_stream.c"
