@@ -13,8 +13,7 @@ s32 sweep_phase = 0;
 DATA(0x8003e720, 0x4, ".sdata")
 s32 sweep_frame = 0;
 
-/* OP.D holds the title TIM images, the VAB header and body, then the title
- * and movie sequences. */
+/* OP.D holds the title TIM images, the VAB header and body, then the title and movie sequences. */
 enum {
     OPENING_IMAGE_BYTES = 0x4e400,
     OPENING_VAB_BODY_BYTES = 0x34ca0
@@ -73,8 +72,7 @@ enum {
     SWEEP_LABEL_V = 0xe7
 };
 
-/* The sweep rows spell the CLUT as row * 64 + 1 (getClut(16, row)); retail
- * adds the x term with addiu where getClut's `|` emits ori. */
+/* The sweep rows spell the CLUT as row * 64 + 1 (getClut(16, row)); retail adds the x term with addiu where getClut's `|` emits ori. */
 ADDRESS(0x80012638, 0x6f0)
 s32 opening_title_sweep(s32 mode)
 {

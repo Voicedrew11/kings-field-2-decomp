@@ -9,7 +9,6 @@
 #include <psyq/libc.h>
 #include <psyq/pad.h>
 
-/* Heap placement literals; the original definitions are unresolved. */
 #define OPENING_HEAP_BASE ((u_long *)0x80100000)
 #define OPENING_HEAP_BYTES 0xf8000
 

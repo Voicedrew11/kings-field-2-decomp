@@ -16,8 +16,6 @@ const char *overlay_path_table[3] = {
 DATA(0x80010268, 0x4, ".sdata")
 long overlay_index = KF_OVERLAY_OPEN;
 
-/* Fixed mailbox byte that GAME.EXE writes to select the next overlay.
- * Unresolved: how the original spelled or obtained this address. */
 DATA(0x8001026c, 0x4, ".sdata")
 u8 *overlay_next_request = (u8 *)0x800102f0;
 

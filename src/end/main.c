@@ -8,7 +8,6 @@
 #include <psyq/libc.h>
 #include <psyq/pad.h>
 
-/* Heap placement literals; the original definitions are unresolved. */
 #define ENDING_HEAP_BASE ((u_long *)0x80100000)
 #define ENDING_HEAP_BYTES 0xf8000
 
