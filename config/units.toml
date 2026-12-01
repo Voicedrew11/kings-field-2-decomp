@@ -173,6 +173,12 @@ source = "src/game/player_experience.c"
 profile = "probe-gcc257-o2-g8"
 
 [[unit]]
+unit = "game.player_damage"
+image = "GAME.EXE"
+source = "src/game/player_damage.c"
+profile = "probe-gcc257-o2-g8"
+
+[[unit]]
 unit = "game.player_runtime"
 image = "GAME.EXE"
 source = "src/game/player_runtime.c"
