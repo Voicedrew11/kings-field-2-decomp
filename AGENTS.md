@@ -151,6 +151,30 @@
   26-28/30; see `docs/name-confidence.md`). Treat uninitialized global names
   as fixed until PSYLINK's in-bucket order is understood, and always check
   data-match after renaming one.
+- Splitting a unit does not move COMMON. PSYLINK interns every symbol name
+  the first time any object in link order mentions it (definition, `extern`
+  reference or COMMON request), then places exported COMMON by bucket and,
+  within a bucket, most recently interned first. No two game COMMON names
+  share a bucket in any image (the only shared buckets are SDK-only pairs such
+  as `CLIPKdhx`/`CLIPHdkx`), so new units and new `extern` references cannot
+  reorder game COMMON. What does move data when splitting:
+  - **Rodata padding at the cut.** Each switch jump table is emitted with
+    `.align 3` (8 bytes) relative to its unit's `.rdata` start, but PSYLINK
+    aligns each object's `.rdata` only to 4. A cut is safe for rodata only if
+    the new unit's first rodata item follows the parent's last one with no
+    padding, and, if the new unit has any jump table, the parent's rodata size
+    at the cut is a multiple of 8. Otherwise every later address moves by 4
+    (this is why the `effect_update_dispatch` split failed with data-match
+    20/31).
+  - **File-scope statics used on both sides of the cut.** A `static` lives in
+    its unit's fixed `.bss`/`.sbss`; making it global turns it into COMMON and
+    moves it. Keep a static's users in one file; a cut that separates them is
+    not a cut we can make.
+  - Moving the definition of an initialized global, or changing a tentative
+    definition's size, changes the fixed sections of the units involved.
+  Check every candidate cut with the out-of-tree `cut_check.py` (in
+  `kf2-cleanup-tools/`) before building it; it replays the compiler's
+  assembly and reports both conditions per function boundary.
 - Do not create overlapping globals for interior addresses. Refine the owning
   datum/table/structure instead.
 - Preserve authentic library/API types at SDK boundaries. Do not hand-roll an
