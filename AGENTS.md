@@ -172,6 +172,10 @@
     not a cut we can make.
   - Moving the definition of an initialized global, or changing a tentative
     definition's size, changes the fixed sections of the units involved.
+  - A function that copies an initialized `char` array by value must stay in
+    the unit that defines it. Seen only through `extern`, the compiler can't
+    assume word alignment and copies with `lwl`/`lwr` instead of `lw` (moving
+    `cd_file_load` away from `cd_path_prefix` broke three functions).
   Check every candidate cut with the out-of-tree `cut_check.py` (in
   `kf2-cleanup-tools/`) before building it; it replays the compiler's
   assembly and reports both conditions per function boundary.
