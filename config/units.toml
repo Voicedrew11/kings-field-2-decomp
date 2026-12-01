@@ -221,6 +221,12 @@ source = "src/game/actor_runtime.c"
 profile = "probe-gcc257-o2-g0"
 
 [[unit]]
+unit = "game.actor_load"
+image = "GAME.EXE"
+source = "src/game/actor_load.c"
+profile = "probe-gcc257-o2-g0"
+
+[[unit]]
 unit = "game.effect_runtime"
 image = "GAME.EXE"
 source = "src/game/effect_runtime.c"
