@@ -1691,7 +1691,7 @@ ADDRESS(0x80030c94, 0xcbc)
 void tmd_prepare_subdivided_object(KfTmdHeader *asset, s32 object_index, u8 *out)
 {
     SVECTOR corners[4];
-    KfTmdFt4TextureWords tex;
+    KfTmdFt4TexWords tex;
     SVECTOR midpoints[128];
     u32 word;
     u8 *base;
@@ -1700,7 +1700,7 @@ void tmd_prepare_subdivided_object(KfTmdHeader *asset, s32 object_index, u8 *out
     KfTmdObject *target;
     u32 output_bytes;
     u32 remaining;
-    KfTmdUvWord uv0, uv1, uv2, uv3, uv4;
+    KfTmdTexWord uv0, uv1, uv2, uv3, uv4;
     u8 *packet;
     SVECTOR *midpoint_end;
     u32 count;

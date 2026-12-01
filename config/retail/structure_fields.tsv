@@ -618,138 +618,138 @@ KfMapObjectTailAction89LayerFadeView	0x1	0x1	unused_39	u8	opaque	game/map_object
 KfMapObjectTailAction89LayerFadeView	0x2	0x2	delay_frames	u16	supported	GAME 0x80037ce4 lhu and copy to extra_40.layer_fade.delay_frames_left	initial layer-fade delay in frame ticks
 KfMapObjectTailAction89LayerFadeView	0x4	0x2	spawn_sequence	u16	supported	map_object_update_actions layer fade	base-layout spawn-sequence halfword
 KfMapObjectTailAction89LayerFadeView	0x6	0x2	unused_3e	u8[2]	opaque	game/	no GAME code reads or writes these bytes through this layout
-KfMapObjectTailAmbientSoundView	0x0	0x1	region_width	u8	supported	GAME 0x80032860 lbu;player_camera_within_map_region	X span of ambient-sound region
-KfMapObjectTailAmbientSoundView	0x1	0x1	region_depth	u8	supported	GAME 0x80032864 lbu;player_camera_within_map_region	Z span of ambient-sound region
-KfMapObjectTailAmbientSoundView	0x2	0x1	sound_id	u8	supported	GAME 0x80032884/0x80032a2c lbu;audio_play_sound	sound selector for VAB residency and playback
-KfMapObjectTailAmbientSoundView	0x3	0x1	maximum_volume	u8	supported	GAME 0x80032974/0x80032988 lbu;audio_play_sound	volume cap before radial and optional vertical attenuation
-KfMapObjectTailAmbientSoundView	0x4	0x1	audible_radius_code	u8	supported	GAME 0x8003295c lbu;render_scene_and_update_resources	code shifted by eleven before volume falloff division
-KfMapObjectTailAmbientSoundView	0x5	0x1	vertical_attenuation_flags	u8	supported	GAME 0x800329cc lbu;render_scene_and_update_resources	bit zero enables Y-distance volume loss
-KfMapObjectTailAmbientSoundView	0x6	0x2	repeat_delay_units	u16	supported	GAME 0x800328e0/0x80032a40 lhu;map_object_initialize_from_placements	repeat delay multiplied by six frame ticks
-KfMapObjectTailAnimatedView	0x0	0x1	radius_x	u8	supported	render_scene_and_update_resources;map_cell_visible	action 0xf0 view radius in X cells
-KfMapObjectTailAnimatedView	0x1	0x1	radius_z	u8	supported	render_scene_and_update_resources;map_cell_visible	action 0xf0 view radius in Z cells
-KfMapObjectTailAnimatedView	0x2	0x1	depth_code	u8	supported	render_scene_and_update_resources;render_animated_object	passed as 0x1fff minus this byte
-KfMapObjectTailAnimatedView	0x3	0x1	lighting_flags	u8	supported	render_scene_and_update_resources;render_animated_object	selects lighting row and reverse-light bit
-KfMapObjectTailAnimatedView	0x4	0x1	blend_mode	u8	supported	render_scene_and_update_resources;render_animated_object	forwarded blend-mode argument
-KfMapObjectTailAnimatedView	0x5	0x1	unused_3d	u8	opaque	game/map_object.h	no GAME code reads or writes these bytes through this layout
-KfMapObjectTailAnimatedView	0x6	0x2	unused_3e	u16	opaque	game/map_object.h	no GAME code reads or writes these bytes through this layout
-KfMapObjectTailCellCopyView	0x0	0x1	marker_id	u8	supported	map_object_apply_marker_signal;map_object_update_actions	marker compared with incoming signals
-KfMapObjectTailCellCopyView	0x1	0x1	destination_x	u8	supported	GAME 0x80035c1c lbu;map_cell_copy_rotated_fields	destination map-cell X argument
-KfMapObjectTailCellCopyView	0x2	0x1	destination_z	u8	supported	GAME 0x80035c08 lbu;map_cell_copy_rotated_fields	destination map-cell Z argument
-KfMapObjectTailCellCopyView	0x3	0x1	source_x	u8	supported	GAME 0x80035c10 lbu;map_cell_copy_rotated_fields	source map-cell X argument
-KfMapObjectTailCellCopyView	0x4	0x1	source_z	u8	supported	GAME 0x80035c18 lbu;map_cell_copy_rotated_fields	source map-cell Z argument
-KfMapObjectTailCellCopyView	0x5	0x1	linked_object_index	u8	supported	GAME 0x800373b8 lbu;object-index times 68 at 0x800373c4..d8;action 4 branch	Action-4 linked map-object index; action 3 does not read this byte
-KfMapObjectTailCellCopyView	0x6	0x2	unused_3e	u16	opaque	game/map_object.h	no GAME code reads or writes these bytes through this layout
-KfMapObjectTailCollisionProbeView	0x0	0x1	marker_trigger_state	u8	supported	game/map_object.h;event_world_dispatch_interaction;map_object_apply_marker_signal;map_object_update_actions	marker_trigger_state access in exact source
-KfMapObjectTailCollisionProbeView	0x1	0x1	damage_multiplier_tenths	u8	supported	GAME 0x80038374 lbu;effect_dispatch_magic_impact	fifth ABI argument to magic impact dispatcher
-KfMapObjectTailCollisionProbeView	0x2	0x1	phase_step_code	u8	supported	GAME 0x80038148 lbu;map_object_update_actions	phase increment is this byte times four
-KfMapObjectTailCollisionProbeView	0x3	0x1	camera_region_width	u8	supported	GAME 0x800381bc lbu;player_camera_within_map_region	camera-region width with 0xfe/0xff sentinel cases
-KfMapObjectTailCollisionProbeView	0x4	0x1	camera_region_depth	u8	supported	GAME 0x800381e0 lbu;player_camera_within_map_region	camera-region depth argument
-KfMapObjectTailCollisionProbeView	0x5	0x1	marker_id	u8	supported	map_object_apply_marker_signal;map_object_update_actions	marker compared with incoming signals
-KfMapObjectTailCollisionProbeView	0x6	0x2	unused_3e	u16	opaque	game/map_object.h	no GAME code reads or writes these bytes through this layout
+KfMapObjectTailAmbientSound	0x0	0x1	region_width	u8	supported	GAME 0x80032860 lbu;player_camera_within_map_region	X span of ambient-sound region
+KfMapObjectTailAmbientSound	0x1	0x1	region_depth	u8	supported	GAME 0x80032864 lbu;player_camera_within_map_region	Z span of ambient-sound region
+KfMapObjectTailAmbientSound	0x2	0x1	sound_id	u8	supported	GAME 0x80032884/0x80032a2c lbu;audio_play_sound	sound selector for VAB residency and playback
+KfMapObjectTailAmbientSound	0x3	0x1	maximum_volume	u8	supported	GAME 0x80032974/0x80032988 lbu;audio_play_sound	volume cap before radial and optional vertical attenuation
+KfMapObjectTailAmbientSound	0x4	0x1	audible_radius_code	u8	supported	GAME 0x8003295c lbu;render_scene_and_update_resources	code shifted by eleven before volume falloff division
+KfMapObjectTailAmbientSound	0x5	0x1	vertical_attenuation_flags	u8	supported	GAME 0x800329cc lbu;render_scene_and_update_resources	bit zero enables Y-distance volume loss
+KfMapObjectTailAmbientSound	0x6	0x2	repeat_delay_units	u16	supported	GAME 0x800328e0/0x80032a40 lhu;map_object_initialize_from_placements	repeat delay multiplied by six frame ticks
+KfMapObjectTailAnimated	0x0	0x1	radius_x	u8	supported	render_scene_and_update_resources;map_cell_visible	action 0xf0 view radius in X cells
+KfMapObjectTailAnimated	0x1	0x1	radius_z	u8	supported	render_scene_and_update_resources;map_cell_visible	action 0xf0 view radius in Z cells
+KfMapObjectTailAnimated	0x2	0x1	depth_code	u8	supported	render_scene_and_update_resources;render_animated_object	passed as 0x1fff minus this byte
+KfMapObjectTailAnimated	0x3	0x1	lighting_flags	u8	supported	render_scene_and_update_resources;render_animated_object	selects lighting row and reverse-light bit
+KfMapObjectTailAnimated	0x4	0x1	blend_mode	u8	supported	render_scene_and_update_resources;render_animated_object	forwarded blend-mode argument
+KfMapObjectTailAnimated	0x5	0x1	unused_3d	u8	opaque	game/map_object.h	no GAME code reads or writes these bytes through this layout
+KfMapObjectTailAnimated	0x6	0x2	unused_3e	u16	opaque	game/map_object.h	no GAME code reads or writes these bytes through this layout
+KfMapObjectTailCellCopy	0x0	0x1	marker_id	u8	supported	map_object_apply_marker_signal;map_object_update_actions	marker compared with incoming signals
+KfMapObjectTailCellCopy	0x1	0x1	destination_x	u8	supported	GAME 0x80035c1c lbu;map_cell_copy_rotated_fields	destination map-cell X argument
+KfMapObjectTailCellCopy	0x2	0x1	destination_z	u8	supported	GAME 0x80035c08 lbu;map_cell_copy_rotated_fields	destination map-cell Z argument
+KfMapObjectTailCellCopy	0x3	0x1	source_x	u8	supported	GAME 0x80035c10 lbu;map_cell_copy_rotated_fields	source map-cell X argument
+KfMapObjectTailCellCopy	0x4	0x1	source_z	u8	supported	GAME 0x80035c18 lbu;map_cell_copy_rotated_fields	source map-cell Z argument
+KfMapObjectTailCellCopy	0x5	0x1	linked_object_index	u8	supported	GAME 0x800373b8 lbu;object-index times 68 at 0x800373c4..d8;action 4 branch	Action-4 linked map-object index; action 3 does not read this byte
+KfMapObjectTailCellCopy	0x6	0x2	unused_3e	u16	opaque	game/map_object.h	no GAME code reads or writes these bytes through this layout
+KfMapObjectTailCollisionProbe	0x0	0x1	marker_trigger_state	u8	supported	game/map_object.h;event_world_dispatch_interaction;map_object_apply_marker_signal;map_object_update_actions	marker_trigger_state access in exact source
+KfMapObjectTailCollisionProbe	0x1	0x1	damage_multiplier_tenths	u8	supported	GAME 0x80038374 lbu;effect_dispatch_magic_impact	fifth ABI argument to magic impact dispatcher
+KfMapObjectTailCollisionProbe	0x2	0x1	phase_step_code	u8	supported	GAME 0x80038148 lbu;map_object_update_actions	phase increment is this byte times four
+KfMapObjectTailCollisionProbe	0x3	0x1	camera_region_width	u8	supported	GAME 0x800381bc lbu;player_camera_within_map_region	camera-region width with 0xfe/0xff sentinel cases
+KfMapObjectTailCollisionProbe	0x4	0x1	camera_region_depth	u8	supported	GAME 0x800381e0 lbu;player_camera_within_map_region	camera-region depth argument
+KfMapObjectTailCollisionProbe	0x5	0x1	marker_id	u8	supported	map_object_apply_marker_signal;map_object_update_actions	marker compared with incoming signals
+KfMapObjectTailCollisionProbe	0x6	0x2	unused_3e	u16	opaque	game/map_object.h	no GAME code reads or writes these bytes through this layout
 KfMapObjectTailCopyWords	0x00	0x04	first	u32	supported	game/map_object.h;GAME 0x80035a3c/0x80035a44	first action-specific resource word copied without reinterpretation
 KfMapObjectTailCopyWords	0x04	0x04	second	u32	supported	game/map_object.h;GAME 0x80035a40/0x80035a48	second action-specific resource word copied without reinterpretation
-KfMapObjectTailEventEffectView	0x0	0x1	pending_event_command	KF_ENUM_STORAGE(KfObjectId, u8)	supported	event_scene_command_dispatch commands 0x67/0x72..0x74;map_object_update_actions actions 15/17	command byte uses 0xff as inactive sentinel
-KfMapObjectTailEventEffectView	0x1	0x1	effect_object_index	u8	supported	event_spawn_effect_object;GAME 0x8004676c sb;map_object_update_actions actions 15/17	byte-truncated pool-relative effect object index
-KfMapObjectTailEventEffectView	0x2	0x1	linked_object_flag_mask	u8	supported	map_object_update_actions action 17	bit mask cleared and set on linked object's +0x38 byte
-KfMapObjectTailEventEffectView	0x3	0x1	linked_object_index	u8	supported	map_object_update_actions action 17	indexes linked map object for flag updates
-KfMapObjectTailEventEffectView	0x4	0x4	unused_3c	u8[4]	opaque	game/map_object.h	no GAME code reads or writes these bytes through this layout
+KfMapObjectTailEventEffect	0x0	0x1	pending_event_command	KF_ENUM_STORAGE(KfObjectId, u8)	supported	event_scene_command_dispatch commands 0x67/0x72..0x74;map_object_update_actions actions 15/17	command byte uses 0xff as inactive sentinel
+KfMapObjectTailEventEffect	0x1	0x1	effect_object_index	u8	supported	event_spawn_effect_object;GAME 0x8004676c sb;map_object_update_actions actions 15/17	byte-truncated pool-relative effect object index
+KfMapObjectTailEventEffect	0x2	0x1	linked_object_flag_mask	u8	supported	map_object_update_actions action 17	bit mask cleared and set on linked object's +0x38 byte
+KfMapObjectTailEventEffect	0x3	0x1	linked_object_index	u8	supported	map_object_update_actions action 17	indexes linked map object for flag updates
+KfMapObjectTailEventEffect	0x4	0x4	unused_3c	u8[4]	opaque	game/map_object.h	no GAME code reads or writes these bytes through this layout
 KfMapObjectTailFields	0x0	0x1	event_mask	u8	supported	game/map_object.h;asm;map object reset	member read by reconstructed code
 KfMapObjectTailFields	0x1	0x1	unused_39	u8	opaque	game/map_object.h;asm;map object reset	no GAME code reads or writes these bytes through this layout
 KfMapObjectTailFields	0x2	0x2	linked_object	KfMapObjectTailHalfword	candidate	event_map_object_interact;event_world_state_save_slot;event_world_state_restore_slot	high byte is a linked map-object index
 KfMapObjectTailFields	0x4	0x2	spawn_sequence	u16	supported	game/map_object.h;asm;map object reset	12-byte map-object tail fields
 KfMapObjectTailFields	0x6	0x2	motion_velocity	KfMapObjectTailHalfword	supported	map_object_spawn_scattered_effect;map_object_update_actions	base-layout motion halfword
-KfMapObjectTailGoldRewardView	0x0	0x1	event_mask	u8	supported	map_object_spawn_effect;map_object_spawn_scattered_effect	base-layout event mask byte
-KfMapObjectTailGoldRewardView	0x1	0x1	unused_39	u8	opaque	game/	no GAME code reads or writes these bytes through this layout
-KfMapObjectTailGoldRewardView	0x2	0x2	gold_amount	u16	supported	game/map_object.h;event_map_object_interact	gold_amount access in exact source
-KfMapObjectTailGoldRewardView	0x4	0x4	unused_3c	u8[4]	opaque	game/map_object.h	no GAME code reads or writes these bytes through this layout
+KfMapObjectTailGoldReward	0x0	0x1	event_mask	u8	supported	map_object_spawn_effect;map_object_spawn_scattered_effect	base-layout event mask byte
+KfMapObjectTailGoldReward	0x1	0x1	unused_39	u8	opaque	game/	no GAME code reads or writes these bytes through this layout
+KfMapObjectTailGoldReward	0x2	0x2	gold_amount	u16	supported	game/map_object.h;event_map_object_interact	gold_amount access in exact source
+KfMapObjectTailGoldReward	0x4	0x4	unused_3c	u8[4]	opaque	game/map_object.h	no GAME code reads or writes these bytes through this layout
 KfMapObjectTailHalfword	0x0	0x2	value	u16	supported	game/map_object.h;asm;map object collision	halfword and byte views in object tail
 KfMapObjectTailHalfword	0x0	0x2	signed_value	s16	supported	game/map_object.h;map_object_update_actions actions 0x60/0x62	signed motion velocity shares the unsigned halfword storage
 KfMapObjectTailHalfword	0x0	0x2	bytes	KfMapObjectTailHalfwordBytes	supported	game/map_object.h;asm;map object collision	halfword and byte views in object tail
 KfMapObjectTailHalfwordBytes	0x0	0x1	low	u8	supported	game/map_object.h;asm;map object collision	two bytes in object tail halfword
 KfMapObjectTailHalfwordBytes	0x1	0x1	high	u8	supported	game/map_object.h;asm;map object collision	two bytes in object tail halfword
-KfMapObjectTailInitialRotationView	0x0	0x1	event_mask	u8	supported	map_object_initialize_from_placements;event_map_object_interact	event mask; pickups require ARMED
-KfMapObjectTailInitialRotationView	0x1	0x1	stationary	u8	supported	map_object_initialize_from_placements item pickup	zero switches the pickup to bobbing with an additive glow
-KfMapObjectTailInitialRotationView	0x2	0x1	rotation_x_code	u8	supported	GAME 0x80035abc/0x80035d88 lbu;map_object_initialize_from_placements	0xff sentinel or byte shifted by six into rotation.vx
-KfMapObjectTailInitialRotationView	0x3	0x1	rotation_y_code	u8	supported	GAME 0x80035adc/0x80035da8 lbu;map_object_initialize_from_placements	0xff sentinel or byte shifted by six into rotation.vy
-KfMapObjectTailInitialRotationView	0x4	0x1	rotation_z_code	u8	supported	GAME 0x80035afc/0x80035dc8 lbu;map_object_initialize_from_placements	0xff sentinel or byte shifted by six into rotation.vz
-KfMapObjectTailInitialRotationView	0x5	0x3	unused_3d	u8[3]	opaque	game/map_object.h	no GAME code reads or writes these bytes through this layout
-KfMapObjectTailLinkedPropertyView	0x0	0x1	marker_id	u8	supported	map_object_apply_marker_signal;map_object_update_actions	marker compared with incoming signals
-KfMapObjectTailLinkedPropertyView	0x1	0x1	unused_39	u8	opaque	game/map_object.h	no GAME code reads or writes these bytes through this layout
-KfMapObjectTailLinkedPropertyView	0x2	0x2	linked_object_index	u16	supported	GAME 0x800355d8;map_object_set_property;map_object_update_actions	halfword indexes map_objects_slots.objects; 0xffff sentinel
-KfMapObjectTailLinkedPropertyView	0x4	0x3	unused_3c	u8[3]	opaque	game/	no GAME code reads or writes these bytes through this layout
-KfMapObjectTailLinkedPropertyView	0x7	0x1	default_notification	KfNotificationId	supported	event_world_dispatch_interaction	base-layout default notification byte
-KfMapObjectTailMarkerView	0x0	0x1	marker_id	u8	supported	GAME 0x800367c4..0x80036894 lbu/sb;map_object_apply_marker_signal;map_object_check_and_consume_marker	incoming marker identifier compared and consumed for marker-driven actions
-KfMapObjectTailMarkerView	0x1	0x7	action_specific_bytes	u8[7]	opaque	game/map_object.h	bytes other actions interpret through their own views
+KfMapObjectTailInitialRotation	0x0	0x1	event_mask	u8	supported	map_object_initialize_from_placements;event_map_object_interact	event mask; pickups require ARMED
+KfMapObjectTailInitialRotation	0x1	0x1	stationary	u8	supported	map_object_initialize_from_placements item pickup	zero switches the pickup to bobbing with an additive glow
+KfMapObjectTailInitialRotation	0x2	0x1	rotation_x_code	u8	supported	GAME 0x80035abc/0x80035d88 lbu;map_object_initialize_from_placements	0xff sentinel or byte shifted by six into rotation.vx
+KfMapObjectTailInitialRotation	0x3	0x1	rotation_y_code	u8	supported	GAME 0x80035adc/0x80035da8 lbu;map_object_initialize_from_placements	0xff sentinel or byte shifted by six into rotation.vy
+KfMapObjectTailInitialRotation	0x4	0x1	rotation_z_code	u8	supported	GAME 0x80035afc/0x80035dc8 lbu;map_object_initialize_from_placements	0xff sentinel or byte shifted by six into rotation.vz
+KfMapObjectTailInitialRotation	0x5	0x3	unused_3d	u8[3]	opaque	game/map_object.h	no GAME code reads or writes these bytes through this layout
+KfMapObjectTailLinkedProperty	0x0	0x1	marker_id	u8	supported	map_object_apply_marker_signal;map_object_update_actions	marker compared with incoming signals
+KfMapObjectTailLinkedProperty	0x1	0x1	unused_39	u8	opaque	game/map_object.h	no GAME code reads or writes these bytes through this layout
+KfMapObjectTailLinkedProperty	0x2	0x2	linked_object_index	u16	supported	GAME 0x800355d8;map_object_set_property;map_object_update_actions	halfword indexes map_objects_slots.objects; 0xffff sentinel
+KfMapObjectTailLinkedProperty	0x4	0x3	unused_3c	u8[3]	opaque	game/	no GAME code reads or writes these bytes through this layout
+KfMapObjectTailLinkedProperty	0x7	0x1	default_notification	KfNotificationId	supported	event_world_dispatch_interaction	base-layout default notification byte
+KfMapObjectTailMarker	0x0	0x1	marker_id	u8	supported	GAME 0x800367c4..0x80036894 lbu/sb;map_object_apply_marker_signal;map_object_check_and_consume_marker	incoming marker identifier compared and consumed for marker-driven actions
+KfMapObjectTailMarker	0x1	0x7	action_specific_bytes	u8[7]	opaque	game/map_object.h	bytes other actions interpret through their own views
 KfMapObjectTailMotionView	0x0	0x1	event_mask	u8	supported	map_object_spawn_effect;map_object_spawn_scattered_effect	base-layout event mask byte
 KfMapObjectTailMotionView	0x1	0x1	unused_39	u8	opaque	game/map_object.h	no GAME code reads or writes these bytes through this layout
 KfMapObjectTailMotionView	0x2	0x2	linked_object	KfMapObjectTailHalfword	candidate	event_map_object_interact;event_world_state_save_slot;event_world_state_restore_slot	high byte is a linked map-object index
 KfMapObjectTailMotionView	0x4	0x2	unused_3c	u16	opaque	game/map_object.h	no GAME code reads or writes these bytes through this layout
 KfMapObjectTailMotionView	0x6	0x2	motion_velocity	KfMapObjectTailHalfword	supported	map_object_spawn_effect;map_object_spawn_scattered_effect;map_object_update_actions;KF1 map_object.c	motion rate used for vertical fall/bounce and angular tip
-KfMapObjectTailNotificationView	0x0	0x1	marker_id	u8	supported	map_object_apply_marker_signal;map_object_update_actions	marker compared with incoming signals
-KfMapObjectTailNotificationView	0x1	0x1	unused_39	u8	opaque	game/map_object.h	no GAME code reads or writes these bytes through this layout
-KfMapObjectTailNotificationView	0x2	0x2	linked_object	KfMapObjectTailHalfword	candidate	event_map_object_interact;event_world_state_save_slot;event_world_state_restore_slot	high byte is a linked map-object index
-KfMapObjectTailNotificationView	0x4	0x2	unused_3c	u16	opaque	game/map_object.h	no GAME code reads or writes these bytes through this layout
-KfMapObjectTailNotificationView	0x6	0x1	linked_notification	KfNotificationId	supported	event_scene_command_dispatch;KF1 map_scripts.c	queued after marker-consume linked result
-KfMapObjectTailNotificationView	0x7	0x1	default_notification	KfNotificationId	supported	event_world_dispatch_interaction;KF1 map_scripts.c	fallback interaction notification
+KfMapObjectTailNotification	0x0	0x1	marker_id	u8	supported	map_object_apply_marker_signal;map_object_update_actions	marker compared with incoming signals
+KfMapObjectTailNotification	0x1	0x1	unused_39	u8	opaque	game/map_object.h	no GAME code reads or writes these bytes through this layout
+KfMapObjectTailNotification	0x2	0x2	linked_object	KfMapObjectTailHalfword	candidate	event_map_object_interact;event_world_state_save_slot;event_world_state_restore_slot	high byte is a linked map-object index
+KfMapObjectTailNotification	0x4	0x2	unused_3c	u16	opaque	game/map_object.h	no GAME code reads or writes these bytes through this layout
+KfMapObjectTailNotification	0x6	0x1	linked_notification	KfNotificationId	supported	event_scene_command_dispatch;KF1 map_scripts.c	queued after marker-consume linked result
+KfMapObjectTailNotification	0x7	0x1	default_notification	KfNotificationId	supported	event_world_dispatch_interaction;KF1 map_scripts.c	fallback interaction notification
 KfMapObjectTailPair38View	0x0	0x2	value_38	u16	supported	asm;event_world_dispatch_interaction	retail lhu reads bytes +0x38 and +0x39 together
 KfMapObjectTailPair38View	0x2	0x6	unused_3a	u8[6]	opaque	game/map_object.h;asm	no GAME code reads or writes these bytes through this layout
 KfMapObjectTailParams	0x0	0x8	fields	KfMapObjectTailFields	supported	game/map_object.h;asm;map object reset	12-byte tail and word-reset view
 KfMapObjectTailParams	0x0	0x8	motion	KfMapObjectTailMotionView	supported	game/map_object.h;map_object_spawn_effect;map_object_update_actions	actions 0x60 and 0x62 use tail +0x3e as a motion rate
-KfMapObjectTailParams	0x0	0x8	notification	KfMapObjectTailNotificationView	supported	game/map_object.h;event_scene_command_dispatch;event_world_dispatch_interaction	interaction notification bytes at tail +0x3e/+0x3f
-KfMapObjectTailParams	0x0	0x8	transition	KfMapObjectTailTransitionView	supported	game/map_object.h;map_object_update_actions action 34	region and destination cells for action 34
-KfMapObjectTailParams	0x0	0x8	resource_trigger	KfMapObjectTailResourceTriggerView	supported	game/map_object.h;map_object_update_actions action 224	region and five ordered resource selectors
-KfMapObjectTailParams	0x0	0x8	region_action	KfMapObjectTailRegionActionView	supported	game/map_object.h;map_object_update_actions	region_action access in exact source
-KfMapObjectTailParams	0x0	0x8	scene_inspect	KfMapObjectTailSceneInspectView	supported	game/map_object.h;event_scene_command_dispatch	scene_inspect access in exact source
-KfMapObjectTailParams	0x0	0x8	gold_reward	KfMapObjectTailGoldRewardView	supported	game/map_object.h;event_map_object_interact	gold_reward access in exact source
-KfMapObjectTailParams	0x0	0x8	animated	KfMapObjectTailAnimatedView	supported	render_scene_and_update_resources;resource_advance_transition	action 0xf0 owns animation cache in first tail word
-KfMapObjectTailParams	0x0	0x8	ambient_sound	KfMapObjectTailAmbientSoundView	supported	render_scene_and_update_resources;map_object_initialize_from_placements	action 0x1f sound-region and timer fields
-KfMapObjectTailParams	0x0	0x8	cell_copy	KfMapObjectTailCellCopyView	supported	map_object_initialize_from_placements;map_object_update_actions;map_cell_copy_rotated_fields	actions 3 and 4 copy a rotated map-cell region
+KfMapObjectTailParams	0x0	0x8	notification	KfMapObjectTailNotification	supported	game/map_object.h;event_scene_command_dispatch;event_world_dispatch_interaction	interaction notification bytes at tail +0x3e/+0x3f
+KfMapObjectTailParams	0x0	0x8	transition	KfMapObjectTailTransition	supported	game/map_object.h;map_object_update_actions action 34	region and destination cells for action 34
+KfMapObjectTailParams	0x0	0x8	resource_trigger	KfMapObjectTailResourceTrigger	supported	game/map_object.h;map_object_update_actions action 224	region and five ordered resource selectors
+KfMapObjectTailParams	0x0	0x8	region_action	KfMapObjectTailRegionAction	supported	game/map_object.h;map_object_update_actions	region_action access in exact source
+KfMapObjectTailParams	0x0	0x8	scene_inspect	KfMapObjectTailSceneInspect	supported	game/map_object.h;event_scene_command_dispatch	scene_inspect access in exact source
+KfMapObjectTailParams	0x0	0x8	gold_reward	KfMapObjectTailGoldReward	supported	game/map_object.h;event_map_object_interact	gold_reward access in exact source
+KfMapObjectTailParams	0x0	0x8	animated	KfMapObjectTailAnimated	supported	render_scene_and_update_resources;resource_advance_transition	action 0xf0 owns animation cache in first tail word
+KfMapObjectTailParams	0x0	0x8	ambient_sound	KfMapObjectTailAmbientSound	supported	render_scene_and_update_resources;map_object_initialize_from_placements	action 0x1f sound-region and timer fields
+KfMapObjectTailParams	0x0	0x8	cell_copy	KfMapObjectTailCellCopy	supported	map_object_initialize_from_placements;map_object_update_actions;map_cell_copy_rotated_fields	actions 3 and 4 copy a rotated map-cell region
 KfMapObjectTailParams	0x0	0x8	action_88_cell_copy	KfMapObjectTailAction88CellCopyView	supported	GAME 0x80037c34..0x80037c74;map_cell_copy_rotated_fields	action 88's separate rotated copy layout
 KfMapObjectTailParams	0x0	0x8	action_89_layer_fade	KfMapObjectTailAction89LayerFadeView	supported	GAME 0x80036828 marker compare;GAME 0x80037ce4 delay copy	action 89 marker and initial layer-fade delay view
 KfMapObjectTailParams	0x0	0x8	action_84_pattern	KfMapObjectTailAction84PatternView	supported	GAME 0x80037ee4..0x80037f84;map_cell_apply_rotated_pattern	action 84 region and pattern flags
-KfMapObjectTailParams	0x0	0x8	collision_probe	KfMapObjectTailCollisionProbeView	supported	GAME 0x80038148..0x800383c8;effect_dispatch_magic_impact	action 81 collision-gate and damage parameters
-KfMapObjectTailParams	0x0	0x8	linked_property	KfMapObjectTailLinkedPropertyView	supported	map_object_update_actions actions 5/8/22;map_object_refresh_cell_markers	property changes target another map object by index
+KfMapObjectTailParams	0x0	0x8	collision_probe	KfMapObjectTailCollisionProbe	supported	GAME 0x80038148..0x800383c8;effect_dispatch_magic_impact	action 81 collision-gate and damage parameters
+KfMapObjectTailParams	0x0	0x8	linked_property	KfMapObjectTailLinkedProperty	supported	map_object_update_actions actions 5/8/22;map_object_refresh_cell_markers	property changes target another map object by index
 KfMapObjectTailParams	0x0	0x8	action_83	KfMapObjectTailAction83View	supported	GAME 0x80037ab0 lbu;map_object_apply_marker_signal	action 83 completion marker view
-KfMapObjectTailParams	0x0	0x8	scale_link	KfMapObjectTailScaleLinkView	supported	GAME 0x8003860c..0x800386dc;map_object_update_actions	action 19 linked object and scale step view
+KfMapObjectTailParams	0x0	0x8	scale_link	KfMapObjectTailScaleLink	supported	GAME 0x8003860c..0x800386dc;map_object_update_actions	action 19 linked object and scale step view
 KfMapObjectTailParams	0x0	0x8	pair_38	KfMapObjectTailPair38View	supported	game/map_object.h;event_world_dispatch_interaction	halfword view of tail bytes +0x38 and +0x39
-KfMapObjectTailParams	0x0	0x8	marker	KfMapObjectTailMarkerView	supported	game/map_object.h;GAME 0x800367c4..0x80036894;map_object_apply_marker_signal	marker action view; +0x38 byte is compared and consumed
-KfMapObjectTailParams	0x0	0x8	initial_rotation	KfMapObjectTailInitialRotationView	supported	game/map_object.h;GAME 0x80035abc..0x80035d88;map_object_initialize_from_placements	placement rotation byte codes at tail +0x3a..+0x3c
-KfMapObjectTailParams	0x0	0x8	event_effect	KfMapObjectTailEventEffectView	supported	game/map_object.h;event_spawn_effect_object;map_object_update_actions actions 15/17	byte-truncated helper result indexes the 0x17c effect-object pool
-KfMapObjectTailParams	0x0	0x8	scattered_effect	KfMapObjectTailScatteredEffectView	supported	game/map_object.h;map_object_spawn_scattered_effect	scattered_effect access in exact source
+KfMapObjectTailParams	0x0	0x8	marker	KfMapObjectTailMarker	supported	game/map_object.h;GAME 0x800367c4..0x80036894;map_object_apply_marker_signal	marker action view; +0x38 byte is compared and consumed
+KfMapObjectTailParams	0x0	0x8	initial_rotation	KfMapObjectTailInitialRotation	supported	game/map_object.h;GAME 0x80035abc..0x80035d88;map_object_initialize_from_placements	placement rotation byte codes at tail +0x3a..+0x3c
+KfMapObjectTailParams	0x0	0x8	event_effect	KfMapObjectTailEventEffect	supported	game/map_object.h;event_spawn_effect_object;map_object_update_actions actions 15/17	byte-truncated helper result indexes the 0x17c effect-object pool
+KfMapObjectTailParams	0x0	0x8	scattered_effect	KfMapObjectTailScatteredEffect	supported	game/map_object.h;map_object_spawn_scattered_effect	scattered_effect access in exact source
 KfMapObjectTailParams	0x0	0x8	reset_words	u32[2]	supported	game/map_object.h;asm;map object reset	two-word reset view of the per-operation bytes
 KfMapObjectTailParams	0x0	0x8	placement	KfMapObjectTailPlacement	supported	game/map_object.h;map_object_initialize_from_placements	placement access in exact source
 KfMapObjectTailPlacement	0x0	0x8	copy_words	KfMapObjectTailCopyWords	supported	game/map_object.h;map_object_initialize_from_placements	copy_words access in exact source
-KfMapObjectTailRegionActionView	0x0	0x1	region_width	u8	supported	game/map_object.h;event_scene_command_dispatch;map_object_update_actions;render_scene_and_update_resources	region_width access in exact source
-KfMapObjectTailRegionActionView	0x1	0x1	region_depth	u8	supported	game/map_object.h;event_scene_command_dispatch;map_object_update_actions;render_scene_and_update_resources	region_depth access in exact source
-KfMapObjectTailRegionActionView	0x2	0x1	operation_flags	u8	supported	game/map_object.h;map_object_update_actions	operation_flags access in exact source
-KfMapObjectTailRegionActionView	0x3	0x1	operand	u8	supported	game/map_object.h;map_object_update_actions	operand access in exact source
-KfMapObjectTailRegionActionView	0x4	0x1	assigned_value	u8	supported	game/map_object.h;map_object_update_actions	assigned_value access in exact source
-KfMapObjectTailRegionActionView	0x5	0x3	unused_3d	u8[3]	opaque	game/map_object.h	no GAME code reads or writes these bytes through this layout
-KfMapObjectTailResourceTriggerView	0x0	0x1	region_width	u8	supported	map_object_update_actions;player_camera_within_map_region	X extent around trigger position
-KfMapObjectTailResourceTriggerView	0x1	0x1	region_depth	u8	supported	map_object_update_actions;player_camera_within_map_region	Z extent around trigger position
-KfMapObjectTailResourceTriggerView	0x2	0x5	resource_selectors	u8[5]	supported	map_object_update_actions;resource_request_transition	ordered resource selectors; individual slot meanings unresolved
-KfMapObjectTailResourceTriggerView	0x7	0x1	unused_3f	u8	opaque	game/map_object.h	no GAME code reads or writes these bytes through this layout
-KfMapObjectTailScaleLinkView	0x0	0x1	scale_step_code	u8	supported	GAME 0x8003869c/0x800386cc lbu;map_object_update_actions	shifted by five for linked-object scale; 0xff sentinel
-KfMapObjectTailScaleLinkView	0x1	0x1	unused_39	u8	opaque	game/map_object.h	no GAME code reads or writes these bytes through this layout
-KfMapObjectTailScaleLinkView	0x2	0x2	linked_object_index	u16	supported	GAME 0x8003860c lhu;map_objects_slots.objects	halfword indexes 68-byte map-object records
-KfMapObjectTailScaleLinkView	0x4	0x4	unused_3c	u32	opaque	game/map_object.h	no GAME code reads or writes these bytes through this layout
-KfMapObjectTailScatteredEffectView	0x0	0x1	event_mask	u8	supported	map_object_spawn_effect;map_object_spawn_scattered_effect	base-layout event mask byte
-KfMapObjectTailScatteredEffectView	0x1	0x1	unused_39	u8	opaque	game/	no GAME code reads or writes these bytes through this layout
-KfMapObjectTailScatteredEffectView	0x2	0x2	effect_id	u16	supported	game/map_object.h;map_object_spawn_scattered_effect	effect_id access in exact source
-KfMapObjectTailScatteredEffectView	0x4	0x2	spawn_sequence	u16	supported	game/map_object.h;map_object_effect_pool_acquire;map_object_initialize_from_placements;map_object_spawn_effect	spawn_sequence access in exact source
-KfMapObjectTailScatteredEffectView	0x6	0x2	motion_velocity	u16	supported	map_object_spawn_scattered_effect;map_object_update_actions	base-layout motion halfword
-KfMapObjectTailSceneInspectView	0x0	0x1	region_width	u8	supported	game/map_object.h;event_scene_command_dispatch;map_object_update_actions;render_scene_and_update_resources	region_width access in exact source
-KfMapObjectTailSceneInspectView	0x1	0x1	region_depth	u8	supported	game/map_object.h;event_scene_command_dispatch;map_object_update_actions;render_scene_and_update_resources	region_depth access in exact source
-KfMapObjectTailSceneInspectView	0x2	0x2	transition_image_id	u16	supported	game/map_object.h;event_scene_command_dispatch	transition_image_id access in exact source
-KfMapObjectTailSceneInspectView	0x4	0x4	unused_3c	u8[4]	opaque	game/map_object.h	no GAME code reads or writes these bytes through this layout
-KfMapObjectTailTransitionView	0x0	0x1	region_x	u8	supported	map_object_update_actions;player_camera_within_map_region	region left cell for action 34
-KfMapObjectTailTransitionView	0x1	0x1	region_z	u8	supported	map_object_update_actions;player_camera_within_map_region	region near cell for action 34
-KfMapObjectTailTransitionView	0x2	0x1	region_width	u8	supported	map_object_update_actions;player_camera_within_map_region	region X extent for action 34
-KfMapObjectTailTransitionView	0x3	0x1	region_depth	u8	supported	map_object_update_actions;player_camera_within_map_region	region Z extent for action 34
-KfMapObjectTailTransitionView	0x4	0x1	destination_cell_x	u8	supported	map_object_update_actions action 34	new player X cell times 0x800 plus center offset
-KfMapObjectTailTransitionView	0x5	0x1	destination_cell_z	u8	supported	map_object_update_actions action 34	new player Z cell times 0x800 plus center offset
-KfMapObjectTailTransitionView	0x6	0x1	destination_layer_code	u8	supported	map_object_update_actions action 34	code 1 selects layer 0; other values select layer 5
-KfMapObjectTailTransitionView	0x7	0x1	destination_yaw_code	u8	supported	map_object_update_actions action 34	new camera yaw is negative code times 16
+KfMapObjectTailRegionAction	0x0	0x1	region_width	u8	supported	game/map_object.h;event_scene_command_dispatch;map_object_update_actions;render_scene_and_update_resources	region_width access in exact source
+KfMapObjectTailRegionAction	0x1	0x1	region_depth	u8	supported	game/map_object.h;event_scene_command_dispatch;map_object_update_actions;render_scene_and_update_resources	region_depth access in exact source
+KfMapObjectTailRegionAction	0x2	0x1	operation_flags	u8	supported	game/map_object.h;map_object_update_actions	operation_flags access in exact source
+KfMapObjectTailRegionAction	0x3	0x1	operand	u8	supported	game/map_object.h;map_object_update_actions	operand access in exact source
+KfMapObjectTailRegionAction	0x4	0x1	assigned_value	u8	supported	game/map_object.h;map_object_update_actions	assigned_value access in exact source
+KfMapObjectTailRegionAction	0x5	0x3	unused_3d	u8[3]	opaque	game/map_object.h	no GAME code reads or writes these bytes through this layout
+KfMapObjectTailResourceTrigger	0x0	0x1	region_width	u8	supported	map_object_update_actions;player_camera_within_map_region	X extent around trigger position
+KfMapObjectTailResourceTrigger	0x1	0x1	region_depth	u8	supported	map_object_update_actions;player_camera_within_map_region	Z extent around trigger position
+KfMapObjectTailResourceTrigger	0x2	0x5	resource_selectors	u8[5]	supported	map_object_update_actions;resource_request_transition	ordered resource selectors; individual slot meanings unresolved
+KfMapObjectTailResourceTrigger	0x7	0x1	unused_3f	u8	opaque	game/map_object.h	no GAME code reads or writes these bytes through this layout
+KfMapObjectTailScaleLink	0x0	0x1	scale_step_code	u8	supported	GAME 0x8003869c/0x800386cc lbu;map_object_update_actions	shifted by five for linked-object scale; 0xff sentinel
+KfMapObjectTailScaleLink	0x1	0x1	unused_39	u8	opaque	game/map_object.h	no GAME code reads or writes these bytes through this layout
+KfMapObjectTailScaleLink	0x2	0x2	linked_object_index	u16	supported	GAME 0x8003860c lhu;map_objects_slots.objects	halfword indexes 68-byte map-object records
+KfMapObjectTailScaleLink	0x4	0x4	unused_3c	u32	opaque	game/map_object.h	no GAME code reads or writes these bytes through this layout
+KfMapObjectTailScatteredEffect	0x0	0x1	event_mask	u8	supported	map_object_spawn_effect;map_object_spawn_scattered_effect	base-layout event mask byte
+KfMapObjectTailScatteredEffect	0x1	0x1	unused_39	u8	opaque	game/	no GAME code reads or writes these bytes through this layout
+KfMapObjectTailScatteredEffect	0x2	0x2	effect_id	u16	supported	game/map_object.h;map_object_spawn_scattered_effect	effect_id access in exact source
+KfMapObjectTailScatteredEffect	0x4	0x2	spawn_sequence	u16	supported	game/map_object.h;map_object_effect_pool_acquire;map_object_initialize_from_placements;map_object_spawn_effect	spawn_sequence access in exact source
+KfMapObjectTailScatteredEffect	0x6	0x2	motion_velocity	u16	supported	map_object_spawn_scattered_effect;map_object_update_actions	base-layout motion halfword
+KfMapObjectTailSceneInspect	0x0	0x1	region_width	u8	supported	game/map_object.h;event_scene_command_dispatch;map_object_update_actions;render_scene_and_update_resources	region_width access in exact source
+KfMapObjectTailSceneInspect	0x1	0x1	region_depth	u8	supported	game/map_object.h;event_scene_command_dispatch;map_object_update_actions;render_scene_and_update_resources	region_depth access in exact source
+KfMapObjectTailSceneInspect	0x2	0x2	transition_image_id	u16	supported	game/map_object.h;event_scene_command_dispatch	transition_image_id access in exact source
+KfMapObjectTailSceneInspect	0x4	0x4	unused_3c	u8[4]	opaque	game/map_object.h	no GAME code reads or writes these bytes through this layout
+KfMapObjectTailTransition	0x0	0x1	region_x	u8	supported	map_object_update_actions;player_camera_within_map_region	region left cell for action 34
+KfMapObjectTailTransition	0x1	0x1	region_z	u8	supported	map_object_update_actions;player_camera_within_map_region	region near cell for action 34
+KfMapObjectTailTransition	0x2	0x1	region_width	u8	supported	map_object_update_actions;player_camera_within_map_region	region X extent for action 34
+KfMapObjectTailTransition	0x3	0x1	region_depth	u8	supported	map_object_update_actions;player_camera_within_map_region	region Z extent for action 34
+KfMapObjectTailTransition	0x4	0x1	destination_cell_x	u8	supported	map_object_update_actions action 34	new player X cell times 0x800 plus center offset
+KfMapObjectTailTransition	0x5	0x1	destination_cell_z	u8	supported	map_object_update_actions action 34	new player Z cell times 0x800 plus center offset
+KfMapObjectTailTransition	0x6	0x1	destination_layer_code	u8	supported	map_object_update_actions action 34	code 1 selects layer 0; other values select layer 5
+KfMapObjectTailTransition	0x7	0x1	destination_yaw_code	u8	supported	map_object_update_actions action 34	new camera yaw is negative code times 16
 KfMapObjectTemplate	0x00	0x01	collision_kind	KfMapObjectOperation	supported	asm;GAME 0x80035a74 lbu+jump table;map_object_initialize_from_placements;event_world_dispatch_interaction;enum-domain-plan.md	operation selector; most cases are stored unchanged as the runtime action
 KfMapObjectTemplate	0x01	0x01	kind	KfMapObjectKind	supported	asm;map_object_set_property	0x10 selects a rotation reset value
 KfMapObjectTemplate	0x02	0x01	vab_resource_index	u8	supported	render_scene_and_update_resources;resource_vab_update_range	indexes frame VAB demand flags for visible map objects
@@ -1300,10 +1300,10 @@ KfTmdFt4	0x14	0x02	vertex1	u16	supported	game/tmd_packets.h;SDK GPU/TMD layout;r
 KfTmdFt4	0x16	0x02	vertex2	u16	supported	game/tmd_packets.h;SDK GPU/TMD layout;render_enqueue_map	member used by reconstructed graphics or event code
 KfTmdFt4	0x18	0x02	vertex3	u16	supported	game/tmd_packets.h;SDK GPU/TMD layout;render_enqueue_map	member used by reconstructed graphics or event code
 KfTmdFt4	0x1a	0x02	pad2	u16	opaque	game/tmd_packets.h;SDK GPU/TMD layout;render_enqueue_map	layout byte range; meaning unresolved
-KfTmdFt4TextureWords	0x0	0x4	uv0	KfTmdUvWord	supported	game/tmd_packets.h;tmd_prepare_subdivided_object FT3/FT4 texture-word copy and uv averaging	first texture word with CLUT
-KfTmdFt4TextureWords	0x4	0x4	uv1	KfTmdUvWord	supported	game/tmd_packets.h;tmd_prepare_subdivided_object FT3/FT4 texture-word copy and uv averaging	second texture word with tpage
-KfTmdFt4TextureWords	0x8	0x4	uv2	KfTmdUvWord	supported	game/tmd_packets.h;tmd_prepare_subdivided_object FT3/FT4 texture-word copy and uv averaging	third texture word
-KfTmdFt4TextureWords	0xc	0x4	uv3	KfTmdUvWord	supported	game/tmd_packets.h;tmd_prepare_subdivided_object FT3/FT4 texture-word copy and uv averaging	fourth texture word; FT4 only
+KfTmdFt4TexWords	0x0	0x4	uv0	KfTmdTexWord	supported	game/tmd_packets.h;tmd_prepare_subdivided_object FT3/FT4 texture-word copy and uv averaging	first texture word with CLUT
+KfTmdFt4TexWords	0x4	0x4	uv1	KfTmdTexWord	supported	game/tmd_packets.h;tmd_prepare_subdivided_object FT3/FT4 texture-word copy and uv averaging	second texture word with tpage
+KfTmdFt4TexWords	0x8	0x4	uv2	KfTmdTexWord	supported	game/tmd_packets.h;tmd_prepare_subdivided_object FT3/FT4 texture-word copy and uv averaging	third texture word
+KfTmdFt4TexWords	0xc	0x4	uv3	KfTmdTexWord	supported	game/tmd_packets.h;tmd_prepare_subdivided_object FT3/FT4 texture-word copy and uv averaging	fourth texture word; FT4 only
 KfTmdG3	0x0	0x4	color	CVECTOR	supported	game/tmd_packets.h;GAME 0x8002ebe0 NormalColorCol3 argument	four-byte packet color input
 KfTmdG3	0x4	0x2	normal0	u16	supported	game/tmd_packets.h;retail tmd_prepare_primitive_indices;KF1 exact counterpart	on-disk halfword index shifted by three in retail
 KfTmdG3	0x6	0x2	vertex0	u16	supported	game/tmd_packets.h;retail tmd_prepare_primitive_indices;KF1 exact counterpart	on-disk halfword index shifted by three in retail
@@ -1371,12 +1371,12 @@ KfTmdPrimitive	0x0	0x1c	ft4	KfTmdFt4	supported	game/tmd_packets.h;retail tmd_pre
 KfTmdPrimitive	0x0	0x20	gt4	KfTmdGt4	supported	game/tmd_packets.h;retail tmd_prepare_primitive_indices;KF1 exact counterpart	mode-discriminated primitive body
 KfTmdState	0x00	0x10	slots	KfTmdHeader *[4]	supported	game headers;asm;xrefs	member used by reconstructed code
 KfTmdState	0x10	0x04	current_asset	KfTmdHeader *	supported	game headers;asm;xrefs	member used by reconstructed code
-KfTmdUvBytes	0x0	0x1	u	u8	supported	game/tmd_packets.h;tmd_prepare_subdivided_object FT3/FT4 texture-word copy and uv averaging	horizontal texture coordinate
-KfTmdUvBytes	0x1	0x1	v	u8	supported	game/tmd_packets.h;tmd_prepare_subdivided_object FT3/FT4 texture-word copy and uv averaging	vertical texture coordinate
-KfTmdUvParts	0x0	0x2	uv	KfTmdUvBytes	supported	game/tmd_packets.h;tmd_prepare_subdivided_object FT3/FT4 texture-word copy and uv averaging	averaged texture coordinate pair
-KfTmdUvParts	0x2	0x2	texture_aux	u16	opaque	game/tmd_packets.h;tmd_prepare_subdivided_object FT3/FT4 texture-word copy and uv averaging	CLUT, tpage or pad halfword; not read by subdivision
-KfTmdUvWord	0x0	0x4	parts	KfTmdUvParts	supported	game/tmd_packets.h;tmd_prepare_subdivided_object FT3/FT4 texture-word copy and uv averaging	component view
-KfTmdUvWord	0x0	0x4	word	u32	supported	game/tmd_packets.h;tmd_prepare_subdivided_object FT3/FT4 texture-word copy and uv averaging	whole-word view
+KfTmdTexCoord	0x0	0x1	u	u8	supported	game/tmd_packets.h;tmd_prepare_subdivided_object FT3/FT4 texture-word copy and uv averaging	horizontal texture coordinate
+KfTmdTexCoord	0x1	0x1	v	u8	supported	game/tmd_packets.h;tmd_prepare_subdivided_object FT3/FT4 texture-word copy and uv averaging	vertical texture coordinate
+KfTmdTexWordParts	0x0	0x2	uv	KfTmdTexCoord	supported	game/tmd_packets.h;tmd_prepare_subdivided_object FT3/FT4 texture-word copy and uv averaging	averaged texture coordinate pair
+KfTmdTexWordParts	0x2	0x2	texture_aux	u16	opaque	game/tmd_packets.h;tmd_prepare_subdivided_object FT3/FT4 texture-word copy and uv averaging	CLUT, tpage or pad halfword; not read by subdivision
+KfTmdTexWord	0x0	0x4	parts	KfTmdTexWordParts	supported	game/tmd_packets.h;tmd_prepare_subdivided_object FT3/FT4 texture-word copy and uv averaging	component view
+KfTmdTexWord	0x0	0x4	word	u32	supported	game/tmd_packets.h;tmd_prepare_subdivided_object FT3/FT4 texture-word copy and uv averaging	whole-word view
 KfVecXZi	0x00	0x04	x	s32	supported	lib/math.h;asm;angle_to_forward_xz	x coordinate
 KfVecXZi	0x04	0x04	z	s32	supported	lib/math.h;asm;angle_to_forward_xz	z coordinate
 KfWeaponAssetBuffer	0x0000	0xc000	bytes	u8[49152]	opaque	asm;game_initialize_session;KF1 48KiB capacity	buffer extent remains candidate

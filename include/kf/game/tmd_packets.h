@@ -102,36 +102,36 @@ typedef struct KfTmdFt4 {
 
 /* Each FT3/FT4 texture word pairs a u,v byte coordinate with the CLUT, tpage
  * or pad halfword; subdivision averages the coordinates of a copied run. */
-typedef struct KfTmdUvBytes {
+typedef struct KfTmdTexCoord {
     u8 u;
     u8 v;
-} KfTmdUvBytes;
+} KfTmdTexCoord;
 
-typedef struct KfTmdUvParts {
-    KfTmdUvBytes uv;
+typedef struct KfTmdTexWordParts {
+    KfTmdTexCoord uv;
     u16 texture_aux;
-} KfTmdUvParts;
+} KfTmdTexWordParts;
 
-typedef union KfTmdUvWord {
-    KfTmdUvParts parts;
+typedef union KfTmdTexWord {
+    KfTmdTexWordParts parts;
     u32 word;
-} KfTmdUvWord;
+} KfTmdTexWord;
 
-typedef struct KfTmdFt4TextureWords {
-    KfTmdUvWord uv0;
-    KfTmdUvWord uv1;
-    KfTmdUvWord uv2;
-    KfTmdUvWord uv3;
-} KfTmdFt4TextureWords;
+typedef struct KfTmdFt4TexWords {
+    KfTmdTexWord uv0;
+    KfTmdTexWord uv1;
+    KfTmdTexWord uv2;
+    KfTmdTexWord uv3;
+} KfTmdFt4TexWords;
 
-typedef char kf_tmd_uv_bytes_size[sizeof(KfTmdUvBytes) == 2 ? 1 : -1];
-typedef char kf_tmd_uv_word_size[sizeof(KfTmdUvWord) == 4 ? 1 : -1];
-typedef char kf_tmd_uv_parts_aux_offset[
-    offsetof(KfTmdUvParts, texture_aux) == 2 ? 1 : -1];
-typedef char kf_tmd_ft4_texture_words_size[
-    sizeof(KfTmdFt4TextureWords) == 16 ? 1 : -1];
-typedef char kf_tmd_ft4_texture_uv3_offset[
-    offsetof(KfTmdFt4TextureWords, uv3) == 12 ? 1 : -1];
+typedef char kf_tmd_tex_coord_size[sizeof(KfTmdTexCoord) == 2 ? 1 : -1];
+typedef char kf_tmd_tex_word_size[sizeof(KfTmdTexWord) == 4 ? 1 : -1];
+typedef char kf_tmd_tex_word_parts_aux_offset[
+    offsetof(KfTmdTexWordParts, texture_aux) == 2 ? 1 : -1];
+typedef char kf_tmd_ft4_tex_words_size[
+    sizeof(KfTmdFt4TexWords) == 16 ? 1 : -1];
+typedef char kf_tmd_ft4_tex_uv3_offset[
+    offsetof(KfTmdFt4TexWords, uv3) == 12 ? 1 : -1];
 
 /* On-disk primitive bodies. Each index is a halfword until the preparation
  * pass converts it to a byte offset into the projected-vector array. */

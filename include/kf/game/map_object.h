@@ -411,22 +411,22 @@ typedef struct KfMapObjectTailFields {
 typedef char kf_map_object_tail_motion_velocity_offset[
     offsetof(KfMapObjectTailFields, motion_velocity) == 6 ? 1 : -1];
 
-typedef struct KfMapObjectTailNotificationView {
+typedef struct KfMapObjectTailNotification {
     u8 marker_id;
     u8 unused_39;
     KfMapObjectTailHalfword linked_object;
     u16 unused_3c;
     KfNotificationId linked_notification;
     KfNotificationId default_notification;
-} KfMapObjectTailNotificationView;
+} KfMapObjectTailNotification;
 typedef char kf_map_object_tail_notification_size[
-    sizeof(KfMapObjectTailNotificationView) == 8 ? 1 : -1];
+    sizeof(KfMapObjectTailNotification) == 8 ? 1 : -1];
 typedef char kf_map_object_tail_linked_notification_offset[
-    offsetof(KfMapObjectTailNotificationView, linked_notification) == 6 ? 1 : -1];
+    offsetof(KfMapObjectTailNotification, linked_notification) == 6 ? 1 : -1];
 typedef char kf_map_object_tail_default_notification_offset[
-    offsetof(KfMapObjectTailNotificationView, default_notification) == 7 ? 1 : -1];
+    offsetof(KfMapObjectTailNotification, default_notification) == 7 ? 1 : -1];
 
-typedef struct KfMapObjectTailTransitionView {
+typedef struct KfMapObjectTailTransition {
     u8 region_x;
     u8 region_z;
     u8 region_width;
@@ -435,63 +435,63 @@ typedef struct KfMapObjectTailTransitionView {
     u8 destination_cell_z;
     u8 destination_layer_code;
     u8 destination_yaw_code;
-} KfMapObjectTailTransitionView;
+} KfMapObjectTailTransition;
 typedef char kf_map_object_tail_transition_size[
-    sizeof(KfMapObjectTailTransitionView) == 8 ? 1 : -1];
+    sizeof(KfMapObjectTailTransition) == 8 ? 1 : -1];
 
-typedef struct KfMapObjectTailResourceTriggerView {
+typedef struct KfMapObjectTailResourceTrigger {
     u8 region_width;
     u8 region_depth;
     u8 resource_selectors[5];
     u8 unused_3f;
-} KfMapObjectTailResourceTriggerView;
+} KfMapObjectTailResourceTrigger;
 typedef char kf_map_object_tail_resource_trigger_size[
-    sizeof(KfMapObjectTailResourceTriggerView) == 8 ? 1 : -1];
+    sizeof(KfMapObjectTailResourceTrigger) == 8 ? 1 : -1];
 
 /* Action 225 uses the same camera-region bytes as action 224, followed by an
  * operation byte, its operand, and the value written by operation 2. */
-typedef struct KfMapObjectTailRegionActionView {
+typedef struct KfMapObjectTailRegionAction {
     u8 region_width;
     u8 region_depth;
     u8 operation_flags;
     u8 operand;
     u8 assigned_value;
     u8 unused_3d[3];
-} KfMapObjectTailRegionActionView;
+} KfMapObjectTailRegionAction;
 typedef char kf_map_object_tail_region_action_size[
-    sizeof(KfMapObjectTailRegionActionView) == 8 ? 1 : -1];
+    sizeof(KfMapObjectTailRegionAction) == 8 ? 1 : -1];
 typedef char kf_map_object_tail_region_action_flags_offset[
-    offsetof(KfMapObjectTailRegionActionView, operation_flags) == 2 ? 1 : -1];
+    offsetof(KfMapObjectTailRegionAction, operation_flags) == 2 ? 1 : -1];
 typedef char kf_map_object_tail_region_action_operand_offset[
-    offsetof(KfMapObjectTailRegionActionView, operand) == 3 ? 1 : -1];
+    offsetof(KfMapObjectTailRegionAction, operand) == 3 ? 1 : -1];
 typedef char kf_map_object_tail_region_action_value_offset[
-    offsetof(KfMapObjectTailRegionActionView, assigned_value) == 4 ? 1 : -1];
+    offsetof(KfMapObjectTailRegionAction, assigned_value) == 4 ? 1 : -1];
 
 /* Scene command 0x55 checks this camera region and opens the selected image. */
-typedef struct KfMapObjectTailSceneInspectView {
+typedef struct KfMapObjectTailSceneInspect {
     u8 region_width;
     u8 region_depth;
     u16 transition_image_id;
     u8 unused_3c[4];
-} KfMapObjectTailSceneInspectView;
+} KfMapObjectTailSceneInspect;
 typedef char kf_map_object_tail_scene_inspect_size[
-    sizeof(KfMapObjectTailSceneInspectView) == 8 ? 1 : -1];
+    sizeof(KfMapObjectTailSceneInspect) == 8 ? 1 : -1];
 typedef char kf_map_object_tail_scene_inspect_image_offset[
-    offsetof(KfMapObjectTailSceneInspectView, transition_image_id) == 2 ? 1 : -1];
+    offsetof(KfMapObjectTailSceneInspect, transition_image_id) == 2 ? 1 : -1];
 
 /* Kind 0x20 gives the player this amount when its interaction completes. */
-typedef struct KfMapObjectTailGoldRewardView {
+typedef struct KfMapObjectTailGoldReward {
     u8 event_mask;
     u8 unused_39;
     u16 gold_amount;
     u8 unused_3c[4];
-} KfMapObjectTailGoldRewardView;
+} KfMapObjectTailGoldReward;
 typedef char kf_map_object_tail_gold_reward_size[
-    sizeof(KfMapObjectTailGoldRewardView) == 8 ? 1 : -1];
+    sizeof(KfMapObjectTailGoldReward) == 8 ? 1 : -1];
 typedef char kf_map_object_tail_gold_reward_amount_offset[
-    offsetof(KfMapObjectTailGoldRewardView, gold_amount) == 2 ? 1 : -1];
+    offsetof(KfMapObjectTailGoldReward, gold_amount) == 2 ? 1 : -1];
 
-typedef struct KfMapObjectTailAnimatedView {
+typedef struct KfMapObjectTailAnimated {
     u8 radius_x;
     u8 radius_z;
     u8 depth_code;
@@ -499,12 +499,12 @@ typedef struct KfMapObjectTailAnimatedView {
     u8 blend_mode;
     u8 unused_3d;
     u16 unused_3e;
-} KfMapObjectTailAnimatedView;
+} KfMapObjectTailAnimated;
 typedef char kf_map_object_tail_animated_size[
-    sizeof(KfMapObjectTailAnimatedView) == 8 ? 1 : -1];
+    sizeof(KfMapObjectTailAnimated) == 8 ? 1 : -1];
 
 /* The ambient-sound action schedules playback for a rectangular map region. */
-typedef struct KfMapObjectTailAmbientSoundView {
+typedef struct KfMapObjectTailAmbientSound {
     u8 region_width;
     u8 region_depth;
     u8 sound_id;
@@ -512,16 +512,16 @@ typedef struct KfMapObjectTailAmbientSoundView {
     u8 audible_radius_code;
     u8 vertical_attenuation_flags;
     u16 repeat_delay_units;
-} KfMapObjectTailAmbientSoundView;
+} KfMapObjectTailAmbientSound;
 typedef char kf_map_object_tail_ambient_sound_size[
-    sizeof(KfMapObjectTailAmbientSoundView) == 8 ? 1 : -1];
+    sizeof(KfMapObjectTailAmbientSound) == 8 ? 1 : -1];
 typedef char kf_map_object_tail_ambient_sound_id_offset[
-    offsetof(KfMapObjectTailAmbientSoundView, sound_id) == 2 ? 1 : -1];
+    offsetof(KfMapObjectTailAmbientSound, sound_id) == 2 ? 1 : -1];
 typedef char kf_map_object_tail_ambient_repeat_delay_offset[
-    offsetof(KfMapObjectTailAmbientSoundView, repeat_delay_units) == 6 ? 1 : -1];
+    offsetof(KfMapObjectTailAmbientSound, repeat_delay_units) == 6 ? 1 : -1];
 
 /* Actions 3 and 4 copy a rotated region between map-cell coordinates. */
-typedef struct KfMapObjectTailCellCopyView {
+typedef struct KfMapObjectTailCellCopy {
     u8 marker_id;
     u8 destination_x;
     u8 destination_z;
@@ -529,15 +529,15 @@ typedef struct KfMapObjectTailCellCopyView {
     u8 source_z;
     u8 linked_object_index;
     u16 unused_3e;
-} KfMapObjectTailCellCopyView;
+} KfMapObjectTailCellCopy;
 typedef char kf_map_object_tail_cell_copy_size[
-    sizeof(KfMapObjectTailCellCopyView) == 8 ? 1 : -1];
+    sizeof(KfMapObjectTailCellCopy) == 8 ? 1 : -1];
 typedef char kf_map_object_tail_cell_copy_destination_offset[
-    offsetof(KfMapObjectTailCellCopyView, destination_x) == 1 ? 1 : -1];
+    offsetof(KfMapObjectTailCellCopy, destination_x) == 1 ? 1 : -1];
 typedef char kf_map_object_tail_cell_copy_source_offset[
-    offsetof(KfMapObjectTailCellCopyView, source_x) == 3 ? 1 : -1];
+    offsetof(KfMapObjectTailCellCopy, source_x) == 3 ? 1 : -1];
 typedef char kf_map_object_tail_cell_copy_link_offset[
-    offsetof(KfMapObjectTailCellCopyView, linked_object_index) == 5 ? 1 : -1];
+    offsetof(KfMapObjectTailCellCopy, linked_object_index) == 5 ? 1 : -1];
 
 /* CELL_COPY_TOGGLE: a marker flips the copy mode, and each mode copies the
  * rotated source rectangle to its destination (the copy runs on fade). */
@@ -601,7 +601,7 @@ typedef char kf_map_object_tail_pattern_gate_pattern_flags_offset[
 /* Action 81 uses a camera gate and dispatches a magic impact on collision;
  * marker_id, the high byte of the spawn-sequence slot that effect objects
  * use, is compared with incoming marker signals. */
-typedef struct KfMapObjectTailCollisionProbeView {
+typedef struct KfMapObjectTailCollisionProbe {
     u8 marker_trigger_state;
     u8 damage_multiplier_tenths;
     u8 phase_step_code;
@@ -609,30 +609,30 @@ typedef struct KfMapObjectTailCollisionProbeView {
     u8 camera_region_depth;
     u8 marker_id;
     u16 unused_3e;
-} KfMapObjectTailCollisionProbeView;
+} KfMapObjectTailCollisionProbe;
 typedef char kf_map_object_tail_collision_probe_size[
-    sizeof(KfMapObjectTailCollisionProbeView) == 8 ? 1 : -1];
+    sizeof(KfMapObjectTailCollisionProbe) == 8 ? 1 : -1];
 typedef char kf_map_object_tail_collision_probe_trigger_offset[
-    offsetof(KfMapObjectTailCollisionProbeView, marker_trigger_state) == 0 ? 1 : -1];
+    offsetof(KfMapObjectTailCollisionProbe, marker_trigger_state) == 0 ? 1 : -1];
 typedef char kf_map_object_tail_collision_damage_offset[
-    offsetof(KfMapObjectTailCollisionProbeView, damage_multiplier_tenths) == 1 ? 1 : -1];
+    offsetof(KfMapObjectTailCollisionProbe, damage_multiplier_tenths) == 1 ? 1 : -1];
 typedef char kf_map_object_tail_collision_region_offset[
-    offsetof(KfMapObjectTailCollisionProbeView, camera_region_width) == 3 ? 1 : -1];
+    offsetof(KfMapObjectTailCollisionProbe, camera_region_width) == 3 ? 1 : -1];
 typedef char kf_map_object_tail_collision_marker_offset[
-    offsetof(KfMapObjectTailCollisionProbeView, marker_id) == 5 ? 1 : -1];
+    offsetof(KfMapObjectTailCollisionProbe, marker_id) == 5 ? 1 : -1];
 
 /* Actions 5, 8, and 22 direct property changes to a linked map object. */
-typedef struct KfMapObjectTailLinkedPropertyView {
+typedef struct KfMapObjectTailLinkedProperty {
     u8 marker_id;
     u8 unused_39;
     u16 linked_object_index;
     u8 unused_3c[3];
     KfNotificationId default_notification;
-} KfMapObjectTailLinkedPropertyView;
+} KfMapObjectTailLinkedProperty;
 typedef char kf_map_object_tail_linked_property_size[
-    sizeof(KfMapObjectTailLinkedPropertyView) == 8 ? 1 : -1];
+    sizeof(KfMapObjectTailLinkedProperty) == 8 ? 1 : -1];
 typedef char kf_map_object_tail_linked_property_index_offset[
-    offsetof(KfMapObjectTailLinkedPropertyView, linked_object_index) == 2 ? 1 : -1];
+    offsetof(KfMapObjectTailLinkedProperty, linked_object_index) == 2 ? 1 : -1];
 
 /* SWITCH: each opening or closing phase emits completion_marker. */
 typedef struct KfMapObjectTailSwitch {
@@ -648,18 +648,18 @@ typedef char kf_map_object_tail_switch_marker_offset[
     offsetof(KfMapObjectTailSwitch, completion_marker) == 1 ? 1 : -1];
 
 /* Action 19 grows and animates a linked map object in 1/32-scale steps. */
-typedef struct KfMapObjectTailScaleLinkView {
+typedef struct KfMapObjectTailScaleLink {
     u8 scale_step_code;
     u8 unused_39;
     u16 linked_object_index;
     u32 unused_3c;
-} KfMapObjectTailScaleLinkView;
+} KfMapObjectTailScaleLink;
 typedef char kf_map_object_tail_scale_link_size[
-    sizeof(KfMapObjectTailScaleLinkView) == 8 ? 1 : -1];
+    sizeof(KfMapObjectTailScaleLink) == 8 ? 1 : -1];
 typedef char kf_map_object_tail_scale_step_offset[
-    offsetof(KfMapObjectTailScaleLinkView, scale_step_code) == 0 ? 1 : -1];
+    offsetof(KfMapObjectTailScaleLink, scale_step_code) == 0 ? 1 : -1];
 typedef char kf_map_object_tail_scale_link_index_offset[
-    offsetof(KfMapObjectTailScaleLinkView, linked_object_index) == 2 ? 1 : -1];
+    offsetof(KfMapObjectTailScaleLink, linked_object_index) == 2 ? 1 : -1];
 
 /* Event archive commands read the two state bytes at +0x38 as one image index. */
 typedef struct KfMapObjectTailEventImage {
@@ -669,52 +669,52 @@ typedef struct KfMapObjectTailEventImage {
 
 /* Marker-driven actions compare this byte with an incoming signal, then
  * consume or arm the action. Other actions give the byte different meanings. */
-typedef struct KfMapObjectTailMarkerView {
+typedef struct KfMapObjectTailMarker {
     u8 marker_id;
     u8 action_specific_bytes[7];
-} KfMapObjectTailMarkerView;
+} KfMapObjectTailMarker;
 typedef char kf_map_object_tail_marker_size[
-    sizeof(KfMapObjectTailMarkerView) == 8 ? 1 : -1];
+    sizeof(KfMapObjectTailMarker) == 8 ? 1 : -1];
 typedef char kf_map_object_tail_marker_id_offset[
-    offsetof(KfMapObjectTailMarkerView, marker_id) == 0 ? 1 : -1];
+    offsetof(KfMapObjectTailMarker, marker_id) == 0 ? 1 : -1];
 
 /* Two placement kinds seed three object rotation axes from byte codes;
  * 0xff leaves an axis at its default value. The final code overlaps the
  * spawn-sequence halfword used by other object kinds. */
 /* Item pickups: a nonzero stationary byte keeps the pickup still; zero makes
  * it bob with an additive glow. */
-typedef struct KfMapObjectTailInitialRotationView {
+typedef struct KfMapObjectTailInitialRotation {
     u8 event_mask;
     u8 stationary;
     u8 rotation_x_code;
     u8 rotation_y_code;
     u8 rotation_z_code;
     u8 unused_3d[3];
-} KfMapObjectTailInitialRotationView;
+} KfMapObjectTailInitialRotation;
 typedef char kf_map_object_tail_initial_rotation_size[
-    sizeof(KfMapObjectTailInitialRotationView) == 8 ? 1 : -1];
+    sizeof(KfMapObjectTailInitialRotation) == 8 ? 1 : -1];
 typedef char kf_map_object_tail_initial_rotation_x_offset[
-    offsetof(KfMapObjectTailInitialRotationView, rotation_x_code) == 2 ? 1 : -1];
+    offsetof(KfMapObjectTailInitialRotation, rotation_x_code) == 2 ? 1 : -1];
 typedef char kf_map_object_tail_initial_rotation_z_offset[
-    offsetof(KfMapObjectTailInitialRotationView, rotation_z_code) == 4 ? 1 : -1];
+    offsetof(KfMapObjectTailInitialRotation, rotation_z_code) == 4 ? 1 : -1];
 
-typedef struct KfMapObjectTailEventEffectView {
+typedef struct KfMapObjectTailEventEffect {
     KF_ENUM_STORAGE(KfObjectId, u8) pending_event_command;
     u8 effect_object_index;
     u8 linked_object_flag_mask;
     u8 linked_object_index;
     u8 unused_3c[4];
-} KfMapObjectTailEventEffectView;
+} KfMapObjectTailEventEffect;
 typedef char kf_map_object_tail_event_effect_size[
-    sizeof(KfMapObjectTailEventEffectView) == 8 ? 1 : -1];
+    sizeof(KfMapObjectTailEventEffect) == 8 ? 1 : -1];
 typedef char kf_map_object_tail_event_command_offset[
-    offsetof(KfMapObjectTailEventEffectView, pending_event_command) == 0 ? 1 : -1];
+    offsetof(KfMapObjectTailEventEffect, pending_event_command) == 0 ? 1 : -1];
 typedef char kf_map_object_tail_event_effect_index_offset[
-    offsetof(KfMapObjectTailEventEffectView, effect_object_index) == 1 ? 1 : -1];
+    offsetof(KfMapObjectTailEventEffect, effect_object_index) == 1 ? 1 : -1];
 typedef char kf_map_object_tail_event_linked_mask_offset[
-    offsetof(KfMapObjectTailEventEffectView, linked_object_flag_mask) == 2 ? 1 : -1];
+    offsetof(KfMapObjectTailEventEffect, linked_object_flag_mask) == 2 ? 1 : -1];
 typedef char kf_map_object_tail_event_linked_index_offset[
-    offsetof(KfMapObjectTailEventEffectView, linked_object_index) == 3 ? 1 : -1];
+    offsetof(KfMapObjectTailEventEffect, linked_object_index) == 3 ? 1 : -1];
 
 typedef char kf_map_object_tail_event_image_size[
     sizeof(KfMapObjectTailEventImage) == 8 ? 1 : -1];
@@ -723,42 +723,42 @@ typedef char kf_map_object_tail_event_image_offset[
 
 /* The scattered effect pool stores the selected effect ID beside its spawn
  * sequence; the preceding state bytes have action-specific uses elsewhere. */
-typedef struct KfMapObjectTailScatteredEffectView {
+typedef struct KfMapObjectTailScatteredEffect {
     u8 event_mask;
     u8 unused_39;
     u16 effect_id;
     u16 spawn_sequence;
     u16 motion_velocity;
-} KfMapObjectTailScatteredEffectView;
+} KfMapObjectTailScatteredEffect;
 typedef char kf_map_object_tail_scattered_effect_size[
-    sizeof(KfMapObjectTailScatteredEffectView) == 8 ? 1 : -1];
+    sizeof(KfMapObjectTailScatteredEffect) == 8 ? 1 : -1];
 typedef char kf_map_object_tail_scattered_effect_id_offset[
-    offsetof(KfMapObjectTailScatteredEffectView, effect_id) == 2 ? 1 : -1];
+    offsetof(KfMapObjectTailScatteredEffect, effect_id) == 2 ? 1 : -1];
 
 /* Per-operation bytes 0x38-0x3f; the view is selected by the object action. */
 typedef union KfMapObjectTailParams {
     KfMapObjectTailFields fields;
-        KfMapObjectTailNotificationView notification;
-    KfMapObjectTailTransitionView transition;
-    KfMapObjectTailResourceTriggerView resource_trigger;
-    KfMapObjectTailRegionActionView region_action;
-    KfMapObjectTailSceneInspectView scene_inspect;
-    KfMapObjectTailGoldRewardView gold_reward;
-    KfMapObjectTailAnimatedView animated;
-    KfMapObjectTailAmbientSoundView ambient_sound;
-    KfMapObjectTailCellCopyView cell_copy;
+        KfMapObjectTailNotification notification;
+    KfMapObjectTailTransition transition;
+    KfMapObjectTailResourceTrigger resource_trigger;
+    KfMapObjectTailRegionAction region_action;
+    KfMapObjectTailSceneInspect scene_inspect;
+    KfMapObjectTailGoldReward gold_reward;
+    KfMapObjectTailAnimated animated;
+    KfMapObjectTailAmbientSound ambient_sound;
+    KfMapObjectTailCellCopy cell_copy;
     KfMapObjectTailCellCopyToggle cell_copy_toggle;
     KfMapObjectTailLayerFade layer_fade;
     KfMapObjectTailPatternGate pattern_gate;
-    KfMapObjectTailCollisionProbeView collision_probe;
-    KfMapObjectTailLinkedPropertyView linked_property;
+    KfMapObjectTailCollisionProbe collision_probe;
+    KfMapObjectTailLinkedProperty linked_property;
     KfMapObjectTailSwitch switch_state;
-    KfMapObjectTailScaleLinkView scale_link;
+    KfMapObjectTailScaleLink scale_link;
     KfMapObjectTailEventImage event_image;
-    KfMapObjectTailMarkerView marker;
-    KfMapObjectTailInitialRotationView initial_rotation;
-    KfMapObjectTailEventEffectView event_effect;
-    KfMapObjectTailScatteredEffectView scattered_effect;
+    KfMapObjectTailMarker marker;
+    KfMapObjectTailInitialRotation initial_rotation;
+    KfMapObjectTailEventEffect event_effect;
+    KfMapObjectTailScatteredEffect scattered_effect;
     u32 reset_words[2];
     KfMapObjectTailCopyWords placement;
 } KfMapObjectTailParams;
