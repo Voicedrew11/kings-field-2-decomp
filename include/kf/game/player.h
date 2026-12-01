@@ -363,20 +363,20 @@ typedef char kf_collision_cache_radius_offset[
 
 /* The resource transition loads 0xfa00 bytes of 80-by-80 map cells. Startup
  * clears the complete BSS region, whose later storage remains partly opaque. */
-typedef struct KfBss801c7540 {
+typedef struct KfMapWorkState {
     KfMapOccupancyCell map_cells[KF_MAP_WORLD_GRID_SIDE][KF_MAP_WORLD_GRID_SIDE];
     u8 unused_fa00[0x600];
     u8 shape_bank[0x1800];
     KfCollisionCache collision_cache;
-} KfBss801c7540;
+} KfMapWorkState;
 
 typedef char kf_map_cells_loaded_size[
-    sizeof(((KfBss801c7540 *)NULL)->map_cells) == 0xfa00 ? 1 : -1];
-typedef char kf_bss_801c7540_size[sizeof(KfBss801c7540) == 0x11844 ? 1 : -1];
+    sizeof(((KfMapWorkState *)NULL)->map_cells) == 0xfa00 ? 1 : -1];
+typedef char kf_bss_801c7540_size[sizeof(KfMapWorkState) == 0x11844 ? 1 : -1];
 typedef char kf_collision_shape_bank_offset[
-    offsetof(KfBss801c7540, shape_bank) == 0x10000 ? 1 : -1];
+    offsetof(KfMapWorkState, shape_bank) == 0x10000 ? 1 : -1];
 typedef char kf_collision_shape_bank_size[
-    sizeof(((KfBss801c7540 *)NULL)->shape_bank) == 0x1800 ? 1 : -1];
+    sizeof(((KfMapWorkState *)NULL)->shape_bank) == 0x1800 ? 1 : -1];
 enum { KF_EQUIPMENT_RECORD_FIRST_ID = 21, KF_EQUIPMENT_RECORD_COUNT = 64 };
 
 /* player_set_equipment_slot target; NONE only refreshes the record
@@ -564,7 +564,7 @@ typedef char kf_player_movement_step_limit_offset[
 extern KfPlayerLevelGrowth player_lv_grow_list[KF_PLAYER_LEVEL_GROWTH_COUNT];
 extern KfPlayerState cur_avatar_status;
 extern KfPlayerMagicIdSequence player_magic_id_sequence;
-extern KfBss801c7540 pl_ext_7540;
+extern KfMapWorkState pl_ext_7540;
 extern KfWeaponRecordGame g_weapon_table[18];
 extern KfEquipmentRecord item_gear_recs[KF_EQUIPMENT_RECORD_COUNT];
 

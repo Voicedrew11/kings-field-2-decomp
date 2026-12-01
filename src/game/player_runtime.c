@@ -91,7 +91,7 @@ DATA(0x801c7fbc, 0x4c8, ".bss")
 KfWeaponRecordGame g_weapon_table[18];
 
 DATA(0x801c8484, 0x11844, ".bss")
-KfBss801c7540 pl_ext_7540;
+KfMapWorkState pl_ext_7540;
 
 
 
@@ -2919,7 +2919,7 @@ void player_apply_map_object_reaction(KfMapObject *object)
         return;
     }
 
-    record = object->extra_40.record;
+    record = object->action_scratch.record;
     cur_avatar_status.camera_rotation_target.angles[0] += cur_avatar_status.view_rotation_offset.components[0];
     cur_avatar_status.camera_rotation_target.angles[1] += cur_avatar_status.view_rotation_offset.components[1];
     cur_avatar_status.camera_rotation_target.angles[2] += cur_avatar_status.view_rotation_offset.components[2];

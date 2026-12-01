@@ -2683,8 +2683,8 @@ actor_radius_check:
                     /* This update starts at the first ambient VAB slot. */
                     vab_flags[sound_status.voices.params[sound].vab_slot_index - KF_AMBIENT_VAB_SLOT_FIRST] = KF_TRUE;
                 }
-                if ((s32)(object->extra_40.next_sound_frame - frame) < 0) {
-                    object->extra_40.next_sound_frame = frame +
+                if ((s32)(object->action_scratch.next_sound_frame - frame) < 0) {
+                    object->action_scratch.next_sound_frame = frame +
                         object->tail.params.ambient_sound.repeat_delay_units * 6;
                     /* One local carries each half extent, the audible radius and
                      * finally the volume. */
@@ -2725,7 +2725,7 @@ actor_radius_check:
                     }
                 }
             } else {
-                object->extra_40.next_sound_frame = frame +
+                object->action_scratch.next_sound_frame = frame +
                     object->tail.params.ambient_sound.repeat_delay_units * 6;
             }
             break;
@@ -2769,7 +2769,7 @@ map_ordinary_visible:
 map_radius_check:
             object_template = &map_objects_slots.templates[KF_ENUM_ENCODE(u16, object->object_id)];
             visibility = map_cell_layer_mask_radius(&object->position,
-                object_template->params.marker.marker_action_05);
+                object_template->params.marker.action_05_cell_marker);
             if ((visibility & object->layer_mask) != KF_MAP_LAYER_NONE) {
                 goto map_ordinary_visible;
             }

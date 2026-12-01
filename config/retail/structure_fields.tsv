@@ -84,9 +84,9 @@ KfActorLoadRecord	0x4	0x1	cell_x	u8	supported	game/actor.h;actor_load_records 16
 KfActorLoadRecord	0x5	0x1	spawn_chance	u8	supported	game/actor.h;actor_load_records 16-byte stride;resource transition archive caller	copied to KfActor.spawn_chance
 KfActorLoadRecord	0x6	0x1	death_drop_object_id	KF_ENUM_STORAGE(KfObjectId, u8)	supported	game/actor.h;actor_load_records 16-byte stride;resource transition archive caller	copied to KfActor.death_drop_object_id
 KfActorLoadRecord	0x7	0x1	home_map_layer	KfMapLayerMask	supported	game/actor.h;actor_load_records 16-byte stride;resource transition archive caller	copied to KfActor.home_map_layer
-KfActorLoadRecord	0x8	0x2	initial_actor_word_20	u16	supported	game/actor.h;actor_load_records 16-byte stride;resource transition archive caller	copied to KfActor.word_20
-KfActorLoadRecord	0xa	0x2	initial_actor_word_22	u16	supported	game/actor.h;actor_load_records 16-byte stride;resource transition archive caller	copied to KfActor.word_22
-KfActorLoadRecord	0xc	0x2	initial_actor_word_24	u16	supported	game/actor.h;actor_load_records 16-byte stride;resource transition archive caller	copied to KfActor.word_24; -1 selects the group home-x fallback
+KfActorLoadRecord	0x8	0x2	home_yaw	u16	supported	game/actor.h;actor_load_records 16-byte stride;resource transition archive caller	copied to KfActor.word_20
+KfActorLoadRecord	0xa	0x2	home_local_z	u16	supported	game/actor.h;actor_load_records 16-byte stride;resource transition archive caller	copied to KfActor.word_22
+KfActorLoadRecord	0xc	0x2	home_local_x	u16	supported	game/actor.h;actor_load_records 16-byte stride;resource transition archive caller	copied to KfActor.word_24; -1 selects the group home-x fallback
 KfActorLoadRecord	0xe	0x2	vertical_anchor_offset	u16	supported	game/actor.h;actor_load_records 16-byte stride;resource transition archive caller	copied to KfActor.vertical_anchor_offset; -1 selects the group default
 KfActorModelScaleY	0x0	0x2	value	s16	supported	game/actor.h;actor_group_position	Q12 Y model scale halfword
 KfActorModelScaleY	0x0	0x2	parts	KfActorModelScaleYParts	supported	game/actor.h;actor_spatial_sound	byte view of Y model scale
@@ -140,10 +140,6 @@ KfAudioVoiceParams	0x06	0x02	note	s16	supported	game/audio.h;GAME 0x80014318;aud
 KfAudioVoiceParams	0x08	0x02	priority	u16	supported	game/audio.h;GAME 0x80014224;audio_allocate_voice_handle	unsigned eviction priority
 KfAudioVoiceState	0x00	0x28	handles	KfAudioVoiceHandle[10]	supported	game/audio.h;GAME 0x80013a64;audio_refresh_voice_handles	ten four-byte sound/voice handle pairs
 KfAudioVoiceState	0x28	0xa00	params	KfAudioVoiceParams[256]	supported	game/audio.h;GAME 0x80013fd4;audio_key_on	256 ten-byte sound parameter rows
-KfBss801c7540	0x00	0xfa00	map_cells	KfMapOccupancyCell[80][80]	supported	GAME 0x8001694c-0x8001695c copies 0x3e80 words;GAME 0x8002a988 clips X/Z to 80 cells;GAME 0x80016b2c scrub visits 0x1900 cells	80-by-80 cells, each 10 bytes, loaded from the map resource
-KfBss801c7540	0xfa00	0x600	unused_fa00	u8[1536]	opaque	game/player.h;GAME 0x80016960 shape-bank copy begins at +0x10000	no GAME code reads or writes these bytes through this layout
-KfBss801c7540	0x10000	0x1800	shape_bank	u8[6144]	supported	game/player.h;GAME 0x80016960-0x8001697c copies 0x600 words;GAME 0x8002ab68 shape-record access	loaded variable-length shape bank; original allocation ownership WIP
-KfBss801c7540	0x11800	0x44	collision_cache	KfCollisionCache	candidate	game/player.h;game/collision_cache.h;GAME 0x8002aa8c and 0x8002ab24 cache xrefs;effect_update_dispatch field reads	Typed collision-query cache; collision_cache.h macros still reach it through a cast view; original allocation ownership WIP
 KfCardAssets	0x0	0x40	title	char[64]	supported	game/card.h;memory_card_write_slot	title access in exact source
 KfCardAssets	0x40	0xe0	icon_palette	u16[7][16]	supported	game/card.h;memory_card_write_slot	icon_palette access in exact source
 KfCardHeader	0x00	0x02	magic	u8[2]	supported	game/card.h;GAME 0x80022e28/0x80022e30	two-byte SC file signature
@@ -548,20 +544,20 @@ KfMapObject	0x14	0x10	position	VECTOR	supported	asm;map_object_start_action_if_i
 KfMapObject	0x24	0x08	rotation	SVECTOR	supported	asm;map_object_reset;transform callers	three angles cleared by map-object reset
 KfMapObject	0x2c	0x08	scale	SVECTOR	supported	asm;map_object_reset;transform callers	three scale axes initialized to 0x1000
 KfMapObject	0x34	0xc	tail	KfMapObjectTail	supported	game/map_object.h;asm;map_object_pool_reset	animation cache word and the per-operation tail views
-KfMapObject	0x40	0x04	extra_40	KfMapObjectExtra40	supported	asm;player_apply_map_object_reaction;map_object_step_offset_motion	pointer and byte state views of map-object +0x40
-KfMapObjectExtra40	0x00	0x04	record	KfMapObjectRecord40 *	candidate	asm;player_apply_map_object_reaction	pointer read by player map-object reaction; pointed object's extent unresolved
-KfMapObjectExtra40	0x0	0x4	raw	u32	candidate	game/map_object.h	KfMapObjectExtra40 member from reconstructed header
-KfMapObjectExtra40	0x00	0x04	bob_base_y	s32	supported	map_object_initialize_from_placements;map_object_update_actions action 16	base Y sampled before sine bob update
-KfMapObjectExtra40	0x00	0x04	next_sound_frame	u32	supported	map_object_initialize_from_placements;map_object_update_actions;render_scene_and_update_resources	actions 0x12 and 0x1f schedule their next sound using frame count
-KfMapObjectExtra40	0x00	0x01	trigger_latch	u8	supported	map_object_update_actions;map_object_initialize_from_placements	one-shot latch of camera-region and trigger actions
-KfMapObjectExtra40	0x00	0x02	object_index	u16	supported	asm;map_object_step_offset_motion	index of a source map object stored in target +0x40
-KfMapObjectExtra40	0x00	0x02	angular_velocity_x	s16	supported	GAME 0x800376c4-0x8003771c;map_object_update_actions action 8	signed X-angle velocity passed to angle_velocity_step and updated each frame
-KfMapObjectExtra40	0x00	0x02	movement_frames_left	u16	supported	map_object_update_actions action 22	countdown initialized to 16 while moving before next action phase
-KfMapObjectExtra40	0x00	0x04	hinge	KfMapObjectHingeMotion	supported	map_object_initialize_from_placements;map_object_update_actions	action 4 motion progress and initial yaw
-KfMapObjectExtra40	0x0	0x1	offset_motion	KfMapObjectOffsetMotionState	supported	map_object_step_offset_motion	motion progress with trailing bytes unresolved
-KfMapObjectExtra40	0x0	0x3	resource_offsets	KfMapObjectResourceOffsets	supported	map_object_initialize_from_placements;map_object_update_actions action 224	three signed placement offsets forwarded to resource_request_transition
-KfMapObjectExtra40	0x00	0x04	layer_fade	KfMapObjectLayerFadeState	supported	map_object_initialize_from_placements;map_object_update_actions action 89	wait countdown and saved collision layer mask during fade
-KfMapObjectExtra40	0x0	0x1	saved_layer	KfMapObjectSavedLayerState	supported	GAME 0x80037f38/0x8003801c lbu;map_object_update_actions action 84	action-specific view of layer mask saved at placement time
+KfMapObject	0x40	0x04	action_scratch	KfMapObjectActionScratch	supported	asm;player_apply_map_object_reaction;map_object_step_offset_motion	pointer and byte state views of map-object +0x40
+KfMapObjectActionScratch	0x00	0x04	record	KfMapObjectRecord40 *	candidate	asm;player_apply_map_object_reaction	pointer read by player map-object reaction; pointed object's extent unresolved
+KfMapObjectActionScratch	0x0	0x4	raw	u32	candidate	game/map_object.h	KfMapObjectActionScratch member from reconstructed header
+KfMapObjectActionScratch	0x00	0x04	bob_base_y	s32	supported	map_object_initialize_from_placements;map_object_update_actions action 16	base Y sampled before sine bob update
+KfMapObjectActionScratch	0x00	0x04	next_sound_frame	u32	supported	map_object_initialize_from_placements;map_object_update_actions;render_scene_and_update_resources	actions 0x12 and 0x1f schedule their next sound using frame count
+KfMapObjectActionScratch	0x00	0x01	trigger_latch	u8	supported	map_object_update_actions;map_object_initialize_from_placements	one-shot latch of camera-region and trigger actions
+KfMapObjectActionScratch	0x00	0x02	object_index	u16	supported	asm;map_object_step_offset_motion	index of a source map object stored in target +0x40
+KfMapObjectActionScratch	0x00	0x02	angular_velocity_x	s16	supported	GAME 0x800376c4-0x8003771c;map_object_update_actions action 8	signed X-angle velocity passed to angle_velocity_step and updated each frame
+KfMapObjectActionScratch	0x00	0x02	movement_frames_left	u16	supported	map_object_update_actions action 22	countdown initialized to 16 while moving before next action phase
+KfMapObjectActionScratch	0x00	0x04	hinge	KfMapObjectHingeMotion	supported	map_object_initialize_from_placements;map_object_update_actions	action 4 motion progress and initial yaw
+KfMapObjectActionScratch	0x0	0x1	offset_motion	KfMapObjectOffsetMotionState	supported	map_object_step_offset_motion	motion progress with trailing bytes unresolved
+KfMapObjectActionScratch	0x0	0x3	resource_offsets	KfMapObjectResourceOffsets	supported	map_object_initialize_from_placements;map_object_update_actions action 224	three signed placement offsets forwarded to resource_request_transition
+KfMapObjectActionScratch	0x00	0x04	layer_fade	KfMapObjectLayerFadeState	supported	map_object_initialize_from_placements;map_object_update_actions action 89	wait countdown and saved collision layer mask during fade
+KfMapObjectActionScratch	0x0	0x1	saved_layer	KfMapObjectSavedLayerState	supported	GAME 0x80037f38/0x8003801c lbu;map_object_update_actions action 84	action-specific view of layer mask saved at placement time
 KfMapObjectHingeMotion	0x00	0x02	progress_ticks	u16	supported	map_object_initialize_from_placements;map_object_update_actions	state 0/999 initializer; increments through open and close intervals
 KfMapObjectHingeMotion	0x02	0x02	base_yaw	u16	supported	map_object_initialize_from_placements;map_object_update_actions	initial yaw used by bearing test and rotation matrix
 KfMapObjectLayerFadeState	0x00	0x02	delay_frames_left	u16	supported	map_object_update_actions action 89	countdown reused before and after fade
@@ -592,7 +588,7 @@ KfMapObjectStateGame	0x8730	0x4	unused_8730	u8[4]	opaque	game_main_loop startup 
 KfMapObjectStateGame	0x8734	0x04	current_template	KfMapObjectTemplate *	supported	asm;map_object_update_actions 0x36f40..0x36f64	current object's 24-byte indexed template pointer during dispatch
 KfMapObjectStateGame	0x8738	0x04	current_collision_object	KfMapObject *	supported	asm;map_object_find_collision_at_point	excludes the current map object from collision-distance scans
 KfMapObjectStateGame	0x873c	0x2	unused_873c	u8[2]	opaque	game_main_loop startup clear	no GAME code reads or writes these bytes through this layout
-KfMapObjectStateGame	0x873e	0x02	spawn_sequence_pool_15e	u16	supported	asm;map_object_pool_reset;map_object_spawn_scattered_effect;event_scene_command_dispatch	sequence counter for objects 0x15e..0x167
+KfMapObjectStateGame	0x873e	0x02	next_spawn_sequence	u16	supported	asm;map_object_pool_reset;map_object_spawn_scattered_effect;event_scene_command_dispatch	sequence counter for objects 0x15e..0x167
 KfMapObjectStateGame	0x8740	0x02	definition_drop_sequence	u16	supported	GAME 0x800364a4-0x800364b8;actor death drop caller;KF1 map_object.c	sequence counter for definition-sourced drops in object slots 0x168..0x171
 KfMapObjectStateGame	0x8742	0x02	placement_drop_sequence	u16	supported	GAME 0x80036494-0x800364b8;actor death drop caller;KF1 map_object.c	sequence counter for placement-sourced drops in object slots 0x172..0x17b
 KfMapObjectTail	0x0	0x4	animation_cache	KfPoolRecord *	supported	render_scene_and_update_resources;resource_advance_transition;map_object_pool_reset	animation cache of animated objects; cleared with the tail words on reset
@@ -664,7 +660,7 @@ KfMapObjectTailInitialRotation	0x4	0x1	rotation_z_code	u8	supported	GAME 0x80035
 KfMapObjectTailInitialRotation	0x5	0x3	unused_3d	u8[3]	opaque	game/map_object.h	no GAME code reads or writes these bytes through this layout
 KfMapObjectTailLayerFade	0x0	0x1	marker_id	u8	supported	GAME 0x80036828 lbu and compare with incoming marker	action-89 trigger marker identifier
 KfMapObjectTailLayerFade	0x1	0x1	unused_39	u8	opaque	game/map_object.h	no GAME code reads or writes these bytes through this layout
-KfMapObjectTailLayerFade	0x2	0x2	delay_frames	u16	supported	GAME 0x80037ce4 lhu and copy to extra_40.layer_fade.delay_frames_left	initial layer-fade delay in frame ticks
+KfMapObjectTailLayerFade	0x2	0x2	delay_frames	u16	supported	GAME 0x80037ce4 lhu and copy to action_scratch.layer_fade.delay_frames_left	initial layer-fade delay in frame ticks
 KfMapObjectTailLayerFade	0x4	0x2	spawn_sequence	u16	supported	map_object_update_actions layer fade	base-layout spawn-sequence halfword
 KfMapObjectTailLayerFade	0x6	0x2	unused_3e	u8[2]	opaque	game/	no GAME code reads or writes these bytes through this layout
 KfMapObjectTailLinkedProperty	0x0	0x1	marker_id	u8	supported	map_object_apply_marker_signal;map_object_update_actions	marker compared with incoming signals
@@ -755,18 +751,18 @@ KfMapObjectTemplate	0x06	0x02	interaction_radius	u16	candidate	asm;map_object_fi
 KfMapObjectTemplate	0x08	0x02	interaction_height	u16	candidate	asm;map_object_find_interaction_target	ordinary-kind vertical extent
 KfMapObjectTemplate	0x0a	0x02	initial_render_depth_offset	u16	supported	GAME 0x80035984 lhu;map_object_initialize_from_placements	initial render-depth offset copied into map object +0x0e
 KfMapObjectTemplate	0xc	0xc	params	KfMapObjectTemplateParams	supported	game/map_object.h;map-object action readers	action-specific parameter bytes
-KfMapObjectTemplateCollisionParams	0x0	0x02	vertex_index	u16	supported	GAME 0x80038324 lhu;map_object_sample_world_vertex	vertex selected for action-specific world-space collision probe
-KfMapObjectTemplateCollisionParams	0x2	0x02	reach	u16	supported	GAME 0x80038330 lhu;collision_query_world	probe radius passed in a3
-KfMapObjectTemplateCollisionParams	0x4	0x02	height	u16	supported	GAME 0x80038334 lhu;collision_query_world	probe height passed as argument five
-KfMapObjectTemplateCollisionParams	0x6	0x04	impact_magic_values	u8[4]	supported	GAME 0x80038380..0x800383a4 lbu;effect_dispatch_magic_impact	four byte values passed to consecutive magic-impact arguments
-KfMapObjectTemplateCollisionParams	0xa	0x01	sound_id	u8	supported	GAME 0x80038304 lbu;map_object_play_spatial_sound	spatial sound selector for the collision-probe action
-KfMapObjectTemplateCollisionParams	0xb	0x01	marker_action_51	u8	supported	GAME 0x80038244/0x800382f0 lbu;map_object_set_cell_marker	marker selector during the collision-probe action
-KfMapObjectTemplateMarkerParams	0x0	0x01	marker_action_05	u8	candidate	asm;map_object_refresh_cell_markers	cell marker for action 5
-KfMapObjectTemplateMarkerParams	0x1	0x01	cell_width	u8	supported	GAME 0x8003718c lbu;0x80035c14 lbu;map_cell_copy_rotated_fields	rotated map-cell field copy width
-KfMapObjectTemplateMarkerParams	0x2	0x01	cell_height	u8	supported	GAME 0x800371a8 lbu;0x80035c30 lbu;map_cell_copy_rotated_fields	rotated map-cell field copy height
-KfMapObjectTemplateMarkerParams	0x3	0x01	sound_id	u8	supported	GAME 0x80036ff4..0x80037af8 lbu;map_object_play_spatial_sound	spatial sound selector in map-object actions
+KfMapObjectTemplateCollisionParams	0x0	0x2	vertex_index	u16	supported	GAME 0x80038324 lhu;map_object_sample_world_vertex	vertex selected for action-specific world-space collision probe
+KfMapObjectTemplateCollisionParams	0x2	0x2	reach	u16	supported	GAME 0x80038330 lhu;collision_query_world	probe radius passed in a3
+KfMapObjectTemplateCollisionParams	0x4	0x2	height	u16	supported	GAME 0x80038334 lhu;collision_query_world	probe height passed as argument five
+KfMapObjectTemplateCollisionParams	0x6	0x4	impact_magic_values	u8[4]	supported	GAME 0x80038380..0x800383a4 lbu;effect_dispatch_magic_impact	four byte values passed to consecutive magic-impact arguments
+KfMapObjectTemplateCollisionParams	0xa	0x1	sound_id	u8	supported	GAME 0x80038304 lbu;map_object_play_spatial_sound	spatial sound selector for the collision-probe action
+KfMapObjectTemplateCollisionParams	0xb	0x1	cell_marker_id	u8	supported	GAME 0x80038244/0x800382f0 lbu;map_object_set_cell_marker	marker selector during the collision-probe action
+KfMapObjectTemplateMarkerParams	0x0	0x1	action_05_cell_marker	u8	candidate	asm;map_object_refresh_cell_markers	cell marker for action 5
+KfMapObjectTemplateMarkerParams	0x1	0x1	cell_width	u8	supported	GAME 0x8003718c lbu;0x80035c14 lbu;map_cell_copy_rotated_fields	rotated map-cell field copy width
+KfMapObjectTemplateMarkerParams	0x2	0x1	cell_height	u8	supported	GAME 0x800371a8 lbu;0x80035c30 lbu;map_cell_copy_rotated_fields	rotated map-cell field copy height
+KfMapObjectTemplateMarkerParams	0x3	0x1	sound_id	u8	supported	GAME 0x80036ff4..0x80037af8 lbu;map_object_play_spatial_sound	spatial sound selector in map-object actions
 KfMapObjectTemplateMarkerParams	0x4	0x7	unused_10	u8[7]	opaque	game/map_object.h	no GAME code reads or writes these bytes through this layout
-KfMapObjectTemplateMarkerParams	0xb	0x01	marker_action_51	u8	candidate	asm;map_object_refresh_cell_markers	cell marker for action 0x51
+KfMapObjectTemplateMarkerParams	0xb	0x1	action_51_cell_marker	u8	candidate	asm;map_object_refresh_cell_markers	cell marker for action 0x51
 KfMapObjectTemplateParams	0x0	0xc	marker	KfMapObjectTemplateMarkerParams	supported	game/map_object.h;map-object action readers	marker interpretation of the parameter bytes
 KfMapObjectTemplateParams	0x0	0xc	pose	KfMapObjectTemplatePoseParams	supported	game/map_object.h;map-object action readers	pose interpretation of the parameter bytes
 KfMapObjectTemplateParams	0x0	0xc	collision	KfMapObjectTemplateCollisionParams	supported	game/map_object.h;map-object action readers	collision interpretation of the parameter bytes
@@ -800,6 +796,10 @@ KfMapPlacedSource	0x7	0x2	unused_07	u8[2]	opaque	asm;map_placed_expand_sources	n
 KfMapPlacedSource	0x0a	0x02	local_z	s16	supported	asm;map_placed_expand_sources	local Z coordinate
 KfMapPlacedSource	0x0c	0x02	local_x	s16	supported	asm;map_placed_expand_sources	local X coordinate
 KfMapPlacedSource	0x0e	0x02	height_offset	s16	supported	asm;map_placed_expand_sources	added to map result
+KfMapWorkState	0x00	0xfa00	map_cells	KfMapOccupancyCell[80][80]	supported	GAME 0x8001694c-0x8001695c copies 0x3e80 words;GAME 0x8002a988 clips X/Z to 80 cells;GAME 0x80016b2c scrub visits 0x1900 cells	80-by-80 cells, each 10 bytes, loaded from the map resource
+KfMapWorkState	0xfa00	0x600	unused_fa00	u8[1536]	opaque	game/player.h;GAME 0x80016960 shape-bank copy begins at +0x10000	no GAME code reads or writes these bytes through this layout
+KfMapWorkState	0x10000	0x1800	shape_bank	u8[6144]	supported	game/player.h;GAME 0x80016960-0x8001697c copies 0x600 words;GAME 0x8002ab68 shape-record access	loaded variable-length shape bank; original allocation ownership WIP
+KfMapWorkState	0x11800	0x44	collision_cache	KfCollisionCache	candidate	game/player.h;game/collision_cache.h;GAME 0x8002aa8c and 0x8002ab24 cache xrefs;effect_update_dispatch field reads	Typed collision-query cache; collision_cache.h macros still reach it through a cast view; original allocation ownership WIP
 KfMemoryBlock	0x00	0x01	kind	KfMemoryBlockKind	supported	game headers;asm;xrefs;memory_arena_*;event_arena_owner_pointers_*;enum-domain-plan.md	block state: free 0, reclaimable 1, owned 2, pending 3, list end 255
 KfMemoryBlock	0x01	0x01	flags	u8	supported	game headers;asm;xrefs	member used by reconstructed code
 KfMemoryBlock	0x02	0x02	tag	u16	supported	game headers;asm;xrefs	member used by reconstructed code

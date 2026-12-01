@@ -38,7 +38,7 @@ void map_object_pool_reset(void)
 
     map_objects_slots.placement_drop_sequence = 0;
     map_objects_slots.definition_drop_sequence = 0;
-    map_objects_slots.spawn_sequence_pool_15e = 0;
+    map_objects_slots.next_spawn_sequence = 0;
 }
 
 ADDRESS(0x800362c8, 0x48)
@@ -142,7 +142,7 @@ void map_object_refresh_cell_markers(KfMapCellMarkerMode mode)
             }
             object_template = &map_objects_slots.templates[KF_ENUM_ENCODE(u16, object->object_id)];
             map_object_set_cell_marker(object, mode,
-                                       object_template->params.marker.marker_action_51);
+                                       object_template->params.marker.action_51_cell_marker);
         } else {
             if (object->tail.params.marker.marker_id == KF_MAP_OBJECT_MARKER_TRIGGERED) {
                 continue;
@@ -153,7 +153,7 @@ void map_object_refresh_cell_markers(KfMapCellMarkerMode mode)
                                     object->layer_mask);
             object_template = &map_objects_slots.templates[KF_ENUM_ENCODE(u16, object->object_id)];
             map_object_set_cell_marker(object, mode,
-                                       object_template->params.marker.marker_action_05);
+                                       object_template->params.marker.action_05_cell_marker);
         }
     }
 }
@@ -211,7 +211,7 @@ void map_object_initialize_from_placements(const KfMapObjectPlacement *placement
         }
         object->position.vy = placements->height - ((s32)layer->elevation << KF_MAP_CELL_ELEVATION_SHIFT);
         object->tail.params.placement = placements->tail_words;
-        memset((void *)&object->extra_40, KF_MAP_OBJECT_EXTRA_FILL_BYTE, sizeof object->extra_40);
+        memset((void *)&object->action_scratch, KF_MAP_OBJECT_EXTRA_FILL_BYTE, sizeof object->action_scratch);
 
         if (object_template->collision_radius != 0) {
             map_cell_add_layer_occupancy(object->position.vx, object->position.vz,
@@ -238,7 +238,7 @@ void map_object_initialize_from_placements(const KfMapObjectPlacement *placement
                     object->render_queue_mode = KF_RENDER_QUEUE_BLEND_ADD;
                     object->lighting_override_index = KF_LIGHTING_EFFECT;
                     object->lighting_blend_q12 = KF_FIXED12_ONE;
-                    object->extra_40.bob_base_y = object->position.vy;
+                    object->action_scratch.bob_base_y = object->position.vy;
                 }
             }
             break;
@@ -258,8 +258,8 @@ void map_object_initialize_from_placements(const KfMapObjectPlacement *placement
                           2, 2, 0, KF_MAP_CELL_COPY_OBJECT_FIELDS);
             object->action = KF_MAP_OBJECT_OP_HINGE;
             object->action_timer = 2;
-            object->extra_40.hinge.progress_ticks = KF_MAP_OBJECT_HINGE_IDLE;
-            object->extra_40.hinge.base_yaw = object->rotation.vy;
+            object->action_scratch.hinge.progress_ticks = KF_MAP_OBJECT_HINGE_IDLE;
+            object->action_scratch.hinge.base_yaw = object->rotation.vy;
             map_cell_add_layer_occupancy(object->position.vx, object->position.vz, 3000, 1);
             break;
         case KF_MAP_OBJECT_OP_SIGNAL_DOOR: {
@@ -291,7 +291,7 @@ void map_object_initialize_from_placements(const KfMapObjectPlacement *placement
         case KF_MAP_OBJECT_OP_ANIMATED_CONTAINER:
             object->action = KF_MAP_OBJECT_OP_ANIMATED_CONTAINER;
             object->asset_clip_selector = KF_ANIMATION_CLIP_FIRST;
-            map_object_set_cell_marker(object, KF_MAP_CELL_MARKER_PLACE, object_template->params.marker.marker_action_05);
+            map_object_set_cell_marker(object, KF_MAP_CELL_MARKER_PLACE, object_template->params.marker.action_05_cell_marker);
             break;
         case KF_MAP_OBJECT_OP_RESOURCE_TRIGGER:
             object->layer_mask = KF_MAP_LAYER_NONE;
@@ -300,15 +300,15 @@ void map_object_initialize_from_placements(const KfMapObjectPlacement *placement
             object->position.vz -= placements->local_z;
             object->position.vy -= placements->height;
             if (placements->local_x == KF_MAP_OBJECT_RESOURCE_LOCAL_X_UNSET) {
-                object->extra_40.resource_offsets.offset_y = KF_MAP_OBJECT_RESOURCE_OFFSET_UNSET;
-                object->extra_40.resource_offsets.offset_z = KF_MAP_OBJECT_RESOURCE_OFFSET_UNSET;
-                object->extra_40.resource_offsets.offset_x = KF_MAP_OBJECT_RESOURCE_OFFSET_UNSET;
+                object->action_scratch.resource_offsets.offset_y = KF_MAP_OBJECT_RESOURCE_OFFSET_UNSET;
+                object->action_scratch.resource_offsets.offset_z = KF_MAP_OBJECT_RESOURCE_OFFSET_UNSET;
+                object->action_scratch.resource_offsets.offset_x = KF_MAP_OBJECT_RESOURCE_OFFSET_UNSET;
             } else {
-                object->extra_40.resource_offsets.offset_x =
+                object->action_scratch.resource_offsets.offset_x =
                     (s8)placements->local_x - (s8)placements->region_x;
-                object->extra_40.resource_offsets.offset_z =
+                object->action_scratch.resource_offsets.offset_z =
                     (s8)placements->local_z - (s8)placements->region_z;
-                object->extra_40.resource_offsets.offset_y =
+                object->action_scratch.resource_offsets.offset_y =
                     (s8)placements->height -
                     (s8)(-object->position.vy >> KF_MAP_CELL_ELEVATION_SHIFT);
             }
@@ -317,12 +317,12 @@ void map_object_initialize_from_placements(const KfMapObjectPlacement *placement
             object->asset_clip_selector = KF_ANIMATION_CLIP_FIRST;
             object->phase_q12 = 0;
             object->action = KF_MAP_OBJECT_OP_WARP;
-            object->extra_40.trigger_latch = KF_MAP_OBJECT_LATCH_CLEAR;
+            object->action_scratch.trigger_latch = KF_MAP_OBJECT_LATCH_CLEAR;
             break;
         case KF_MAP_OBJECT_OP_REGION_TRIGGER:
             object->layer_mask = KF_MAP_LAYER_NONE;
             object->action = KF_MAP_OBJECT_OP_REGION_TRIGGER;
-            object->extra_40.trigger_latch = KF_MAP_OBJECT_LATCH_CLEAR;
+            object->action_scratch.trigger_latch = KF_MAP_OBJECT_LATCH_CLEAR;
             break;
         case KF_MAP_OBJECT_OP_SCREEN_IMAGE:
             if (object->tail.params.initial_rotation.rotation_x_code != KF_MAP_OBJECT_ROTATION_CODE_NONE) {
@@ -341,7 +341,7 @@ void map_object_initialize_from_placements(const KfMapObjectPlacement *placement
         case KF_MAP_OBJECT_OP_AMBIENT_SOUND:
             object->layer_mask = KF_MAP_LAYER_NONE;
             object->action = KF_MAP_OBJECT_OP_AMBIENT_SOUND;
-            object->extra_40.next_sound_frame = frame_count +
+            object->action_scratch.next_sound_frame = frame_count +
                 object->tail.params.ambient_sound.repeat_delay_units * 6;
             break;
         case KF_MAP_OBJECT_OP_ANIMATED_MODEL:
@@ -349,10 +349,10 @@ void map_object_initialize_from_placements(const KfMapObjectPlacement *placement
             break;
         case KF_MAP_OBJECT_OP_PATTERN_GATE:
             object->asset_clip_selector = KF_ANIMATION_CLIP_FIRST;
-            object->extra_40.saved_layer.layer_mask = object->layer_mask;
+            object->action_scratch.saved_layer.layer_mask = object->layer_mask;
             object->layer_mask = KF_MAP_LAYER_BOTH;
             object->action = KF_MAP_OBJECT_OP_PATTERN_GATE;
-            map_cell_apply_rotated_pattern(object->extra_40.saved_layer.layer_mask, object->position.vx,
+            map_cell_apply_rotated_pattern(object->action_scratch.saved_layer.layer_mask, object->position.vx,
                           object->position.vz, object->rotation.vy,
                           map_object_cell_patterns[
                               object_template->params.pattern.pattern_pair_index * 2 +
@@ -365,10 +365,10 @@ void map_object_initialize_from_placements(const KfMapObjectPlacement *placement
         case KF_MAP_OBJECT_OP_ANIMATED_HAZARD:
             object->asset_clip_selector = KF_ANIMATION_CLIP_FIRST;
             object->action = KF_MAP_OBJECT_OP_ANIMATED_HAZARD;
-            object->extra_40.trigger_latch = KF_MAP_OBJECT_LATCH_CLEAR;
+            object->action_scratch.trigger_latch = KF_MAP_OBJECT_LATCH_CLEAR;
             if (object->tail.params.collision_probe.camera_region_width != KF_MAP_OBJECT_REGION_ALWAYS) {
                 map_object_set_cell_marker(object, KF_MAP_CELL_MARKER_PLACE,
-                                           object_template->params.marker.marker_action_51);
+                                           object_template->params.marker.action_51_cell_marker);
             }
             break;
         case KF_MAP_OBJECT_OP_CELL_COPY_TOGGLE:
@@ -393,7 +393,7 @@ void map_object_initialize_from_placements(const KfMapObjectPlacement *placement
                 kind59_layer++;
             }
             kind59_layer->collision_shape_id = KF_MAP_LAYER_FADE_SHAPE_HIDDEN;
-            object->extra_40.layer_fade.original_layer_mask = object->layer_mask;
+            object->action_scratch.layer_fade.original_layer_mask = object->layer_mask;
             object->layer_mask = KF_MAP_LAYER_NONE;
             break;
         }
@@ -412,7 +412,7 @@ void map_object_initialize_from_placements(const KfMapObjectPlacement *placement
             break;
         case KF_MAP_OBJECT_OP_RESTORE_POINT:
             object->action = KF_MAP_OBJECT_OP_RESTORE_POINT;
-            object->extra_40.next_sound_frame = frame_count + 30;
+            object->action_scratch.next_sound_frame = frame_count + 30;
             break;
         case KF_MAP_OBJECT_OP_RECALL_SOCKET:
             object->action = KF_MAP_OBJECT_OP_RECALL_SOCKET;
@@ -422,13 +422,13 @@ void map_object_initialize_from_placements(const KfMapObjectPlacement *placement
             break;
         case KF_MAP_OBJECT_OP_ITEM_CONTAINER:
             object->action = KF_MAP_OBJECT_OP_ITEM_CONTAINER;
-            object->extra_40.saved_layer.layer_mask = object->layer_mask;
+            object->action_scratch.saved_layer.layer_mask = object->layer_mask;
             break;
         case KF_MAP_OBJECT_OP_HIDDEN_ITEM_CONTAINER:
             object->action = KF_MAP_OBJECT_OP_ITEM_CONTAINER;
             /* Fall through: this kind saves the original layer. */
         case KF_MAP_OBJECT_OP_SCENE_INSPECT:
-            object->extra_40.saved_layer.layer_mask = object->layer_mask;
+            object->action_scratch.saved_layer.layer_mask = object->layer_mask;
             object->layer_mask = KF_MAP_LAYER_NONE;
             break;
         default:
@@ -639,9 +639,9 @@ void map_object_spawn_scattered_effect(u16 effect_id, const VECTOR *origin,
 
     object = map_object_effect_pool_acquire(KF_MAP_OBJECT_SCATTER_POOL_FIRST,
                                             KF_MAP_OBJECT_EFFECT_POOL_SIZE,
-                                            map_objects_slots.spawn_sequence_pool_15e);
+                                            map_objects_slots.next_spawn_sequence);
     map_object_reset(object);
-    object->tail.params.scattered_effect.spawn_sequence = map_objects_slots.spawn_sequence_pool_15e++;
+    object->tail.params.scattered_effect.spawn_sequence = map_objects_slots.next_spawn_sequence++;
     object->object_id = KF_OBJECT_SCATTERED_EFFECT;
     object->tail.params.scattered_effect.effect_id = effect_id;
     angle = (u16)(rand() >> KF_RANDOM_ANGLE_SHIFT);
@@ -842,9 +842,9 @@ b32 map_object_step_offset_motion(KfMapObject *source, KfMapObject *target,
             return KF_FALSE;
         }
         if (target->tail.params.fields.event_mask == KF_MAP_OBJECT_EVENT_DISARMED) {
-            source->extra_40.offset_motion.elapsed_frames = 0;
+            source->action_scratch.offset_motion.elapsed_frames = 0;
         } else {
-            source->extra_40.offset_motion.elapsed_frames = duration - 1;
+            source->action_scratch.offset_motion.elapsed_frames = duration - 1;
         }
         source->action_timer = MAP_OBJECT_SOCKET_MOTION_RUNNING;
         map_object_reset(target);
@@ -859,7 +859,7 @@ b32 map_object_step_offset_motion(KfMapObject *source, KfMapObject *target,
                           start_offset, &target->position);
         addVector(&target->position, &source->position);
         target->rotation.vy = source->rotation.vy;
-        target->extra_40.object_index = source - map_objects_slots.objects;
+        target->action_scratch.object_index = source - map_objects_slots.objects;
         break;
     case MAP_OBJECT_SOCKET_MOTION_RUNNING:
         break;
@@ -877,15 +877,15 @@ b32 map_object_step_offset_motion(KfMapObject *source, KfMapObject *target,
                       start_offset, &start_position);
     vector_rotate_yxz((const struct KfEulerAngles *)&source->rotation,
                       end_offset, &end_position);
-    source->extra_40.offset_motion.elapsed_frames++;
-    fraction = ((s32)source->extra_40.offset_motion.elapsed_frames << KF_FIXED12_BITS) / duration;
+    source->action_scratch.offset_motion.elapsed_frames++;
+    fraction = ((s32)source->action_scratch.offset_motion.elapsed_frames << KF_FIXED12_BITS) / duration;
     target->position.vx = source->position.vx +
         fixed_lerp_q12(start_position.vx, end_position.vx, fraction);
     target->position.vy = source->position.vy +
         fixed_lerp_q12(start_position.vy, end_position.vy, fraction);
     target->position.vz = source->position.vz +
         fixed_lerp_q12(start_position.vz, end_position.vz, fraction);
-    if (source->extra_40.offset_motion.elapsed_frames >= duration) {
+    if (source->action_scratch.offset_motion.elapsed_frames >= duration) {
         if (brighten) {
             target->phase_q12 = KF_MAP_OBJECT_MOTION_LIMIT;
         }

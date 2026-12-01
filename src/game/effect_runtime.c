@@ -109,17 +109,17 @@ ADDRESS(0x800408cc, 0x218)
 void effect_dispatch_magic_impact(KF_ENUM_PARAM(KfCollisionHitFlags, s32) kind,
                                   KF_ENUM_PARAM(KfActorDamageFlags, s32) source_flags,
                    s32 radius, u16 power,
-                   u8 damage_multiplier_tenths, u16 magic_06, u16 magic_08, u16 magic_0a,
-                   u16 magic_04, u16 magic_0c, u16 magic_0e, u16 magic_10,
-                   u16 magic_12, u16 magic_14, const VECTOR *position)
+                   u8 damage_multiplier_tenths, u16 damage_component_0, u16 damage_component_1, u16 damage_component_2,
+                   u16 magic_04, u16 damage_component_3, u16 damage_component_4, u16 damage_component_5,
+                   u16 damage_component_6, u16 damage_component_7, const VECTOR *position)
 {
     KfCollisionHitFlags options = kind & KF_COLLISION_IMPACT_OPTION_MASK;
     kind &= ~KF_COLLISION_IMPACT_OPTION_MASK;
 
     if (kind == KF_COLLISION_HIT_PLAYER) {
-        player_apply_damage(magic_06, magic_08, magic_0a, magic_04,
-                      magic_0c, magic_0e, magic_10, magic_12,
-                      magic_14, radius, damage_multiplier_tenths, position);
+        player_apply_damage(damage_component_0, damage_component_1, damage_component_2, magic_04,
+                      damage_component_3, damage_component_4, damage_component_5, damage_component_6,
+                      damage_component_7, radius, damage_multiplier_tenths, position);
     } else if (kind == KF_COLLISION_HIT_ACTOR) {
         s32 actor_index = pl_ext_7540.collision_cache.actor_index;
         KfActor *actor = &actor_status.actors[actor_index];
@@ -141,9 +141,9 @@ void effect_dispatch_magic_impact(KF_ENUM_PARAM(KfCollisionHitFlags, s32) kind,
         } else {
             source_flags |= KF_ACTOR_DAMAGE_MAGIC;
         }
-        actor_apply_magic_to_actor(pl_ext_7540.collision_cache.actor_index, power, magic_06,
-                      magic_08, magic_0a, magic_0c, magic_0e, magic_10,
-                      magic_12, magic_14, radius, source_flags, position);
+        actor_apply_magic_to_actor(pl_ext_7540.collision_cache.actor_index, power, damage_component_0,
+                      damage_component_1, damage_component_2, damage_component_3, damage_component_4, damage_component_5,
+                      damage_component_6, damage_component_7, radius, source_flags, position);
         if ((options & KF_COLLISION_IMPACT_HOLD_ACTOR_ANIMATION) != KF_COLLISION_HIT_NONE) {
             actor->flags |= KF_ACTOR_FLAG_EFFECT_ANIMATION_HOLD;
         }
