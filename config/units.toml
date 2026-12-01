@@ -137,6 +137,12 @@ source = "src/game/memory_arena.c"
 profile = "probe-gcc257-o2-g8"
 
 [[unit]]
+unit = "game.cd_interrupts"
+image = "GAME.EXE"
+source = "src/game/cd_interrupts.c"
+profile = "probe-gcc257-o2-g8"
+
+[[unit]]
 unit = "game.cd_memory"
 image = "GAME.EXE"
 source = "src/game/cd_memory.c"
