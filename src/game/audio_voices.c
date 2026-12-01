@@ -1,0 +1,216 @@
+#include <kf/lib/null.h>
+#include <kf/game/audio.h>
+#include <kf/game/cd.h>
+#include <kf/game/collision_cache.h>
+#include <kf/game/player.h>
+#include <kf/lib/audio.h>
+#include <kf/lib/math.h>
+#include <psyq/audio.h>
+#include <psyq/kernel.h>
+#include <LIBSPU.H>
+
+enum {
+    AUDIO_PRIORITY_ABOVE_MAX = 1 << 16,
+    AUDIO_NOTE_MAX = 127,
+    AUDIO_SPATIAL_MIN_LEVEL = 20,
+    AUDIO_SPATIAL_PAN_ATTENUATION_THRESHOLD = 64,
+    AUDIO_SPATIAL_PAN_DIVISOR = 3400
+};
+
+AudioPlaybackResult audio_play_spatial(s32 sound, const VECTOR *position, s32 volume, s32 max_distance,
+                                       s32 attenuation_distance, s32 note_offset)
+{
+    s32 delta_x = (position->vx - sound_status.listener_position.vx) >> 3;
+    s32 delta_y = (position->vy - sound_status.listener_position.vy) >> 3;
+    s32 delta_z = (position->vz - sound_status.listener_position.vz) >> 3;
+    s32 attenuation = SquareRoot0(delta_x * delta_x + delta_y * delta_y +
+                                  delta_z * delta_z) << 3;
+    s32 level;
+    s32 angle;
+    s32 listener_angle;
+    s32 left;
+    s32 right;
+    s32 alternate_pan = sound & AUDIO_ALTERNATE_PAN_FLAG;
+    sound &= AUDIO_SOUND_INDEX_MASK;
+
+    if (attenuation >= max_distance) {
+        return AUDIO_NOT_PLAYED;
+    }
+
+    attenuation = ((attenuation_distance - attenuation) << 7) /
+        attenuation_distance;
+    level = (attenuation * volume) >> 7;
+    collision_sample_map_cell_layer(position->vx, position->vy, position->vz);
+    if (COLLISION_CACHE_LAYER != sound_status.listener_layer) {
+        level = (attenuation * volume) >> 8;
+    }
+    if (level < AUDIO_SPATIAL_MIN_LEVEL) {
+        return AUDIO_NOT_PLAYED;
+    }
+    if (level > AUDIO_VOLUME_MAX) {
+        level = AUDIO_VOLUME_MAX;
+    }
+
+    angle = vector_xz_to_angle(
+        position->vx - sound_status.listener_position.vx,
+        position->vz - sound_status.listener_position.vz);
+    listener_angle = sound_status.listener_rotation.vy - ANGLE_QUARTER_TURN;
+    angle = (angle - listener_angle) & ANGLE_WRAP_MASK;
+    if (angle >= ANGLE_HALF_TURN) {
+        angle = ANGLE_FULL_TURN - angle;
+    }
+    angle >>= 1;
+    if (attenuation >= AUDIO_SPATIAL_PAN_ATTENUATION_THRESHOLD && !alternate_pan) {
+        angle = (((angle - 512) * (256 - 2 * attenuation)) >> 7) + 512;
+    }
+
+    left = (level * rsin(angle)) / AUDIO_SPATIAL_PAN_DIVISOR;
+    if (left > AUDIO_VOLUME_MAX) {
+        left = AUDIO_VOLUME_MAX;
+    }
+    right = (level * rcos(angle)) / AUDIO_SPATIAL_PAN_DIVISOR;
+    if (right > AUDIO_VOLUME_MAX) {
+        right = AUDIO_VOLUME_MAX;
+    }
+    audio_key_on(sound, left, right, note_offset);
+    return AUDIO_PLAYED;
+}
+
+AudioPlaybackResult audio_play_spatial_default_range(s32 sound, const VECTOR *position, s16 volume, s32 note_offset)
+{
+    return audio_play_spatial(sound, position, volume, AUDIO_DEFAULT_MAX_DISTANCE,
+        AUDIO_DEFAULT_ATTENUATION_DISTANCE, note_offset);
+}
+
+AudioPlaybackResult audio_play_spatial_range(s32 sound, const VECTOR *position, s16 volume, s32 max_distance,
+                                             s32 attenuation_distance, s32 note_offset)
+{
+    return audio_play_spatial(
+        sound, position, volume, max_distance, attenuation_distance, note_offset);
+}
+
+void audio_key_off_handle(AudioVoiceHandle *handle)
+{
+    AudioVoiceParams *voice = &sound_status.voices.params[(u8)handle->sound_id];
+    AudioVabSlot *vab = &sound_status.vab_slots[voice->vab_slot_index];
+
+    if (vab->vab_id != AUDIO_VAB_ID_NONE && vab->vab_id != AUDIO_VAB_ID_STREAM_PENDING) {
+        SsUtKeyOff(handle->voice_id, vab->vab_id, voice->program, voice->tone, voice->note);
+    }
+}
+
+void audio_update_listener(const VECTOR *position, const SVECTOR *rotation)
+{
+    if (position != NULL) {
+        sound_status.listener_position = *position;
+        collision_sample_map_cell_layer(position->vx, position->vy, position->vz);
+        sound_status.listener_layer = COLLISION_CACHE_LAYER;
+    }
+    if (rotation != NULL) {
+        sound_status.listener_rotation = *rotation;
+    }
+}
+
+void audio_play_sound(s32 sound, s32 volume)
+{
+    audio_key_on(sound, volume, volume, 0);
+}
+
+void audio_refresh_voice_handles(void)
+{
+    u8 status[AUDIO_SPU_VOICE_COUNT];
+    AudioVoiceHandle *handle;
+    s32 index;
+
+    SpuGetAllKeysStatus((char *)status);
+    handle = sound_status.voices.handles;
+    index = AUDIO_VOICE_HANDLE_COUNT - 1;
+    do {
+        if (handle->voice_id != AUDIO_VOICE_ID_NONE && status[handle->voice_id] == 0) {
+            handle->voice_id = AUDIO_VOICE_ID_NONE;
+        }
+        handle++;
+        index--;
+    } while (index != -1);
+}
+
+AudioVoiceHandle *audio_allocate_voice_handle(s32 sound_id)
+{
+    AudioVoiceHandle *handle;
+    AudioVoiceHandle *lowest_priority_handle;
+    AudioVoiceState *voices;
+    AudioVoiceParams *params;
+    s32 lowest_priority;
+    s32 index;
+
+    audio_refresh_voice_handles();
+    handle = sound_status.voices.handles;
+    index = AUDIO_VOICE_HANDLE_COUNT - 1;
+    do {
+        if (handle->voice_id == AUDIO_VOICE_ID_NONE) {
+            return handle;
+        }
+        handle++;
+        index--;
+    } while (index != -1);
+
+    handle = sound_status.voices.handles;
+    index = AUDIO_VOICE_HANDLE_COUNT - 1;
+    do {
+        if (handle->sound_id == sound_id) {
+            audio_key_off_handle(handle);
+            handle->voice_id = AUDIO_VOICE_ID_NONE;
+            return handle;
+        }
+        handle++;
+        index--;
+    } while (index != -1);
+
+    lowest_priority = AUDIO_PRIORITY_ABOVE_MAX;
+    voices = &sound_status.voices;
+    handle = voices->handles;
+    index = AUDIO_VOICE_HANDLE_COUNT - 1;
+    params = voices->params;
+    do {
+        u16 priority = params[(u8)handle->sound_id].priority;
+
+        if (priority < lowest_priority) {
+            lowest_priority = priority;
+            lowest_priority_handle = handle;
+        }
+        handle++;
+        index--;
+    } while (index != -1);
+    audio_key_off_handle(lowest_priority_handle);
+    lowest_priority_handle->voice_id = AUDIO_VOICE_ID_NONE;
+    return lowest_priority_handle;
+}
+
+void audio_key_on(s32 sound, s32 left_volume, s32 right_volume, s32 note_offset)
+{
+    AudioVoiceParams *voice;
+    AudioVabSlot *vab;
+    AudioVoiceHandle *handle;
+
+    if (sound == AUDIO_SOUND_NONE || cur_avatar_status.audio_effects_enabled == PLAYER_OPTION_OFF) {
+        return;
+    }
+    voice = &sound_status.voices.params[(u8)sound];
+    if (voice->vab_slot_index == AUDIO_VAB_SLOT_NONE) {
+        return;
+    }
+    vab = &sound_status.vab_slots[voice->vab_slot_index];
+    if (vab->vab_id == AUDIO_VAB_ID_NONE || vab->vab_id == AUDIO_VAB_ID_STREAM_PENDING) {
+        return;
+    }
+    handle = audio_allocate_voice_handle(sound);
+    note_offset += voice->note;
+    if (note_offset < 0) {
+        note_offset = 0;
+    } else if (note_offset > AUDIO_NOTE_MAX) {
+        note_offset = AUDIO_NOTE_MAX;
+    }
+    handle->voice_id = SsUtKeyOn(vab->vab_id, voice->program, voice->tone,
+        note_offset, 0, left_volume, right_volume);
+    handle->sound_id = sound;
+}

@@ -25,7 +25,10 @@ AUDIO_PLAYED = 1
     AUDIO_VAB_SLOT_COUNT = 130,
     AUDIO_VOICE_HANDLE_COUNT = 10,
     AUDIO_SOUND_PARAM_COUNT = 256,
-    AUDIO_SPU_VOICE_COUNT = 24
+    AUDIO_SPU_VOICE_COUNT = 24,
+    AUDIO_VOLUME_MAX = 127,
+    AUDIO_MAIN_VAB_SLOT = 0,
+    AUDIO_SEQUENCE_VAB_SLOT = 1
 };
 
 /* Stream slots are queued, retained while requested, then made reclaimable. */

@@ -113,9 +113,39 @@ source = "src/game/audio_runtime.c"
 profile = "probe-gcc257-o2-g0"
 
 [[unit]]
+unit = "game.audio_voices"
+image = "GAME.EXE"
+source = "src/game/audio_voices.c"
+profile = "probe-gcc257-o2-g0"
+
+[[unit]]
+unit = "game.audio_vab_stream"
+image = "GAME.EXE"
+source = "src/game/audio_vab_stream.c"
+profile = "probe-gcc257-o2-g0"
+
+[[unit]]
 unit = "game.matrix_rotation"
 image = "GAME.EXE"
 source = "src/game/matrix_rotation.c"
+profile = "probe-gcc257-o2-g0"
+
+[[unit]]
+unit = "game.vector_math"
+image = "GAME.EXE"
+source = "src/game/vector_math.c"
+profile = "probe-gcc257-o2-g0"
+
+[[unit]]
+unit = "game.fixed_lerp"
+image = "GAME.EXE"
+source = "src/game/fixed_lerp.c"
+profile = "probe-gcc257-o2-g0"
+
+[[unit]]
+unit = "game.trajectory"
+image = "GAME.EXE"
+source = "src/game/trajectory.c"
 profile = "probe-gcc257-o2-g0"
 
 [[unit]]
@@ -123,6 +153,36 @@ unit = "game.resource_startup"
 image = "GAME.EXE"
 source = "src/game/resource_startup.c"
 profile = "probe-gcc257-o2-g0"
+
+[[unit]]
+unit = "game.cd_stream"
+image = "GAME.EXE"
+source = "src/game/cd_stream.c"
+profile = "probe-gcc257-o2-g8"
+
+[[unit]]
+unit = "game.memory_arena"
+image = "GAME.EXE"
+source = "src/game/memory_arena.c"
+profile = "probe-gcc257-o2-g8"
+
+[[unit]]
+unit = "game.cd_interrupts"
+image = "GAME.EXE"
+source = "src/game/cd_interrupts.c"
+profile = "probe-gcc257-o2-g8"
+
+[[unit]]
+unit = "game.cd_request_queue"
+image = "GAME.EXE"
+source = "src/game/cd_request_queue.c"
+profile = "probe-gcc257-o2-g8"
+
+[[unit]]
+unit = "game.cd_archive"
+image = "GAME.EXE"
+source = "src/game/cd_archive.c"
+profile = "probe-gcc257-o2-g8"
 
 [[unit]]
 unit = "game.cd_memory"
@@ -194,6 +254,24 @@ profile = "probe-gcc257-o2-g0"
 unit = "game.collision_shape_mask_runtime"
 image = "GAME.EXE"
 source = "src/game/collision_shape_mask_runtime.c"
+profile = "probe-gcc257-o2-g0"
+
+[[unit]]
+unit = "game.collision_query"
+image = "GAME.EXE"
+source = "src/game/collision_query.c"
+profile = "probe-gcc257-o2-g0"
+
+[[unit]]
+unit = "game.collision_rows"
+image = "GAME.EXE"
+source = "src/game/collision_rows.c"
+profile = "probe-gcc257-o2-g0"
+
+[[unit]]
+unit = "game.map_cell_layer_mask"
+image = "GAME.EXE"
+source = "src/game/map_cell_layer_mask.c"
 profile = "probe-gcc257-o2-g0"
 
 [[unit]]
@@ -320,6 +398,12 @@ profile = "probe-gcc257-o2-g8"
 unit = "game.map_cell_pattern_place"
 image = "GAME.EXE"
 source = "src/game/map_cell_pattern_place.c"
+profile = "probe-gcc257-o2-g0"
+
+[[unit]]
+unit = "game.map_object_pool"
+image = "GAME.EXE"
+source = "src/game/map_object_pool.c"
 profile = "probe-gcc257-o2-g0"
 
 [[unit]]
