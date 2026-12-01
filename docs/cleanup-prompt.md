@@ -42,6 +42,7 @@ See `docs/us-port.md`.
 - **No `__attribute__((aligned))` or section attributes,** unless there is
   evidence the original used them or nothing else matches (`.bss`/`.sbss`
   placement may force it).
+- **Layout claims:** `ADDRESS`/`DATA`/`RODATA` claims now live in `config/layout.tsv` (see AGENTS.md); keep C sources free of addresses.
 - **No `volatile`, `M2C_FIELD`, inline asm or padding added to steer codegen.**
   There are none today; keep it that way.
 - **Tooling:** ignore most of the existing tooling that looks built for these

@@ -56,15 +56,20 @@
   falsification, when an independently evidenced source fact moved code toward
   retail. The final kept source must be humane and must not regress a banked
   function.
-- A unit source claims each function with `ADDRESS(0xVA, body_size)` (see
-  `include/kf/lib/address.h`), spells labelled functions and data by their curated
+- Retail layout claims live in `config/layout.tsv`, not in C: one row per
+  claim (`source`, `anchor`, `claim`), where the anchor is the function or
+  global the claim belongs to (`name#n` for its n-th top-level occurrence,
+  `<eof>` for a trailing RODATA). `scripts/kf/model.py` re-inserts them before
+  their anchor when it reads a source; the claim syntax is documented in
+  `include/kf/lib/address.h`. Renaming a claimed definition renames its anchor.
+- A unit claims each function with `ADDRESS(0xVA, body_size)`, spells labelled functions and data by their curated
   identities, lists claims in ascending address order, and owns the whole
   contiguous run between its first and last claim. Combine functions into
   such modules as gaps are filled; module names stay WIP because contiguity
   alone does not prove the original file boundary.
 - `config/units.toml` lists units in linked (ascending address) order per
   image and carries no addresses; a function's address lives only in its
-  claim.
+  layout.tsv claim.
 - A unit's switch tables and string literals are its `RODATA(va, size)`
   claim (one per unit): jump-table pointer rows and literal strings inside
   that range are not separate identities, and the source spells the literals
