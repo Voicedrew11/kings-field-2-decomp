@@ -257,6 +257,12 @@ source = "src/game/collision_shape_mask_runtime.c"
 profile = "probe-gcc257-o2-g0"
 
 [[unit]]
+unit = "game.collision_rows"
+image = "GAME.EXE"
+source = "src/game/collision_rows.c"
+profile = "probe-gcc257-o2-g0"
+
+[[unit]]
 unit = "game.map_cell_layer_mask"
 image = "GAME.EXE"
 source = "src/game/map_cell_layer_mask.c"
