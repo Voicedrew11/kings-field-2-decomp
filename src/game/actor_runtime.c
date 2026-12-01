@@ -125,7 +125,7 @@ void actor_set_lifecycle_and_home_position(KfActor *actor)
     actor_set_home_position(actor);
 }
 
-/* state_70.signed_state while the target type is KF_ACTOR_TARGET_DEATH. */
+/* action_state.signed_state while the target type is KF_ACTOR_TARGET_DEATH. */
 enum {
     ACTOR_DEATH_STATE_ANIMATE = 0,
     ACTOR_DEATH_STATE_ANIMATION_END = 15,
@@ -143,7 +143,7 @@ void actor_disable_type3_transition_actors(void)
             actor->lifecycle == KF_ACTOR_LIFECYCLE_ACTIVE &&
             actor->target_type == KF_ACTOR_TARGET_DEATH &&
             actor->target_action_state == KF_ACTOR_TARGET_ACTION_RETARGET_BLOCKED &&
-            (actor->state_70.signed_state != ACTOR_DEATH_STATE_ANIMATE ||
+            (actor->action_state.signed_state != ACTOR_DEATH_STATE_ANIMATE ||
              actor->animation_phase > KF_ACTOR_ANIMATION_PHASE_PERIOD / 2)) {
             ((void (*)(KfActor *))asset_status.active_table[19])(actor);
             actor_set_lifecycle_and_home_position(actor);
@@ -666,14 +666,14 @@ typedef void (*KfMagicRecipientCallback)(KfActor *actor, s32 amount,
     u16 magic_06, u16 magic_08, u16 magic_0a, u16 magic_0c,
     u16 magic_0e, u16 magic_10, u16 magic_12, u16 magic_14);
 
-/* state_70.signed_state while the target type is KF_ACTOR_TARGET_WEAPON_WAIT. */
+/* action_state.signed_state while the target type is KF_ACTOR_TARGET_WEAPON_WAIT. */
 enum {
     ACTOR_WEAPON_REACT_STATE_LEAD_IN = 0,
     ACTOR_WEAPON_REACT_STATE_AWAIT_WEAPON_IDLE = 16,
     ACTOR_WEAPON_REACT_STATE_FINISH = 32,
 };
 
-/* state_70.signed_state while the target type is KF_ACTOR_TARGET_AMBUSH. */
+/* action_state.signed_state while the target type is KF_ACTOR_TARGET_AMBUSH. */
 enum {
     ACTOR_AMBUSH_STATE_WAIT_FOR_PLAYER = 0,
     ACTOR_AMBUSH_STATE_EMERGE = 1,
@@ -712,10 +712,10 @@ void actor_apply_magic_to_actor(s32 actor_index, u16 power, u16 magic_06,
         return;
     }
     if (actor->target_type == KF_ACTOR_TARGET_AMBUSH) {
-        if (actor->state_70.signed_state != ACTOR_AMBUSH_STATE_WAIT_FOR_PLAYER) {
+        if (actor->action_state.signed_state != ACTOR_AMBUSH_STATE_WAIT_FOR_PLAYER) {
             return;
         }
-        actor->state_70.signed_state = ACTOR_AMBUSH_STATE_EMERGE;
+        actor->action_state.signed_state = ACTOR_AMBUSH_STATE_EMERGE;
         return;
     }
     if (actor->target_type == KF_ACTOR_TARGET_RISE_FROM_OBJECT) {
@@ -757,7 +757,7 @@ void actor_apply_magic_to_actor(s32 actor_index, u16 power, u16 magic_06,
     }
     if (mode == KF_ACTOR_DAMAGE_PHYSICAL) {
         if (actor->target_type == KF_ACTOR_TARGET_WEAPON_WAIT &&
-            actor->state_70.signed_state == ACTOR_WEAPON_REACT_STATE_AWAIT_WEAPON_IDLE) {
+            actor->action_state.signed_state == ACTOR_WEAPON_REACT_STATE_AWAIT_WEAPON_IDLE) {
             goto update_motion;
         }
     } else if (mode == KF_ACTOR_DAMAGE_MAGIC) {
@@ -2197,7 +2197,7 @@ enum {
 ADDRESS(0x8003ddbc, 0x64)
 s32 actor_sound_note_offset(KfActor *actor)
 {
-    s32 offset = 16 - actor->model_scale_y.bytes.high;
+    s32 offset = 16 - actor->model_scale_y.parts.high;
 
     if (offset > 12) {
         offset = 12;
@@ -2228,7 +2228,7 @@ void actor_play_target_sound(KfActor *actor)
     }
 }
 
-/* state_70.signed_state while the target type is KF_ACTOR_TARGET_JUMP_ATTACK. */
+/* action_state.signed_state while the target type is KF_ACTOR_TARGET_JUMP_ATTACK. */
 enum {
     ACTOR_JUMP_STATE_BACK_OFF = 0,
     ACTOR_JUMP_STATE_WINDUP = 1,
@@ -2236,7 +2236,7 @@ enum {
     ACTOR_JUMP_STATE_RECOVER = 3,
 };
 
-/* state_70.signed_state while the target type is KF_ACTOR_TARGET_LUNGE. */
+/* action_state.signed_state while the target type is KF_ACTOR_TARGET_LUNGE. */
 enum {
     ACTOR_LUNGE_STATE_WINDUP = 0,
     ACTOR_LUNGE_STATE_LUNGE = 1,
@@ -2244,7 +2244,7 @@ enum {
     ACTOR_LUNGE_STATE_REWIND = 3,
 };
 
-/* state_70.signed_state while the target type is KF_ACTOR_TARGET_PARTNER_TURN. */
+/* action_state.signed_state while the target type is KF_ACTOR_TARGET_PARTNER_TURN. */
 enum {
     ACTOR_PARTNER_TURN_STATE_IDLE = 0,
     ACTOR_PARTNER_TURN_STATE_POSITIVE = 1,
@@ -2252,39 +2252,39 @@ enum {
     ACTOR_PARTNER_TURN_STATE_UNWIND = 3,
 };
 
-/* state_70.signed_state while the target type is KF_ACTOR_TARGET_RISE_FROM_OBJECT. */
+/* action_state.signed_state while the target type is KF_ACTOR_TARGET_RISE_FROM_OBJECT. */
 enum {
     ACTOR_RISE_STATE_AWAIT_OBJECT = 0,
     ACTOR_RISE_STATE_DESCEND = 1,
 };
 
-/* state_70.signed_state while the target type is KF_ACTOR_TARGET_RETURN_HOME. */
+/* action_state.signed_state while the target type is KF_ACTOR_TARGET_RETURN_HOME. */
 enum {
     ACTOR_RETURN_STATE_MOVE_HOME = 0,
     ACTOR_RETURN_STATE_TURN_HOME_YAW = 1,
     ACTOR_RETURN_STATE_RESIZE = 2,
 };
 
-/* state_70.signed_state while the target type is KF_ACTOR_TARGET_FLYING_KEEP_RANGE or KF_ACTOR_TARGET_FLYING_KEEP_RANGE_ANIMATED. */
+/* action_state.signed_state while the target type is KF_ACTOR_TARGET_FLYING_KEEP_RANGE or KF_ACTOR_TARGET_FLYING_KEEP_RANGE_ANIMATED. */
 enum {
     ACTOR_TRACK_STATE_FACE_PLAYER = 0,
     ACTOR_TRACK_STATE_FACE_AWAY = 1,
 };
 
-/* state_70.signed_state while the target type is KF_ACTOR_TARGET_WEAPON_RETREAT. */
+/* action_state.signed_state while the target type is KF_ACTOR_TARGET_WEAPON_RETREAT. */
 enum {
     ACTOR_PACE_STATE_DONE = 0,
     ACTOR_PACE_STATE_LAST_PASS = 1,
 };
 
-/* For KF_ACTOR_TARGET_REPEATED_ATTACK and KF_ACTOR_TARGET_EFFECT_SCRIPT, state_70.signed_state holds the
+/* For KF_ACTOR_TARGET_REPEATED_ATTACK and KF_ACTOR_TARGET_EFFECT_SCRIPT, action_state.signed_state holds the
  * animation phase of the next cue; it restarts here after the last one. */
 enum {
     ACTOR_REPEATED_ATTACK_FIRST_CUE_PHASE = 0,
     ACTOR_SCRIPT_FIRST_CUE_PHASE = 0,
 };
 
-/* tail_72.signed_state countdown start values, decremented in case29_shared_motion. */
+/* action_tail.signed_state countdown start values, decremented in case29_shared_motion. */
 enum {
     ACTOR_RISE_DESCEND_TIMER_START = 8,
     ACTOR_ASCENDING_SPIN_TIMER_START = 16,
@@ -2355,15 +2355,15 @@ void actor_update_behavior(void)
                                      KF_ACTOR_MOVE_STORE_MOTION | KF_ACTOR_MOVE_SLIDE);
         break;
     case KF_ACTOR_TARGET_DEATH: {
-        s32 old_state = actor->state_70.signed_state;
+        s32 old_state = actor->action_state.signed_state;
 
         if (actor->target_action_state == KF_ACTOR_TARGET_ACTION_ENTRY) {
             actor->target_action_state = KF_ACTOR_TARGET_ACTION_RETARGET_BLOCKED;
             actor_set_animation(target->animation_id);
-            actor->state_70.signed_state = ACTOR_DEATH_STATE_ANIMATE;
+            actor->action_state.signed_state = ACTOR_DEATH_STATE_ANIMATE;
             actor->flags &= ~KF_ACTOR_FLAG_MAP_OBJECT_ATTACHED;
         }
-        if (actor->state_70.signed_state == ACTOR_DEATH_STATE_ANIMATE) {
+        if (actor->action_state.signed_state == ACTOR_DEATH_STATE_ANIMATE) {
             if (actor->animation_phase >= KF_ACTOR_ANIMATION_PHASE_PERIOD / 4 &&
                 (actor->flags & KF_ACTOR_FLAG_EFFECT_ANIMATION_HOLD) != KF_ACTOR_FLAGS_NONE) {
                 break;
@@ -2396,15 +2396,15 @@ void actor_update_behavior(void)
             }
             if (actor->animation_phase >= KF_ACTOR_ANIMATION_PHASE_MAX ||
                 target->animation_step == 0) {
-                actor->state_70.signed_state = ACTOR_DEATH_STATE_ANIMATION_END;
+                actor->action_state.signed_state = ACTOR_DEATH_STATE_ANIMATION_END;
             }
         } else {
-            s32 current_state = actor->state_70.signed_state;
+            s32 current_state = actor->action_state.signed_state;
 
             if (current_state == ACTOR_DEATH_STATE_PARKED) {
                 break;
             }
-            actor->state_70.signed_state++;
+            actor->action_state.signed_state++;
             if (old_state < 20) {
                 actor_damp_horizontal_motion(group->movement_step * 2,
                                              KF_ACTOR_MOVE_STORE_MOTION | KF_ACTOR_MOVE_SLIDE);
@@ -2474,10 +2474,10 @@ void actor_update_behavior(void)
 
         if (actor->target_action_state == KF_ACTOR_TARGET_ACTION_ENTRY) {
             actor->target_action_state = KF_ACTOR_TARGET_ACTION_RETARGET_ALLOWED;
-            actor->tail_72.angles.z = 0;
-            actor->tail_72.angles.y = 0;
-            actor->tail_72.angles.x = 0;
-            actor->tail_72.motion.baseline = actor->vertical_anchor_offset +
+            actor->action_tail.angles.z = 0;
+            actor->action_tail.angles.y = 0;
+            actor->action_tail.angles.x = 0;
+            actor->action_tail.hover.baseline = actor->vertical_anchor_offset +
                 collision_sample_map_layer_height(actor->home_map_layer,
                     (actor->home_cell_x << KF_MAP_CELL_POSITION_SHIFT) + actor->anchor.home.local_x,
                     (actor->home_cell_z << KF_MAP_CELL_POSITION_SHIFT) + actor->anchor.home.local_z,
@@ -2487,7 +2487,7 @@ void actor_update_behavior(void)
             motion_flags = KF_ACTOR_EULER_BLOCKED_HORIZONTAL | KF_ACTOR_EULER_BLOCKED_VERTICAL;
         } else {
             motion_flags = actor_turn_and_move_along_euler_angles(
-                &actor->tail_72.angles, target->params.flying_wander.move_speed,
+                &actor->action_tail.angles, target->params.flying_wander.move_speed,
                 target->params.flying_wander.turn_speed,
                 group->movement_step,
                 group->turn_acceleration, KF_ACTOR_MOVE_NO_STEP_UP | KF_ACTOR_MOVE_SLIDE_KEEP_SPEED);
@@ -2497,19 +2497,19 @@ void actor_update_behavior(void)
             if ((rand() >> 5) < target->params.flying_wander.orientation_change_threshold) {
                 motion_flags |= KF_ACTOR_EULER_BLOCKED_VERTICAL;
             }
-            if (actor->tail_72.motion.baseline + target->params.flying_wander.hover_range <
+            if (actor->action_tail.hover.baseline + target->params.flying_wander.hover_range <
                 actor->position.vy) {
                 actor->motion.vector.vy -= target->params.flying_wander.vertical_velocity_step;
             } else if (actor->position.vy <
-                       actor->tail_72.motion.baseline - target->params.flying_wander.hover_range) {
+                       actor->action_tail.hover.baseline - target->params.flying_wander.hover_range) {
                 actor->motion.vector.vy += target->params.flying_wander.vertical_velocity_step;
             }
         }
         if ((motion_flags & KF_ACTOR_EULER_BLOCKED_HORIZONTAL) != KF_ACTOR_EULER_MOVE_CLEAR) {
-            actor->tail_72.angles.y = rand() >> KF_RANDOM_ANGLE_SHIFT;
+            actor->action_tail.angles.y = rand() >> KF_RANDOM_ANGLE_SHIFT;
         }
         if ((motion_flags & KF_ACTOR_EULER_BLOCKED_VERTICAL) != KF_ACTOR_EULER_MOVE_CLEAR) {
-            actor->tail_72.angles.x = (rand() >> 5) - 512;
+            actor->action_tail.angles.x = (rand() >> 5) - 512;
         }
         if (actor->target_type == KF_ACTOR_TARGET_FLYING_WANDER_ANIMATED) {
             actor_update_motion_animation(target->animation_id,
@@ -2536,31 +2536,31 @@ void actor_update_behavior(void)
             case KF_ACTOR_TARGET_FLYING_PURSUIT_ATTACK:
             case KF_ACTOR_TARGET_REPEATED_ATTACK:
             case KF_ACTOR_TARGET_PURSUIT_ATTACK:
-                actor->state_70.keep_range.retreating = 1;
+                actor->action_state.keep_range.retreating = 1;
                 break;
             default:
-                actor->state_70.keep_range.retreating = 0;
+                actor->action_state.keep_range.retreating = 0;
                 break;
             }
-            actor->state_70.keep_range.ledge_drop = 0;
+            actor->action_state.keep_range.ledge_drop = 0;
         }
         if (rand() < 6000) {
             distance = fixed_vector2_length(
                 cur_avatar_status.camera_position.vx - actor->position.vx,
                 cur_avatar_status.camera_position.vz - actor->position.vz);
             if (distance >= target->params.keep_range.approach_distance) {
-                actor->state_70.keep_range.retreating = 0;
+                actor->action_state.keep_range.retreating = 0;
             } else if (distance <= target->params.keep_range.retreat_distance) {
-                actor->state_70.keep_range.retreating = 1;
+                actor->action_state.keep_range.retreating = 1;
             }
         }
         angle = vector_xz_to_angle(
             cur_avatar_status.camera_position.vx - actor->position.vx,
             cur_avatar_status.camera_position.vz - actor->position.vz);
         actor->movement_yaw = angle;
-        mode = actor->state_70.keep_range.ledge_drop == 0 ? KF_ACTOR_MOVE_AVOID_LEDGE | KF_ACTOR_MOVE_SLIDE_KEEP_SPEED
+        mode = actor->action_state.keep_range.ledge_drop == 0 ? KF_ACTOR_MOVE_AVOID_LEDGE | KF_ACTOR_MOVE_SLIDE_KEEP_SPEED
                                                : KF_ACTOR_MOVE_PROBE_LEDGE | KF_ACTOR_MOVE_SLIDE_KEEP_SPEED;
-        if (actor->state_70.keep_range.retreating == 0) {
+        if (actor->action_state.keep_range.retreating == 0) {
             motion_flags = actor_turn_and_move_along_heading((s16)angle,
                 target->params.keep_range.move_speed, target->params.keep_range.turn_speed,
                 group->movement_step,
@@ -2571,18 +2571,18 @@ void actor_update_behavior(void)
                 group->movement_step, mode);
         }
         if ((motion_flags & KF_COLLISION_HIT_LEDGE) != KF_COLLISION_HIT_NONE) {
-            if (actor->state_70.keep_range.ledge_drop != 0) {
+            if (actor->action_state.keep_range.ledge_drop != 0) {
                 goto case5_advance;
             }
             if (rand() < target->params.keep_range.ledge_drop_chance) {
-                actor->state_70.keep_range.ledge_drop = 1;
+                actor->action_state.keep_range.ledge_drop = 1;
                 goto case5_advance;
             }
         } else {
-            actor->state_70.keep_range.ledge_drop = 0;
+            actor->action_state.keep_range.ledge_drop = 0;
         }
         if (motion_flags != KF_COLLISION_HIT_NONE) {
-            actor->state_70.keep_range.retreating = actor->state_70.keep_range.retreating == 0;
+            actor->action_state.keep_range.retreating = actor->action_state.keep_range.retreating == 0;
         }
     case5_advance:
         actor_advance_animation_wrapped(actor, target->animation_step);
@@ -2599,34 +2599,34 @@ void actor_update_behavior(void)
         if (actor->target_action_state == KF_ACTOR_TARGET_ACTION_ENTRY) {
             actor->target_action_state = KF_ACTOR_TARGET_ACTION_RETARGET_BLOCKED;
             actor_set_animation_if_changed(target->animation_id);
-            actor->state_70.signed_state = ACTOR_TRACK_STATE_FACE_PLAYER;
+            actor->action_state.signed_state = ACTOR_TRACK_STATE_FACE_PLAYER;
         }
         delta_x = cur_avatar_status.camera_position.vx - actor->position.vx;
         delta_y = cur_avatar_status.camera_position.vy - actor->position.vy - 1600;
         delta_z = cur_avatar_status.camera_position.vz - actor->position.vz;
         distance = fixed_vector3_length(delta_x, delta_y, delta_z);
-        vector_displacement_to_pitch_yaw(delta_x, delta_y, delta_z, &actor->tail_72.angles);
-        if (actor->tail_72.angles.x >= 3585) {
-            actor->tail_72.angles.x = 3584;
-        } else if (actor->tail_72.angles.x > 512) {
-            actor->tail_72.angles.x = 512;
+        vector_displacement_to_pitch_yaw(delta_x, delta_y, delta_z, &actor->action_tail.angles);
+        if (actor->action_tail.angles.x >= 3585) {
+            actor->action_tail.angles.x = 3584;
+        } else if (actor->action_tail.angles.x > 512) {
+            actor->action_tail.angles.x = 512;
         }
         if (distance >= target->params.flying_keep_range.approach_distance) {
-            actor->state_70.signed_state = ACTOR_TRACK_STATE_FACE_PLAYER;
+            actor->action_state.signed_state = ACTOR_TRACK_STATE_FACE_PLAYER;
             actor->target_action_state = KF_ACTOR_TARGET_ACTION_RETARGET_ALLOWED;
         } else if (distance <= target->params.flying_keep_range.retreat_distance) {
-            actor->state_70.signed_state = ACTOR_TRACK_STATE_FACE_AWAY;
+            actor->action_state.signed_state = ACTOR_TRACK_STATE_FACE_AWAY;
             actor->target_action_state = KF_ACTOR_TARGET_ACTION_RETARGET_BLOCKED;
         }
-        if (actor->state_70.signed_state == ACTOR_TRACK_STATE_FACE_PLAYER) {
-            actor_turn_and_move_along_euler_angles(&actor->tail_72.angles, target->params.flying_keep_range.move_speed,
+        if (actor->action_state.signed_state == ACTOR_TRACK_STATE_FACE_PLAYER) {
+            actor_turn_and_move_along_euler_angles(&actor->action_tail.angles, target->params.flying_keep_range.move_speed,
                           target->params.flying_keep_range.turn_speed,
                           group->movement_step,
                           group->turn_acceleration,
                           KF_ACTOR_MOVE_NO_STEP_UP | KF_ACTOR_MOVE_SLIDE_KEEP_SPEED);
         } else {
             opposite.vx = -512;
-            opposite.vy = actor->tail_72.angles.y + KF_ANGLE_HALF_TURN;
+            opposite.vy = actor->action_tail.angles.y + KF_ANGLE_HALF_TURN;
             opposite.vz = 0;
             actor_turn_and_move_along_euler_angles((struct KfEulerAngles *)&opposite, target->params.flying_keep_range.move_speed,
                           target->params.flying_keep_range.turn_speed,
@@ -2648,10 +2648,10 @@ void actor_update_behavior(void)
     case KF_ACTOR_TARGET_JUMP_ATTACK:
         if (actor->target_action_state == KF_ACTOR_TARGET_ACTION_ENTRY) {
             actor->target_action_state = KF_ACTOR_TARGET_ACTION_RETARGET_BLOCKED;
-            actor->state_70.signed_state = ACTOR_JUMP_STATE_BACK_OFF;
+            actor->action_state.signed_state = ACTOR_JUMP_STATE_BACK_OFF;
             actor_set_animation(target->params.jump_attack.back_off_animation_id);
         }
-        switch (actor->state_70.signed_state) {
+        switch (actor->action_state.signed_state) {
         case ACTOR_JUMP_STATE_BACK_OFF:
             if (actor_move_along_heading(actor->rotation.y + KF_ANGLE_HALF_TURN,
                               target->params.jump_attack.back_off_speed,
@@ -2666,7 +2666,7 @@ void actor_update_behavior(void)
                     break;
                 }
             }
-            actor->state_70.signed_state = ACTOR_JUMP_STATE_WINDUP;
+            actor->action_state.signed_state = ACTOR_JUMP_STATE_WINDUP;
             actor_set_animation(target->animation_id);
             break;
         case ACTOR_JUMP_STATE_WINDUP:
@@ -2678,18 +2678,18 @@ void actor_update_behavior(void)
                         cur_avatar_status.camera_position.vz,
                         target->params.jump_attack.trajectory_parameter,
                         target->params.jump_attack.trajectory_speed) <= 0) {
-                    actor->state_70.signed_state = ACTOR_JUMP_STATE_RECOVER;
+                    actor->action_state.signed_state = ACTOR_JUMP_STATE_RECOVER;
                     actor_set_animation(target->params.jump_attack.landing_animation_id);
                     break;
                 }
-                actor->state_70.signed_state = ACTOR_JUMP_STATE_AIRBORNE;
+                actor->action_state.signed_state = ACTOR_JUMP_STATE_AIRBORNE;
             }
             actor_damp_horizontal_motion(group->movement_step * 2,
                                          KF_ACTOR_MOVE_STORE_MOTION | KF_ACTOR_MOVE_SLIDE);
             break;
         case ACTOR_JUMP_STATE_AIRBORNE:
             if (actor->vertical_motion_state == KF_ACTOR_VERTICAL_MOTION_NONE) {
-                actor->state_70.signed_state = ACTOR_JUMP_STATE_RECOVER;
+                actor->action_state.signed_state = ACTOR_JUMP_STATE_RECOVER;
                 actor_set_animation(target->params.jump_attack.landing_animation_id);
             } else {
                 actor_turn_and_move_along_heading(actor->rotation.y,
@@ -2783,14 +2783,14 @@ void actor_update_behavior(void)
     case KF_ACTOR_TARGET_REPEATED_ATTACK:
         if (actor->target_action_state == KF_ACTOR_TARGET_ACTION_ENTRY) {
             actor->target_action_state = KF_ACTOR_TARGET_ACTION_RETARGET_BLOCKED;
-            actor->state_70.signed_state = target->params.attack.hit_phase;
+            actor->action_state.signed_state = target->params.attack.hit_phase;
             actor_set_animation(target->animation_id);
         }
         actor_advance_animation_clamped(actor, target->animation_step);
-        if (actor_animation_crossed_phase(actor, actor->state_70.signed_state)) {
-            actor->state_70.signed_state += target->params.attack.follow_up.repeated.hit_phase_step;
-            if (target->params.attack.follow_up.repeated.last_hit_phase < actor->state_70.signed_state) {
-                actor->state_70.signed_state = ACTOR_REPEATED_ATTACK_FIRST_CUE_PHASE;
+        if (actor_animation_crossed_phase(actor, actor->action_state.signed_state)) {
+            actor->action_state.signed_state += target->params.attack.follow_up.repeated.hit_phase_step;
+            if (target->params.attack.follow_up.repeated.last_hit_phase < actor->action_state.signed_state) {
+                actor->action_state.signed_state = ACTOR_REPEATED_ATTACK_FIRST_CUE_PHASE;
             }
             actor_try_damage_player_in_cone(0, target->params.attack.hit.maximum_distance,
                            target->params.attack.hit.y_offset,
@@ -2856,10 +2856,10 @@ void actor_update_behavior(void)
         if (actor->target_action_state == KF_ACTOR_TARGET_ACTION_ENTRY) {
             actor->target_action_state = KF_ACTOR_TARGET_ACTION_RETARGET_BLOCKED;
             actor_set_animation_if_changed(target->animation_id);
-            actor->state_70.signed_state = ACTOR_LUNGE_STATE_WINDUP;
+            actor->action_state.signed_state = ACTOR_LUNGE_STATE_WINDUP;
             actor_suspend_vertical_motion();
         }
-        switch (actor->state_70.signed_state) {
+        switch (actor->action_state.signed_state) {
         case ACTOR_LUNGE_STATE_WINDUP:
             actor_advance_animation_clamped(actor, target->animation_step);
             if (actor->animation_phase >= KF_ACTOR_ANIMATION_PHASE_MAX) {
@@ -2871,8 +2871,8 @@ void actor_update_behavior(void)
                     cur_avatar_status.camera_position.vz - actor->position.vz,
                     (struct KfEulerAngles *)&toward_player);
                 pitch_yaw_to_forward_vector((struct KfEulerAngles *)&toward_player,
-                                            &actor->tail_72.direction);
-                actor->state_70.signed_state = ACTOR_LUNGE_STATE_LUNGE;
+                                            &actor->action_tail.direction);
+                actor->action_state.signed_state = ACTOR_LUNGE_STATE_LUNGE;
             }
             break;
         case ACTOR_LUNGE_STATE_LUNGE: {
@@ -2880,7 +2880,7 @@ void actor_update_behavior(void)
             SVECTOR outer;
             KF_ENUM_PARAM(KfCollisionHitFlags, s32) collision;
 
-            outer = actor->tail_72.direction;
+            outer = actor->action_tail.direction;
             forward = outer;
             vector3s_scale_shift12(target->params.lunge.lunge_speed, &forward);
             vector3s_scale_shift12(target->params.lunge.lunge_acceleration, &outer);
@@ -2900,7 +2900,7 @@ void actor_update_behavior(void)
                                    0, 0, 0, 0, 0, ACTOR_PLAYER_DAMAGE_SCALE_Q16, 10,
                                    &actor->position);
                 }
-                actor->state_70.signed_state = ACTOR_LUNGE_STATE_PITCH_RECOVER;
+                actor->action_state.signed_state = ACTOR_LUNGE_STATE_PITCH_RECOVER;
             }
             actor->rotation.x = (actor->rotation.x + 256) & KF_ANGLE_WRAP_MASK;
             goto case11_turn;
@@ -2910,7 +2910,7 @@ void actor_update_behavior(void)
             actor->rotation.x = pitch_phase;
             if (pitch_phase < 256) {
                 actor->rotation.x = 0;
-                actor->state_70.signed_state = ACTOR_LUNGE_STATE_REWIND;
+                actor->action_state.signed_state = ACTOR_LUNGE_STATE_REWIND;
             }
             break;
         }
@@ -2944,8 +2944,8 @@ void actor_update_behavior(void)
         delta_y = cur_avatar_status.camera_position.vy - actor->position.vy - 1600;
         delta_z = cur_avatar_status.camera_position.vz - actor->position.vz;
         fixed_vector3_length(delta_x, delta_y, delta_z);
-        vector_displacement_to_pitch_yaw(delta_x, delta_y, delta_z, &actor->tail_72.angles);
-        actor_turn_and_move_along_euler_angles(&actor->tail_72.angles, target->params.attack.follow_up.pursuit.move_speed,
+        vector_displacement_to_pitch_yaw(delta_x, delta_y, delta_z, &actor->action_tail.angles);
+        actor_turn_and_move_along_euler_angles(&actor->action_tail.angles, target->params.attack.follow_up.pursuit.move_speed,
                       target->params.attack.follow_up.pursuit.turn_speed,
                       target->params.attack.motion_step,
                       group->turn_acceleration, KF_ACTOR_MOVE_AVOID_LEDGE | KF_ACTOR_MOVE_SLIDE);
@@ -2967,36 +2967,36 @@ void actor_update_behavior(void)
         KfActor *other = actor_status.other_actor;
         if (actor->target_action_state == KF_ACTOR_TARGET_ACTION_ENTRY) {
             actor->target_action_state = KF_ACTOR_TARGET_ACTION_RETARGET_ALLOWED;
-            actor->state_70.signed_state = ACTOR_PARTNER_TURN_STATE_IDLE;
+            actor->action_state.signed_state = ACTOR_PARTNER_TURN_STATE_IDLE;
         }
-        switch (actor->state_70.signed_state) {
+        switch (actor->action_state.signed_state) {
         case ACTOR_PARTNER_TURN_STATE_IDLE:
             if (other->turn_rate > 0) {
                 actor_set_animation(target->params.partner_turn.positive_turn_animation_id);
-                actor->state_70.signed_state = ACTOR_PARTNER_TURN_STATE_POSITIVE;
+                actor->action_state.signed_state = ACTOR_PARTNER_TURN_STATE_POSITIVE;
             } else if (other->turn_rate < 0) {
                 actor_set_animation(target->params.partner_turn.negative_turn_animation_id);
-                actor->state_70.signed_state = ACTOR_PARTNER_TURN_STATE_NEGATIVE;
+                actor->action_state.signed_state = ACTOR_PARTNER_TURN_STATE_NEGATIVE;
             }
             break;
         case ACTOR_PARTNER_TURN_STATE_POSITIVE:
             if (actor->animation_phase < 2048) {
                 actor->animation_phase += 128;
             } else if (other->turn_rate <= 0) {
-                actor->state_70.signed_state = ACTOR_PARTNER_TURN_STATE_UNWIND;
+                actor->action_state.signed_state = ACTOR_PARTNER_TURN_STATE_UNWIND;
             }
             break;
         case ACTOR_PARTNER_TURN_STATE_NEGATIVE:
             if (actor->animation_phase < 2048) {
                 actor->animation_phase += 128;
             } else if (other->turn_rate >= 0) {
-                actor->state_70.signed_state = ACTOR_PARTNER_TURN_STATE_UNWIND;
+                actor->action_state.signed_state = ACTOR_PARTNER_TURN_STATE_UNWIND;
             }
             break;
         case ACTOR_PARTNER_TURN_STATE_UNWIND:
             actor->animation_phase -= 128;
             if (actor->animation_phase == 0) {
-                actor->state_70.signed_state = ACTOR_PARTNER_TURN_STATE_IDLE;
+                actor->action_state.signed_state = ACTOR_PARTNER_TURN_STATE_IDLE;
             }
             break;
         }
@@ -3019,19 +3019,19 @@ void actor_update_behavior(void)
     case KF_ACTOR_TARGET_WEAPON_WAIT:
         if (actor->target_action_state == KF_ACTOR_TARGET_ACTION_ENTRY) {
             actor->target_action_state = KF_ACTOR_TARGET_ACTION_RETARGET_BLOCKED;
-            actor->state_70.signed_state = ACTOR_WEAPON_REACT_STATE_LEAD_IN;
+            actor->action_state.signed_state = ACTOR_WEAPON_REACT_STATE_LEAD_IN;
             actor_set_animation_if_changed(target->animation_id);
         }
-        switch (actor->state_70.signed_state) {
+        switch (actor->action_state.signed_state) {
         case ACTOR_WEAPON_REACT_STATE_LEAD_IN:
             actor_advance_animation_clamped(actor, target->animation_step);
             if (actor->animation_phase >= target->params.weapon_wait.lead_in_phase) {
-                actor->state_70.signed_state = ACTOR_WEAPON_REACT_STATE_AWAIT_WEAPON_IDLE;
+                actor->action_state.signed_state = ACTOR_WEAPON_REACT_STATE_AWAIT_WEAPON_IDLE;
             }
             break;
         case ACTOR_WEAPON_REACT_STATE_AWAIT_WEAPON_IDLE:
             if (cur_avatar_status.weapon_attack_phase == KF_WEAPON_ATTACK_INACTIVE) {
-                actor->state_70.signed_state = ACTOR_WEAPON_REACT_STATE_FINISH;
+                actor->action_state.signed_state = ACTOR_WEAPON_REACT_STATE_FINISH;
             }
             break;
         case ACTOR_WEAPON_REACT_STATE_FINISH:
@@ -3046,19 +3046,19 @@ void actor_update_behavior(void)
     case KF_ACTOR_TARGET_WEAPON_RETREAT:
         if (actor->target_action_state == KF_ACTOR_TARGET_ACTION_ENTRY) {
             actor->target_action_state = KF_ACTOR_TARGET_ACTION_RETARGET_BLOCKED;
-            actor->state_70.signed_state = target->params.weapon_retreat.pass_count;
+            actor->action_state.signed_state = target->params.weapon_retreat.pass_count;
             actor_set_animation_if_changed(target->animation_id);
         }
         if (actor_move_along_heading(actor->rotation.y + KF_ANGLE_HALF_TURN,
                           target->params.weapon_retreat.retreat_speed, 1000,
                           KF_ACTOR_MOVE_AVOID_LEDGE | KF_ACTOR_MOVE_SLIDE_KEEP_SPEED) !=
             KF_COLLISION_HIT_NONE) {
-            actor->state_70.signed_state = ACTOR_PACE_STATE_LAST_PASS;
+            actor->action_state.signed_state = ACTOR_PACE_STATE_LAST_PASS;
         }
         actor_advance_animation_wrapped(actor, target->animation_step);
         if (actor->animation_phase >= KF_ACTOR_ANIMATION_PHASE_MAX - target->animation_step) {
-            actor->state_70.signed_state--;
-            if (actor->state_70.signed_state == ACTOR_PACE_STATE_DONE) {
+            actor->action_state.signed_state--;
+            if (actor->action_state.signed_state == ACTOR_PACE_STATE_DONE) {
                 actor->animation_phase = KF_ACTOR_ANIMATION_PHASE_MAX;
                 actor_reset_target_and_reselect();
             }
@@ -3078,17 +3078,17 @@ void actor_update_behavior(void)
     case KF_ACTOR_TARGET_AMBUSH:
         if (actor->target_action_state == KF_ACTOR_TARGET_ACTION_ENTRY) {
             actor->target_action_state = KF_ACTOR_TARGET_ACTION_RETARGET_BLOCKED;
-            actor->state_70.signed_state = ACTOR_AMBUSH_STATE_WAIT_FOR_PLAYER;
+            actor->action_state.signed_state = ACTOR_AMBUSH_STATE_WAIT_FOR_PLAYER;
             actor_set_animation(target->animation_id);
             actor->collision_radius = target->params.ambush.hidden_radius;
             actor->collision_height = target->params.ambush.hidden_height;
         }
-        switch (actor->state_70.signed_state) {
+        switch (actor->action_state.signed_state) {
         case ACTOR_AMBUSH_STATE_WAIT_FOR_PLAYER:
             if (fixed_vector2_length(cur_avatar_status.camera_position.vx - actor->position.vx,
                                      cur_avatar_status.camera_position.vz - actor->position.vz)
                 < target->params.ambush.trigger_distance) {
-                actor->state_70.signed_state = ACTOR_AMBUSH_STATE_EMERGE;
+                actor->action_state.signed_state = ACTOR_AMBUSH_STATE_EMERGE;
             }
             break;
         case ACTOR_AMBUSH_STATE_EMERGE:
@@ -3100,8 +3100,8 @@ void actor_update_behavior(void)
             if (actor->animation_phase >= KF_ACTOR_ANIMATION_PHASE_MAX) {
                 actor->collision_radius = group->collision_radius;
                 actor->collision_height = group->collision_height;
-                actor->state_70.signed_state = ACTOR_AMBUSH_STATE_HOLD_TIMER;
-                actor->tail_72.signed_state = target->params.ambush.hold_frames;
+                actor->action_state.signed_state = ACTOR_AMBUSH_STATE_HOLD_TIMER;
+                actor->action_tail.signed_state = target->params.ambush.hold_frames;
                 actor_set_animation(target->params.ambush.hold_animation_id);
             }
             if (actor->animation_phase >= target->params.ambush.move_phase) {
@@ -3120,8 +3120,8 @@ void actor_update_behavior(void)
             actor_turn_and_move_along_heading(actor->movement_yaw,
                            target->params.ambush.emerge_speed, 0, ACTOR_AMBUSH_MOVE_STEP, 0,
                            KF_ACTOR_MOVE_AVOID_LEDGE | KF_ACTOR_MOVE_SLIDE_KEEP_SPEED);
-            next_timer = actor->tail_72.unsigned_state - 1;
-            actor->tail_72.unsigned_state = next_timer;
+            next_timer = actor->action_tail.unsigned_state - 1;
+            actor->action_tail.unsigned_state = next_timer;
             if ((s16)next_timer == -1) {
                 actor_reset_target_and_reselect();
             }
@@ -3134,13 +3134,13 @@ void actor_update_behavior(void)
     case KF_ACTOR_TARGET_RISE_FROM_OBJECT:
         if (actor->target_action_state == KF_ACTOR_TARGET_ACTION_ENTRY) {
             actor->target_action_state = KF_ACTOR_TARGET_ACTION_RETARGET_BLOCKED;
-            actor->state_70.signed_state = ACTOR_RISE_STATE_AWAIT_OBJECT;
+            actor->action_state.signed_state = ACTOR_RISE_STATE_AWAIT_OBJECT;
             actor_set_animation(target->animation_id);
             actor->model_scale_z = 0;
             actor->model_scale_y.value = 0;
             actor->model_scale_x = 0;
         }
-        switch (actor->state_70.signed_state) {
+        switch (actor->action_state.signed_state) {
         case ACTOR_RISE_STATE_AWAIT_OBJECT: {
             KfMapObject *object = &map_objects_slots.objects[actor->anchor.object_link.rise_object_slot];
             u16 group_scale;
@@ -3149,8 +3149,8 @@ void actor_update_behavior(void)
                 object->rotation.vx >= 3072) {
                 break;
             }
-            actor->state_70.signed_state = ACTOR_RISE_STATE_DESCEND;
-            actor->tail_72.signed_state = ACTOR_RISE_DESCEND_TIMER_START;
+            actor->action_state.signed_state = ACTOR_RISE_STATE_DESCEND;
+            actor->action_tail.signed_state = ACTOR_RISE_DESCEND_TIMER_START;
             actor->collision_radius = group->collision_radius;
             actor->collision_height = group->collision_height;
             actor->position.vy += 2048;
@@ -3173,35 +3173,35 @@ void actor_update_behavior(void)
         if (actor->target_action_state == KF_ACTOR_TARGET_ACTION_ENTRY) {
             actor->target_action_state = KF_ACTOR_TARGET_ACTION_RETARGET_BLOCKED;
             actor_set_animation(target->animation_id);
-            actor->state_70.signed_state = target->params.effect_script.first_cue_phase;
-            actor->tail_72.script.word_index = 0;
-            actor->tail_72.script.effect_cycle_index = 0;
+            actor->action_state.signed_state = target->params.effect_script.first_cue_phase;
+            actor->action_tail.script.word_index = 0;
+            actor->action_tail.script.effect_cycle_index = 0;
             if (target->start_vertical_motion_on_entry == 1) {
                 actor->vertical_motion_state = KF_ACTOR_VERTICAL_MOTION_VELOCITY;
             }
         }
         actor_advance_animation_clamped(actor, target->animation_step);
         if (actor_animation_crossed_phase(actor,
-                                          actor->state_70.signed_state)) {
-            actor->state_70.signed_state += target->params.effect_script.cue_phase_step;
+                                          actor->action_state.signed_state)) {
+            actor->action_state.signed_state += target->params.effect_script.cue_phase_step;
             repeat = 1;
-            if (target->params.effect_script.last_cue_phase < actor->state_70.signed_state) {
-                actor->state_70.signed_state = ACTOR_SCRIPT_FIRST_CUE_PHASE;
+            if (target->params.effect_script.last_cue_phase < actor->action_state.signed_state) {
+                actor->action_state.signed_state = ACTOR_SCRIPT_FIRST_CUE_PHASE;
             }
             cursor = target->params.effect_script.stream +
-                (s16)actor->tail_72.script.word_index;
+                (s16)actor->action_tail.script.word_index;
             for (;;) {
                 s32 opcode = *cursor++;
-                u16 index = actor->tail_72.script.word_index;
-                actor->tail_72.script.word_index = index + 1;
+                u16 index = actor->action_tail.script.word_index;
+                actor->action_tail.script.word_index = index + 1;
 
                 if (opcode == ACTOR_SCRIPT_REWIND) {
                     cursor = target->params.effect_script.stream;
-                    actor->tail_72.script.word_index = 0;
+                    actor->action_tail.script.word_index = 0;
                     continue;
                 } else if (opcode == ACTOR_SCRIPT_REPEAT) {
                     repeat = *cursor++;
-                    actor->tail_72.script.word_index = index + 2;
+                    actor->action_tail.script.word_index = index + 2;
                     continue;
                 } else if (opcode == ACTOR_SCRIPT_SKIP) {
                     u16 skip = *cursor;
@@ -3213,11 +3213,11 @@ void actor_update_behavior(void)
                     s16 z;
 
                     x = *cursor++;
-                    actor->tail_72.script.word_index = index + 2;
+                    actor->action_tail.script.word_index = index + 2;
                     y = *cursor++;
-                    actor->tail_72.script.word_index = index + 3;
+                    actor->action_tail.script.word_index = index + 3;
                     z = *cursor++;
-                    actor->tail_72.script.word_index = index + 4;
+                    actor->action_tail.script.word_index = index + 4;
                     actor_dispatch_group_effect(target->params.effect_script.effect_kind,
                                    target->params.effect_script.damage_multiplier_tenths, ACTOR_EFFECT_POSITION_ROTATED_OFFSET,
                                    x, y, z, cursor);
@@ -3225,7 +3225,7 @@ void actor_update_behavior(void)
                     u16 first = *cursor++;
                     u16 second = *cursor++;
                     u16 third = *cursor++;
-                    actor->tail_72.script.word_index = index + 4;
+                    actor->action_tail.script.word_index = index + 4;
                     actor_dispatch_group_effect(target->params.effect_script.effect_kind,
                                    target->params.effect_script.damage_multiplier_tenths, ACTOR_EFFECT_POSITION_TWO_VERTICES,
                                    first, second, third);
@@ -3233,13 +3233,13 @@ void actor_update_behavior(void)
                     actor_dispatch_group_effect(target->params.effect_script.effect_kind,
                                    target->params.effect_script.damage_multiplier_tenths, opcode,
                                    cursor + repeat - 1,
-                                   (s16)actor->tail_72.script.effect_cycle_index);
+                                   (s16)actor->action_tail.script.effect_cycle_index);
                 }
                 if (--repeat == 0) {
                     break;
                 }
             }
-            actor->tail_72.script.effect_cycle_index++;
+            actor->action_tail.script.effect_cycle_index++;
         }
         if (actor->animation_phase >= KF_ACTOR_ANIMATION_PHASE_MAX) {
             actor_reset_target_and_reselect();
@@ -3250,24 +3250,24 @@ void actor_update_behavior(void)
     case KF_ACTOR_TARGET_RETURN_HOME:
         if (actor->target_action_state == KF_ACTOR_TARGET_ACTION_ENTRY) {
             actor->target_action_state = KF_ACTOR_TARGET_ACTION_RETARGET_ALLOWED;
-            actor->state_70.signed_state = ACTOR_RETURN_STATE_MOVE_HOME;
-            actor->tail_72.signed_state = KF_ACTOR_HEADING_NONE;
+            actor->action_state.signed_state = ACTOR_RETURN_STATE_MOVE_HOME;
+            actor->action_tail.signed_state = KF_ACTOR_HEADING_NONE;
             actor_set_animation(target->params.return_home.walk_animation_id);
         }
-        switch (actor->state_70.signed_state) {
+        switch (actor->action_state.signed_state) {
         case ACTOR_RETURN_STATE_MOVE_HOME:
             if (target->params.return_home.move_speed == 0) {
-                actor->state_70.signed_state = ACTOR_RETURN_STATE_TURN_HOME_YAW;
+                actor->action_state.signed_state = ACTOR_RETURN_STATE_TURN_HOME_YAW;
             } else {
-                actor->tail_72.signed_state = actor_turn_and_move_toward_point(
+                actor->action_tail.signed_state = actor_turn_and_move_toward_point(
                     (actor->home_cell_x << KF_MAP_CELL_POSITION_SHIFT) + actor->anchor.home.local_x,
                     (actor->home_cell_z << KF_MAP_CELL_POSITION_SHIFT) + actor->anchor.home.local_z,
                     target->params.return_home.move_speed, target->params.return_home.turn_speed,
-                    actor->tail_72.signed_state,
+                    actor->action_tail.signed_state,
                     group->movement_step,
                     group->turn_acceleration, KF_ACTOR_MOVE_AVOID_LEDGE | KF_ACTOR_MOVE_SLIDE_KEEP_SPEED);
-                if (actor->tail_72.signed_state == KF_ACTOR_HEADING_NONE) {
-                    actor->state_70.signed_state = ACTOR_RETURN_STATE_TURN_HOME_YAW;
+                if (actor->action_tail.signed_state == KF_ACTOR_HEADING_NONE) {
+                    actor->action_state.signed_state = ACTOR_RETURN_STATE_TURN_HOME_YAW;
                 }
             }
             actor_advance_animation_wrapped(actor, target->params.return_home.walk_animation_step);
@@ -3277,7 +3277,7 @@ void actor_update_behavior(void)
                           group->turn_acceleration);
             if (actor->rotation.y == actor->anchor.home.yaw) {
                 actor_set_animation(target->animation_id);
-                actor->state_70.signed_state = ACTOR_RETURN_STATE_RESIZE;
+                actor->action_state.signed_state = ACTOR_RETURN_STATE_RESIZE;
             }
             break;
         case ACTOR_RETURN_STATE_RESIZE: {
@@ -3308,16 +3308,16 @@ void actor_update_behavior(void)
             actor->target_action_state = KF_ACTOR_TARGET_ACTION_RETARGET_BLOCKED;
             actor_set_animation(target->animation_id);
             actor_suspend_vertical_motion();
-            actor->tail_72.signed_state = ACTOR_ASCENDING_SPIN_TIMER_START;
+            actor->action_tail.signed_state = ACTOR_ASCENDING_SPIN_TIMER_START;
         }
         actor->rotation.x += 128;
         actor->rotation.y += 64;
     case29_shared_motion: {
         s32 next_y = actor->position.vy - 256;
-        s32 next_timer = actor->tail_72.unsigned_state - 1;
+        s32 next_timer = actor->action_tail.unsigned_state - 1;
 
         actor->position.vy = next_y;
-        actor->tail_72.unsigned_state = next_timer;
+        actor->action_tail.unsigned_state = next_timer;
         if ((s16)next_timer == 0) {
             actor_reset_target_and_reselect();
         }
@@ -3421,7 +3421,7 @@ void actor_update_behavior(void)
             if (other->target_type == KF_ACTOR_TARGET_DEATH) {
                 actor->target_type = KF_ACTOR_TARGET_DEATH;
                 actor->target_action_state = KF_ACTOR_TARGET_ACTION_RETARGET_BLOCKED;
-                actor->state_70.signed_state = ACTOR_DEATH_STATE_PARKED;
+                actor->action_state.signed_state = ACTOR_DEATH_STATE_PARKED;
                 goto behavior_done;
             }
         } else {

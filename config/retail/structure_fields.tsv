@@ -49,15 +49,15 @@ KfActor	0x68	0x2	ballistic_horizontal_speed	s16	supported	trajectory_solve_motio
 KfActor	0x6a	0x2	ballistic_launch_speed_y	s16	supported	trajectory_solve_motion_between_points;actor_update_vertical_motion	initial upward component subtracted from ballistic Y origin each phase
 KfActor	0x6c	0x2	ballistic_acceleration	s16	supported	actor_start_ballistic_motion;actor_update_vertical_motion	trajectory parameter used as positive quadratic Y acceleration
 KfActor	0x6e	0x2	unused_6e	u8[2]	opaque	game/actor.h;retail GAME actor chain	no GAME code reads or writes these bytes through this layout
-KfActor	0x70	0x2	state_70	KfActorState70	supported	GAME 0x8003d8f0-0x8003da98;GAME 0x80038f7c	Signed halfword and byte state views overlap at actor +0x70
-KfActor	0x72	0x8	tail_72	KfActorTail72	supported	GAME 0x8003e414-0x8003e468;0x8003d784;0x8003ed70-0x8003eed4	Action-specific vector, motion baseline, and script halfwords share one tail
+KfActor	0x70	0x2	action_state	KfActorActionState	supported	GAME 0x8003d8f0-0x8003da98;GAME 0x80038f7c	Signed halfword and byte state views overlap at actor +0x70
+KfActor	0x72	0x8	action_tail	KfActorActionTail	supported	GAME 0x8003e414-0x8003e468;0x8003d784;0x8003ed70-0x8003eed4	Action-specific vector, motion baseline, and script halfwords share one tail
 KfActorAnchor	0x0	0x6	home	KfActorHomeAnchor	supported	actor_prepare_and_initialize;actor_set_home_position	home yaw and cell-local offsets, read for every actor
 KfActorAnchor	0x0	0x6	linked_actor	KfActorLinkedActorAnchor	supported	actor_update_behavior;actor_score_target_candidate;actor_load_records	linked actors: followed actor slot and attachment vertex
 KfActorAnchor	0x0	0x6	object_link	KfActorObjectAnchor	supported	actor_update_behavior rise-from-object;actor_update_frame map-object attachment	map-object slots for rising and attached actors
-KfActorBallisticPhaseView	0x0	0x2	motion_x	s16	supported	actor_motion.c	Shares vector X halfword in ballistic state
-KfActorBallisticPhaseView	0x2	0x2	phase	s16	supported	actor_update_vertical_motion state 0x30	Ballistic phase increments for the quadratic Y expression
-KfActorBallisticPhaseView	0x4	0x2	motion_z	s16	supported	actor_motion.c	Shares vector Z halfword in ballistic state
-KfActorBallisticPhaseView	0x6	0x2	pad	s16	supported	SVECTOR layout	Padding halfword of the shared vector extent
+KfActorBallisticMotion	0x0	0x2	motion_x	s16	supported	actor_motion.c	Shares vector X halfword in ballistic state
+KfActorBallisticMotion	0x2	0x2	phase	s16	supported	actor_update_vertical_motion state 0x30	Ballistic phase increments for the quadratic Y expression
+KfActorBallisticMotion	0x4	0x2	motion_z	s16	supported	actor_motion.c	Shares vector Z halfword in ballistic state
+KfActorBallisticMotion	0x6	0x2	pad	s16	supported	SVECTOR layout	Padding halfword of the shared vector extent
 KfActorHomeAnchor	0x0	0x2	yaw	u16	supported	game/actor.h;GAME 0x8003900c lhu;actor_prepare_and_initialize	Home yaw copied to actor rotation
 KfActorHomeAnchor	0x2	0x2	local_z	s16	supported	game/actor.h;GAME 0x80038d20 lh;actor_set_home_position	Signed offset added to the home-cell Z coordinate
 KfActorHomeAnchor	0x4	0x2	local_x	s16	supported	game/actor.h;GAME 0x80038d18 lh;actor_set_home_position	Signed offset added to the home-cell X coordinate
@@ -79,18 +79,18 @@ KfActorLoadRecord	0xa	0x2	initial_actor_word_22	u16	supported	game/actor.h;actor
 KfActorLoadRecord	0xc	0x2	initial_actor_word_24	u16	supported	game/actor.h;actor_load_records 16-byte stride;resource transition archive caller	copied to KfActor.word_24; -1 selects the group home-x fallback
 KfActorLoadRecord	0xe	0x2	vertical_anchor_offset	u16	supported	game/actor.h;actor_load_records 16-byte stride;resource transition archive caller	copied to KfActor.vertical_anchor_offset; -1 selects the group default
 KfActorModelScaleY	0x0	0x2	value	s16	supported	game/actor.h;actor_group_position	Q12 Y model scale halfword
-KfActorModelScaleY	0x0	0x2	bytes	KfActorModelScaleYBytes	supported	game/actor.h;actor_spatial_sound	byte view of Y model scale
-KfActorModelScaleYBytes	0x0	0x1	low	u8	supported	game/actor.h;actor_spatial_sound	low byte of Y model scale
-KfActorModelScaleYBytes	0x1	0x1	high	s8	supported	game/actor.h;actor_spatial_sound	signed high byte adjusts spatial sound note
+KfActorModelScaleY	0x0	0x2	bytes	KfActorModelScaleYParts	supported	game/actor.h;actor_spatial_sound	byte view of Y model scale
+KfActorModelScaleYParts	0x0	0x1	low	u8	supported	game/actor.h;actor_spatial_sound	low byte of Y model scale
+KfActorModelScaleYParts	0x1	0x1	high	s8	supported	game/actor.h;actor_spatial_sound	signed high byte adjusts spatial sound note
 KfActorMotion	0x0	0x8	vector	SVECTOR	supported	actor_move_with_collision;effect_runtime;actor_group_effects	Complete signed X/Y/Z vector view
-KfActorMotion	0x0	0x8	ballistic	KfActorBallisticPhaseView	supported	actor_update_vertical_motion state 0x30	Ballistic view with phase at +0x2
+KfActorMotion	0x0	0x8	ballistic	KfActorBallisticMotion	supported	actor_update_vertical_motion state 0x30	Ballistic view with phase at +0x2
 KfActorObjectAnchor	0x0	0x2	rise_object_slot	u16	supported	game/actor.h;GAME 0x8003ec3c lhu;actor_update_behavior	Action-specific map-object pool index
 KfActorObjectAnchor	0x2	0x2	attached_object_slot	s16	supported	game/actor.h;GAME 0x8003f724 lh;actor_update_frame	Map-object pool slot in map-attached mode
 KfActorObjectAnchor	0x4	0x2	home_local_x	s16	supported	GAME 0x80038d18 lh;actor_set_home_position	home-cell X offset, read for every actor
 KfActorOrientation	0x0	0x6	rotation	KfEulerAngles	candidate	game/actor.h	KfActorOrientation member from reconstructed header
 KfActorOrientation	0x6	0x2	unused_46	u8[2]	opaque	game/actor.h	no GAME code reads or writes these bytes through this layout
-KfActorState70	0x0	0x2	signed_state	s16	supported	GAME 0x80038f7c lh;GAME 0x8003e354 lh	Signed action-state halfword view
-KfActorState70	0x0	0x2	keep_range	KfActorKeepRangeState	supported	GAME 0x8003d8f0-0x8003da98	keep-range behaviour retreat and ledge-drop flags
+KfActorActionState	0x0	0x2	signed_state	s16	supported	GAME 0x80038f7c lh;GAME 0x8003e354 lh	Signed action-state halfword view
+KfActorActionState	0x0	0x2	keep_range	KfActorKeepRangeState	supported	GAME 0x8003d8f0-0x8003da98	keep-range behaviour retreat and ledge-drop flags
 KfActorStateGame	0x0	0x60e0	actors	KfActor[200]	supported	game/actor.h;retail GAME actor chain	member used by reconstructed actor code
 KfActorStateGame	0x60e0	0x12c0	target_groups	KfTargetGroup[40]	supported	game/actor.h;retail GAME actor chain;8003f7ec 40-group loop	member used by reconstructed actor code
 KfActorStateGame	0x73a0	0x2000	target_candidate_blob	u8[8192]	supported	game/actor.h;GAME 0x80016820 archive copy;0x8003f7ec fixup	0x32c0-byte copy covers 40 groups and this opaque candidate-record span; internal record layout unresolved
@@ -105,16 +105,16 @@ KfActorStateGame	0x93bc	0x4	current_group_index	u32	supported	game/actor.h;retai
 KfActorStateGame	0x93c0	0x4	active_actor_count	u32	supported	game/actor.h;GAME 0x8003f610 frame scan	resets to zero and increments only for lifecycle-one actors
 KfActorStateGame	0x93c4	0x4	actor_update_frame_count	u32	supported	actor_initialize_pool;actor_update_frame;actor_behavior_dispatch	initialized to zero and incremented once per actor update pass; schedules lifecycle and behavior intervals
 KfActorStateGame	0x93c8	0x4	player_view_target	KfActor *	supported	game/actor.h;player_probe_view_target_and_vectors	actor_find_best_in_cone result for the player view cone
-KfActorTail72	0x0	0x2	signed_state	s16	supported	GAME 0x8003ef8c;0x8003efd4;0x8003efdc	signed state halfword used by alternate action
-KfActorTail72	0x0	0x2	unsigned_state	u16	supported	GAME 0x8003ebb4 lhu;0x8003ebc0 sh;0x8003ebc4-0x8003ebc8 sll/sra	Unsigned decrement with signed terminal test in selector 21
-KfActorTail72	0x0	0x6	angles	KfEulerAngles	supported	GAME 0x8003e634-0x8003e660	Euler output at actor +0x72 consumed by actor_turn_and_move_along_euler_angles
-KfActorTail72	0x0	0x8	direction	SVECTOR	supported	GAME 0x8003e414-0x8003e468	Eight-byte vector output and copy at actor +0x72
-KfActorTail72	0x0	0x8	motion	KfActorTail72Motion	supported	GAME 0x8003d784;0x8003d804	Euler view with signed baseline at actor +0x78
-KfActorTail72	0x0	0x4	script	KfActorTail72Script	supported	GAME 0x8003ed70;0x8003ed88;0x8003eeb8;0x8003eed4	Two-word script cursor and counter view at actor +0x72/+0x74
-KfActorTail72Motion	0x0	0x6	angles	KfEulerAngles	supported	GAME 0x8003e634-0x8003e660	Action-specific Euler halfwords
-KfActorTail72Motion	0x6	0x2	baseline	s16	supported	GAME 0x8003d784 sh and 0x8003d804 lh	Signed actor height baseline for selectors 12/16
-KfActorTail72Script	0x0	0x2	word_index	u16	supported	GAME 0x8003ed70 lh;0x8003ed88 lhu	Script word index at actor +0x72; both signed and unsigned reads observed
-KfActorTail72Script	0x2	0x2	effect_cycle_index	u16	supported	GAME 0x8003eeb8 lh;0x8003eed4 lhu;actor_dispatch_group_effect kind 0x7b	Counts action-25 effect batches; nonzero suppresses repeated spatial sound for kind 0x7b
+KfActorActionTail	0x0	0x2	signed_state	s16	supported	GAME 0x8003ef8c;0x8003efd4;0x8003efdc	signed state halfword used by alternate action
+KfActorActionTail	0x0	0x2	unsigned_state	u16	supported	GAME 0x8003ebb4 lhu;0x8003ebc0 sh;0x8003ebc4-0x8003ebc8 sll/sra	Unsigned decrement with signed terminal test in selector 21
+KfActorActionTail	0x0	0x6	angles	KfEulerAngles	supported	GAME 0x8003e634-0x8003e660	Euler output at actor +0x72 consumed by actor_turn_and_move_along_euler_angles
+KfActorActionTail	0x0	0x8	direction	SVECTOR	supported	GAME 0x8003e414-0x8003e468	Eight-byte vector output and copy at actor +0x72
+KfActorActionTail	0x0	0x8	hover	KfActorHoverMotion	supported	GAME 0x8003d784;0x8003d804	Euler view with signed baseline at actor +0x78
+KfActorActionTail	0x0	0x4	script	KfActorScriptCursor	supported	GAME 0x8003ed70;0x8003ed88;0x8003eeb8;0x8003eed4	Two-word script cursor and counter view at actor +0x72/+0x74
+KfActorHoverMotion	0x0	0x6	angles	KfEulerAngles	supported	GAME 0x8003e634-0x8003e660	Action-specific Euler halfwords
+KfActorHoverMotion	0x6	0x2	baseline	s16	supported	GAME 0x8003d784 sh and 0x8003d804 lh	Signed actor height baseline for selectors 12/16
+KfActorScriptCursor	0x0	0x2	word_index	u16	supported	GAME 0x8003ed70 lh;0x8003ed88 lhu	Script word index at actor +0x72; both signed and unsigned reads observed
+KfActorScriptCursor	0x2	0x2	effect_cycle_index	u16	supported	GAME 0x8003eeb8 lh;0x8003eed4 lhu;actor_dispatch_group_effect kind 0x7b	Counts action-25 effect batches; nonzero suppresses repeated spatial sound for kind 0x7b
 KfAnimClip	0x00	0x02	keyframe_count	u16	supported	asm;animation_select_keyframe	frame count for the selected clip
 KfAnimClip	0x2	0x2	unused_02	u16	opaque	game/animation.h;animation_select_keyframe	no GAME code reads or writes these bytes through this layout
 KfAnimClip	0x04	0x04	keyframe_offsets	u32[1]	candidate	asm;animation_select_keyframe	first offset in variable-length keyframe table

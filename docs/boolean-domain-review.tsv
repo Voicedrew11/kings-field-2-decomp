@@ -56,12 +56,12 @@ KfActor.spawn_chance	reject	counter or arithmetic quantity (incremented/decremen
 KfActor.turn_rate	reject	counter or arithmetic quantity (incremented/decremented)	7	KfActor.turn_rate
 KfActor.unknown_04	reject	unresolved byte with resource-callback writers	3	KfActor.unknown_04
 KfActor.unknown_11	reject	unresolved byte with resource-callback writers	1	KfActor.unknown_11
-KfActorBallisticPhaseView.phase	reject	counter or arithmetic quantity (incremented/decremented)	2	KfActorBallisticPhaseView.phase
+KfActorBallisticMotion.phase	reject	counter or arithmetic quantity (incremented/decremented)	2	KfActorBallisticMotion.phase
 KfActorModelScaleY.value	reject	counter or arithmetic quantity (incremented/decremented)	1	KfActorModelScaleY.value
-KfActorState70Bytes.high	reject	half of the signed state_70 word; resource callbacks write the whole word	5	KfActorState70Bytes.high
-KfActorState70Bytes.low	reject	half of the signed state_70 word; resource callbacks write the whole word	6	KfActorState70Bytes.low
-KfActorTail72Script.effect_cycle_index	reject	counter or arithmetic quantity (incremented/decremented)	1	KfActorTail72Script.effect_cycle_index
-KfActorTail72Script.word_index	reject	counter or arithmetic quantity (incremented/decremented)	2	KfActorTail72Script.word_index
+KfActorState70Bytes.high	reject	half of the signed action_state word; resource callbacks write the whole word	5	KfActorState70Bytes.high
+KfActorState70Bytes.low	reject	half of the signed action_state word; resource callbacks write the whole word	6	KfActorState70Bytes.low
+KfActorScriptCursor.effect_cycle_index	reject	counter or arithmetic quantity (incremented/decremented)	1	KfActorScriptCursor.effect_cycle_index
+KfActorScriptCursor.word_index	reject	counter or arithmetic quantity (incremented/decremented)	2	KfActorScriptCursor.word_index
 KfAnimKeyframe.reverse	reject	serialized animation data; shipped values unchecked	1	KfAnimKeyframe.reverse
 KfAssetHeader.animation_present	reject	serialized asset header word; shipped values unchecked	2	KfAssetHeader.animation_present
 KfAudioVoiceParams.tone	reject	SsUtKeyOn tone number (SDK short), not a truth value	3	KfAudioVoiceParams.tone;SsUtKeyOff:arg3;SsUtKeyOn:arg2;audio_play_voice:arg2
