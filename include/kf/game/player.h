@@ -81,12 +81,6 @@ KF_ENUM_BEGIN(KfPlayerReaction, u8)
     KF_PLAYER_REACTION_ROTATION_DAMAGE = 0x12
 KF_ENUM_END(KfPlayerReaction)
 
-/* Buttons that stay pressed when the player's motion is cleared; the
- * direction and shoulder buttons are dropped. */
-enum {
-    KF_PLAYER_PAD_KEPT_ON_STOP = PADstart | PADRleft | PADRright | PADRup
-};
-
 /*
  * Record zero seeds a new player's values. Later records provide the next
  * absolute HP/MP values, stat steps, and cumulative experience threshold.
@@ -225,13 +219,6 @@ typedef struct KfPlayerPadButtons {
 typedef char kf_player_pad_buttons_previous_offset[
     offsetof(KfPlayerPadButtons, previous) == 2 ? 1 : -1];
 typedef char kf_player_pad_buttons_size[sizeof(KfPlayerPadButtons) == 4 ? 1 : -1];
-
-/* Whole-word tests of BUTTON in both frames: newly pressed, or held. */
-#define KF_PLAYER_PAD_BOTH_FRAMES(button) ((u32)(button) << 16 | (button))
-#define KF_PLAYER_PAD_PRESSED(pad, button) \
-    (((pad).word & KF_PLAYER_PAD_BOTH_FRAMES(button)) == (button))
-#define KF_PLAYER_PAD_HELD(pad, button) \
-    (((pad).word & KF_PLAYER_PAD_BOTH_FRAMES(button)) == KF_PLAYER_PAD_BOTH_FRAMES(button))
 
 typedef union KfPlayerReactionOverlay {
     KfPlayerDamageReaction damage;
