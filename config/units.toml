@@ -119,6 +119,12 @@ source = "src/game/matrix_rotation.c"
 profile = "probe-gcc257-o2-g0"
 
 [[unit]]
+unit = "game.fixed_lerp"
+image = "GAME.EXE"
+source = "src/game/fixed_lerp.c"
+profile = "probe-gcc257-o2-g0"
+
+[[unit]]
 unit = "game.trajectory"
 image = "GAME.EXE"
 source = "src/game/trajectory.c"
