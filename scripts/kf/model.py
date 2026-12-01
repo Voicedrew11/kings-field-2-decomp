@@ -88,6 +88,72 @@ SDATA_RE = re.compile(
 
 SHARED_INCLUDE_RE = re.compile(r'^\s*#\s*include\s+"([^"\n]+\.inc)"\s*$')
 
+# Retail layout claims (ADDRESS/ADDRESS_AT/DATA/DATA_AT/RODATA/SDATA) live in
+# config/layout.tsv, not in the C sources. Each row names the source, the
+# function or global the claim belongs to (its anchor), and the claim text.
+# The claims are re-inserted in memory just before their anchor's definition,
+# so the scanners below see the same text they always did; a RODATA/SDATA row
+# anchors to the next claimed definition, or to <eof>.
+LAYOUT = REPO / "config" / "layout.tsv"
+_LAYOUT_CACHE: dict[str, list[tuple[str, str]]] | None = None
+
+
+def _layout_rows() -> dict[str, list[tuple[str, str]]]:
+    global _LAYOUT_CACHE
+    if _LAYOUT_CACHE is None:
+        rows: dict[str, list[tuple[str, str]]] = {}
+        if LAYOUT.exists():
+            for line in LAYOUT.read_text(encoding="utf-8").splitlines()[1:]:
+                if line and not line.startswith("#"):
+                    source, anchor, claim = line.split("\t")
+                    rows.setdefault(source, []).append((anchor, claim))
+        _LAYOUT_CACHE = rows
+    return _LAYOUT_CACHE
+
+
+def _top_level_name(text: str) -> str | None:
+    """Name defined by a top-level definition line, or None."""
+    if not text or text[0] in " \t#/*{}" or text.startswith(("typedef", "extern")):
+        return None
+    head = text.split("=", 1)[0]
+    if text.startswith(("enum", "struct", "union")) and "{" in head:
+        return None  # a type body, not a definition of storage
+    if "(" in text.split("=", 1)[0] and not FUNCTION_POINTER_RE.search(text.split("=", 1)[0]):
+        return _function_name(text)
+    return _data_name(text)
+
+
+def claimed_text(source: Path) -> str:
+    """Source text with its layout.tsv claims inserted before their anchors."""
+    text = source.read_text(encoding="utf-8")
+    try:
+        key = source.resolve().relative_to(REPO).as_posix()
+    except ValueError:
+        return text
+    rows = _layout_rows().get(key)
+    if not rows:
+        return text
+    lines = text.splitlines()
+    before: dict[str, list[str]] = {}
+    for anchor, claim in rows:
+        before.setdefault(anchor, []).append(claim)
+    out: list[str] = []
+    seen: dict[str, int] = {}
+    for line in lines:
+        name = _top_level_name(line)
+        if name is not None:
+            # The n-th top-level line naming X is anchor "X#n" (plain "X" for the first).
+            count = seen.get(name, 0)
+            seen[name] = count + 1
+            key = name if count == 0 else f"{name}#{count}"
+            if key in before:
+                out.extend(before.pop(key))
+        out.append(line)
+    out.extend(before.pop("<eof>", []))
+    if before:
+        raise ValueError(f"{source}: layout.tsv anchors not found: {sorted(before)}")
+    return "\n".join(out) + "\n"
+
 
 def source_lines(source: Path, parents: tuple[Path, ...] = ()):
     """Read literal C implementation includes in order, retaining claim locations.
@@ -98,7 +164,7 @@ def source_lines(source: Path, parents: tuple[Path, ...] = ()):
     if source.resolve() in parents:
         raise ValueError(f'{source}: cyclic implementation include')
     parents = (*parents, source.resolve())
-    for line, text in enumerate(source.read_text(encoding='utf-8').splitlines(), 1):
+    for line, text in enumerate(claimed_text(source).splitlines(), 1):
         match = SHARED_INCLUDE_RE.fullmatch(text)
         if match:
             yield from source_lines(source.parent / match[1], parents)
@@ -108,7 +174,7 @@ def source_lines(source: Path, parents: tuple[Path, ...] = ()):
 
 def _scan_range_claims(source: Path, pattern: re.Pattern[str]) -> tuple[RodataClaim, ...]:
     claims: list[RodataClaim] = []
-    for index, text in enumerate(source.read_text(encoding="utf-8").splitlines()):
+    for index, text in enumerate(claimed_text(source).splitlines()):
         match = pattern.match(text)
         if match is not None:
             claims.append(RodataClaim(int(match.group(1), 16), int(match.group(2), 0), index + 1))
