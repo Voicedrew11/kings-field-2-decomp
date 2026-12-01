@@ -12,7 +12,7 @@
 #include <kf/lib/null.h>
 
 enum {
-    ANIMATION_BLEND_ONE = 0x1000, ANIMATION_BLEND_SHIFT = 12
+    ANIMATION_BLEND_ONE = 4096, ANIMATION_BLEND_SHIFT = 12
 };
 
 AnimKeyframe *animation_select_keyframe(AssetHeader *asset,

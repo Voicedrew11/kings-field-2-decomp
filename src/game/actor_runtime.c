@@ -18,7 +18,7 @@ enum {
     ACTOR_CHANCE_ALWAYS = 0xff,
     /* player_apply_damage scale_q16 for actor attacks: one sixteenth in Q16. */
     ACTOR_PLAYER_DAMAGE_SCALE_Q16 = (1 << 16) / 16,
-    ACTOR_SOUND_DEFAULT_VOLUME = 0x6e
+    ACTOR_SOUND_DEFAULT_VOLUME = 110
 };
 
 typedef s32 (*CandidateScoreCallback)(TargetCandidate *target,
@@ -42,8 +42,8 @@ void actor_set_target(Actor *actor, TargetCandidate *target)
 }
 
 enum {
-    ACTOR_TARGET_FACING_TOLERANCE_ANGLE = 0x140,
-    ACTOR_TARGET_CAMERA_SPAN_HEIGHT = 0x834
+    ACTOR_TARGET_FACING_TOLERANCE_ANGLE = 320,
+    ACTOR_TARGET_CAMERA_SPAN_HEIGHT = 2100
 };
 
 s32 actor_score_target_candidate(TargetCandidate *target, s32 player_distance)
@@ -497,9 +497,9 @@ enum {
 };
 
 enum {
-    ACTOR_MAGIC_DAMAGE_CAP = 0x68db7,
-    ACTOR_MAGIC_FACING_TOLERANCE_ANGLE = 0x200,
-    ACTOR_KNOCKBACK_DISABLE_DIVISOR = 0xf0
+    ACTOR_MAGIC_DAMAGE_CAP = 429495,
+    ACTOR_MAGIC_FACING_TOLERANCE_ANGLE = 512,
+    ACTOR_KNOCKBACK_DISABLE_DIVISOR = 240
 };
 
 void actor_apply_magic_to_actor(s32 actor_index, u16 power, u16 damage_component_0,
@@ -1403,7 +1403,7 @@ KF_ENUM_PARAM(CollisionHitFlags, s32) actor_turn_and_move_along_heading(s16 angl
 }
 
 enum {
-    ACTOR_HEADING_TOLERANCE_ANGLE = 0x320
+    ACTOR_HEADING_TOLERANCE_ANGLE = 800
 };
 
 s32 actor_turn_and_move_toward_point(s32 world_x, s32 world_z, s32 speed, s32 range,
@@ -1666,14 +1666,14 @@ enum {
  * blend fraction, or one vertex index. The final pointer is used by the
  * coordinate form when an effect kind consumes an extra script halfword. */
 enum {
-    ACTOR_HAZARD_SOUND_ID = 0x23,
-    ACTOR_HAZARD_RING_SCALE_STEP = 0x100,
-    ACTOR_AIM_EFFECT_SCALE = 0x3c,
-    ACTOR_AIM_EFFECT_TURN_STEP = 0x80,
-    ACTOR_AIM_EFFECT_CLOSE_SCALE = 0x50,
-    ACTOR_AIM_EFFECT_UPDATE_COUNT = 0x8c,
-    ACTOR_TRAJECTORY_FALLBACK_ANGLE = 0x100,
-    ACTOR_BALLISTIC_EFFECT_UPDATE_COUNT = 0x32
+    ACTOR_HAZARD_SOUND_ID = 35,
+    ACTOR_HAZARD_RING_SCALE_STEP = 256,
+    ACTOR_AIM_EFFECT_SCALE = 60,
+    ACTOR_AIM_EFFECT_TURN_STEP = 128,
+    ACTOR_AIM_EFFECT_CLOSE_SCALE = 80,
+    ACTOR_AIM_EFFECT_UPDATE_COUNT = 140,
+    ACTOR_TRAJECTORY_FALLBACK_ANGLE = 256,
+    ACTOR_BALLISTIC_EFFECT_UPDATE_COUNT = 50
 };
 
 void actor_dispatch_group_effect(KF_ENUM_PARAM(EffectKind, s32) kind, s32 damage_multiplier_tenths,
@@ -1990,9 +1990,9 @@ s32 actor_sound_note_offset(Actor *actor)
 }
 
 enum {
-    TARGET_SOUND_ALTERNATE_VOLUME = 0x7f,
-    TARGET_SOUND_ALTERNATE_MAX_DISTANCE = 0x6000,
-    TARGET_SOUND_ALTERNATE_ATTENUATION_DISTANCE = 0x7800
+    TARGET_SOUND_ALTERNATE_VOLUME = 127,
+    TARGET_SOUND_ALTERNATE_MAX_DISTANCE = 24576,
+    TARGET_SOUND_ALTERNATE_ATTENUATION_DISTANCE = 30720
 };
 
 void actor_play_target_sound(Actor *actor)
@@ -2064,8 +2064,8 @@ enum {
 };
 
 enum {
-    ACTOR_AMBUSH_MOVE_STEP = 0xff,
-    ACTOR_SPINNING_CONTACT_SOUND_ID = 0x1b
+    ACTOR_AMBUSH_MOVE_STEP = 255,
+    ACTOR_SPINNING_CONTACT_SOUND_ID = 27
 };
 
 void actor_update_behavior(void)

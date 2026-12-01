@@ -28,7 +28,7 @@
 #include <kf/game/notify.h>
 
 enum {
-    MENU_FADE_NEUTRAL_SHADE = 0x80
+    MENU_FADE_NEUTRAL_SHADE = 128
 };
 
 /*

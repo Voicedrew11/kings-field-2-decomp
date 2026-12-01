@@ -8,12 +8,12 @@
 enum {
     /* Colour overlay and sliding panel texture: CLUT word, page, UV origin and size. */
     OVERLAY_CLUT = 0x7bdc,
-    COLOR_OVERLAY_TEXTURE_U = 0x80,
-    COLOR_OVERLAY_TEXTURE_V = 0xd0,
-    COLOR_OVERLAY_TEXTURE_SIZE = 0xf,
+    COLOR_OVERLAY_TEXTURE_U = 128,
+    COLOR_OVERLAY_TEXTURE_V = 208,
+    COLOR_OVERLAY_TEXTURE_SIZE = 15,
     COLOR_OVERLAY_TPAGE = 0x17,
     ACCUMULATED_OVERLAY_TPAGE = 0x37,
-    COLOR_OVERLAY_BACK_DEPTH = 0xc
+    COLOR_OVERLAY_BACK_DEPTH = 12
 };
 
 void render_textured_quad(s32 x, s32 y, s32 right, s32 bottom,

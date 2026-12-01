@@ -35,7 +35,7 @@ SVECTOR map_object_motion_door_socket_end_offset = {
 enum {
     FRAME_COLOR_LEVELS = 256,
     FRAME_COLOR_MAX = FRAME_COLOR_LEVELS - 1,
-    MAP_OBJECT_CELL_PATTERN_SWITCH_PHASE = 0xc18
+    MAP_OBJECT_CELL_PATTERN_SWITCH_PHASE = 3096
 };
 
 void render_frames_with_color_overlay(KF_ENUM_PARAM(ColorOverlayControl, s32) mode, s32 phase, s32 last_phase,
@@ -147,27 +147,27 @@ enum {
 };
 
 enum {
-    MAP_OBJECT_LIFT_DOOR_CLEARANCE_RADIUS = 0x700,
-    MAP_OBJECT_HINGED_OPEN_ANGLE = 0xa00,
+    MAP_OBJECT_LIFT_DOOR_CLEARANCE_RADIUS = 1792,
+    MAP_OBJECT_HINGED_OPEN_ANGLE = 2560,
     /* Hinge angle below which the container's event is armed. */
-    MAP_OBJECT_HINGED_ARM_ANGLE = 0xc00,
-    MAP_OBJECT_SLIDING_OPEN_ANGLE = 0xd44,
+    MAP_OBJECT_HINGED_ARM_ANGLE = 3072,
+    MAP_OBJECT_SLIDING_OPEN_ANGLE = 3396,
     /* Scale applied to the one-off kick that starts a sliding container. */
-    MAP_OBJECT_SLIDING_KICK_SCALE = 0xa0,
-    MAP_OBJECT_SLIDING_SETTLE_STEP = 0x32,
-    MAP_OBJECT_CELL_COPY_SOUND = 0x44,
-    MAP_OBJECT_LAYER_FADE_SOUND = 0xe3,
-    MAP_OBJECT_HAZARD_WARNING_SOUND = 0x4e,
-    MAP_OBJECT_RESTORE_POINT_SOUND = 0xee,
+    MAP_OBJECT_SLIDING_KICK_SCALE = 160,
+    MAP_OBJECT_SLIDING_SETTLE_STEP = 50,
+    MAP_OBJECT_CELL_COPY_SOUND = 68,
+    MAP_OBJECT_LAYER_FADE_SOUND = 227,
+    MAP_OBJECT_HAZARD_WARNING_SOUND = 78,
+    MAP_OBJECT_RESTORE_POINT_SOUND = 238,
     /* scale_step_code value once a grown item has been released. */
     MAP_OBJECT_GROW_STEP_DONE = 0xff,
-    MAP_OBJECT_FALL_SPIN_STEP = 0x100,
-    MAP_OBJECT_BOUNCE_SPIN_STEP = 0xa0,
-    MAP_OBJECT_WARP_SOUND = 0x14,
-    MAP_OBJECT_WARP_SOUND_VOLUME = 0x6e,
-    MAP_OBJECT_WARP_FADE_STEP = 0x100,
+    MAP_OBJECT_FALL_SPIN_STEP = 256,
+    MAP_OBJECT_BOUNCE_SPIN_STEP = 160,
+    MAP_OBJECT_WARP_SOUND = 20,
+    MAP_OBJECT_WARP_SOUND_VOLUME = 110,
+    MAP_OBJECT_WARP_FADE_STEP = 256,
     /* Event control bytes that a region action's operand indexes from. */
-    MAP_OBJECT_REGION_CONTROL_BASE = 0x40
+    MAP_OBJECT_REGION_CONTROL_BASE = 64
 };
 
 void map_object_update_actions(void)

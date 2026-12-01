@@ -533,8 +533,8 @@ void effect_update_dispatch(void);
 /* Spatial sound parameters for sounds an effect plays at its position. */
 enum {
     EFFECT_SPATIAL_VOLUME = 110,
-    EFFECT_SPATIAL_MAX_DISTANCE = 0x6d60,
-    EFFECT_SPATIAL_ATTENUATION_DISTANCE = 0x7148
+    EFFECT_SPATIAL_MAX_DISTANCE = 28000,
+    EFFECT_SPATIAL_ATTENUATION_DISTANCE = 29000
 };
 
 /* Fixed-point scale factors in Q12 (FIXED12_ONE is 1.0). */

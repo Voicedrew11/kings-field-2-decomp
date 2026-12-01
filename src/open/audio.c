@@ -53,12 +53,12 @@ enum {
     SWEEP_FRAME_LIMIT = 88,
     SWEEP_OT_DEPTH = 200,
     /* CLUT row (y) of the fade-in phase and of the sweep phases; each CLUT row is 64 entries. */
-    SWEEP_CLUT_ROW_FADE_IN = 0x1eb,
-    SWEEP_CLUT_ROW_PHASE = 0x1ec,
-    SWEEP_RECT_X = 0xc0,
-    SWEEP_BAR_Y = 0x66,
-    SWEEP_LABEL_Y = 0x8a,
-    SWEEP_LABEL_V = 0xe7
+    SWEEP_CLUT_ROW_FADE_IN = 491,
+    SWEEP_CLUT_ROW_PHASE = 492,
+    SWEEP_RECT_X = 192,
+    SWEEP_BAR_Y = 102,
+    SWEEP_LABEL_Y = 138,
+    SWEEP_LABEL_V = 231
 };
 
 /* The sweep rows spell the CLUT as row * 64 + 1 (getClut(16, row)); retail adds the x term with addiu where getClut's `|` emits ori. */

@@ -54,10 +54,10 @@ void resource_noop_callback()
 
 enum {
     /* FDAT archive entries: the initial block copied into the source buffer, and the map stream. */
-    RESOURCE_FDAT_INITIAL_ENTRY = 0x30,
-    RESOURCE_FDAT_STREAM_ENTRY = 0x2f,
+    RESOURCE_FDAT_INITIAL_ENTRY = 48,
+    RESOURCE_FDAT_STREAM_ENTRY = 47,
     /* First asset id of the second TMD archive loaded from its own buffer. */
-    RESOURCE_TMD_ARCHIVE_ASSET_BASE = 0x28
+    RESOURCE_TMD_ARCHIVE_ASSET_BASE = 40
 };
 
 void resource_initialize_game_assets(void)

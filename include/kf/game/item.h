@@ -106,7 +106,7 @@ OBJECT_PLACEMENT_NONE = 0xffff
 
 /* Inventory ID ranges: event_item_counters_table and the per-item menu tables cover ITEM_ID_COUNT IDs. */
     enum {
-    ITEM_ID_COUNT = 0x78,
+    ITEM_ID_COUNT = 120,
     ITEM_ID_LAST = ITEM_ID_COUNT - 1,
     ITEM_WEAPON_FIRST = 0,
     ITEM_WEAPON_LAST = 20,

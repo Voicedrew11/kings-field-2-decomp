@@ -8,7 +8,7 @@
 #include <psyq/sdk.h>
 
 enum {
-    PLAYER_WEAPON_ASSET_INDEX = 0x20
+    PLAYER_WEAPON_ASSET_INDEX = 32
 };
 
 typedef struct AnimClip {

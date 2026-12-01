@@ -66,7 +66,7 @@ enum {
     EVENT_CONTROL_OBJECT_LOW_NONE = EVENT_CONTROL_OBJECT_NONE & 0xff,
     /* Scene sound cue and its volume. */
     EVENT_SCENE_SOUND_ID = 0x8009,
-    EVENT_SCENE_SOUND_VOLUME = 0x6e
+    EVENT_SCENE_SOUND_VOLUME = 110
 };
 void event_scene_command_dispatch(const VECTOR *position,
                                   const PlayerViewRotation *rotation,
@@ -532,15 +532,15 @@ void color_overlay_transition(s32 step, s32 first, s32 second, s32 third,
 
 enum {
     /* Camera yaw bounds used by the pose preview. */
-    EVENT_POSE_YAW_SNAP_LOW = 0x100,
-    EVENT_POSE_YAW_SNAP_HIGH = 0xf00,
+    EVENT_POSE_YAW_SNAP_LOW = 256,
+    EVENT_POSE_YAW_SNAP_HIGH = 3840,
     /* Per-frame spin, and hold progress that saturates at EVENT_POSE_HOLD_LIMIT. */
-    EVENT_POSE_SPIN_STEP = 0x40,
-    EVENT_POSE_HOLD_STEP = 0x40,
-    EVENT_POSE_HOLD_LIMIT = 0x100,
+    EVENT_POSE_SPIN_STEP = 64,
+    EVENT_POSE_HOLD_STEP = 64,
+    EVENT_POSE_HOLD_LIMIT = 256,
     /* Return-to-rest angle tolerance and per-frame rotation step. */
-    EVENT_POSE_RETURN_TOLERANCE = 0x80,
-    EVENT_POSE_RETURN_STEP = 0x100
+    EVENT_POSE_RETURN_TOLERANCE = 128,
+    EVENT_POSE_RETURN_STEP = 256
 };
 void event_map_object_interact(MapObject *object, ...)
 {
@@ -734,18 +734,18 @@ finish:
 
 enum {
     /* Full-intensity colour channel, used as the third colour of each flash. */
-    EVENT_FLASH_CHANNEL_MAX = 0xff,
-    EVENT_HEAL_FLASH_FIRST = 0x80,
-    EVENT_HEAL_FLASH_SECOND = 0xa0,
-    EVENT_RESTORE_FLASH_FIRST = 0x80,
-    EVENT_RESTORE_FLASH_SECOND = 0xc8,
+    EVENT_FLASH_CHANNEL_MAX = 255,
+    EVENT_HEAL_FLASH_FIRST = 128,
+    EVENT_HEAL_FLASH_SECOND = 160,
+    EVENT_RESTORE_FLASH_FIRST = 128,
+    EVENT_RESTORE_FLASH_SECOND = 200,
     /* Actor overlap probe radius and height. */
-    EVENT_INTERACT_ACTOR_RADIUS = 0x578,
-    EVENT_INTERACT_ACTOR_HEIGHT = 0xc80,
+    EVENT_INTERACT_ACTOR_RADIUS = 1400,
+    EVENT_INTERACT_ACTOR_HEIGHT = 3200,
     /* Angle gate for hinged and sliding container interactions. */
-    EVENT_HINGED_CONTAINER_ANGLE_TOLERANCE = 0x155,
+    EVENT_HINGED_CONTAINER_ANGLE_TOLERANCE = 341,
     /* Added to a screen-image value to select the item archive image. */
-    EVENT_SCREEN_IMAGE_ID_BASE = 0x78
+    EVENT_SCREEN_IMAGE_ID_BASE = 120
 };
 void event_world_dispatch_interaction(const VECTOR *position,
                                       const PlayerViewRotation *rotation)
@@ -1206,7 +1206,7 @@ void event_world_state_save_slot(s32 save_slot)
 
 enum {
     /* Action timer set once a restored object's position is applied. */
-    EVENT_RESTORED_ACTION_TIMER = 0x63
+    EVENT_RESTORED_ACTION_TIMER = 99
 };
 void event_world_state_restore_slot(s32 save_slot)
 {

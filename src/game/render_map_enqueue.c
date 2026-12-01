@@ -5,8 +5,8 @@
 #include <psyq/sdk.h>
 
 enum {
-    POLY_GT4_WORDS = 0x0c,
-    POLY_GT3_WORDS = 0x09
+    POLY_GT4_WORDS = 12,
+    POLY_GT3_WORDS = 9
 };
 
 void render_enqueue_map(u16 object_index)

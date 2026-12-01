@@ -9,8 +9,8 @@
 
 enum {
     ENDING_MDEC_16BIT_MODE = 2,
-    ENDING_ED0_LAST_FRAME = 0x6a2,
-    ENDING_ED1_LAST_FRAME = 0xa6d
+    ENDING_ED0_LAST_FRAME = 1698,
+    ENDING_ED1_LAST_FRAME = 2669
 };
 
 /* US END: plays ED0.S or ED1.S. ED1 then waits 150 counted periods of six

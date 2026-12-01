@@ -49,22 +49,22 @@ enum {
 
 enum {
     MENU_MAP_INDEX_MASK = 0xff,
-    MENU_MAP_IMAGE_TINT = 0x5f,
+    MENU_MAP_IMAGE_TINT = 95,
     MENU_MAP_IMAGE_TPAGE = 0x1f,
     MENU_MAP_IMAGE_CLUT = 0x7fe4,
-    MENU_MAP_IMAGE_X = 0x3c,
-    MENU_MAP_IMAGE_Y = 0x14,
-    MENU_MAP_MARKER_TINT = 0x7f,
+    MENU_MAP_IMAGE_X = 60,
+    MENU_MAP_IMAGE_Y = 20,
+    MENU_MAP_MARKER_TINT = 127,
     MENU_MAP_MARKER_TPAGE = 0x1c,
     MENU_MAP_MARKER_CLUT = 0x7d25,
-    MENU_MAP_MARKER_V = 0x90,
-    MENU_MAP_FRAME_X = 0x36,
-    MENU_MAP_FRAME_Y = 0xe,
-    MENU_MAP_FRAME_SIZE = 0xd4,
-    MENU_MAGIC_LIST_Y = 0x83,
-    MENU_LIST_DEFAULT_X = 0x2a,
-    MENU_LIST_DEFAULT_Y = 0x9f,
-    MENU_RGB_CHANNEL_FULL = 0xff,
+    MENU_MAP_MARKER_V = 144,
+    MENU_MAP_FRAME_X = 54,
+    MENU_MAP_FRAME_Y = 14,
+    MENU_MAP_FRAME_SIZE = 212,
+    MENU_MAGIC_LIST_Y = 131,
+    MENU_LIST_DEFAULT_X = 42,
+    MENU_LIST_DEFAULT_Y = 159,
+    MENU_RGB_CHANNEL_FULL = 255,
     MENU_PRIMITIVE_BUFFER_BYTES = 0x6400
 };
 
@@ -73,7 +73,7 @@ typedef char card_directory_entry_size[sizeof(struct DIRENTRY) == 40 ? 1 : -1];
 enum {
     CARD_MENU_ROW_CAPACITY = CARD_DIRECTORY_CAPACITY / CARD_FILE_BLOCKS + 1,
     CARD_MENU_VISIBLE_ROWS = 6,
-    CARD_MENU_LIST_Y = 0x83,
+    CARD_MENU_LIST_Y = 131,
     CARD_MENU_NO_PREVIEW_ITEM = 0xff,
     CARD_MENU_NO_LEVEL = MENU_LIST_NO_BYTE,
     CARD_MENU_NEW_SLOT = 0xff
@@ -4819,7 +4819,7 @@ void menu_blit_sprite_translucent(const MenuSpriteDef *sprite, const MenuPoint *
 }
 
 enum {
-    MENU_CURSOR_COLOR = 0x40,
+    MENU_CURSOR_COLOR = 64,
     MENU_CURSOR_LEFT_MARGIN = 8,
     MENU_CURSOR_TEXTURE_PAGE_BASE = 500,
     MENU_CURSOR_CLUT_BASE = 36
@@ -4844,7 +4844,7 @@ void menu_blit_sprite(const MenuSpriteDef *sprite, const MenuPoint *position)
 }
 
 enum {
-    MENU_FIXED_CURSOR_COLOR = 0x38,
+    MENU_FIXED_CURSOR_COLOR = 56,
     MENU_FIXED_CURSOR_CLUT = 0x7d24,
     MENU_FIXED_CURSOR_LEFT_MARGIN = 7
 };
@@ -5116,7 +5116,7 @@ void menu_exit_display_state(b32 stop_sequence)
 }
 
 enum {
-    MENU_PRIMITIVE_BRIGHTNESS = 0x68
+    MENU_PRIMITIVE_BRIGHTNESS = 104
 };
 
 void primitive_buffer_begin_poly_ft4(void)

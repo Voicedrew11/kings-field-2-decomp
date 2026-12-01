@@ -8,7 +8,7 @@ enum {
     AUDIO_WRAPPER_VOLUME = 100,
     AUDIO_SOUND_MARKER_CONSUMED = 0x40,
     /* Object index that collision_probe_forward_shape_0x20 accepts. */
-    COLLISION_PROBE_OBJECT_INDEX = 0x20
+    COLLISION_PROBE_OBJECT_INDEX = 32
 };
 
 void audio_play_marker_consumed_sound(void)

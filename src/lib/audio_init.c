@@ -1,9 +1,9 @@
 #include <kf/lib/audio.h>
 
 enum {
-    AUDIO_REVERB_DEPTH = 0x20,
-    AUDIO_SERIAL_VOLUME = 0x7f,
-    AUDIO_MASTER_VOLUME_MAX = 0x7f
+    AUDIO_REVERB_DEPTH = 32,
+    AUDIO_SERIAL_VOLUME = 127,
+    AUDIO_MASTER_VOLUME_MAX = 127
 };
 
 /* US END links no sequence player, so only OPEN owns the table. */

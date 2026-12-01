@@ -30,8 +30,8 @@
 enum {
     PROJECTION_DISTANCE = 200,
     CLIP_DEPTH = 100,
-    CLIP_FAR = 0x10000,
-    INITIAL_FOG_NEAR_DISTANCE = 0x59d8,
+    CLIP_FAR = 65536,
+    INITIAL_FOG_NEAR_DISTANCE = 23000,
     /* SetFogNear takes a 15-bit distance at half scale. */
     FOG_DISTANCE_MASK = 0x7fff
 };

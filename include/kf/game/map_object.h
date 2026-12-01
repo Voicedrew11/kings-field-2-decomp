@@ -98,18 +98,18 @@ enum {
     MAP_OBJECT_INDEX_NONE = 0xffff,
     MAP_OBJECT_SPAWN_SEQUENCE_MODULUS = 0x10000,
     MAP_OBJECT_TEMPLATE_CAPACITY = 320,
-    MAP_OBJECT_PLACED_COUNT = 0x15e,
-    MAP_OBJECT_SCATTER_POOL_FIRST = 0x15e,
-    MAP_OBJECT_DEFINITION_DROP_FIRST = 0x168,
-    MAP_OBJECT_PLACEMENT_DROP_FIRST = 0x172,
+    MAP_OBJECT_PLACED_COUNT = 350,
+    MAP_OBJECT_SCATTER_POOL_FIRST = 350,
+    MAP_OBJECT_DEFINITION_DROP_FIRST = 360,
+    MAP_OBJECT_PLACEMENT_DROP_FIRST = 370,
     MAP_OBJECT_EFFECT_POOL_SIZE = 10,
     /* Scene events spawn into the last sixteen slots. */
-    MAP_OBJECT_EVENT_POOL_FIRST = 0x17c,
-    MAP_OBJECT_EVENT_POOL_SIZE = 0x10,
+    MAP_OBJECT_EVENT_POOL_FIRST = 380,
+    MAP_OBJECT_EVENT_POOL_SIZE = 16,
     /* Largest q12 phase: a phase that reaches one full unit saturates here. */
     MAP_OBJECT_PHASE_FULL = FIXED12_ONE - 1,
     MAP_REGION_HEIGHT_ANY = 0x8000,
-    MAP_OBJECT_CAPACITY = 0x18c
+    MAP_OBJECT_CAPACITY = 396
 };
 
 /* Map object sentinels and clearance sizes shared by the update and initialization code. */
@@ -122,14 +122,14 @@ enum {
     MAP_OBJECT_RESOURCE_OFFSET_UNSET = 0x7f,
     /* Keeps the fraction of a q12 phase, wrapping it to one unit. */
     MAP_OBJECT_PHASE_WRAP_MASK = FIXED12_ONE - 1,
-    MAP_OBJECT_SIGNAL_DOOR_CLEARANCE_RADIUS = 0x1130,
-    MAP_OBJECT_DOOR_CLEARANCE_HEIGHT = 0xc80,
+    MAP_OBJECT_SIGNAL_DOOR_CLEARANCE_RADIUS = 4400,
+    MAP_OBJECT_DOOR_CLEARANCE_HEIGHT = 3200,
     /* One height step, in world units, for a layer fade or a raised sequence unit. */
-    MAP_OBJECT_RAISE_STEP = 0x100,
+    MAP_OBJECT_RAISE_STEP = 256,
     MAP_LAYER_FADE_SHAPE_TRANSITION = 0x74,
     MAP_LAYER_FADE_SHAPE_HIDDEN = 0x75,
     /* Render depth offset of a hinge's far side. */
-    MAP_OBJECT_HINGE_DEPTH_FAR = 0xf0
+    MAP_OBJECT_HINGE_DEPTH_FAR = 240
 };
 
 /* Template collision byte, copied into the object: NEAR_CLIP picks the

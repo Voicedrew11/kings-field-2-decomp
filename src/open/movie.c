@@ -16,9 +16,9 @@ enum {
     OPENING_MDEC_16BIT_MODE = 2,
     OPENING_MOVIE_DISPLAY_WIDTH = 320,
     OPENING_TITLE_DISPLAY_WIDTH = 640,
-    OPENING_OP0_LAST_FRAME = 0x89,
-    OPENING_OP1_LAST_FRAME = 0x10c,
-    OPENING_OP2_LAST_FRAME = 0x43f
+    OPENING_OP0_LAST_FRAME = 137,
+    OPENING_OP1_LAST_FRAME = 268,
+    OPENING_OP2_LAST_FRAME = 1087
 };
 
 /* Results: the movie played through, PADstart skipped the sequence, or another stop button skipped only this movie. */

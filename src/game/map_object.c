@@ -327,7 +327,7 @@ s32 map_object_find_collision_at_point(s32 x, s32 y, s32 z, s32 radius, s32 poin
 }
 
 enum {
-    MAP_OBJECT_HINGE_INTERACTION_FORWARD = 0x700
+    MAP_OBJECT_HINGE_INTERACTION_FORWARD = 1792
 };
 
 s32 map_object_find_interaction_target(s32 first_index, const VECTOR *position, s32 radius,
@@ -616,7 +616,7 @@ void map_object_process_marker_all(u8 marker)
 }
 
 enum {
-    OBJECT_ANIMATION_MODEL_BASE = 0x100
+    OBJECT_ANIMATION_MODEL_BASE = 256
 };
 
 void map_object_sample_world_vertex(MapObject *object, s32 vertex_index, VECTOR *world_vertex)
@@ -662,8 +662,8 @@ outside:
 }
 
 enum {
-    MAP_OBJECT_MOTION_COMPLETE_ACTION = 0x63,
-    MAP_OBJECT_OFFSET_MOTION_SOUND = 0x42,
+    MAP_OBJECT_MOTION_COMPLETE_ACTION = 99,
+    MAP_OBJECT_OFFSET_MOTION_SOUND = 66,
     MAP_OBJECT_MOTION_STEP = 204,
     MAP_OBJECT_MOTION_LIMIT = MAP_OBJECT_PHASE_FULL
 };

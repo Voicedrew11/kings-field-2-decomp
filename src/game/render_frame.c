@@ -110,7 +110,7 @@ void render_game_frame(const VECTOR *position, const SVECTOR *rotation)
 enum {
     MENU_MODEL_BACK_COLOR = 60,
     MENU_MODEL_GEOM_SCREEN = 200,
-    MENU_MODEL_FOG_NEAR = 0x59d8
+    MENU_MODEL_FOG_NEAR = 23000
 };
 
 void menu_render_item_model(void)

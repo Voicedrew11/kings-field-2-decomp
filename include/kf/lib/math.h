@@ -12,11 +12,11 @@
 enum {
     FIXED11_BITS = 11,
     FIXED12_BITS = 12,
-    FIXED12_ONE = 0x1000,
-    ANGLE_QUARTER_TURN = 0x400,
-    ANGLE_HALF_TURN = 0x800,
-    ANGLE_THREE_QUARTER_TURN = 0xc00,
-    ANGLE_FULL_TURN = 0x1000,
+    FIXED12_ONE = 4096,
+    ANGLE_QUARTER_TURN = 1024,
+    ANGLE_HALF_TURN = 2048,
+    ANGLE_THREE_QUARTER_TURN = 3072,
+    ANGLE_FULL_TURN = 4096,
     ANGLE_WRAP_MASK = 0xfff,
     /* Psy-Q rand() supplies 15 bits; three discarded bits yield a full-turn angle. */
     RANDOM_ANGLE_SHIFT = 3,
