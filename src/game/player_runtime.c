@@ -80,18 +80,14 @@ static RECT player_status_texture_row_3 = {
 
 static u16 player_magic_attack_masks[4];
 
-/* Unreferenced: retail reserves an exported COMMON slot here that no retail
- * code reads or writes. Its type, purpose and original spelling are unknown;
- * the name fits PSYLINK's bucket order. */
+/* Unreferenced; reserves a COMMON slot that keeps the PSYLINK bucket order. */
 u8 old_buf_6814[0x18];
 
 PlayerLevelGrowth player_lv_grow_list[PLAYER_LEVEL_GROWTH_COUNT];
 
 WeaponAssetBuffer player_weapon_asset_bufs;
 
-/* Unreferenced: retail reserves an exported COMMON slot here that no retail
- * code reads or writes. Its type, purpose and original spelling are unknown;
- * the name fits PSYLINK's bucket order. */
+/* Unreferenced; reserves a COMMON slot that keeps the PSYLINK bucket order. */
 u8 unref_82cdc[0x3800];
 
 PlayerState cur_avatar_status;
@@ -121,7 +117,6 @@ enum {
     PLAYER_VIEW_TARGET_MAX_DISTANCE = 0x55f0,
     PLAYER_VIEW_TARGET_YAW_LIMIT = 0x200,
     PLAYER_VIEW_TARGET_PITCH_LIMIT = 0x200,
-    /* EFFECT_KIND_EXPANDING_RING payload: max_scale, scale_step, radial_damage_parameter. */
     PLAYER_MAGIC_KIND2_MAX_SCALE = FIXED12_ONE,
     PLAYER_MAGIC_KIND2_SCALE_STEP = FIXED12_ONE / 16,
     PLAYER_MAGIC_KIND2_RADIAL_DAMAGE = FIXED12_ONE,
@@ -1242,8 +1237,7 @@ void player_dispatch_magic_effect(KF_ENUM_PARAM(EffectKind, s32) effect_id, ...)
     s32 case3_z;
     char *arguments;
     const VECTOR *override_position;
-    /* The cursor stays on the named argument and is advanced before each
-     * read, so every optional pointer is read one word above effect_id. */
+    /* Cursor advances before each read, so optional pointers follow effect_id. */
     arguments = (char *)&effect_id;
 
     switch (effect_id) {
@@ -1263,10 +1257,7 @@ emit_simple_effect:
     case EFFECT_KIND_DROP_FROM_ABOVE_BURST:
         actor = player_probe_view_target_and_vectors(5000, &position, &direction, &distance);
         if (actor == NULL) {
-            /* Both axes share the reused sum/base temporaries, and the camera
-             * height passes through rotation_scale (set elsewhere), so no load
-             * here starts a single-set register and the z loads stay after the
-             * x store. */
+            /* Both axes share the reused temporaries; the z loads stay after the x store. */
             s32 sum;
             s32 base;
 
