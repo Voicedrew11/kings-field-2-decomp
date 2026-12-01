@@ -10,11 +10,11 @@ enum {
  * display environment across its overlay hand-over and uses a 320-pixel
  * frame with a white background. Both clear the background. */
 #ifdef KF_END
-#define DISPLAY_RESET_MODE KF_GPU_RESET_KEEP_DISPLAY
+#define DISPLAY_RESET_MODE GPU_RESET_KEEP_DISPLAY
 #define DISPLAY_WIDTH 320
 #define DISPLAY_BACKGROUND_LEVEL 255
 #else
-#define DISPLAY_RESET_MODE KF_GPU_RESET_FULL
+#define DISPLAY_RESET_MODE GPU_RESET_FULL
 #define DISPLAY_WIDTH 640
 #define DISPLAY_BACKGROUND_LEVEL 0
 #endif
@@ -22,17 +22,17 @@ enum {
 
 /* OPEN and END spell these differently; see <kf/lib/display.h>. */
 #ifdef KF_END
-KfDisplayBuffer *ed_cdb;
+DisplayBuffer *ed_cdb;
 
-KfDisplayBuffer disp_db[2];
+DisplayBuffer disp_db[2];
 
-u8 ending_draw_primitive_pool[2][KF_PRIMITIVE_BUFFER_BYTES];
+u8 ending_draw_primitive_pool[2][PRIMITIVE_BUFFER_BYTES];
 #else
-KfDisplayBuffer *opening_cdb;
+DisplayBuffer *opening_cdb;
 
-KfDisplayBuffer op_bufs[2];
+DisplayBuffer op_bufs[2];
 
-u8 draw_packets[2][KF_PRIMITIVE_BUFFER_BYTES];
+u8 draw_packets[2][PRIMITIVE_BUFFER_BYTES];
 #endif
 
 void display_initialize(void)
@@ -40,13 +40,13 @@ void display_initialize(void)
     ResetGraph(DISPLAY_RESET_MODE);
     SetGraphDebug(0);
     InitGeom();
-    SetGeomOffset(DISPLAY_WIDTH / 2, KF_DISPLAY_HEIGHT / 2);
+    SetGeomOffset(DISPLAY_WIDTH / 2, DISPLAY_HEIGHT / 2);
     SetGeomScreen(DISPLAY_PROJECTION_DISTANCE);
     SetBackColor(DISPLAY_BACKGROUND_LEVEL, DISPLAY_BACKGROUND_LEVEL, DISPLAY_BACKGROUND_LEVEL);
-    SetDefDrawEnv(&display_buffers[0].draw, 0, 0, DISPLAY_WIDTH, KF_DISPLAY_HEIGHT);
-    SetDefDrawEnv(&display_buffers[1].draw, 0, KF_DISPLAY_HEIGHT, DISPLAY_WIDTH, KF_DISPLAY_HEIGHT);
-    SetDefDispEnv(&display_buffers[0].disp, 0, KF_DISPLAY_HEIGHT, DISPLAY_WIDTH, KF_DISPLAY_HEIGHT);
-    SetDefDispEnv(&display_buffers[1].disp, 0, 0, DISPLAY_WIDTH, KF_DISPLAY_HEIGHT);
+    SetDefDrawEnv(&display_buffers[0].draw, 0, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT);
+    SetDefDrawEnv(&display_buffers[1].draw, 0, DISPLAY_HEIGHT, DISPLAY_WIDTH, DISPLAY_HEIGHT);
+    SetDefDispEnv(&display_buffers[0].disp, 0, DISPLAY_HEIGHT, DISPLAY_WIDTH, DISPLAY_HEIGHT);
+    SetDefDispEnv(&display_buffers[1].disp, 0, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT);
     display_buffers[0].draw.dtd = display_buffers[1].draw.dtd = DISPLAY_DITHERING_ENABLED;
     display_buffers[0].draw.isbg = display_buffers[1].draw.isbg = DISPLAY_CLEARS_BACKGROUND;
     setRGB0(&display_buffers[0].draw,

@@ -47,7 +47,7 @@ void ending_play_movie(s32 movie)
         strNextVlc();
         strSync(&dec);
         display_present_frame();
-        if (Rewind_Switch == KF_TRUE) {
+        if (Rewind_Switch == TRUE) {
             break;
         }
         StrFrame++;

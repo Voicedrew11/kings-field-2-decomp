@@ -28,24 +28,24 @@
 
 void menu_release_item_model(void)
 {
-    if (menu_item_model_allocation_pending == KF_TRUE) {
-        memory_free((u8 *)scene_display_sys.tmd_state.slots[KF_TMD_SLOT_MENU_ITEM]);
-        menu_item_model_allocation_pending = KF_FALSE;
+    if (menu_item_model_allocation_pending == TRUE) {
+        memory_free((u8 *)scene_display_sys.tmd_state.slots[TMD_SLOT_MENU_ITEM]);
+        menu_item_model_allocation_pending = FALSE;
     }
 }
 void menu_play_sound_cue(s32 cue)
 {
-    if (cue == KF_MENU_SOUND_CURSOR) {
-        audio_key_on(KF_MENU_SOUND_CURSOR, 48, 48, 0);
+    if (cue == MENU_SOUND_CURSOR) {
+        audio_key_on(MENU_SOUND_CURSOR, 48, 48, 0);
         SsSeqCalledTbyT();
-    } else if ((u32)cue - KF_MENU_SOUND_CONFIRM < 2u) {
+    } else if ((u32)cue - MENU_SOUND_CONFIRM < 2u) {
         audio_key_on(cue, 48, 48, 0);
         SsSeqCalledTbyT();
-    } else if (cue == KF_MENU_SOUND_ITEM_USED) {
-        audio_key_on(KF_MENU_SOUND_ITEM_USED, 0, 58, 0);
+    } else if (cue == MENU_SOUND_ITEM_USED) {
+        audio_key_on(MENU_SOUND_ITEM_USED, 0, 58, 0);
         VSync(0);
         VSync(0);
-        audio_key_on(KF_MENU_SOUND_ITEM_USED, 58, 0, 0);
+        audio_key_on(MENU_SOUND_ITEM_USED, 58, 0, 0);
     }
 }
 
@@ -53,7 +53,7 @@ u32 input_read_mark_active(void)
 {
     u32 buttons = PadRead(1);
     if (buttons != 0) {
-        input_press_pending = KF_TRUE;
+        input_press_pending = TRUE;
     }
     return buttons;
 }
@@ -62,8 +62,8 @@ void input_wait_brief_release(void)
 {
     s32 polls;
 
-    if (input_press_pending == KF_TRUE) {
-        input_press_pending = KF_FALSE;
+    if (input_press_pending == TRUE) {
+        input_press_pending = FALSE;
         for (polls = 0; PadRead(1) != 0;) {
             if (polls++ < 6) {
                 VSync(0);

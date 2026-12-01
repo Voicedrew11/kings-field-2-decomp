@@ -68,10 +68,10 @@ s32 opening_play_movie(s32 movie)
     strSetDefDecEnv();
     strInit(&file.pos);
     strNextVlc();
-    SetDefDrawEnv(&display_buffers[0].draw, 0, 0, OPENING_MOVIE_DISPLAY_WIDTH, KF_DISPLAY_HEIGHT);
-    SetDefDrawEnv(&display_buffers[1].draw, 0, KF_DISPLAY_HEIGHT, OPENING_MOVIE_DISPLAY_WIDTH, KF_DISPLAY_HEIGHT);
-    SetDefDispEnv(&display_buffers[0].disp, 0, KF_DISPLAY_HEIGHT, OPENING_MOVIE_DISPLAY_WIDTH, KF_DISPLAY_HEIGHT);
-    SetDefDispEnv(&display_buffers[1].disp, 0, 0, OPENING_MOVIE_DISPLAY_WIDTH, KF_DISPLAY_HEIGHT);
+    SetDefDrawEnv(&display_buffers[0].draw, 0, 0, OPENING_MOVIE_DISPLAY_WIDTH, DISPLAY_HEIGHT);
+    SetDefDrawEnv(&display_buffers[1].draw, 0, DISPLAY_HEIGHT, OPENING_MOVIE_DISPLAY_WIDTH, DISPLAY_HEIGHT);
+    SetDefDispEnv(&display_buffers[0].disp, 0, DISPLAY_HEIGHT, OPENING_MOVIE_DISPLAY_WIDTH, DISPLAY_HEIGHT);
+    SetDefDispEnv(&display_buffers[1].disp, 0, 0, OPENING_MOVIE_DISPLAY_WIDTH, DISPLAY_HEIGHT);
     display_current = &display_buffers[0];
     do {
         display_begin_frame();
@@ -80,7 +80,7 @@ s32 opening_play_movie(s32 movie)
         strNextVlc();
         strSync(&dec);
         display_present_frame();
-        if (Rewind_Switch == KF_TRUE) {
+        if (Rewind_Switch == TRUE) {
             break;
         }
         pad = PadRead(1);
@@ -109,10 +109,10 @@ s32 opening_play_movie(s32 movie)
     CdControlB(CdlPause, NULL, NULL);
     while (PadRead(1) != 0) {
     }
-    SetDefDrawEnv(&display_buffers[0].draw, 0, 0, OPENING_TITLE_DISPLAY_WIDTH, KF_DISPLAY_HEIGHT);
-    SetDefDrawEnv(&display_buffers[1].draw, 0, KF_DISPLAY_HEIGHT, OPENING_TITLE_DISPLAY_WIDTH, KF_DISPLAY_HEIGHT);
-    SetDefDispEnv(&display_buffers[0].disp, 0, KF_DISPLAY_HEIGHT, OPENING_TITLE_DISPLAY_WIDTH, KF_DISPLAY_HEIGHT);
-    SetDefDispEnv(&display_buffers[1].disp, 0, 0, OPENING_TITLE_DISPLAY_WIDTH, KF_DISPLAY_HEIGHT);
+    SetDefDrawEnv(&display_buffers[0].draw, 0, 0, OPENING_TITLE_DISPLAY_WIDTH, DISPLAY_HEIGHT);
+    SetDefDrawEnv(&display_buffers[1].draw, 0, DISPLAY_HEIGHT, OPENING_TITLE_DISPLAY_WIDTH, DISPLAY_HEIGHT);
+    SetDefDispEnv(&display_buffers[0].disp, 0, DISPLAY_HEIGHT, OPENING_TITLE_DISPLAY_WIDTH, DISPLAY_HEIGHT);
+    SetDefDispEnv(&display_buffers[1].disp, 0, 0, OPENING_TITLE_DISPLAY_WIDTH, DISPLAY_HEIGHT);
     display_buffers[0].draw.isbg = display_buffers[1].draw.isbg = 1;
     display_current = &display_buffers[0];
     return exit_reason;

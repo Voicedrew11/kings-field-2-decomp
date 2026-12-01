@@ -18,7 +18,7 @@
 static int StrWidth = 0;
 static int StrHeight = 0;
 
-static KfBool Rewind_Switch;
+static Bool Rewind_Switch;
 
 static long StrFrame;
 

@@ -1,5 +1,5 @@
-#ifndef KF_ADDRESS_H
-#define KF_ADDRESS_H
+#ifndef ADDRESS_H
+#define ADDRESS_H
 
 /*
  * Retail claim for a reconstructed function: its start address and its retail

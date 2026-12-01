@@ -45,7 +45,7 @@ s32 cd_wait_step = 0x0;
 s32 cd_wait_tile_x = 0x0;
 s32 cd_wait_tile_y = 0x158;
 
-KfGameMainState main_end_flag;
+GameMainState main_end_flag;
 
 
 enum { GAME_INITIAL_MASTER_VOLUME = 0x7f };
@@ -84,7 +84,7 @@ void game_main_loop(void)
     RECT clear_rect;
     VECTOR camera_position;
     SVECTOR camera_rotation;
-    KfGameMainState exit_requested;
+    GameMainState exit_requested;
 
     repeat_store_word((u32 *)&asset_status, 0,
         sizeof asset_status / sizeof(u32));
@@ -105,7 +105,7 @@ void game_main_loop(void)
     repeat_store_word((u32 *)&sound_status, 0,
         sizeof sound_status / sizeof(u32));
 
-    startup_in_progress = KF_TRUE;
+    startup_in_progress = TRUE;
     cd_initialize();
     display_initialize();
     audio_initialize_runtime();
@@ -116,9 +116,9 @@ void game_main_loop(void)
     event_state_initialize();
     memory_card_initialize();
     reset_collision_rows_and_overlay();
-    scene_display_sys.collision_rotation_dirty = KF_TRUE;
+    scene_display_sys.collision_rotation_dirty = TRUE;
     refresh_collision_row_rotations();
-    startup_in_progress = KF_FALSE;
+    startup_in_progress = FALSE;
     setRECT(&clear_rect, 0, 0, MAIN_CLEAR_RECT_WIDTH, MAIN_CLEAR_RECT_HEIGHT);
     ClearImage(&clear_rect, 0, 0, 0);
     SsSetMVol(GAME_INITIAL_MASTER_VOLUME, GAME_INITIAL_MASTER_VOLUME);
@@ -128,16 +128,16 @@ void game_main_loop(void)
     resource_run_initial_transition();
     player_sync_position_to_map();
 
-    floor_item_capture_image(MAIN_FLOOR_CAPTURE_1_X, MAIN_FLOOR_CAPTURE_1_Y, 0, 1, KF_FLOOR_ITEM_SCROLLING_IMAGE, MAIN_FLOOR_CAPTURE_LARGE_SIZE, MAIN_FLOOR_CAPTURE_LARGE_SIZE);
-    floor_item_capture_image(MAIN_FLOOR_CAPTURE_2_X, MAIN_FLOOR_CAPTURE_2_Y, 0, 1, KF_FLOOR_ITEM_SCROLLING_IMAGE, MAIN_FLOOR_CAPTURE_SMALL_SIZE, MAIN_FLOOR_CAPTURE_SMALL_SIZE);
-    floor_item_capture_image(MAIN_FLOOR_CAPTURE_3_X, MAIN_FLOOR_CAPTURE_3_Y, 0, 4, KF_FLOOR_ITEM_SCROLLING_IMAGE, MAIN_FLOOR_CAPTURE_SMALL_SIZE, MAIN_FLOOR_CAPTURE_SMALL_SIZE);
-    floor_item_capture_image(MAIN_FLOOR_CAPTURE_4_X, MAIN_FLOOR_CAPTURE_4_Y, 0, 2, KF_FLOOR_ITEM_SCROLLING_IMAGE, MAIN_FLOOR_CAPTURE_LARGE_SIZE, MAIN_FLOOR_CAPTURE_LARGE_SIZE);
-    floor_item_capture_image(MAIN_FLOOR_CAPTURE_5_X, MAIN_FLOOR_CAPTURE_5_Y, 0, 4, KF_FLOOR_ITEM_SCROLLING_IMAGE, MAIN_FLOOR_CAPTURE_LARGE_SIZE, MAIN_FLOOR_CAPTURE_LARGE_SIZE);
+    floor_item_capture_image(MAIN_FLOOR_CAPTURE_1_X, MAIN_FLOOR_CAPTURE_1_Y, 0, 1, FLOOR_ITEM_SCROLLING_IMAGE, MAIN_FLOOR_CAPTURE_LARGE_SIZE, MAIN_FLOOR_CAPTURE_LARGE_SIZE);
+    floor_item_capture_image(MAIN_FLOOR_CAPTURE_2_X, MAIN_FLOOR_CAPTURE_2_Y, 0, 1, FLOOR_ITEM_SCROLLING_IMAGE, MAIN_FLOOR_CAPTURE_SMALL_SIZE, MAIN_FLOOR_CAPTURE_SMALL_SIZE);
+    floor_item_capture_image(MAIN_FLOOR_CAPTURE_3_X, MAIN_FLOOR_CAPTURE_3_Y, 0, 4, FLOOR_ITEM_SCROLLING_IMAGE, MAIN_FLOOR_CAPTURE_SMALL_SIZE, MAIN_FLOOR_CAPTURE_SMALL_SIZE);
+    floor_item_capture_image(MAIN_FLOOR_CAPTURE_4_X, MAIN_FLOOR_CAPTURE_4_Y, 0, 2, FLOOR_ITEM_SCROLLING_IMAGE, MAIN_FLOOR_CAPTURE_LARGE_SIZE, MAIN_FLOOR_CAPTURE_LARGE_SIZE);
+    floor_item_capture_image(MAIN_FLOOR_CAPTURE_5_X, MAIN_FLOOR_CAPTURE_5_Y, 0, 4, FLOOR_ITEM_SCROLLING_IMAGE, MAIN_FLOOR_CAPTURE_LARGE_SIZE, MAIN_FLOOR_CAPTURE_LARGE_SIZE);
 
-    memory_arena_initialize_blocks(KF_GAME_RESOURCE_ARENA_BASE,
-                                   KF_GAME_RESOURCE_ARENA_CAPACITY);
-    render_frames_with_color_overlay(KF_COLOR_OVERLAY_SUBTRACT | KF_COLOR_OVERLAY_FRONT,
-                                     KF_FIXED12_ONE, 0, -128);
+    memory_arena_initialize_blocks(GAME_RESOURCE_ARENA_BASE,
+                                   GAME_RESOURCE_ARENA_CAPACITY);
+    render_frames_with_color_overlay(COLOR_OVERLAY_SUBTRACT | COLOR_OVERLAY_FRONT,
+                                     FIXED12_ONE, 0, -128);
     main_end_flag = GAME_MAIN_RUNNING;
     do {
         reset_collision_rows_and_overlay();
@@ -145,7 +145,7 @@ void game_main_loop(void)
         player_update_frame();
         actor_update_frame();
         effect_pool_sweep();
-        cur_avatar_status.force_actor_lifecycle_refresh = KF_FALSE;
+        cur_avatar_status.force_actor_lifecycle_refresh = FALSE;
         callback_invoke_slot_04_zero();
         resource_advance_transition();
         player_get_camera_pose(&camera_position, &camera_rotation);
@@ -160,10 +160,10 @@ void game_main_loop(void)
     game_shutdown();
     /* PSX.EXE owns the fixed next-overlay mailbox. */
     if (main_end_flag == exit_requested) {
-        *KF_OVERLAY_MAILBOX = KF_OVERLAY_END;
+        *OVERLAY_MAILBOX = OVERLAY_END;
     } else if (main_end_flag == GAME_MAIN_EXIT_ALTERNATE) {
-        *KF_OVERLAY_MAILBOX = KF_OVERLAY_OPEN;
-        *KF_OVERLAY_MAILBOX_FLAG = KF_ENUM_ENCODE(u8, exit_requested);
+        *OVERLAY_MAILBOX = OVERLAY_OPEN;
+        *OVERLAY_MAILBOX_FLAG = KF_ENUM_ENCODE(u8, exit_requested);
     }
 }
 
@@ -172,5 +172,5 @@ void game_shutdown(void)
     audio_shutdown();
     cd_close_events();
     PadStop();
-    ResetGraph(KF_GPU_RESET_KEEP_DISPLAY);
+    ResetGraph(GPU_RESET_KEEP_DISPLAY);
 }

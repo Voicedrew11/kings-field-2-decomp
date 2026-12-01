@@ -3,7 +3,7 @@
 root	verdict	reason	literal_sites	members
 *actor_dispatch_group_effect::arguments	reject	pointer-valued slot; its zero is a null pointer, not false	1	*actor_dispatch_group_effect::arguments
 *actor_update_vertical_motion::collision_layer	reject	pointer-valued slot; its zero is a null pointer, not false	2	*actor_update_vertical_motion::collision_layer
-*animation_prepare_asset_vertices:arg0	reject	pointer-valued slot; its zero is a null pointer, not false	5	*animation_prepare_asset_vertices:arg0;KfActor.animation_cache;KfMapObjectTailAnimatedView.animation_cache;animation_prepare_asset_vertices::record;animation_prepare_asset_vertices:return;pool_record_release:arg0
+*animation_prepare_asset_vertices:arg0	reject	pointer-valued slot; its zero is a null pointer, not false	5	*animation_prepare_asset_vertices:arg0;Actor.animation_cache;KfMapObjectTailAnimatedView.animation_cache;animation_prepare_asset_vertices::record;animation_prepare_asset_vertices:return;pool_record_release:arg0
 *clear_map_cell_layer_masks::mask	reject	pointer-valued slot; its zero is a null pointer, not false	1	*clear_map_cell_layer_masks::mask
 *collision_evaluate_shape_records::layer_offset	reject	pointer-valued slot; its zero is a null pointer, not false	2	*collision_evaluate_shape_records::layer_offset
 *memory_card_read_slot_summary:arg1	reject	pointer-valued slot; its zero is a null pointer, not false	1	*memory_card_read_slot_summary:arg1
@@ -16,7 +16,7 @@ root	verdict	reason	literal_sites	members
 *menu_item_buy_controller::counters	reject	pointer-valued slot; its zero is a null pointer, not false	1	*menu_item_buy_controller::counters
 *menu_poll_choice_input:arg3	converted	member is now a Boolean storage type	0	*menu_poll_choice_input:arg3
 *menu_update_list_input:arg2	converted	member is now a Boolean storage type	0	*menu_update_list_input:arg2
-*notify_enqueue::head	reject	pointer-valued slot; its zero is a null pointer, not false	1	*notify_enqueue::head;KfNotificationControl.queue_tail;[KfGraphicsRuntimeGame.notification_message_ids];[KfGraphicsRuntimeGame.notification_payloads];notification_update::tail
+*notify_enqueue::head	reject	pointer-valued slot; its zero is a null pointer, not false	1	*notify_enqueue::head;NotificationControl.queue_tail;[GraphicsRuntimeGame.notification_message_ids];[GraphicsRuntimeGame.notification_payloads];notification_update::tail
 *sweep_map_cell_layer_mask_line::cursor	reject	pointer-valued slot; its zero is a null pointer, not false	2	*sweep_map_cell_layer_mask_line::cursor;sweep_map_cell_layer_mask_line::first;sweep_map_cell_layer_mask_line::second
 *update_current_map_cell_layer_mask::mask	reject	pointer-valued slot; its zero is a null pointer, not false	1	*update_current_map_cell_layer_mask::mask;update_current_map_cell_layer_mask::value
 CdControl:return	reject	SDK/libc boundary CdControl	1	CdControl:return
@@ -40,141 +40,141 @@ EXEC.s_size	reject	SDK/tutorial structure or call boundary	1	EXEC.s_size
 Exec:arg1	reject	SDK/libc boundary Exec	1	Exec:arg1
 InitCARD:arg0	reject	SDK/libc boundary InitCARD	1	InitCARD:arg0
 InitClip:arg4	reject	SDK/libc boundary InitClip	1	InitClip:arg4
-KfActor.animation_id	reject	animation clip number; resource callbacks write other clips	1	KfActor.animation_id
-KfActor.flags&0x10	reject	masked bit of a wider flags or packed word (flags-domain review, not a Boolean slot)	1	KfActor.flags&0x10
-KfActor.flags&0x10000	reject	masked bit of a wider flags or packed word (flags-domain review, not a Boolean slot)	1	KfActor.flags&0x10000
-KfActor.flags&0x20000	reject	masked bit of a wider flags or packed word (flags-domain review, not a Boolean slot)	2	KfActor.flags&0x20000
-KfActor.flags&0x4	reject	masked bit of a wider flags or packed word (flags-domain review, not a Boolean slot)	1	KfActor.flags&0x4
-KfActor.flags&0x8	reject	masked bit of a wider flags or packed word (flags-domain review, not a Boolean slot)	1	KfActor.flags&0x8
-KfActor.flags&0x800	reject	masked bit of a wider flags or packed word (flags-domain review, not a Boolean slot)	2	KfActor.flags&0x800
-KfActor.health	reject	counter or arithmetic quantity (incremented/decremented)	2	KfActor.health
-KfActor.model_scale_x	reject	counter or arithmetic quantity (incremented/decremented)	1	KfActor.model_scale_x
-KfActor.model_scale_z	reject	counter or arithmetic quantity (incremented/decremented)	1	KfActor.model_scale_z
-KfActor.placement_flags	reject	placement flag byte copied from resource records	2	KfActor.placement_flags;KfActorLoadRecord.placement_flags
-KfActor.placement_flags&0x1	reject	masked bit of a wider flags or packed word (flags-domain review, not a Boolean slot)	1	KfActor.placement_flags&0x1
-KfActor.spawn_chance	reject	counter or arithmetic quantity (incremented/decremented)	1	KfActor.spawn_chance
-KfActor.turn_rate	reject	counter or arithmetic quantity (incremented/decremented)	7	KfActor.turn_rate
-KfActor.unknown_04	reject	unresolved byte with resource-callback writers	3	KfActor.unknown_04
-KfActor.unknown_11	reject	unresolved byte with resource-callback writers	1	KfActor.unknown_11
-KfActorBallisticMotion.phase	reject	counter or arithmetic quantity (incremented/decremented)	2	KfActorBallisticMotion.phase
-KfActorModelScaleY.value	reject	counter or arithmetic quantity (incremented/decremented)	1	KfActorModelScaleY.value
+Actor.animation_id	reject	animation clip number; resource callbacks write other clips	1	Actor.animation_id
+Actor.flags&0x10	reject	masked bit of a wider flags or packed word (flags-domain review, not a Boolean slot)	1	Actor.flags&0x10
+Actor.flags&0x10000	reject	masked bit of a wider flags or packed word (flags-domain review, not a Boolean slot)	1	Actor.flags&0x10000
+Actor.flags&0x20000	reject	masked bit of a wider flags or packed word (flags-domain review, not a Boolean slot)	2	Actor.flags&0x20000
+Actor.flags&0x4	reject	masked bit of a wider flags or packed word (flags-domain review, not a Boolean slot)	1	Actor.flags&0x4
+Actor.flags&0x8	reject	masked bit of a wider flags or packed word (flags-domain review, not a Boolean slot)	1	Actor.flags&0x8
+Actor.flags&0x800	reject	masked bit of a wider flags or packed word (flags-domain review, not a Boolean slot)	2	Actor.flags&0x800
+Actor.health	reject	counter or arithmetic quantity (incremented/decremented)	2	Actor.health
+Actor.model_scale_x	reject	counter or arithmetic quantity (incremented/decremented)	1	Actor.model_scale_x
+Actor.model_scale_z	reject	counter or arithmetic quantity (incremented/decremented)	1	Actor.model_scale_z
+Actor.placement_flags	reject	placement flag byte copied from resource records	2	Actor.placement_flags;ActorLoadRecord.placement_flags
+Actor.placement_flags&0x1	reject	masked bit of a wider flags or packed word (flags-domain review, not a Boolean slot)	1	Actor.placement_flags&0x1
+Actor.spawn_chance	reject	counter or arithmetic quantity (incremented/decremented)	1	Actor.spawn_chance
+Actor.turn_rate	reject	counter or arithmetic quantity (incremented/decremented)	7	Actor.turn_rate
+Actor.unknown_04	reject	unresolved byte with resource-callback writers	3	Actor.unknown_04
+Actor.unknown_11	reject	unresolved byte with resource-callback writers	1	Actor.unknown_11
+ActorBallisticMotion.phase	reject	counter or arithmetic quantity (incremented/decremented)	2	ActorBallisticMotion.phase
+ActorModelScaleY.value	reject	counter or arithmetic quantity (incremented/decremented)	1	ActorModelScaleY.value
 KfActorState70Bytes.high	reject	half of the signed action_state word; resource callbacks write the whole word	5	KfActorState70Bytes.high
 KfActorState70Bytes.low	reject	half of the signed action_state word; resource callbacks write the whole word	6	KfActorState70Bytes.low
-KfActorScriptCursor.effect_cycle_index	reject	counter or arithmetic quantity (incremented/decremented)	1	KfActorScriptCursor.effect_cycle_index
-KfActorScriptCursor.word_index	reject	counter or arithmetic quantity (incremented/decremented)	2	KfActorScriptCursor.word_index
-KfAnimKeyframe.reverse	reject	serialized animation data; shipped values unchecked	1	KfAnimKeyframe.reverse
-KfAssetHeader.animation_present	reject	serialized asset header word; shipped values unchecked	2	KfAssetHeader.animation_present
-KfAudioVoiceParams.tone	reject	SsUtKeyOn tone number (SDK short), not a truth value	3	KfAudioVoiceParams.tone;SsUtKeyOff:arg3;SsUtKeyOn:arg2;audio_play_voice:arg2
-KfCardPlayerSnapshot.audio_effects_enabled	e1	player option byte; KF1 models these as KfPlayerOption and they feed render_model_rows[].state	2	KfCardPlayerSnapshot.audio_effects_enabled;KfPlayerState.audio_effects_enabled
-KfCardPlayerSnapshot.audio_music_enabled	e1	player option byte; KF1 models these as KfPlayerOption	5	KfCardPlayerSnapshot.audio_music_enabled;KfPlayerState.audio_music_enabled;menu_exit_display_state::music_enabled;menu_saved_music_enabled
-KfCardPlayerSnapshot.item_preview_enabled	e1	player option byte; KF1 models these as KfPlayerOption	3	KfCardPlayerSnapshot.item_preview_enabled;KfPlayerState.item_preview_enabled
-KfCardPlayerSnapshot.magic_tint_phase	reject	tint animation phase; also written with other values	1	KfCardPlayerSnapshot.magic_tint_phase;KfPlayerState.magic_tint_phase
-KfCardPlayerSnapshot.walking_bob_enabled	e1	player option byte; KF1 models these as KfPlayerOption	2	KfCardPlayerSnapshot.walking_bob_enabled;KfPlayerState.walking_bob_enabled
-KfCdRequest.phase	e1	switch selector; 0/1 are members of a state domain	0	KfCdRequest.phase
-KfCdRequest.stream_complete	e1	named CD_STREAM_WAITING/CHUNK_READY states; request callbacks write it	0	KfCdRequest.stream_complete
-KfCdState.frame_count	reject	counter or arithmetic quantity (incremented/decremented)	1	KfCdState.frame_count
-KfCollisionCache.flags&0xf	reject	masked bit of a wider flags or packed word (flags-domain review, not a Boolean slot)	1	KfCollisionCache.flags&0xf
-KfCollisionCache.layer	reject	counter or arithmetic quantity (incremented/decremented)	10	KfCollisionCache.layer
-KfCollisionHeights.height	reject	counter or arithmetic quantity (incremented/decremented)	1	KfCollisionHeights.height
-KfEffectBallisticState.age	reject	frame counter	2	KfEffectBallisticState.age
-KfEffectCollisionLatch.impact_handled	reject	byte of the effect-kind payload union; other kinds' views write the same byte	11	KfEffectCollisionLatch.impact_handled
-KfEffectDelayedBurstCountdown.ticks_remaining	reject	counter or arithmetic quantity (incremented/decremented)	1	KfEffectDelayedBurstCountdown.ticks_remaining
-KfEffectLinkedColumnState.age_q12	reject	Q12 age quantity	1	KfEffectLinkedColumnState.age_q12
-KfEffectLinkedColumnState.phase	e1	switch selector; 0/1 are members of a state domain	4	KfEffectLinkedColumnState.phase
-KfEffectVertexSwarmFanout.children_remaining	reject	counter or arithmetic quantity (incremented/decremented)	3	KfEffectVertexSwarmFanout.children_remaining
-KfEffectVertexSwarmFanout.initial_child_count	reject	counter or arithmetic quantity (incremented/decremented)	1	KfEffectVertexSwarmFanout.initial_child_count
-KfEffectKindPayload.raw	e1	switch selector; 0/1 are members of a state domain	10	KfEffectKindPayload.raw
-KfEffectRecord.midpoint_collision_enabled	converted	member is now a Boolean storage type	0	KfEffectRecord.midpoint_collision_enabled
-KfEffectRecord.type&0x10	reject	masked bit of a wider flags or packed word (flags-domain review, not a Boolean slot)	2	KfEffectRecord.type&0x10
-KfEffectRecord.unknown_05	reject	unresolved byte also written with other values	1	KfEffectRecord.unknown_05
-KfEffectTrailState.frame_index	reject	counter or arithmetic quantity (incremented/decremented)	4	KfEffectTrailState.frame_index
-KfEquipmentRecord.hp_drain_interval	reject	counter or arithmetic quantity (incremented/decremented)	1	KfEquipmentRecord.hp_drain_interval
-KfEquipmentRecord.hp_regen_interval	reject	counter or arithmetic quantity (incremented/decremented)	1	KfEquipmentRecord.hp_regen_interval
-KfEulerAngles.z	reject	counter or arithmetic quantity (incremented/decremented)	9	KfEulerAngles.z
-KfEventControlFields.fall_survival_consumable_decreased	reject	event control byte also written through bytes[0x40 + operand] by map scripts	1	KfEventControlFields.fall_survival_consumable_decreased
-KfEventControlFields.post_death_reload_flags&0x8	reject	masked bit of a wider flags or packed word (flags-domain review, not a Boolean slot)	1	KfEventControlFields.post_death_reload_flags&0x8
-KfEventState.interaction_handled	converted	member is now a Boolean storage type	0	KfEventState.interaction_handled
-KfFloorItem.frames_until_update	reject	counter or arithmetic quantity (incremented/decremented)	2	KfFloorItem.frames_until_update
-KfFloorItem.row_offset	reject	counter or arithmetic quantity (incremented/decremented)	2	KfFloorItem.row_offset
-KfFloorItem.update_interval	reject	frame interval quantity	5	KfFloorItem.update_interval;floor_item_capture_image:arg2
-KfGameAudioState.sequence_active	converted	member is now a Boolean storage type	0	KfGameAudioState.sequence_active
-KfGameAudioState.sequence_ready	converted	member is now a Boolean storage type	1	KfGameAudioState.sequence_ready
-KfGraphicsRuntimeGame.collision_rotation_dirty	converted	member is now a Boolean storage type	0	KfGraphicsRuntimeGame.collision_rotation_dirty
-KfGraphicsRuntimeGame.color_overlay_blue_sum	reject	counter or arithmetic quantity (incremented/decremented)	1	KfGraphicsRuntimeGame.color_overlay_blue_sum
-KfGraphicsRuntimeGame.color_overlay_green_sum	reject	counter or arithmetic quantity (incremented/decremented)	1	KfGraphicsRuntimeGame.color_overlay_green_sum
-KfGraphicsRuntimeGame.color_overlay_red_sum	reject	counter or arithmetic quantity (incremented/decremented)	1	KfGraphicsRuntimeGame.color_overlay_red_sum
-KfGraphicsRuntimeGame.color_overlay_sample_count	reject	counter or arithmetic quantity (incremented/decremented)	2	KfGraphicsRuntimeGame.color_overlay_sample_count
-KfGraphicsRuntimeGame.frame_counter_a	reject	frame counter cleared to 0	1	KfGraphicsRuntimeGame.frame_counter_a
-KfGraphicsRuntimeGame.frame_counter_b	reject	frame counter cleared to 0	1	KfGraphicsRuntimeGame.frame_counter_b
-KfGraphicsRuntimeGame.map_placed_frame_counter	reject	counter or arithmetic quantity (incremented/decremented)	1	KfGraphicsRuntimeGame.map_placed_frame_counter
-KfMagicRecord.charge_rate	reject	charge rank quantity	1	KfMagicRecord.charge_rate;KfWeaponRecordGame.charge_rank;player_charge_gain_for_rank:arg1
-KfMagicRecord.menu_available	reject	magic records are copied from resource data and the card payload; shipped values unchecked	4	KfMagicRecord.menu_available
-KfMapObjectOffsetMotionState.elapsed_frames	reject	counter or arithmetic quantity (incremented/decremented)	1	KfMapObjectOffsetMotionState.elapsed_frames
-KfMapObjectStateGame.definition_drop_sequence	reject	counter or arithmetic quantity (incremented/decremented)	1	KfMapObjectStateGame.definition_drop_sequence
-KfMapObjectStateGame.placement_drop_sequence	reject	counter or arithmetic quantity (incremented/decremented)	1	KfMapObjectStateGame.placement_drop_sequence
-KfMapObjectStateGame.next_spawn_sequence	reject	counter or arithmetic quantity (incremented/decremented)	1	KfMapObjectStateGame.next_spawn_sequence
-KfMapObjectTailParams.reset_words	reject	whole-word clears of the tail union	3	KfMapObjectTailParams.reset_words
+ActorScriptCursor.effect_cycle_index	reject	counter or arithmetic quantity (incremented/decremented)	1	ActorScriptCursor.effect_cycle_index
+ActorScriptCursor.word_index	reject	counter or arithmetic quantity (incremented/decremented)	2	ActorScriptCursor.word_index
+AnimKeyframe.reverse	reject	serialized animation data; shipped values unchecked	1	AnimKeyframe.reverse
+AssetHeader.animation_present	reject	serialized asset header word; shipped values unchecked	2	AssetHeader.animation_present
+AudioVoiceParams.tone	reject	SsUtKeyOn tone number (SDK short), not a truth value	3	AudioVoiceParams.tone;SsUtKeyOff:arg3;SsUtKeyOn:arg2;audio_play_voice:arg2
+CardPlayerSnapshot.audio_effects_enabled	e1	player option byte; KF1 models these as PlayerOption and they feed render_model_rows[].state	2	CardPlayerSnapshot.audio_effects_enabled;PlayerState.audio_effects_enabled
+CardPlayerSnapshot.audio_music_enabled	e1	player option byte; KF1 models these as PlayerOption	5	CardPlayerSnapshot.audio_music_enabled;PlayerState.audio_music_enabled;menu_exit_display_state::music_enabled;menu_saved_music_enabled
+CardPlayerSnapshot.item_preview_enabled	e1	player option byte; KF1 models these as PlayerOption	3	CardPlayerSnapshot.item_preview_enabled;PlayerState.item_preview_enabled
+CardPlayerSnapshot.magic_tint_phase	reject	tint animation phase; also written with other values	1	CardPlayerSnapshot.magic_tint_phase;PlayerState.magic_tint_phase
+CardPlayerSnapshot.walking_bob_enabled	e1	player option byte; KF1 models these as PlayerOption	2	CardPlayerSnapshot.walking_bob_enabled;PlayerState.walking_bob_enabled
+CdRequest.phase	e1	switch selector; 0/1 are members of a state domain	0	CdRequest.phase
+CdRequest.stream_complete	e1	named CD_STREAM_WAITING/CHUNK_READY states; request callbacks write it	0	CdRequest.stream_complete
+CdState.frame_count	reject	counter or arithmetic quantity (incremented/decremented)	1	CdState.frame_count
+CollisionCache.flags&0xf	reject	masked bit of a wider flags or packed word (flags-domain review, not a Boolean slot)	1	CollisionCache.flags&0xf
+CollisionCache.layer	reject	counter or arithmetic quantity (incremented/decremented)	10	CollisionCache.layer
+CollisionHeights.height	reject	counter or arithmetic quantity (incremented/decremented)	1	CollisionHeights.height
+EffectBallisticState.age	reject	frame counter	2	EffectBallisticState.age
+EffectCollisionLatch.impact_handled	reject	byte of the effect-kind payload union; other kinds' views write the same byte	11	EffectCollisionLatch.impact_handled
+EffectDelayedBurstCountdown.ticks_remaining	reject	counter or arithmetic quantity (incremented/decremented)	1	EffectDelayedBurstCountdown.ticks_remaining
+EffectLinkedColumnState.age_q12	reject	Q12 age quantity	1	EffectLinkedColumnState.age_q12
+EffectLinkedColumnState.phase	e1	switch selector; 0/1 are members of a state domain	4	EffectLinkedColumnState.phase
+EffectVertexSwarmFanout.children_remaining	reject	counter or arithmetic quantity (incremented/decremented)	3	EffectVertexSwarmFanout.children_remaining
+EffectVertexSwarmFanout.initial_child_count	reject	counter or arithmetic quantity (incremented/decremented)	1	EffectVertexSwarmFanout.initial_child_count
+EffectKindPayload.raw	e1	switch selector; 0/1 are members of a state domain	10	EffectKindPayload.raw
+EffectRecord.midpoint_collision_enabled	converted	member is now a Boolean storage type	0	EffectRecord.midpoint_collision_enabled
+EffectRecord.type&0x10	reject	masked bit of a wider flags or packed word (flags-domain review, not a Boolean slot)	2	EffectRecord.type&0x10
+EffectRecord.unknown_05	reject	unresolved byte also written with other values	1	EffectRecord.unknown_05
+EffectTrailState.frame_index	reject	counter or arithmetic quantity (incremented/decremented)	4	EffectTrailState.frame_index
+EquipmentRecord.hp_drain_interval	reject	counter or arithmetic quantity (incremented/decremented)	1	EquipmentRecord.hp_drain_interval
+EquipmentRecord.hp_regen_interval	reject	counter or arithmetic quantity (incremented/decremented)	1	EquipmentRecord.hp_regen_interval
+EulerAngles.z	reject	counter or arithmetic quantity (incremented/decremented)	9	EulerAngles.z
+EventControlFields.fall_survival_consumable_decreased	reject	event control byte also written through bytes[0x40 + operand] by map scripts	1	EventControlFields.fall_survival_consumable_decreased
+EventControlFields.post_death_reload_flags&0x8	reject	masked bit of a wider flags or packed word (flags-domain review, not a Boolean slot)	1	EventControlFields.post_death_reload_flags&0x8
+EventState.interaction_handled	converted	member is now a Boolean storage type	0	EventState.interaction_handled
+FloorItem.frames_until_update	reject	counter or arithmetic quantity (incremented/decremented)	2	FloorItem.frames_until_update
+FloorItem.row_offset	reject	counter or arithmetic quantity (incremented/decremented)	2	FloorItem.row_offset
+FloorItem.update_interval	reject	frame interval quantity	5	FloorItem.update_interval;floor_item_capture_image:arg2
+GameAudioState.sequence_active	converted	member is now a Boolean storage type	0	GameAudioState.sequence_active
+GameAudioState.sequence_ready	converted	member is now a Boolean storage type	1	GameAudioState.sequence_ready
+GraphicsRuntimeGame.collision_rotation_dirty	converted	member is now a Boolean storage type	0	GraphicsRuntimeGame.collision_rotation_dirty
+GraphicsRuntimeGame.color_overlay_blue_sum	reject	counter or arithmetic quantity (incremented/decremented)	1	GraphicsRuntimeGame.color_overlay_blue_sum
+GraphicsRuntimeGame.color_overlay_green_sum	reject	counter or arithmetic quantity (incremented/decremented)	1	GraphicsRuntimeGame.color_overlay_green_sum
+GraphicsRuntimeGame.color_overlay_red_sum	reject	counter or arithmetic quantity (incremented/decremented)	1	GraphicsRuntimeGame.color_overlay_red_sum
+GraphicsRuntimeGame.color_overlay_sample_count	reject	counter or arithmetic quantity (incremented/decremented)	2	GraphicsRuntimeGame.color_overlay_sample_count
+GraphicsRuntimeGame.frame_counter_a	reject	frame counter cleared to 0	1	GraphicsRuntimeGame.frame_counter_a
+GraphicsRuntimeGame.frame_counter_b	reject	frame counter cleared to 0	1	GraphicsRuntimeGame.frame_counter_b
+GraphicsRuntimeGame.map_placed_frame_counter	reject	counter or arithmetic quantity (incremented/decremented)	1	GraphicsRuntimeGame.map_placed_frame_counter
+MagicRecord.charge_rate	reject	charge rank quantity	1	MagicRecord.charge_rate;WeaponRecordGame.charge_rank;player_charge_gain_for_rank:arg1
+MagicRecord.menu_available	reject	magic records are copied from resource data and the card payload; shipped values unchecked	4	MagicRecord.menu_available
+MapObjectOffsetMotionState.elapsed_frames	reject	counter or arithmetic quantity (incremented/decremented)	1	MapObjectOffsetMotionState.elapsed_frames
+MapObjectStateGame.definition_drop_sequence	reject	counter or arithmetic quantity (incremented/decremented)	1	MapObjectStateGame.definition_drop_sequence
+MapObjectStateGame.placement_drop_sequence	reject	counter or arithmetic quantity (incremented/decremented)	1	MapObjectStateGame.placement_drop_sequence
+MapObjectStateGame.next_spawn_sequence	reject	counter or arithmetic quantity (incremented/decremented)	1	MapObjectStateGame.next_spawn_sequence
+MapObjectTailParams.reset_words	reject	whole-word clears of the tail union	3	MapObjectTailParams.reset_words
 KfMapObjectTailAction88CellCopyView.transition_mode	e1	switch selector; 0/1 are members of a state domain	3	KfMapObjectTailAction88CellCopyView.transition_mode
 KfMapObjectTailAmbientSoundView.vertical_attenuation_flags	reject	tail-union byte with other writers; flag byte	1	KfMapObjectTailAmbientSoundView.vertical_attenuation_flags
-KfMapObjectTailFields.unknown_39	reject	tail-union byte with other writers	1	KfMapObjectTailFields.unknown_39
+MapObjectTailFields.unknown_39	reject	tail-union byte with other writers	1	MapObjectTailFields.unknown_39
 KfMapObjectTailTransitionView.destination_layer_code	reject	layer code	1	KfMapObjectTailTransitionView.destination_layer_code
-KfMapObjectTemplate.collision_radius	reject	counter or arithmetic quantity (incremented/decremented)	2	KfMapObjectTemplate.collision_radius
-KfMapOccupancyLayer.elevation	reject	counter or arithmetic quantity (incremented/decremented)	4	KfMapOccupancyLayer.elevation
-KfMapPlacedEntry.frame_index	reject	counter or arithmetic quantity (incremented/decremented)	1	KfMapPlacedEntry.frame_index
-KfMapPlacedEntry.frame_period	reject	counter or arithmetic quantity (incremented/decremented)	0	KfMapPlacedEntry.frame_period
-KfMenuList.cursor_row	reject	counter or arithmetic quantity (incremented/decremented)	3	KfMenuList.cursor_row
-KfMenuList.scroll_offset	reject	counter or arithmetic quantity (incremented/decremented)	3	KfMenuList.scroll_offset
-KfMenuList.selected_index	reject	counter or arithmetic quantity (incremented/decremented)	3	KfMenuList.selected_index
-KfNotificationControl.effect_phase	reject	phase byte also written with other values	2	KfNotificationControl.effect_phase
-KfNotificationControl.queue_head	reject	queue index	1	KfNotificationControl.queue_head
-KfPlayerMovementSpeed.unsigned_value	reject	counter or arithmetic quantity (incremented/decremented)	1	KfPlayerMovementSpeed.unsigned_value
-KfPlayerPadButtons.previous&0xb0	reject	masked bit of a wider flags or packed word (flags-domain review, not a Boolean slot)	1	KfPlayerPadButtons.previous&0xb0
-KfPlayerPadButtons.current&0x10	reject	masked bit of a wider flags or packed word (flags-domain review, not a Boolean slot)	2	KfPlayerPadButtons.current&0x10
-KfPlayerPadButtons.current&0x5000	reject	masked bit of a wider flags or packed word (flags-domain review, not a Boolean slot)	1	KfPlayerPadButtons.current&0x5000
-KfPlayerPadButtons.current&0x80	reject	masked bit of a wider flags or packed word (flags-domain review, not a Boolean slot)	2	KfPlayerPadButtons.current&0x80
-KfPlayerPadButtons.current&0xb0	reject	masked bit of a wider flags or packed word (flags-domain review, not a Boolean slot)	1	KfPlayerPadButtons.current&0xb0
-KfPlayerReactionOverlay.angle_phase	reject	angle phase quantity	1	KfPlayerReactionOverlay.angle_phase;player_update_frame::angle_phase
-KfPlayerState.attack_charge_committed	reject	charge quantity shifted into damage	1	KfPlayerState.attack_charge_committed;KfPlayerState.attack_charge_committed>>2;player_update_weapon_attack::damage_amount
-KfPlayerState.camera_yaw_roll_offsets	reject	counter or arithmetic quantity (incremented/decremented)	4	KfPlayerState.camera_yaw_roll_offsets
-KfPlayerState.equipment_effect_ticks	reject	counter or arithmetic quantity (incremented/decremented)	1	KfPlayerState.equipment_effect_ticks
-KfPlayerState.fatal_fall_latch	converted	member is now a Boolean storage type	1	KfPlayerState.fatal_fall_latch
-KfPlayerState.force_actor_lifecycle_refresh	converted	member is now a Boolean storage type	2	KfPlayerState.force_actor_lifecycle_refresh
-KfPlayerState.forward_velocity	reject	counter or arithmetic quantity (incremented/decremented)	9	KfPlayerState.forward_velocity
-KfPlayerState.gold	reject	counter or arithmetic quantity (incremented/decremented)	1	KfPlayerState.gold
-KfPlayerState.landing_vertical_offset	reject	counter or arithmetic quantity (incremented/decremented)	6	KfPlayerState.landing_vertical_offset
-KfPlayerState.movement_speed_adjustment_decay_latch	reject	counter or arithmetic quantity (incremented/decremented)	4	KfPlayerState.movement_speed_adjustment_decay_latch
-KfPlayerState.paralysis_timer&0x3	reject	masked bit of a wider flags or packed word (flags-domain review, not a Boolean slot)	1	KfPlayerState.paralysis_timer&0x3
-KfPlayerState.poison_timer	reject	counter or arithmetic quantity (incremented/decremented)	8	KfPlayerState.poison_timer
-KfPlayerState.reaction_rotation_offset	reject	counter or arithmetic quantity (incremented/decremented)	12	KfPlayerState.reaction_rotation_offset
-KfPlayerState.strafe_velocity	reject	counter or arithmetic quantity (incremented/decremented)	9	KfPlayerState.strafe_velocity
-KfPlayerState.unknown_9c	reject	unresolved bytes, single value	1	KfPlayerState.unknown_9c
-KfPlayerState.vertical_motion_pitch_offset	reject	counter or arithmetic quantity (incremented/decremented)	6	KfPlayerState.vertical_motion_pitch_offset
-KfPlayerState.walking_bob_phase	reject	counter or arithmetic quantity (incremented/decremented)	1	KfPlayerState.walking_bob_phase
-KfPlayerState.weapon_attack_fully_charged	converted	member is now a Boolean storage type	1	KfPlayerState.weapon_attack_fully_charged
-KfPlayerState.weapon_guard_active	converted	member is now a Boolean storage type	2	KfPlayerState.weapon_guard_active
-KfPlayerState.weapon_magic_shots_configured	reject	counter or arithmetic quantity (incremented/decremented)	4	KfPlayerState.weapon_magic_shots_configured
-KfPlayerState.yaw_step	reject	counter or arithmetic quantity (incremented/decremented)	7	KfPlayerState.yaw_step
-KfPlayerViewReaction.approach_step	reject	counter or arithmetic quantity (incremented/decremented)	1	KfPlayerViewReaction.approach_step
-KfPlayerViewRotationOffset.components	reject	counter or arithmetic quantity (incremented/decremented)	13	KfPlayerViewRotationOffset.components
-KfPlayerVitals.current_hp	reject	counter or arithmetic quantity (incremented/decremented)	2	KfPlayerVitals.current_hp
-KfRenderMaskScanState.first_layer_byte_offset	reject	counter or arithmetic quantity (incremented/decremented)	1	KfRenderMaskScanState.first_layer_byte_offset
-KfResourceState.current_map_region_id	reject	counter or arithmetic quantity (incremented/decremented)	1	KfResourceState.current_map_region_id
-KfResourceState.tmd_object_limit_active	converted	member is now a Boolean storage type	0	KfResourceState.tmd_object_limit_active
-KfResourceState.transition_active	converted	member is now a Boolean storage type	0	KfResourceState.transition_active
-KfResourceState.world_shift_applied	converted	member is now a Boolean storage type	1	KfResourceState.world_shift_applied
-KfScreenVertex.depth_cue	reject	counter or arithmetic quantity (incremented/decremented)	3	KfScreenVertex.depth_cue
-KfTargetCandidate.secondary_hit_phase	reject	phase number from resource records	1	KfTargetCandidate.secondary_hit_phase
-KfTargetCandidate.start_vertical_motion_on_entry	reject	resource record byte compared with 1; shipped values unchecked	1	KfTargetCandidate.start_vertical_motion_on_entry
+MapObjectTemplate.collision_radius	reject	counter or arithmetic quantity (incremented/decremented)	2	MapObjectTemplate.collision_radius
+MapOccupancyLayer.elevation	reject	counter or arithmetic quantity (incremented/decremented)	4	MapOccupancyLayer.elevation
+MapPlacedEntry.frame_index	reject	counter or arithmetic quantity (incremented/decremented)	1	MapPlacedEntry.frame_index
+MapPlacedEntry.frame_period	reject	counter or arithmetic quantity (incremented/decremented)	0	MapPlacedEntry.frame_period
+MenuList.cursor_row	reject	counter or arithmetic quantity (incremented/decremented)	3	MenuList.cursor_row
+MenuList.scroll_offset	reject	counter or arithmetic quantity (incremented/decremented)	3	MenuList.scroll_offset
+MenuList.selected_index	reject	counter or arithmetic quantity (incremented/decremented)	3	MenuList.selected_index
+NotificationControl.effect_phase	reject	phase byte also written with other values	2	NotificationControl.effect_phase
+NotificationControl.queue_head	reject	queue index	1	NotificationControl.queue_head
+PlayerMovementSpeed.unsigned_value	reject	counter or arithmetic quantity (incremented/decremented)	1	PlayerMovementSpeed.unsigned_value
+PlayerPadButtons.previous&0xb0	reject	masked bit of a wider flags or packed word (flags-domain review, not a Boolean slot)	1	PlayerPadButtons.previous&0xb0
+PlayerPadButtons.current&0x10	reject	masked bit of a wider flags or packed word (flags-domain review, not a Boolean slot)	2	PlayerPadButtons.current&0x10
+PlayerPadButtons.current&0x5000	reject	masked bit of a wider flags or packed word (flags-domain review, not a Boolean slot)	1	PlayerPadButtons.current&0x5000
+PlayerPadButtons.current&0x80	reject	masked bit of a wider flags or packed word (flags-domain review, not a Boolean slot)	2	PlayerPadButtons.current&0x80
+PlayerPadButtons.current&0xb0	reject	masked bit of a wider flags or packed word (flags-domain review, not a Boolean slot)	1	PlayerPadButtons.current&0xb0
+PlayerReactionOverlay.angle_phase	reject	angle phase quantity	1	PlayerReactionOverlay.angle_phase;player_update_frame::angle_phase
+PlayerState.attack_charge_committed	reject	charge quantity shifted into damage	1	PlayerState.attack_charge_committed;PlayerState.attack_charge_committed>>2;player_update_weapon_attack::damage_amount
+PlayerState.camera_yaw_roll_offsets	reject	counter or arithmetic quantity (incremented/decremented)	4	PlayerState.camera_yaw_roll_offsets
+PlayerState.equipment_effect_ticks	reject	counter or arithmetic quantity (incremented/decremented)	1	PlayerState.equipment_effect_ticks
+PlayerState.fatal_fall_latch	converted	member is now a Boolean storage type	1	PlayerState.fatal_fall_latch
+PlayerState.force_actor_lifecycle_refresh	converted	member is now a Boolean storage type	2	PlayerState.force_actor_lifecycle_refresh
+PlayerState.forward_velocity	reject	counter or arithmetic quantity (incremented/decremented)	9	PlayerState.forward_velocity
+PlayerState.gold	reject	counter or arithmetic quantity (incremented/decremented)	1	PlayerState.gold
+PlayerState.landing_vertical_offset	reject	counter or arithmetic quantity (incremented/decremented)	6	PlayerState.landing_vertical_offset
+PlayerState.movement_speed_adjustment_decay_latch	reject	counter or arithmetic quantity (incremented/decremented)	4	PlayerState.movement_speed_adjustment_decay_latch
+PlayerState.paralysis_timer&0x3	reject	masked bit of a wider flags or packed word (flags-domain review, not a Boolean slot)	1	PlayerState.paralysis_timer&0x3
+PlayerState.poison_timer	reject	counter or arithmetic quantity (incremented/decremented)	8	PlayerState.poison_timer
+PlayerState.reaction_rotation_offset	reject	counter or arithmetic quantity (incremented/decremented)	12	PlayerState.reaction_rotation_offset
+PlayerState.strafe_velocity	reject	counter or arithmetic quantity (incremented/decremented)	9	PlayerState.strafe_velocity
+PlayerState.unknown_9c	reject	unresolved bytes, single value	1	PlayerState.unknown_9c
+PlayerState.vertical_motion_pitch_offset	reject	counter or arithmetic quantity (incremented/decremented)	6	PlayerState.vertical_motion_pitch_offset
+PlayerState.walking_bob_phase	reject	counter or arithmetic quantity (incremented/decremented)	1	PlayerState.walking_bob_phase
+PlayerState.weapon_attack_fully_charged	converted	member is now a Boolean storage type	1	PlayerState.weapon_attack_fully_charged
+PlayerState.weapon_guard_active	converted	member is now a Boolean storage type	2	PlayerState.weapon_guard_active
+PlayerState.weapon_magic_shots_configured	reject	counter or arithmetic quantity (incremented/decremented)	4	PlayerState.weapon_magic_shots_configured
+PlayerState.yaw_step	reject	counter or arithmetic quantity (incremented/decremented)	7	PlayerState.yaw_step
+PlayerViewReaction.approach_step	reject	counter or arithmetic quantity (incremented/decremented)	1	PlayerViewReaction.approach_step
+PlayerViewRotationOffset.components	reject	counter or arithmetic quantity (incremented/decremented)	13	PlayerViewRotationOffset.components
+PlayerVitals.current_hp	reject	counter or arithmetic quantity (incremented/decremented)	2	PlayerVitals.current_hp
+RenderMaskScanState.first_layer_byte_offset	reject	counter or arithmetic quantity (incremented/decremented)	1	RenderMaskScanState.first_layer_byte_offset
+ResourceState.current_map_region_id	reject	counter or arithmetic quantity (incremented/decremented)	1	ResourceState.current_map_region_id
+ResourceState.tmd_object_limit_active	converted	member is now a Boolean storage type	0	ResourceState.tmd_object_limit_active
+ResourceState.transition_active	converted	member is now a Boolean storage type	0	ResourceState.transition_active
+ResourceState.world_shift_applied	converted	member is now a Boolean storage type	1	ResourceState.world_shift_applied
+ScreenVertex.depth_cue	reject	counter or arithmetic quantity (incremented/decremented)	3	ScreenVertex.depth_cue
+TargetCandidate.secondary_hit_phase	reject	phase number from resource records	1	TargetCandidate.secondary_hit_phase
+TargetCandidate.start_vertical_motion_on_entry	reject	resource record byte compared with 1; shipped values unchecked	1	TargetCandidate.start_vertical_motion_on_entry
 KfTargetCandidateWord0e.value	reject	counter or arithmetic quantity (incremented/decremented)	1	KfTargetCandidateWord0e.value
 KfTargetCandidateWord10Bytes.fallback_offset	reject	counter or arithmetic quantity (incremented/decremented)	2	KfTargetCandidateWord10Bytes.fallback_offset
 KfTargetCandidateWord12Bytes.marker_state	reject	also restored from the event stream byte by byte	5	KfTargetCandidateWord12Bytes.marker_state
 KfTargetCandidateWord1e.value	reject	turn-rate quantity	3	KfTargetCandidateWord1e.value;actor_turn_and_move_along_euler_angles:arg2;actor_turn_and_move_along_heading:arg2;actor_turn_and_move_toward_point:arg3
-KfTargetGroup.initial_actor_flags&0x10000	reject	masked bit of a wider flags or packed word (flags-domain review, not a Boolean slot)	1	KfTargetGroup.initial_actor_flags&0x10000
-KfTargetGroup.turn_acceleration	reject	turn-rate quantity	2	KfTargetGroup.turn_acceleration;actor_turn_and_move_along_euler_angles:arg4;actor_turn_and_move_along_heading:arg4;actor_turn_and_move_toward_point:arg6;actor_turn_toward_angle:arg3
-KfWeaponRecordGame.alternate_attack_phase_step	reject	phase step quantity	1	KfWeaponRecordGame.alternate_attack_phase_step
-KfWeaponRecordGame.alternate_attack_sound_phase_step	reject	phase step quantity	1	KfWeaponRecordGame.alternate_attack_sound_phase_step;player_update_weapon_attack::sound_step
-KfWeaponRecordGame.hp_regen_interval	reject	counter or arithmetic quantity (incremented/decremented)	1	KfWeaponRecordGame.hp_regen_interval
-KfWeaponRecordGame.mp_regen_interval	reject	counter or arithmetic quantity (incremented/decremented)	1	KfWeaponRecordGame.mp_regen_interval
+TargetGroup.initial_actor_flags&0x10000	reject	masked bit of a wider flags or packed word (flags-domain review, not a Boolean slot)	1	TargetGroup.initial_actor_flags&0x10000
+TargetGroup.turn_acceleration	reject	turn-rate quantity	2	TargetGroup.turn_acceleration;actor_turn_and_move_along_euler_angles:arg4;actor_turn_and_move_along_heading:arg4;actor_turn_and_move_toward_point:arg6;actor_turn_toward_angle:arg3
+WeaponRecordGame.alternate_attack_phase_step	reject	phase step quantity	1	WeaponRecordGame.alternate_attack_phase_step
+WeaponRecordGame.alternate_attack_sound_phase_step	reject	phase step quantity	1	WeaponRecordGame.alternate_attack_sound_phase_step;player_update_weapon_attack::sound_step
+WeaponRecordGame.hp_regen_interval	reject	counter or arithmetic quantity (incremented/decremented)	1	WeaponRecordGame.hp_regen_interval
+WeaponRecordGame.mp_regen_interval	reject	counter or arithmetic quantity (incremented/decremented)	1	WeaponRecordGame.mp_regen_interval
 Load:return	reject	SDK/libc boundary Load	1	Load:return
 NormalClip:return	reject	SDK/libc boundary NormalClip	17	NormalClip:return
 PadInit:arg0	reject	SDK/libc boundary PadInit	4	PadInit:arg0
@@ -199,7 +199,7 @@ StSetStream:arg0	reject	SDK/libc boundary StSetStream	1	StSetStream:arg0
 StSetStream:arg1	reject	SDK/libc boundary StSetStream	1	StSetStream:arg1
 TestEvent:return	reject	SDK/libc boundary TestEvent	4	TestEvent:return
 VSync:arg0	reject	SDK/libc boundary VSync	15	VSync:arg0
-[KfMapCellPattern.variant]	reject	array index	7	[KfMapCellPattern.variant];map_cell_apply_rotated_pattern:arg5
+[MapCellPattern.variant]	reject	array index	7	[MapCellPattern.variant];map_cell_apply_rotated_pattern:arg5
 _card_info:arg0	reject	SDK/libc boundary _card_info	1	_card_info:arg0
 actor_advance_animation_clamped:arg1	reject	counter or arithmetic quantity (incremented/decremented)	1	actor_advance_animation_clamped:arg1
 actor_advance_animation_wrapped:arg1	reject	counter or arithmetic quantity (incremented/decremented)	1	actor_advance_animation_wrapped:arg1
@@ -239,7 +239,7 @@ animation_prepare_asset_vertices::remaining	reject	counter or arithmetic quantit
 animation_sample_vertex:return	converted	member is now a Boolean storage type	0	animation_sample_vertex:return
 asset_vertex_count:return	reject	count	1	asset_vertex_count:return
 audio_play_spatial:arg5	reject	spatial-audio mode argument; only 0 is passed, meaning unresolved	8	audio_play_spatial:arg5;audio_play_spatial_default_range:arg3;audio_play_spatial_range:arg5
-audio_play_spatial:return	reject	already KfAudioPlaybackResult enum	0	audio_play_spatial:return;audio_play_spatial_default_range:return;audio_play_spatial_range:return;effect_play_spatial_sound:return;map_object_play_spatial_sound:return
+audio_play_spatial:return	reject	already AudioPlaybackResult enum	0	audio_play_spatial:return;audio_play_spatial_default_range:return;audio_play_spatial_range:return;effect_play_spatial_sound:return;map_object_play_spatial_sound:return
 audio_queue_vab_stream:arg1	reject	counter or arithmetic quantity (incremented/decremented)	1	audio_queue_vab_stream:arg1
 banner_phase	e1	named TITLE_PHASE_FADE_IN/SETTLE states	0	banner_phase
 cd_read_sectors::failed	converted	member is now a Boolean storage type	0	cd_read_sectors::failed
@@ -285,7 +285,7 @@ map_cell_apply_rotated_pattern::second_layer_offset	reject	counter or arithmetic
 map_cell_visible:return	converted	member is now a Boolean storage type	0	map_cell_visible:return
 map_object_effect_pool_acquire::age	reject	counter or arithmetic quantity (incremented/decremented)	1	map_object_effect_pool_acquire::age
 map_object_find_interaction_target:arg0	reject	search mode argument, meaning unresolved	4	map_object_find_interaction_target:arg0
-map_object_spawn_effect:arg0	e1	drop source compared with KF_MAP_OBJECT_DROP_FROM_PLACEMENT	2	map_object_spawn_effect:arg0
+map_object_spawn_effect:arg0	e1	drop source compared with MAP_OBJECT_DROP_FROM_PLACEMENT	2	map_object_spawn_effect:arg0
 map_object_step_offset_motion:arg4	converted	member is now a Boolean storage type	0	map_object_step_offset_motion:arg4
 map_object_step_offset_motion:return	converted	member is now a Boolean storage type	0	map_object_step_offset_motion:return
 memory_card_payload_byte_sum::index	reject	counter or arithmetic quantity (incremented/decremented)	1	memory_card_payload_byte_sum::index
@@ -320,7 +320,7 @@ menu_exit_display_state:arg0	converted	member is now a Boolean storage type	0	me
 menu_fill_item_counts_and_prices:arg4	reject	counter or arithmetic quantity (incremented/decremented)	3	menu_fill_item_counts_and_prices:arg4
 menu_fill_item_prices:arg2	reject	counter or arithmetic quantity (incremented/decremented)	2	menu_fill_item_prices:arg2
 menu_format_number:arg0	reject	counter or arithmetic quantity (incremented/decremented)	1	menu_format_number:arg0
-menu_format_number:arg2	e1	padding mode; KF1 models it as KfFormatPaddingMode	40	menu_format_number:arg2
+menu_format_number:arg2	e1	padding mode; KF1 models it as FormatPaddingMode	40	menu_format_number:arg2
 menu_item_buy_controller::confirmed	converted	member is now a Boolean storage type	0	menu_item_buy_controller::confirmed
 menu_item_magic_controller::confirmed	converted	member is now a Boolean storage type	0	menu_item_magic_controller::confirmed
 menu_item_model_allocation_pending	converted	member is now a Boolean storage type	0	menu_item_model_allocation_pending
@@ -330,7 +330,7 @@ menu_item_trade_controller::confirmed	converted	member is now a Boolean storage 
 menu_item_use_controller::confirmed	converted	member is now a Boolean storage type	0	menu_item_use_controller::confirmed
 menu_load_item_model:return	reject	failure predicate that returns 0 on every path in this build	15	menu_load_item_model:return
 menu_options_controller::choice	reject	counter or arithmetic quantity (incremented/decremented)	3	menu_options_controller::choice
-menu_options_controller::selected	e1	player option bytes (KfPlayerOption)	1	menu_options_controller::selected
+menu_options_controller::selected	e1	player option bytes (PlayerOption)	1	menu_options_controller::selected
 menu_poll_choice_input:arg0	reject	counter or arithmetic quantity (incremented/decremented)	2	menu_poll_choice_input:arg0
 menu_render_list::row	reject	counter or arithmetic quantity (incremented/decremented)	2	menu_render_list::row
 menu_run_root_controller::buttons&0x4	reject	masked bit of a wider flags or packed word (flags-domain review, not a Boolean slot)	1	menu_run_root_controller::buttons&0x4

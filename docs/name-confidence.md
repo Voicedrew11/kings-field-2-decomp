@@ -34,7 +34,7 @@ new tier, evidence.
 | 2026-12-01 | OPEN | 0x8003e718 | DAT_8003e718 | sweep_fade_level | address-only → supported | RGB level of every sweep poly; ramps by 2 to 65 and back |
 | 2026-12-01 | OPEN | 0x8003e71c | DAT_8003e71c | sweep_phase | address-only → supported | sweep row 0..13, then parks at 127 |
 | 2026-12-01 | OPEN | 0x8003e720 | DAT_8003e720 | sweep_frame | address-only → candidate | per-call counter, returned in mode 0, compared with 88 to show the label |
-| 2026-12-01 | OPEN | 0x80012638 | func_80012638 | opening_title_sweep | address-only → candidate | only caller passes KF_TITLE_RESET; mode 0 fades in and sweeps, 1 fades out, 2 resets |
+| 2026-12-01 | OPEN | 0x80012638 | func_80012638 | opening_title_sweep | address-only → candidate | only caller passes TITLE_RESET; mode 0 fades in and sweeps, 1 fades out, 2 resets |
 
 ## Review notes, not applied (2026-12-01)
 

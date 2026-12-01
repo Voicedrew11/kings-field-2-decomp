@@ -38,12 +38,12 @@ to 14. All 14 come from Psy-Q `LIBCD.H` macros (`CdSeekP`, `CdSeekL`,
 ## Booleans
 
 `kf bools` drops from 91 candidates to 17. The Boolean types keep the retail
-storage width and signedness: `b8`/`b16`/`b32`, `KfBool` (`int`),
-`KfBoolU32`, and the new `KfBoolS16`. `KfBoolS16` is needed because
-`KfResourceState.transition_active` is loaded with `lh`. Comparisons keep
+storage width and signedness: `b8`/`b16`/`b32`, `Bool` (`int`),
+`BoolU32`, and the new `BoolS16`. `BoolS16` is needed because
+`ResourceState.transition_active` is loaded with `lh`. Comparisons keep
 their retail shape:
 
-- `== 1` becomes `== KF_TRUE`, because a test against 1 differs from a truth
+- `== 1` becomes `== TRUE`, because a test against 1 differs from a truth
   test.
 - `!= 0` and `== 0` become truth tests, which compile the same.
 
@@ -55,11 +55,11 @@ Rejected, following KF1's rules:
 
 - Counters, indices, quantities and masked flag bits.
 - Values loaded from resources or the card payload, whose shipped values were
-  not checked: `KfMagicRecord.menu_available`, `KfAnimKeyframe.reverse`,
-  `KfAssetHeader.animation_present` and resource-record bytes.
+  not checked: `MagicRecord.menu_available`, `AnimKeyframe.reverse`,
+  `AssetHeader.animation_present` and resource-record bytes.
 - Bytes in unions whose other views write the same byte:
-  `KfEffectCollisionLatch.impact_handled` and the map-object tail fields.
-- Existing enum results (`KfAudioPlaybackResult`).
+  `EffectCollisionLatch.impact_handled` and the map-object tail fields.
+- Existing enum results (`AudioPlaybackResult`).
 - `menu_load_item_model`. It is a failure predicate, but in this build every
   path returns 0.
 
@@ -68,19 +68,19 @@ domain:
 
 - The six player option bytes, the card snapshot copies, the options menu's
   `selected` rows and `menu_draw_options_rows`. KF1 models these as
-  `KfPlayerOption`, and they feed `render_model_rows[].state`.
-- `menu_format_number` padding mode (KF1 `KfFormatPaddingMode`).
+  `PlayerOption`, and they feed `render_model_rows[].state`.
+- `menu_format_number` padding mode (KF1 `FormatPaddingMode`).
 - The OPEN title, banner and prompt phases, and `main::state`.
-- `main_end_flag`; `KfCdRequest.stream_complete` and `phase`.
+- `main_end_flag`; `CdRequest.stream_complete` and `phase`.
 - The trajectory mode (`actor_start_ballistic_motion`,
   `trajectory_solve_time_angle`).
 - The drop source of `map_object_spawn_effect`.
 - `map_object_set_cell_marker`/`refresh_cell_markers` mode
-  (`KfMapObjectProperty`).
+  (`MapObjectProperty`).
 - `player_update_weapon_attack::mode` and `weapon_attack_mode`
-  (`KfAnimationClip`).
+  (`AnimationClip`).
 - The switch-state selectors (`find_map_cell_layer_mask_run_boundary::state`,
-  `KfEffectLinkedColumnState.phase`, the cell-copy `transition_mode`).
+  `EffectLinkedColumnState.phase`, the cell-copy `transition_mode`).
 
 `kf literals` reports 406 boolean-candidate domains (856 literal sites).
 [boolean-domain-review.tsv](boolean-domain-review.tsv) gives every domain a
@@ -102,7 +102,7 @@ fixes:
 - `resource_request_transition` returns no value on any path, but retail
   schedules its epilogue for a live `v0`. Declaring it `void` moves `li v0,1`
   into a delay slot and removes a load-delay `nop` in a caller. It keeps
-  `s32` in C; `KF_VALUELESS_S32` checks it as `void` in C++.
+  `s32` in C; `VALUELESS_S32` checks it as `void` in C++.
 - `menu_root` keeps a single forward static, for `current_poly_ft4`; its
   claimed repetition is hidden from C++. Moving the data block above its
   consumers instead makes two struct copies word-aligned and changes code.
@@ -115,7 +115,7 @@ Safe fixes:
 
 - Character literal for the card path terminators.
 - `sizeof` sizes for the save-payload copies.
-- `KF_COUNTOF` (signed) loop bounds.
+- `COUNTOF` (signed) loop bounds.
 - One unreferenced label removed.
 - Locals that shadowed BIOS/libm names or another local renamed.
 - `const` overlay path table.

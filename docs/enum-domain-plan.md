@@ -30,7 +30,7 @@ a lead; the verdicts below are the review.
 ```sh
 nix develop -c kf literals --output build/literals.json   # full JSON
 nix develop -c kf literals --domains                       # one row per domain
-nix develop -c kf literals --member KfMapObject.action     # domains of one slot
+nix develop -c kf literals --member MapObject.action     # domains of one slot
 nix develop -c kf literals --value 0x58                    # domains using a value
 ```
 
@@ -95,9 +95,9 @@ runs the census and fails on any written literal whose sink is an enum-typed
 field, parameter, return, promoted local or switch subject (a cast would
 otherwise hide it); there are none.
 
-**`KfMapObjectOperation` (u8, `include/kf/game/map_object.h`).** Template byte
-0 (`KfMapObjectTemplate.collision_kind`) and the runtime action byte
-(`KfMapObject.action`) are one namespace. `map_object_initialize_from_placements`
+**`MapObjectOperation` (u8, `include/kf/game/map_object.h`).** Template byte
+0 (`MapObjectTemplate.collision_kind`) and the runtime action byte
+(`MapObject.action`) are one namespace. `map_object_initialize_from_placements`
 loads template +0 at GAME `0x80035a74`, dispatches through its jump table and
 stores the same immediate at object +4 in each case (`0x80035c78 li 0x53;
 sb +2(s0)` with `s0` = object + 2). `map_object_start_action_if_idle`
@@ -108,7 +108,7 @@ setter parameter and the two switch locals (`KF_ENUM_PROMOTED`). It replaces
 136 literal sites and the separate `KF_MAP_OBJECT_ACTION_*`,
 `KF_MAP_OBJECT_MOTION_ACTION` and `KF_MAP_OBJECT_COLLISION_KIND_HINGE`
 constants. Names come from those constants (whose 96-98 encodings and names
-match KF1's `KfMapObjectOperation`) and the `resource_trigger` tail view; 35
+match KF1's `MapObjectOperation`) and the `resource_trigger` tail view; 35
 members keep WIP decimal names, matching the existing `action83`/`action224`
 view names.
 
@@ -119,7 +119,7 @@ from placement bytes 16-23) and the operation immediates of map callback slots
 8 and 9 (FDAT `3r + 2`). Every model below is a TMD whose primitives are all
 textured. "Collision" means a nonzero template radius: only then does the
 loader add cell occupancy and `map_object_find_collision_at_point` (the
-`KF_COLLISION_QUERY_MAP_OBJECTS` part of `collision_query_world`) report the
+`COLLISION_QUERY_MAP_OBJECTS` part of `collision_query_world`) report the
 object. No placement uses layer mask 0, every one is drawn by the ordinary
 render path, and none of these operations is in KF1's numbering with the same
 behaviour (KF1 0/11/80/81 are a hinged door, restore point, projectile emitter
@@ -166,7 +166,7 @@ KF1 numbers 0 hinged door, 11 restore point and 80 projectile emitter (its link
 trigger also clears the link byte of 80) and has no 33. KF3 retail has no
 template for any of the four; the KF3 pilot build has a hinge-door row with
 operation 0 (object 178) that its loader initializes like KF2's `HINGE`.
-That lineage does not show KF2 behaviour, so all four keep their WIP names. `KF_ACTOR_FLAG_DIE_WITH_LINKED`
+That lineage does not show KF2 behaviour, so all four keep their WIP names. `ACTOR_FLAG_DIE_WITH_LINKED`
 (`0x200`) is tested once (`0x8003f4d4`, `actor_update_behavior`): when a
 linked companion's partner leaves the active lifecycle the companion detaches,
 blocks player targeting and, with the flag, selects target type 3 (the type
@@ -176,10 +176,10 @@ No code or map callback sets or clears the bit; it comes only from
 and 30 whose partners use definitions 4, 6 and 29 (regions 0-3, 52 actors).
 It gates behaviour only, not rendering, collision or damage.
 
-**`KfMemoryBlockKind` (u8, `include/kf/game/memory.h`).** The arena block header
+**`MemoryBlockKind` (u8, `include/kf/game/memory.h`).** The arena block header
 byte, `memory_block_set_kind`/`memory_block_kind` and the two
 `event_arena_owner_pointers_*` walks. Their `kind < 4` bound is the named
-`KF_MEMORY_BLOCK_KIND_COUNT`; the resource registry's unsigned
+`MEMORY_BLOCK_KIND_COUNT`; the resource registry's unsigned
 `(kind - 1) < 2` range test encodes the kind explicitly. 14 literal sites.
 KF1's allocator has no block-kind counterpart.
 
@@ -189,12 +189,12 @@ The value appears in two domains and stays separate:
 
 - `map_object.c` (template selector and action switches), `map_object_action_update.c`
   `case 88` and `event_world_state_save_slot` `case 88` are
-  `KF_MAP_OBJECT_OP_CELL_COPY_TOGGLE` (applied).
+  `MAP_OBJECT_OP_CELL_COPY_TOGGLE` (applied).
 - `event_scene_command_dispatch(..., command)` `case 0x58` is an object/item ID:
   the same switch decrements inventory counter `0x54` for command `0x54`, passes
   key-item commands `0x63..0x6d` to `map_object_check_and_consume_marker`, and
-  `0x58` signals the marker of nearby object `0x9d`. It is `KF_ITEM_MARKER_SIGNAL` in the
-  applied `KfObjectId` domain. No flow joins the two; equal value is not evidence.
+  `0x58` signals the marker of nearby object `0x9d`. It is `ITEM_MARKER_SIGNAL` in the
+  applied `ObjectId` domain. No flow joins the two; equal value is not evidence.
 
 ## Proposed domains and lanes
 
@@ -230,11 +230,11 @@ storage. Source files are shared; keep edits to the lane's own domains.
 
 | Lane | Headers | Domains |
 | --- | --- | --- |
-| A: actors, effects, magic, items, combat, animation | `game/actor.h`, `game/effect.h`, `game/player.h`, `game/card_payload.h`, `game/collision_cache.h`, `game/animation.h`, `game/pool.h`, new `game/item.h` | `KfObjectId`, `KfEffectKind`, `KfEffectRenderId`, `KfEffectType`, `KfEffectRenderFlags`, `KfEffectPhase`, `KfEffectCollisionResult`, `KfActorSlotState`, `KfActorTargetType`, `KfActorTargetActionState`, `KfActorMotionMode`, `KfActorMotionResult`, `KfCollisionHitFlags`, `KfAnimationClip`, pad buttons |
-| B: map, menu, render, audio, card I/O, events, resources | `game/map_object.h`, `game/map_cell.h`, `game/map_cell_pattern.h`, `game/map_placed.h`, `game/menu.h`, `game/notify.h`, `game/notification_quad.h`, `game/graphics.h`, `game/render_model.h`, `game/render_mask.h`, `game/tmd*.h`, `game/audio.h`, `game/card.h`, `game/event_*.h`, `game/message_stream.h`, `game/resources.h`, `game/asset.h`, `game/cd.h`, `game/memory.h`, `game/game.h`, `game/callback.h`, `lib/*`, `open/*`, `end/*` | `KfRenderQueueMode`, `KfLightingIndex`, `KfMapLayerMask`, `KfDisplayBuffer`, `KfQuarterTurn`, `KfMenuWindowKind`, `KfMenuFormatStyle`, `KfMenuChoice`, menu list/preview kinds, `KfNotificationId`, `KfNotificationQuadKind`, `KfResourceRequest`, `KfColorOverlayControl`, `KfMapObjectKind`, `KfMapObjectProperty`, transition modes, sound IDs |
+| A: actors, effects, magic, items, combat, animation | `game/actor.h`, `game/effect.h`, `game/player.h`, `game/card_payload.h`, `game/collision_cache.h`, `game/animation.h`, `game/pool.h`, new `game/item.h` | `ObjectId`, `EffectKind`, `EffectRenderId`, `EffectType`, `EffectRenderFlags`, `KfEffectPhase`, `KfEffectCollisionResult`, `ActorSlotState`, `ActorTargetType`, `ActorTargetActionState`, `KfActorMotionMode`, `KfActorMotionResult`, `CollisionHitFlags`, `AnimationClip`, pad buttons |
+| B: map, menu, render, audio, card I/O, events, resources | `game/map_object.h`, `game/map_cell.h`, `game/map_cell_pattern.h`, `game/map_placed.h`, `game/menu.h`, `game/notify.h`, `game/notification_quad.h`, `game/graphics.h`, `game/render_model.h`, `game/render_mask.h`, `game/tmd*.h`, `game/audio.h`, `game/card.h`, `game/event_*.h`, `game/message_stream.h`, `game/resources.h`, `game/asset.h`, `game/cd.h`, `game/memory.h`, `game/game.h`, `game/callback.h`, `lib/*`, `open/*`, `end/*` | `RenderQueueMode`, `LightingIndex`, `MapLayerMask`, `DisplayBuffer`, `QuarterTurn`, `MenuWindowKind`, `MenuFormatStyle`, `KfMenuChoice`, menu list/preview kinds, `NotificationId`, `KfNotificationQuadKind`, `KfResourceRequest`, `ColorOverlayControl`, `MapObjectKind`, `MapObjectProperty`, transition modes, sound IDs |
 
-Order inside each lane: large merges with KF1 precedent first (`KfObjectId`,
-`KfEffectKind`; `KfRenderQueueMode`, `KfLightingIndex`), then single-header
+Order inside each lane: large merges with KF1 precedent first (`ObjectId`,
+`EffectKind`; `RenderQueueMode`, `LightingIndex`), then single-header
 domains. Lane A owns the IDs that lane B's map/menu code consumes; lane B
 adopts them in `map_object.h`, `menu.h` and the card dialogs after lane A lands.
 
@@ -242,12 +242,12 @@ adopts them in `map_object.h`, `menu.h` and the card dialogs after lane A lands.
 
 | Value | Members | Verdict |
 | --- | --- | --- |
-| 0x58 / 88 | `KF_MAP_OBJECT_OP_CELL_COPY_TOGGLE`; item/command `0x58` in `event_scene_command_dispatch` | retain: no flow; different switch subjects |
-| 0xff | `KF_MAP_OBJECT_OP_NONE`, `KF_MAP_OBJECT_ID_NONE`, `KF_MAP_OBJECT_RENDER_TEXTURED`, `KF_MAP_OBJECT_LIGHTING_OVERRIDE_NONE`, `KF_MEMORY_BLOCK_END` | retain: idle action, free object, textured render, no lighting override and list end are different fields |
-| 4 | `KF_MAP_OBJECT_OP_HINGE`; `KF_MAP_OBJECT_INTERACTION_ANY_ANGLE` | retain: an operation versus a `collision_flags` bit; they shared one anonymous enum before |
-| 0 | `KF_MAP_OBJECT_OP_SAVED_INERT`; `KF_MAP_OBJECT_ACTION_TIMER_INIT` | retain: operation versus action-timer phase |
-| 0x10..0x20 | `KfMapObjectOperation`; `KfMapObjectTemplate.kind` | retain: template bytes 0 and 1; byte 1 never flows into the action |
-| 3 | actor slot `KF_ACTOR_SLOT_HOMEBOUND`; target type 3 | linked: `actor_update_behavior` compares `other->target_type` with the homebound `slot_state` local (`actor_runtime.c` near `KF_ACTOR_TARGET_ACTION_RETARGET_BLOCKED`). Retail reuses the register; keep the source reuse until a typed form is byte-identical |
+| 0x58 / 88 | `MAP_OBJECT_OP_CELL_COPY_TOGGLE`; item/command `0x58` in `event_scene_command_dispatch` | retain: no flow; different switch subjects |
+| 0xff | `MAP_OBJECT_OP_NONE`, `KF_MAP_OBJECT_ID_NONE`, `KF_MAP_OBJECT_RENDER_TEXTURED`, `KF_MAP_OBJECT_LIGHTING_OVERRIDE_NONE`, `MEMORY_BLOCK_END` | retain: idle action, free object, textured render, no lighting override and list end are different fields |
+| 4 | `MAP_OBJECT_OP_HINGE`; `MAP_OBJECT_INTERACTION_ANY_ANGLE` | retain: an operation versus a `collision_flags` bit; they shared one anonymous enum before |
+| 0 | `MAP_OBJECT_OP_SAVED_INERT`; `MAP_OBJECT_ACTION_TIMER_INIT` | retain: operation versus action-timer phase |
+| 0x10..0x20 | `MapObjectOperation`; `MapObjectTemplate.kind` | retain: template bytes 0 and 1; byte 1 never flows into the action |
+| 3 | actor slot `ACTOR_SLOT_HOMEBOUND`; target type 3 | linked: `actor_update_behavior` compares `other->target_type` with the homebound `slot_state` local (`actor_runtime.c` near `ACTOR_TARGET_ACTION_RETARGET_BLOCKED`). Retail reuses the register; keep the source reuse until a typed form is byte-identical |
 | 0/1 | `map_object_set_property` property; `map_object_set_cell_marker` mode | linked: `map_object_refresh_cell_markers(mode)` passes one value to both (0 hides and places the marker, clearing layer and state; 1 restores the layer mask and clears the marker) |
 | 1/2/3 | memory kinds 1..3; `KF_PATTERN_SELECT_*`; property codes | retain: no flow |
 
@@ -263,11 +263,11 @@ rules; only flow or shared consumers justify a merge.
 - Geometry and SDK primitives: `SVECTOR`/`VECTOR`/`RECT`/`CVECTOR`/`POLY_*`
   fields, `GetTPage` and `SetBackColor` arguments, `P_TAG.len`. Use SDK macros
   where the Psy-Q headers define them; no project enums at SDK boundaries.
-- Shifts, Q12 fixed point (`KF_FIXED12_ONE`), angle masks and array extents:
+- Shifts, Q12 fixed point (`FIXED12_ONE`), angle masks and array extents:
   existing math constants or numbers.
 - Data tables (71 domains): glyph code rows, palettes and item code tables are
   encoded resource data. Initializers stay numeric unless a typed field domain
-  is proven, as for `KfMapCellPatternVariant` object/shape IDs.
+  is proven, as for `MapCellPatternVariant` object/shape IDs.
 - Array positions (99 domains): `MATRIX.m[i][j]` and vector indices stay
   numeric; enumerated axes such as combat components become enums.
 

@@ -28,16 +28,16 @@ void opening_open_audio(void)
 
     tim_upload_images(cursor);
     cursor += OPENING_IMAGE_BYTES;
-    memcpy((void *)audio_vab_header, (const void *)cursor, KF_OPENING_VAB_HEADER_BYTES);
-    cursor += KF_OPENING_VAB_HEADER_BYTES;
+    memcpy((void *)audio_vab_header, (const void *)cursor, OPENING_VAB_HEADER_BYTES);
+    cursor += OPENING_VAB_HEADER_BYTES;
     bank_handle = SsVabOpenHead(audio_vab_header, -1);
     if (bank_handle != -1 && SsVabTransBody(cursor, bank_handle) == bank_handle) {
         SsVabTransCompleted(SS_WAIT_COMPLETED);
     }
     cursor += OPENING_VAB_BODY_BYTES;
-    memcpy((void *)title_music_buf, (const void *)cursor, KF_OPENING_TITLE_SEQUENCE_BYTES);
-    cursor += KF_OPENING_TITLE_SEQUENCE_BYTES;
-    memcpy((void *)movie_snd_score, (const void *)cursor, KF_OPENING_MOVIE_SEQUENCE_BYTES);
+    memcpy((void *)title_music_buf, (const void *)cursor, OPENING_TITLE_SEQUENCE_BYTES);
+    cursor += OPENING_TITLE_SEQUENCE_BYTES;
+    memcpy((void *)movie_snd_score, (const void *)cursor, OPENING_MOVIE_SEQUENCE_BYTES);
     title_music = SsSeqOpen(title_music_buf, bank_handle);
     intro_score = SsSeqOpen(movie_snd_score, bank_handle);
     DrawSync(0);

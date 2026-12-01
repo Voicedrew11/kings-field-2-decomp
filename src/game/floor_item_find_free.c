@@ -5,13 +5,13 @@
 
 enum { FLOOR_ITEM_VRAM_PIXEL_BYTES = sizeof(u16) };
 
-KfFloorItem *floor_item_find_free(void)
+FloorItem *floor_item_find_free(void)
 {
-    KfFloorItem *item = scene_display_sys.floor_items;
-    s32 remaining = KF_FLOOR_ITEM_CAPACITY;
+    FloorItem *item = scene_display_sys.floor_items;
+    s32 remaining = FLOOR_ITEM_CAPACITY;
 
     do {
-        if (item->kind == KF_FLOOR_ITEM_NONE) {
+        if (item->kind == FLOOR_ITEM_NONE) {
             return item;
         }
         item++;
@@ -24,7 +24,7 @@ KfFloorItem *floor_item_find_free(void)
 void floor_item_capture_image(s32 x, s32 y, u8 update_interval, u8 row_step,
                    s32 kind, ...)
 {
-    KfFloorItem *item = floor_item_find_free();
+    FloorItem *item = floor_item_find_free();
     va_list args;
     s32 width_bytes;
     u16 height;
@@ -37,7 +37,7 @@ void floor_item_capture_image(s32 x, s32 y, u8 update_interval, u8 row_step,
         item->frames_until_update = 0;
         item->rect.x = x;
         item->rect.y = y;
-        if (kind == KF_FLOOR_ITEM_SCROLLING_IMAGE) {
+        if (kind == FLOOR_ITEM_SCROLLING_IMAGE) {
             va_start(args, kind);
             width_bytes = va_arg(args, s32);
             height = va_arg(args, u16);
@@ -53,14 +53,14 @@ void floor_item_capture_image(s32 x, s32 y, u8 update_interval, u8 row_step,
 
 void floor_item_update_textures(void)
 {
-    KfFloorItem *item = scene_display_sys.floor_items;
-    s32 remaining = KF_FLOOR_ITEM_CAPACITY - 1;
+    FloorItem *item = scene_display_sys.floor_items;
+    s32 remaining = FLOOR_ITEM_CAPACITY - 1;
     RECT rect;
 
     do {
         if (item->frames_until_update == 0) {
             item->frames_until_update = item->update_interval;
-            if (item->kind == KF_FLOOR_ITEM_SCROLLING_IMAGE) {
+            if (item->kind == FLOOR_ITEM_SCROLLING_IMAGE) {
                 item->row_offset += item->row_step;
                 if ((s16)item->row_offset >= item->rect.h) {
                     item->row_offset -= item->rect.h;

@@ -11,8 +11,8 @@
 /* KSEG0 base of main RAM, which malloc results must fall within. */
 #define MEMORY_RAM_BASE 0x80000000u
 
-#define NEXT_BLOCK(block) ((KfMemoryBlock *)((u8 *)((block) + 1) + (block)->size))
-#define MEMORY_BLOCK(data) ((KfMemoryBlock *)(data) - 1)
+#define NEXT_BLOCK(block) ((MemoryBlock *)((u8 *)((block) + 1) + (block)->size))
+#define MEMORY_BLOCK(data) ((MemoryBlock *)(data) - 1)
 
 enum {
     CD_READ_ATTEMPTS = 3,
@@ -37,13 +37,13 @@ char cd_version_suffix[3] = ";1";
 
 u8 startup_in_progress;
 
-u8 g_resource_space[KF_GAME_RESOURCE_ARENA_CAPACITY];
+u8 g_resource_space[GAME_RESOURCE_ARENA_CAPACITY];
 
-KfCdMemory cdrom_ctl;
+CdMemory cdrom_ctl;
 
-void cd_stream_mark_complete(KfCdRequest *request)
+void cd_stream_mark_complete(CdRequest *request)
 {
-    request->stream_complete = KF_CD_STREAM_CHUNK_READY;
+    request->stream_complete = CD_STREAM_CHUNK_READY;
 }
 
 void cd_map_stream_read(s32 slot, s32 archive_entry)
@@ -52,11 +52,11 @@ void cd_map_stream_read(s32 slot, s32 archive_entry)
         cd_stream_mark_complete);
 }
 
-void cd_stream_limit_chunk(KfCdRequest *request)
+void cd_stream_limit_chunk(CdRequest *request)
 {
-    if (request->remaining_sectors > KF_CD_STREAM_CHUNK_SECTORS) {
-        request->sector_count = KF_CD_STREAM_CHUNK_SECTORS;
-        request->remaining_sectors -= KF_CD_STREAM_CHUNK_SECTORS;
+    if (request->remaining_sectors > CD_STREAM_CHUNK_SECTORS) {
+        request->sector_count = CD_STREAM_CHUNK_SECTORS;
+        request->remaining_sectors -= CD_STREAM_CHUNK_SECTORS;
     } else {
         request->sector_count = request->remaining_sectors;
         request->remaining_sectors = 0;
@@ -70,23 +70,23 @@ enum {
 
 void cd_request_service_stream(void)
 {
-    KfCdRequest *request;
+    CdRequest *request;
     u16 *source;
     s32 consumed;
 
     EnterCriticalSection();
     request = cdrom_ctl.state.current;
-    if (request->kind != KF_CD_REQUEST_IMAGE_STREAM
-        || request->stream_complete != KF_CD_STREAM_CHUNK_READY) {
+    if (request->kind != CD_REQUEST_IMAGE_STREAM
+        || request->stream_complete != CD_STREAM_CHUNK_READY) {
         goto leave_critical;
     }
     consumed = 0;
     source = (u16 *)request->destination;
-    request->stream_complete = KF_CD_STREAM_WAITING;
+    request->stream_complete = CD_STREAM_WAITING;
     ExitCriticalSection();
 
     for (;;) {
-        s32 available = KF_CD_STREAM_CHUNK_BYTES - consumed;
+        s32 available = CD_STREAM_CHUNK_BYTES - consumed;
         s16 height = request->payload.image_rect.h;
 
         if (height != 0) {
@@ -111,23 +111,23 @@ void cd_request_service_stream(void)
             continue;
         }
 
-        if ((u32)available < KF_CD_IMAGE_RECORD_HEADER_BYTES) {
+        if ((u32)available < CD_IMAGE_RECORD_HEADER_BYTES) {
             break;
         }
         if (source[0] != source[4] || source[1] != source[5] ||
             source[2] != source[6] || source[3] != source[7] ||
             source[2] == 0 || source[3] == 0) {
             request->payload.image_rect.h = 0;
-            request->stream_complete = KF_CD_STREAM_WAITING;
+            request->stream_complete = CD_STREAM_WAITING;
             request->remaining_sectors = request->chunk_sectors;
             request->location = request->initial_location;
             cd_stream_limit_chunk(request);
-            request->phase = KF_CD_REQUEST_PHASE_SEEK;
+            request->phase = CD_REQUEST_PHASE_SEEK;
             CdSeekP(&request->location);
             return;
         }
 
-        consumed += KF_CD_IMAGE_RECORD_HEADER_BYTES;
+        consumed += CD_IMAGE_RECORD_HEADER_BYTES;
         if (source[0] == CD_IMAGE_RECORD_END_MARKER) {
             DrawSync(0);
             request->sector_count = 0;
@@ -142,7 +142,7 @@ void cd_request_service_stream(void)
     cd_location_add(&request->location, request->sector_count,
         &request->location);
     cd_stream_limit_chunk(request);
-    request->phase = KF_CD_REQUEST_PHASE_SEEK;
+    request->phase = CD_REQUEST_PHASE_SEEK;
     DrawSync(0);
 
     CdSeekP(&request->location);
@@ -184,59 +184,59 @@ u16 *repeat_store_halfword(u16 *destination, u16 fill_value, s32 count)
     return destination;
 }
 
-void memory_arena_coalesce_free(KfMemoryBlock *block)
+void memory_arena_coalesce_free(MemoryBlock *block)
 {
-    KfMemoryBlock *first = block;
+    MemoryBlock *first = block;
 
-    if (block->kind == KF_MEMORY_BLOCK_END) {
+    if (block->kind == MEMORY_BLOCK_END) {
         return;
     }
     do {
-        if (block->kind == KF_MEMORY_BLOCK_FREE) {
+        if (block->kind == MEMORY_BLOCK_FREE) {
             block = NEXT_BLOCK(block);
-            if (block->kind != KF_MEMORY_BLOCK_FREE) {
+            if (block->kind != MEMORY_BLOCK_FREE) {
                 return;
             }
-            first->size += sizeof(KfMemoryBlock) + block->size;
+            first->size += sizeof(MemoryBlock) + block->size;
         } else {
             block = NEXT_BLOCK(block);
         }
-    } while (block->kind != KF_MEMORY_BLOCK_END);
+    } while (block->kind != MEMORY_BLOCK_END);
 }
 
-void memory_arena_free(KfMemoryBlock *block)
+void memory_arena_free(MemoryBlock *block)
 {
     u8 **owner = block->owner;
 
-    block->kind = KF_MEMORY_BLOCK_FREE;
+    block->kind = MEMORY_BLOCK_FREE;
     if (owner != NULL) {
         *owner = NULL;
         block->owner = NULL;
     }
 }
 
-KfMemoryBlock *memory_arena_find_block(KfMemoryBlock *arena, u32 size)
+MemoryBlock *memory_arena_find_block(MemoryBlock *arena, u32 size)
 {
-    KfMemoryBlock *block = arena;
-    KfMemoryBlock *first;
+    MemoryBlock *block = arena;
+    MemoryBlock *first;
 
-    while (block->kind != KF_MEMORY_BLOCK_END) {
-        if (block->kind == KF_MEMORY_BLOCK_FREE && block->size >= size) {
+    while (block->kind != MEMORY_BLOCK_END) {
+        if (block->kind == MEMORY_BLOCK_FREE && block->size >= size) {
             return block;
         }
         block = NEXT_BLOCK(block);
     }
 
     block = arena;
-    while (block->kind != KF_MEMORY_BLOCK_END) {
-        if (block->kind == KF_MEMORY_BLOCK_RECLAIMABLE) {
+    while (block->kind != MEMORY_BLOCK_END) {
+        if (block->kind == MEMORY_BLOCK_RECLAIMABLE) {
             first = block;
-            while (block->kind == KF_MEMORY_BLOCK_RECLAIMABLE) {
+            while (block->kind == MEMORY_BLOCK_RECLAIMABLE) {
                 block = NEXT_BLOCK(block);
             }
-            if ((u32)((u8 *)block - (u8 *)first - sizeof(KfMemoryBlock)) >= size) {
+            if ((u32)((u8 *)block - (u8 *)first - sizeof(MemoryBlock)) >= size) {
                 block = first;
-                while (block->kind == KF_MEMORY_BLOCK_RECLAIMABLE) {
+                while (block->kind == MEMORY_BLOCK_RECLAIMABLE) {
                     memory_arena_free(block);
                     block = NEXT_BLOCK(block);
                 }
@@ -250,63 +250,63 @@ KfMemoryBlock *memory_arena_find_block(KfMemoryBlock *arena, u32 size)
     return NULL;
 }
 
-void memory_arena_wait_pending(KfMemoryBlock *arena)
+void memory_arena_wait_pending(MemoryBlock *arena)
 {
-    KfMemoryBlock *block = arena;
+    MemoryBlock *block = arena;
 
-    while (block->kind != KF_MEMORY_BLOCK_END) {
-        while (block->kind == KF_MEMORY_BLOCK_PENDING) {
+    while (block->kind != MEMORY_BLOCK_END) {
+        while (block->kind == MEMORY_BLOCK_PENDING) {
             cd_request_wait_idle();
         }
         block = NEXT_BLOCK(block);
     }
 }
 
-void memory_arena_compact(KfMemoryBlock *arena)
+void memory_arena_compact(MemoryBlock *arena)
 {
-    KfMemoryBlock *read_block = arena;
-    KfMemoryBlock *write_block = arena;
+    MemoryBlock *read_block = arena;
+    MemoryBlock *write_block = arena;
 
     memory_arena_wait_pending(arena);
-    while (read_block->kind != KF_MEMORY_BLOCK_END) {
-        KfMemoryBlock *next = (KfMemoryBlock *)((u8 *)read_block + read_block->size + sizeof(KfMemoryBlock));
+    while (read_block->kind != MEMORY_BLOCK_END) {
+        MemoryBlock *next = (MemoryBlock *)((u8 *)read_block + read_block->size + sizeof(MemoryBlock));
 
-        if (read_block->kind == KF_MEMORY_BLOCK_RECLAIMABLE) {
+        if (read_block->kind == MEMORY_BLOCK_RECLAIMABLE) {
             memory_arena_free(read_block);
         }
-        if (read_block->kind == KF_MEMORY_BLOCK_OWNED) {
+        if (read_block->kind == MEMORY_BLOCK_OWNED) {
             if (read_block != write_block) {
                 u32 *source = (u32 *)read_block;
                 u32 *destination = (u32 *)write_block;
-                u32 word_count = (read_block->size + sizeof(KfMemoryBlock)) >> 2;
+                u32 word_count = (read_block->size + sizeof(MemoryBlock)) >> 2;
 
                 do {
                     *destination++ = *source++;
                 } while (--word_count != 0);
                 *write_block->owner = (u8 *)(write_block + 1);
-                write_block = (KfMemoryBlock *)destination;
+                write_block = (MemoryBlock *)destination;
             } else {
                 write_block = next;
             }
         }
         read_block = next;
     }
-    write_block->kind = KF_MEMORY_BLOCK_FREE;
-    write_block->size = (u8 *)read_block - (u8 *)write_block - sizeof(KfMemoryBlock);
+    write_block->kind = MEMORY_BLOCK_FREE;
+    write_block->size = (u8 *)read_block - (u8 *)write_block - sizeof(MemoryBlock);
 }
 
-void memory_arena_initialize_blocks(KfMemoryBlock *arena, u32 capacity)
+void memory_arena_initialize_blocks(MemoryBlock *arena, u32 capacity)
 {
-    arena->kind = KF_MEMORY_BLOCK_FREE;
-    arena->size = capacity - sizeof(KfMemoryBlock) - MEMORY_ARENA_END_MARKER_BYTES;
+    arena->kind = MEMORY_BLOCK_FREE;
+    arena->size = capacity - sizeof(MemoryBlock) - MEMORY_ARENA_END_MARKER_BYTES;
     capacity -= MEMORY_ARENA_END_MARKER_BYTES;
-    arena = (KfMemoryBlock *)((u8 *)arena + capacity);
-    arena->kind = KF_MEMORY_BLOCK_END;
+    arena = (MemoryBlock *)((u8 *)arena + capacity);
+    arena->kind = MEMORY_BLOCK_END;
 }
 
-u8 *memory_arena_allocate_block(KfMemoryBlock *arena, u32 size, u8 **owner)
+u8 *memory_arena_allocate_block(MemoryBlock *arena, u32 size, u8 **owner)
 {
-    KfMemoryBlock *block = memory_arena_find_block(arena, size);
+    MemoryBlock *block = memory_arena_find_block(arena, size);
     u32 remainder;
     u32 usable;
     u32 available;
@@ -320,17 +320,17 @@ u8 *memory_arena_allocate_block(KfMemoryBlock *arena, u32 size, u8 **owner)
         }
     }
     available = block->size;
-    usable = available - sizeof(KfMemoryBlock);
+    usable = available - sizeof(MemoryBlock);
     remainder = usable - size;
     if ((s32)remainder >= 2060) {
-        KfMemoryBlock *payload_end = (KfMemoryBlock *)((u8 *)block + size);
-        payload_end[1].kind = KF_MEMORY_BLOCK_FREE;
+        MemoryBlock *payload_end = (MemoryBlock *)((u8 *)block + size);
+        payload_end[1].kind = MEMORY_BLOCK_FREE;
         payload_end[1].size = remainder;
         payload_end[1].owner = NULL;
     } else {
         size = available;
     }
-    block->kind = KF_MEMORY_BLOCK_OWNED;
+    block->kind = MEMORY_BLOCK_OWNED;
     block->size = size;
     block->owner = owner;
     payload = (u8 *)(block + 1);
@@ -345,12 +345,12 @@ void memory_block_release(u8 *block)
     memory_arena_free(MEMORY_BLOCK(block));
 }
 
-void memory_block_set_kind(u8 *block, KfMemoryBlockKind kind)
+void memory_block_set_kind(u8 *block, MemoryBlockKind kind)
 {
     MEMORY_BLOCK(block)->kind = kind;
 }
 
-KfMemoryBlockKind memory_block_kind(u8 *block)
+MemoryBlockKind memory_block_kind(u8 *block)
 {
     return MEMORY_BLOCK(block)->kind;
 }
@@ -379,7 +379,7 @@ u8 *memory_malloc_checked(u32 size)
 {
     u8 *block = (u8 *)malloc(size);
 
-    if ((u32)block + MEMORY_RAM_BASE >= KF_MAIN_RAM_BYTES) {
+    if ((u32)block + MEMORY_RAM_BASE >= MAIN_RAM_BYTES) {
         return NULL;
     }
     return block;
@@ -425,18 +425,18 @@ void cd_wait_two_vsyncs(void)
     }
 }
 
-void cd_request_advance(KfCdRequest *request)
+void cd_request_advance(CdRequest *request)
 {
-    KfCdRequest *next = request;
+    CdRequest *next = request;
 
-    next->kind = KF_CD_REQUEST_IDLE;
-    next->phase = KF_CD_REQUEST_PHASE_SEEK;
+    next->kind = CD_REQUEST_IDLE;
+    next->phase = CD_REQUEST_PHASE_SEEK;
     next++;
-    if (next == cdrom_ctl.state.requests + KF_CD_REQUEST_CAPACITY) {
-        next -= KF_CD_REQUEST_CAPACITY;
+    if (next == cdrom_ctl.state.requests + CD_REQUEST_CAPACITY) {
+        next -= CD_REQUEST_CAPACITY;
     }
     cdrom_ctl.state.current = next;
-    if (next->kind != KF_CD_REQUEST_IDLE) {
+    if (next->kind != CD_REQUEST_IDLE) {
         CdSeekP(&next->location);
     } else {
         CdPause();
@@ -445,24 +445,24 @@ void cd_request_advance(KfCdRequest *request)
 
 void cd_complete_handler(void)
 {
-    KfCdRequest *request = cdrom_ctl.state.current;
+    CdRequest *request = cdrom_ctl.state.current;
 
     switch (request->kind) {
-    case KF_CD_REQUEST_IDLE:
+    case CD_REQUEST_IDLE:
         break;
-    case KF_CD_REQUEST_CHECKSUM_READ:
-    case KF_CD_REQUEST_VAB_READ:
-    case KF_CD_REQUEST_IMAGE_STREAM:
+    case CD_REQUEST_CHECKSUM_READ:
+    case CD_REQUEST_VAB_READ:
+    case CD_REQUEST_IMAGE_STREAM:
         switch (request->phase) {
-        case KF_CD_REQUEST_PHASE_SEEK:
+        case CD_REQUEST_PHASE_SEEK:
             CdRead(request->sector_count, request->destination, CdlModeSpeed);
-            request->phase = KF_CD_REQUEST_PHASE_READ;
+            request->phase = CD_REQUEST_PHASE_READ;
             break;
-        case KF_CD_REQUEST_PHASE_READ:
-            if (request->kind == KF_CD_REQUEST_CHECKSUM_READ) {
+        case CD_REQUEST_PHASE_READ:
+            if (request->kind == CD_REQUEST_CHECKSUM_READ) {
                 if (cd_sectors_corrupt((u32 *)request->destination,
                         request->sector_count)) {
-                    request->phase = KF_CD_REQUEST_PHASE_SEEK;
+                    request->phase = CD_REQUEST_PHASE_SEEK;
                     CdSeekP(&request->initial_location);
                     break;
                 }
@@ -476,10 +476,10 @@ void cd_complete_handler(void)
             break;
         }
         break;
-    case KF_CD_REQUEST_SECTOR_CALLBACK:
-        if (request->phase == KF_CD_REQUEST_PHASE_SEEK) {
+    case CD_REQUEST_SECTOR_CALLBACK:
+        if (request->phase == CD_REQUEST_PHASE_SEEK) {
             CdRead2(CdlModeSpeed);
-            request->phase = KF_CD_REQUEST_PHASE_READ;
+            request->phase = CD_REQUEST_PHASE_READ;
         }
         break;
     }
@@ -487,11 +487,11 @@ void cd_complete_handler(void)
 
 void cd_data_ready_handler(void)
 {
-    KfCdRequest *request = cdrom_ctl.state.current;
+    CdRequest *request = cdrom_ctl.state.current;
 
-    if (request->kind != KF_CD_REQUEST_IDLE &&
-        request->kind == KF_CD_REQUEST_SECTOR_CALLBACK) {
-        CdGetSector((void *)request->destination, KF_CD_SECTOR_WORDS);
+    if (request->kind != CD_REQUEST_IDLE &&
+        request->kind == CD_REQUEST_SECTOR_CALLBACK) {
+        CdGetSector((void *)request->destination, CD_SECTOR_WORDS);
         request->sector_count--;
         if (request->on_complete != NULL) {
             request->on_complete(request);
@@ -553,7 +553,7 @@ void cd_request_wait_idle(void)
 {
     for (;;) {
         EnterCriticalSection();
-        if (cdrom_ctl.state.current == cdrom_ctl.state.tail && cdrom_ctl.state.current->kind == KF_CD_REQUEST_IDLE) {
+        if (cdrom_ctl.state.current == cdrom_ctl.state.tail && cdrom_ctl.state.current->kind == CD_REQUEST_IDLE) {
             break;
         }
         ExitCriticalSection();
@@ -568,11 +568,11 @@ void cd_request_wait_idle(void)
     ExitCriticalSection();
 }
 
-void cd_request_wait_done(KfCdRequest *request)
+void cd_request_wait_done(CdRequest *request)
 {
     for (;;) {
         EnterCriticalSection();
-        if (request->kind == KF_CD_REQUEST_IDLE) {
+        if (request->kind == CD_REQUEST_IDLE) {
             break;
         }
         ExitCriticalSection();
@@ -581,11 +581,11 @@ void cd_request_wait_done(KfCdRequest *request)
     ExitCriticalSection();
 }
 
-/* Nonzero unless the last word of DATA equals KF_CD_CHECKSUM_SEED plus the sum of every preceding word. */
+/* Nonzero unless the last word of DATA equals CD_CHECKSUM_SEED plus the sum of every preceding word. */
 b32 cd_sectors_corrupt(u32 *words, s32 sector_count)
 {
-    u32 sum = KF_CD_CHECKSUM_SEED;
-    s32 last = sector_count * KF_CD_SECTOR_WORDS - 1;
+    u32 sum = CD_CHECKSUM_SEED;
+    s32 last = sector_count * CD_SECTOR_WORDS - 1;
     u32 *word_cursor = words;
     s32 remaining;
 
@@ -595,22 +595,22 @@ b32 cd_sectors_corrupt(u32 *words, s32 sector_count)
     return sum != words[last];
 }
 
-KfCdRequest *cd_request_enqueue(KF_ENUM_PARAM(KfCdRequestKind, s32) kind, CdlLOC *location, u32 byte_size,
-    u_long *destination, KfCdRequestCallback on_complete)
+CdRequest *cd_request_enqueue(KF_ENUM_PARAM(CdRequestKind, s32) kind, CdlLOC *location, u32 byte_size,
+    u_long *destination, CdRequestCallback on_complete)
 {
-    KfCdRequest *request = cdrom_ctl.state.tail;
+    CdRequest *request = cdrom_ctl.state.tail;
 
     cd_request_wait_done(request);
     EnterCriticalSection();
     request->kind = kind;
-    request->phase = KF_CD_REQUEST_PHASE_SEEK;
+    request->phase = CD_REQUEST_PHASE_SEEK;
     request->location = *location;
     request->initial_location = request->location;
     request->destination = destination;
-    request->sector_count = (byte_size + KF_CD_SECTOR_BYTES - 1) >> KF_CD_SECTOR_SHIFT;
+    request->sector_count = (byte_size + CD_SECTOR_BYTES - 1) >> CD_SECTOR_SHIFT;
     request->on_complete = on_complete;
     cdrom_ctl.state.tail = cdrom_ctl.state.tail + 1;
-    if (cdrom_ctl.state.tail == cdrom_ctl.state.requests + KF_CD_REQUEST_CAPACITY) {
+    if (cdrom_ctl.state.tail == cdrom_ctl.state.requests + CD_REQUEST_CAPACITY) {
         cdrom_ctl.state.tail = cdrom_ctl.state.requests;
     }
     if (cdrom_ctl.state.current == request) {
@@ -624,62 +624,62 @@ KfCdRequest *cd_request_enqueue(KF_ENUM_PARAM(KfCdRequestKind, s32) kind, CdlLOC
 
 u32 cd_archive_entry_extent(u16 slot, u16 archive_entry, CdlLOC *location)
 {
-    KfCdArchive *archive = &cdrom_ctl.archives[slot];
+    CdArchive *archive = &cdrom_ctl.archives[slot];
     u32 start = archive->sector_offsets[archive_entry];
 
     if (location != NULL) {
         cd_location_add(&archive->extent.pos, start, location);
     }
-    return (archive->sector_offsets[archive_entry + 1] - start) << KF_CD_SECTOR_SHIFT;
+    return (archive->sector_offsets[archive_entry + 1] - start) << CD_SECTOR_SHIFT;
 }
 
 void cd_archive_queue_read(u16 slot, u16 archive_entry, u_long *destination,
-    KfCdRequestCallback on_complete)
+    CdRequestCallback on_complete)
 {
     CdlLOC location;
     u32 size = cd_archive_entry_extent(slot, archive_entry, &location);
 
-    cd_request_enqueue(KF_CD_REQUEST_CHECKSUM_READ, &location, size, destination, on_complete);
+    cd_request_enqueue(CD_REQUEST_CHECKSUM_READ, &location, size, destination, on_complete);
 }
 
 void cd_archive_queue_sector_callback_read(u16 slot, u16 archive_entry, u_long *destination,
-    KfCdRequestCallback on_complete)
+    CdRequestCallback on_complete)
 {
     CdlLOC location;
     u32 size = cd_archive_entry_extent(slot, archive_entry, &location);
 
-    cd_request_enqueue(KF_CD_REQUEST_SECTOR_CALLBACK, &location, size, destination, on_complete);
+    cd_request_enqueue(CD_REQUEST_SECTOR_CALLBACK, &location, size, destination, on_complete);
 }
 
 void cd_archive_queue_stream_read(u16 slot, u16 archive_entry, u_long *destination,
-    KfCdRequestCallback on_complete)
+    CdRequestCallback on_complete)
 {
     CdlLOC location;
     u32 size = cd_archive_entry_extent(slot, archive_entry, &location);
 
-    cd_request_enqueue(KF_CD_REQUEST_VAB_READ, &location, size, destination, on_complete);
+    cd_request_enqueue(CD_REQUEST_VAB_READ, &location, size, destination, on_complete);
 }
 
 void cd_archive_read_chunked(u16 slot, u16 archive_entry, u8 *destination,
-    KfCdRequestCallback on_complete)
+    CdRequestCallback on_complete)
 {
-    KfCdRequest *request = cdrom_ctl.state.tail;
+    CdRequest *request = cdrom_ctl.state.tail;
     CdlLOC location;
     u32 size;
 
     cd_request_wait_done(request);
     request->payload.image_rect.h = 0;
-    request->stream_complete = KF_CD_STREAM_WAITING;
+    request->stream_complete = CD_STREAM_WAITING;
     size = cd_archive_entry_extent(slot, archive_entry, &location);
-    request->remaining_sectors = size >> KF_CD_SECTOR_SHIFT;
+    request->remaining_sectors = size >> CD_SECTOR_SHIFT;
     request->chunk_sectors = request->remaining_sectors;
-    if (request->remaining_sectors <= KF_CD_STREAM_CHUNK_SECTORS) {
+    if (request->remaining_sectors <= CD_STREAM_CHUNK_SECTORS) {
         request->remaining_sectors = 0;
-        cd_request_enqueue(KF_CD_REQUEST_IMAGE_STREAM, &location, size,
+        cd_request_enqueue(CD_REQUEST_IMAGE_STREAM, &location, size,
             (u_long *)destination, on_complete);
     } else {
-        request->remaining_sectors -= KF_CD_STREAM_CHUNK_SECTORS;
-        cd_request_enqueue(KF_CD_REQUEST_IMAGE_STREAM, &location, KF_CD_STREAM_CHUNK_BYTES,
+        request->remaining_sectors -= CD_STREAM_CHUNK_SECTORS;
+        cd_request_enqueue(CD_REQUEST_IMAGE_STREAM, &location, CD_STREAM_CHUNK_BYTES,
             (u_long *)destination, on_complete);
     }
 }
@@ -690,7 +690,7 @@ u32 cd_archive_entry_size(u16 slot, u16 archive_entry)
     u32 start = offsets[archive_entry];
     u32 end = offsets[archive_entry + 1];
 
-    return (end - start) << KF_CD_SECTOR_SHIFT;
+    return (end - start) << CD_SECTOR_SHIFT;
 }
 
 /* Error hook left empty in retail. */
@@ -703,7 +703,7 @@ void cd_report_error(s32 code)
 void cd_read_sectors(CdlLOC *location, u_long *destination, s32 sector_count)
 {
     s32 attempt = 0;
-    b32 failed = KF_TRUE;
+    b32 failed = TRUE;
     s32 poll_result;
 
     cd_request_wait_idle();
@@ -721,41 +721,41 @@ void cd_read_sectors(CdlLOC *location, u_long *destination, s32 sector_count)
         }
         CdPause();
         if (poll_result == 0) {
-            failed = KF_FALSE;
+            failed = FALSE;
             break;
         }
     }
     EnableEvent(cdrom_ctl.state.error_event);
     EnableEvent(cdrom_ctl.state.complete_event);
     EnableEvent(cdrom_ctl.state.data_ready_event);
-    if (failed == KF_TRUE) {
-        cd_report_error(KF_CD_ERROR_READ);
+    if (failed == TRUE) {
+        cd_report_error(CD_ERROR_READ);
     }
 }
 
-u8 *cd_extent_load(KfCdExtent *extent)
+u8 *cd_extent_load(CdExtent *extent)
 {
-    s32 size = (extent->size + KF_CD_SECTOR_BYTES - 1) & -KF_CD_SECTOR_BYTES;
+    s32 size = (extent->size + CD_SECTOR_BYTES - 1) & -CD_SECTOR_BYTES;
     u8 *payload = memory_allocate(size);
 
-    cd_read_sectors(&extent->pos, (u_long *)payload, size >> KF_CD_SECTOR_SHIFT);
+    cd_read_sectors(&extent->pos, (u_long *)payload, size >> CD_SECTOR_SHIFT);
     return payload;
 }
 
 /* Reads SIZE bytes of the extent, or all of it when SIZE is zero. */
-void cd_extent_read_into(u_long *destination, KfCdExtent *extent, u32 size)
+void cd_extent_read_into(u_long *destination, CdExtent *extent, u32 size)
 {
     if (size == 0) {
         size = extent->size;
     }
     cd_read_sectors(&extent->pos, destination,
-        (size + KF_CD_SECTOR_BYTES - 1) >> KF_CD_SECTOR_SHIFT);
+        (size + CD_SECTOR_BYTES - 1) >> CD_SECTOR_SHIFT);
 }
 
 /* Reads archive entry ENTRY until its checksum holds. */
 void cd_archive_read(u16 slot, u16 archive_entry, u_long *destination)
 {
-    KfCdArchive *archive = &cdrom_ctl.archives[slot];
+    CdArchive *archive = &cdrom_ctl.archives[slot];
     u16 *offsets = archive->sector_offsets;
     s32 sector_count = offsets[archive_entry + 1] - offsets[archive_entry];
     CdlLOC location;
@@ -779,11 +779,11 @@ u8 *cd_file_load(const char *name)
     strcat(path, cd_version_suffix);
     cd_request_wait_idle();
     if (CdSearchFile(&file, path) == NULL) {
-        cd_report_error(KF_CD_ERROR_SEARCH);
+        cd_report_error(CD_ERROR_SEARCH);
     }
-    size = (file.size + KF_CD_SECTOR_BYTES - 1) & -KF_CD_SECTOR_BYTES;
+    size = (file.size + CD_SECTOR_BYTES - 1) & -CD_SECTOR_BYTES;
     payload = memory_allocate(size);
-    cd_read_sectors(&file.pos, (u_long *)payload, size >> KF_CD_SECTOR_SHIFT);
+    cd_read_sectors(&file.pos, (u_long *)payload, size >> CD_SECTOR_SHIFT);
     return payload;
 }
 
@@ -802,13 +802,13 @@ s32 cd_file_load_into(u_long *destination, const char *name, u32 size)
     strcat(path, cd_version_suffix);
     cd_request_wait_idle();
     if (CdSearchFile(&file, path) == NULL) {
-        cd_report_error(KF_CD_ERROR_SEARCH);
+        cd_report_error(CD_ERROR_SEARCH);
     }
     if (size == 0) {
         size = file.size;
     }
     cd_read_sectors(&file.pos, destination,
-        (size + KF_CD_SECTOR_BYTES - 1) >> KF_CD_SECTOR_SHIFT);
+        (size + CD_SECTOR_BYTES - 1) >> CD_SECTOR_SHIFT);
     return 0;
 }
 
@@ -821,10 +821,10 @@ enum {
 
 void cd_archive_open(u16 slot, const char *name)
 {
-    u16 table[(KF_CD_SECTOR_BYTES + CD_ARCHIVE_TABLE_EXTRA_BYTES) / 2];
+    u16 table[(CD_SECTOR_BYTES + CD_ARCHIVE_TABLE_EXTRA_BYTES) / 2];
     CdlFILE file;
     char path[CD_PATH_BYTES];
-    KfCdArchive *archive = &cdrom_ctl.archives[slot];
+    CdArchive *archive = &cdrom_ctl.archives[slot];
 
     memcpy((void *)path, (const void *)cd_path_prefix, sizeof cd_path_prefix);
     strcat(path, name);
@@ -834,14 +834,14 @@ void cd_archive_open(u16 slot, const char *name)
     }
     archive->extent.pos = file.pos;
     archive->extent.size = file.size;
-    cd_extent_read_into((u_long *)table, &archive->extent, KF_CD_SECTOR_BYTES);
+    cd_extent_read_into((u_long *)table, &archive->extent, CD_SECTOR_BYTES);
     archive->sector_offsets = (u16 *)memory_allocate((table[0] + 1) * 2);
     resource_copy_halfwords(archive->sector_offsets, &table[1], table[0] + 1);
 }
 
 void cd_initialize(void)
 {
-    KfCdRequest *request;
+    CdRequest *request;
     s32 index;
 
     EnterCriticalSection();
@@ -851,9 +851,9 @@ void cd_initialize(void)
     EnableEvent(cdrom_ctl.state.vsync_event);
     cdrom_ctl.state.frame_count = 0;
     request = cdrom_ctl.state.requests;
-    for (index = 0; index < KF_CD_REQUEST_CAPACITY; index++) {
-        request->kind = KF_CD_REQUEST_IDLE;
-        request->phase = KF_CD_REQUEST_PHASE_SEEK;
+    for (index = 0; index < CD_REQUEST_CAPACITY; index++) {
+        request->kind = CD_REQUEST_IDLE;
+        request->phase = CD_REQUEST_PHASE_SEEK;
         request++;
     }
     cdrom_ctl.state.tail = cdrom_ctl.state.current = cdrom_ctl.state.requests;

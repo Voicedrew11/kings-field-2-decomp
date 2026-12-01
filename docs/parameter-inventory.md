@@ -32,7 +32,7 @@ The modern view preserves domains hidden by the retail `KF_ENUM_BEGIN`,
 view records the ABI type and catches declarations hidden from the modern
 view. Typedefs, const qualification, pointers, references, arrays, unions,
 and SDK record types on project function parameters are included. Concrete
-`KfEnumStorage` specializations identify their enum domain. Dependent template
+`EnumStorage` specializations identify their enum domain. Dependent template
 parameters remain in the all-parameter list without an invented concrete type.
 
 Shared header sites retain all image/unit/define observations without becoming

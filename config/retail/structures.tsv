@@ -1,246 +1,246 @@
 # MANUALLY MANAGED - target C layouts used by semantic function/data identities.
 # A supported layout proves current size/offset modeling, not an original typedef spelling.
 name	size	layout_confidence	evidence	note
-KfActor	0x7c	supported	game/actor.h;retail GAME actor chain	layout from reconstructed header
-KfActorActionState	0x2	supported	game/actor.h;GAME 0x8003d8f0-0x8003d934;GAME 0x80038f7c	Signed halfword and two byte action-state views at actor +0x70
-KfActorActionTail	0x8	supported	game/actor.h;GAME 0x8003e414-0x8003e468;GAME 0x8003d784;GAME 0x8003d804;GAME 0x8003ed70-0x8003eed4	SVECTOR output/copy overlaps motion baseline, signed state, and script halfwords
-KfActorAnchor	0x6	supported	game/actor.h;actor_load_records;actor_update_frame;actor_update_behavior	placement bytes 0x20-0x25: home, linked-actor or object-link view
-KfActorBallisticMotion	0x8	supported	actor_update_vertical_motion state 0x30	Vector extent with Y halfword interpreted as ballistic phase
-KfActorHomeAnchor	0x6	supported	game/actor.h;actor_load_records;actor_update_frame;actor_update_behavior	home yaw and cell-local position
-KfActorHoverMotion	0x8	supported	game/actor.h;GAME 0x8003d784;GAME 0x8003d804	Euler halfwords followed by signed actor +0x78 baseline
-KfActorKeepRangeState	0x2	supported	game/actor.h;GAME 0x8003d8f0-0x8003da98;actor_update_behavior keep range	Two byte action-state view at actor +0x70/+0x71
-KfActorLinkedActorAnchor	0x6	supported	game/actor.h;actor_load_records;actor_update_frame;actor_update_behavior	followed actor slot and its attachment vertex
-KfActorLoadRecord	0x10	supported	game/actor.h;actor_load_records 16-byte stride;resource transition archive caller	map archive actor placement record
-KfActorModelScaleY	0x2	supported	game/actor.h;actor_group_position;actor_spatial_sound	Q12 Y model scale and signed high-byte sound-note view
-KfActorModelScaleYParts	0x2	supported	game/actor.h;actor_spatial_sound	low and signed high bytes of Y model scale
-KfActorMotion	0x8	supported	actor_motion.c;actor_behavior_dispatch.c;effect_runtime.c	SVECTOR movement view with ballistic phase overlay
-KfActorObjectAnchor	0x6	supported	game/actor.h;actor_load_records;actor_update_frame;actor_update_behavior	rise-from-object slot and attached map-object slot
-KfActorOrientation	0x8	supported	game/actor.h;actor_update_behavior	actor rotation angles followed by two unresolved bytes
-KfActorScriptCursor	0x4	supported	game/actor.h;GAME 0x8003ed70;GAME 0x8003ed88;GAME 0x8003eeb8;GAME 0x8003eed4	Minimum two-halfword action-script state; first word has signed and unsigned reads
-KfActorStateGame	0x93cc	supported	game/actor.h;retail GAME actor chain	layout from reconstructed header
-KfAnimClip	0x08	candidate	game/animation.h;animation_select_keyframe	prefix with one offset; additional keyframes extend the record
-KfAnimKeyframe	0x08	supported	game/animation.h;animation_select_keyframe	eight-byte keyframe prefix
-KfAssetHeader	0x14	supported	game headers;asm;xrefs;animation_select_keyframe	minimum archive header through the clip-table offset
-KfAudioVabSlot	0x8	supported	game/audio.h;audio_acquire_vab_stream_slot;audio_initialize_runtime	eight-byte VAB slot: SDK VAB id and the stream slot that loaded it
-KfAudioVabStreamSlot	0x08	supported	game/audio.h;audio_acquire_vab_stream_slot;audio_vab_stream_callback	stream slot state and transfer buffer
-KfAudioVoiceHandle	0x04	supported	game/audio.h;GAME 0x80014124/0x8001414c/0x80014364	four-byte handle stride; original typedef spelling unproved
-KfAudioVoiceParams	0x0a	supported	game/audio.h;GAME 0x80013fc8-0x80013fe0;GAME 0x80014214-0x80014224	ten-byte parameter stride; original typedef spelling unproved
-KfAudioVoiceState	0xa28	supported	game/audio.h;audio_allocate_voice_handle;audio_key_on	ten voice handles followed by 256 sound parameter rows inside sound_status
-KfCardAssets	0x120	supported	game/card.h;memory_card_write_slot;retail bytes at 0x80066680	initialized card-file title followed by one 16-color icon palette per save slot
-KfCardHeader	0x280	supported	game/card.h;GAME 0x80022990/0x80022994;GAME 0x80023054-0x800230d0	640-byte copied card-file header prefix; reserved spans and original typedef spelling unproved
-KfCardMenuList	0x34	supported	game/menu.h;menu_card_load_browser;menu_card_load_slot_browser;menu_card_save_browser	card list prefix and row, level, and experience pointers
-KfCardPlayerSnapshot	0x58	supported	game/card_payload.h;GAME 0x80048da8-0x8004906c;GAME 0x80049370-0x80049638	88-byte player snapshot view; original typedef spelling unproved
-KfCardSavePayload	0x3c00	supported	game/card_payload.h;GAME 0x80048d24/0x800492dc;memory_card_write_slot	0x3c00-byte on-card payload format; interior gaps and tail unclassified; original C object extent unproved
-KfCardSlotGlyphRow	0x14	supported	game/menu.h;menu_card_build_slot_rows;menu_card_load_browser	twenty byte glyph codes per card slot (US sb stores)
-KfCdArchive	0x0c	supported	game/cd.h;cd_archive_open;cd_archive_entry_extent	sector-offset table and file extent
-KfCdExtent	0x08	supported	game/cd.h;cd_file_load;cd_archive_open	CD location and byte extent
-KfCdMemory	0x11304	supported	game/cd.h;asm;cd_initialize;cd_map_stream_read	CD state, archive slots and stream work buffer exported as one COMMON object (cdrom_ctl)
-KfCdRequest	0x28	supported	game/cd.h;asm;cd_initialize;func_80017d54	one queued asynchronous CD request
-KfCdRequestPayload	0x08	supported	game/cd.h;cd_request_service_stream;audio_vab_stream_callback	overlaid image rectangle and VAB stream payload
-KfCdRequestPayloadVab	0x08	supported	game/cd.h;audio_vab_stream_callback	VAB stream phase and slot state
-KfCdState	0x2a4	supported	game/cd.h;asm;cd_initialize;cd_close_events;cd_read_sectors	CD events, VSync counters and request ring
-KfCollisionCache	0x44	candidate	game/player.h;GAME 0x8002b67c and 0x8002b874 direct field references;focused strict matches	Typed interior view at pl_ext_7540+0x11800; equipment-record boundary and original object ownership unresolved
-KfCollisionDefaultRow	0x2c	supported	game/graphics.h;asm;collision defaults	44-byte initialized collision default row
-KfCollisionDefaultTail	0x6	supported	game/graphics.h;asm;collision defaults	six-byte default filter tail
-KfCollisionFilterPayload	0x2c	supported	game/graphics.h;asm;collision filter query	44-byte collision filter payload view
-KfCollisionHeights	0x14	supported	game/player.h;collision_evaluate_shape_records base pointer at pl_ext_7540+0x1180c	Height results inside KfCollisionCache; original object ownership unresolved
-KfCollisionKinds	0x4	supported	game/graphics.h;asm;collision query	three collision-kind bytes and pad
-KfCollisionMaskPoint	0x08	supported	game/render_mask.h;GAME 0x8002bfd4/0x8002bfe0 lw;GAME 0x8002c968-0x8002c9f4 corner walk	Two 32-bit map-mask coordinates in the rasterizer call view; original standalone type unproved
-KfCollisionMotion	0x12	supported	game/graphics.h;asm;collision rows	nine signed motion halfwords
-KfCollisionRotation	0x14	supported	game/graphics.h;asm;collision rows	3x3 signed rotation matrix and pad
-KfCollisionRow	0x68	supported	game/graphics.h;asm;collision rows	104-byte collision row
-KfCollisionShapeOffsetTable	0x200	supported	game/collision_cache.h;GAME 0x2ab5c..0x2ab80	256 halfword offsets at the start of the loaded collision-shape bank; record layout unresolved
-KfCollisionTail	0x6	supported	game/graphics.h;asm;collision rows	six-byte runtime filter tail
-KfDisplayState	0x10028	supported	game headers;asm;xrefs	layout from the reconstructed header
-KfEffectActorTurretTargeting	0x02	supported	GAME 0x80044d78-0x80044e9c;GAME 0x800409cc	Kind-10 actor index and remaining emissions at record +0x40
-KfEffectAttachedReleaseAttachment	0x06	supported	GAME 0x800415dc/0x800415e8/0x800415f8;GAME 0x80042940/0x80042984/0x80042a88	Signed actor and vertex indices followed by an unsigned animation-phase threshold at record +0x40
-KfEffectBallisticState	0x4	supported	game/effect.h	Ballistic kinds keep the launch Y and elapsed update count in the payload.
-KfEffectBounceFadeStage	0x1	supported	game/effect.h	Kinds 1 and 28 advance through initial, collision, and fade stages.
-KfEffectCacheTail	0x0c	supported	GAME 0x80032c4c effect+0x3c cursor;GAME 0x80032d24/0x80032d7c render stack arg;animation_prepare_asset_vertices owner_slot	Renderer animation-cache slot followed by eight bytes of kind-specific state
-KfEffectCollisionLatch	0x01	supported	game/effect.h;GAME 0x80042b3c lbu/0x80042b50 sb;effect_update_dispatch	One-byte collision-impact latch at effect record +0x40; overlaps other kind payloads
-KfEffectDelayedBurstCountdown	0x1	supported	game/effect.h	Kind 42 counts down before its scale step.
-KfEffectDropFromAboveState	0x8	supported	game/effect.h	Kind 114 keeps its launch Y after the preceding four payload bytes.
-KfEffectDropThenShrinkCounter	0x2	supported	game/effect.h	Kinds 103 and 121 decrement this count between fanout spawns.
-KfEffectExpandingRingScale	0x06	supported	game/effect.h;GAME 0x80043c1c/0x80043c6c/0x80043c78/0x80043c9c	Three halfwords at effect record +0x40; kind-2 payload view, not a standalone object
-KfEffectFallingDropEmitterTarget	0x2	supported	game/effect.h	Kind 111 follows an actor, with 0xff selecting the effect's own position.
-KfEffectHomingTarget	0x1	candidate	GAME 0x80040844/0x8004085c;GAME 0x8004441c	Kind-9 actor target index at +0x40; 0xfe player camera, 0xff unbound
-KfEffectKindPayload	0x8	supported	game/effect.h;effect_construct_record;effect_update_dispatch	eight-byte kind-dependent payload at effect record +0x40
-KfEffectLinkedColumnState	0x04	supported	GAME 0x80042dc8-0x80042ef0;effect_construct_record kind 46	Signed phase and linked-effect index, then unsigned Q12 age, at record +0x40
-KfEffectLowerBoundRipplePayload	0x02	supported	GAME 0x800455f8 lh;effect_construct_record kind 102	Signed amplitude at effect record +0x40
-KfEffectParticleMotion	0x04	supported	GAME 0x80045584/0x800455ac;effect_construct_record kind 101	Two unsigned halfword steps at effect record +0x40
-KfEffectRecord	0x48	supported	asm;effect_magic_power;effect_pool;game_main_loop startup clear	layout from the reconstructed header
-KfEffectRecordFollowerTarget	0x1	candidate	GAME 0x8004162c/0x80041638;GAME 0x80045b6c	Kind-109 linked effect record index at +0x40
-KfEffectRelaySeekerAim	0x08	supported	GAME 0x80040d90-0x80040db4;GAME 0x80043d44-0x80043d70	Four signed aiming parameters at record +0x40
-KfEffectRingWaveBurstChildren	0x1	supported	game/effect.h	Kind 106 waits for all fifteen spawned kind-8 children to finish.
-KfEffectRingWaveState	0x04	supported	GAME 0x8004488c/0x80044938/0x80044ab4;effect_construct_record kind 8	Parent effect index and unsigned vertical step at record +0x40
-KfEffectScaleStepArgument	0x2	supported	game/effect.h	Kinds 11, 45, and 54 pass this signed step to effect_scale_step.
-KfEffectScaleThreshold	0x02	supported	GAME 0x80042ec8-0x80042ecc;GAME 0x800449f0-0x80044b8c	Two signed halfword views of effect record +0x32 used by different effect kinds
-KfEffectStagePayload	0x1	supported	effect_construct_record kinds 26/27;effect_update_dispatch	Kinds 26 and 27 travel until blocked, then shrink away.
-KfEffectState	0x2a8c	supported	asm;effect_pool;game_main_loop startup clear	layout from the reconstructed header
-KfEffectTrailChildLink	0x02	supported	GAME 0x80044fd0-0x80044fd8;GAME 0x80045504-0x8004552c	Kind-107 parent record and trail lag indices
-KfEffectTrailRow	0x18	supported	game/effect.h;GAME 0x80040a80-0x80040ac8;GAME 0x8004513c-0x800451bc	kind-6 position and rotation row copied into a four-bank provisional trail buffer
-KfEffectTrailState	0x08	supported	game/effect.h;GAME 0x80045094-0x8004552c	kind-6 payload view at effect record +0x40; other effect kinds use variant payloads
-KfEffectVertexSwarmFanout	0x04	supported	GAME 0x80043fd4-0x8004416c;GAME 0x80044320/0x80044384	Kind-5 initial child count, actor index, and signed remaining count at record +0x40
-KfEffectVertexSwarmParticleAttachment	0x04	supported	GAME 0x800441e8-0x80044364;effect_construct_record kind 105	Parent effect slot, actor slot, and signed animation vertex at record +0x40
-KfEquipmentRecord	0x20	supported	asm;player_set_equipment_slot;game_main_loop startup clear	layout from the reconstructed header
-KfEulerAngles	0x06	supported	lib/math.h;asm;xrefs	three signed halfword angles
-KfEventArena	0x3800	supported	game/event_state.h;func_800482f8;save pointer helpers	memory-block arena and word/byte clear views
-KfEventControl	0x100	supported	game/event_state.h;func_800482f8;func_800461a0	word and byte views of event control storage
-KfEventControlFields	0x40	supported	game/event_state.h;event_state_initialize;event_scene_command_dispatch;event_target_stream_execute	control prefix with three object slots and stream actor ID
-KfEventControlObjectSlot	0x04	supported	game/event_state.h;event_scene_command_dispatch;map_object_update_actions	object index, resource ID, and unresolved final byte
-KfEventState	0x3918	supported	game/event_state.h;game_main_loop startup clear;func_800482f8;save pointer helpers	control region, memory arena and ten saved offsets
-KfFloorItem	0x18	supported	game headers;asm;xrefs	layout from the reconstructed header
-KfGameAudioState	0xe9c	supported	game/audio.h;audio_initialize_runtime;audio_key_on;sound_status startup clear	0xe9c-byte GAME audio state: sequence, listener, VAB slots, voices and stream slots
-KfGpuGT3	0x28	supported	game/tmd_packets.h;SDK POLY_GT3;render_enqueue_map	SDK and packed views of one GT3 GPU packet
-KfGpuGT3Packed	0x28	supported	game/tmd_packets.h;SDK POLY_GT3;render_enqueue_map	40-byte packed GT3 GPU packet view
-KfGpuGT4	0x34	supported	game/tmd_packets.h;SDK POLY_GT4;render_enqueue_map	SDK and packed views of one GT4 GPU packet
-KfGpuGT4Packed	0x34	supported	game/tmd_packets.h;SDK POLY_GT4;render_enqueue_map	52-byte packed GT4 GPU packet view
-KfGraphicsRuntimeGame	0x17cf0	supported	game headers;asm;xrefs	layout from the reconstructed header
-KfItemMenuList	0x34	supported	game/menu.h;func_8001d030;func_8001d3b4;func_8001d6a8;func_80018ac8	item list prefix with glyph-row, byte-value, and code-word pointers
-KfMagicMenuList	0x34	supported	game/menu.h;menu_choose_magic_action;func_8001a2f4	menu list prefix plus row and value pointers
-KfMagicRecord	0x1a	supported	game/effect.h;asm;magic_load_records	26-byte archive magic record
-KfMapCellPattern	0x0a	supported	asm;func_80034f90;callers	two four-byte variants and signed cell offsets
-KfMapCellPatternVariant	0x04	supported	asm;func_80034f90;callers	four copy/skip bytes for one placement variant
-KfMapMaskShapePair	0x04	supported	game/render_mask.h;GAME 0x8002c6bc/0x8002c6c0 lh;GAME 0x8002c6d8 addiu +4;DATA 0x80067874/0x1c	Seven signed near/far halfword pairs in the pitch-shape table; original typedef unproved
-KfMapObject	0x44	supported	asm;map_object_start_action_if_idle;map_object_effect_pool_acquire;map_object_play_spatial_sound	layout from the reconstructed header
-KfMapObjectActionScratch	0x04	supported	asm;func_800291ec;map_object_step_offset_motion	pointer and byte views of map-object +0x40
-KfMapObjectHingeMotion	0x04	supported	game/map_object.h;map_object_initialize_from_placements;map_object_update_actions	two halfword views at map-object +0x40; union member, not a standalone allocation
-KfMapObjectLayerFadeState	0x04	supported	game/map_object.h;map_object_initialize_from_placements;map_object_update_actions	halfword countdown and byte layer mask at +0x40/+0x42; final byte is implicit alignment
-KfMapObjectOffsetMotionState	0x01	supported	game/map_object.h;map_object_step_offset_motion	single elapsed-frame byte view within map-object +0x40 union
-KfMapObjectPlacement	0x18	supported	game/map_object.h;GAME 0x800358e8-0x80035a48;GAME 0x8003602c-0x80036030	24-byte resource row; original allocation and typedef spelling unproved
-KfMapObjectRecord40	0x3a	candidate	game/map_object.h;player_apply_map_object_reaction;event_world_dispatch_interaction	observed prefix of the heap record referenced by map-object +0x40 during the player-reaction action; complete extent unresolved
-KfMapObjectResourceOffsets	0x03	supported	game/map_object.h;map_object_initialize_from_placements;map_object_update_actions	three signed resource-transition offset bytes in map-object +0x40 union
-KfMapObjectSavedLayerState	0x1	supported	GAME 0x80037f38/0x8003801c lbu;map_object_initialize_from_placements;map_object_update_actions	saved layer mask passed to action 0x54 map-cell pattern updates
-KfMapObjectStateGame	0x8744	supported	asm;map_object_effect_pool_acquire;game_main_loop startup clear	layout from the reconstructed header
-KfMapObjectTail	0xc	supported	game/map_object.h;asm;map object reset;display.c animation cache address	animation cache word, then the per-operation view union
-KfMapObjectTailAmbientSound	0x8	supported	GAME 0x80032858..0x80032a5c;map_object action 0x1f	ambient-sound action uses region, volume, range, attenuation, and repeat period bytes
-KfMapObjectTailAnimated	0x8	supported	game/map_object.h;render_scene_and_update_resources;resource_advance_transition	Overlapping action-0xf0 view of the 12-byte tail; not a separate object
-KfMapObjectTailCellCopy	0x8	supported	GAME 0x80035c08..0x80035c48;map_cell_copy_rotated_fields	actions 3 and 4 carry source and destination map-cell coordinates
-KfMapObjectTailCellCopyToggle	0x8	supported	GAME 0x80037c34..0x80037c74;map_cell_copy_rotated_fields	action 88 carries rotated copy coordinates and dimensions at its own tail offsets
-KfMapObjectTailCollisionProbe	0x8	supported	GAME 0x80038148..0x800383c8;effect_dispatch_magic_impact	action 81 uses a camera-region gate and dispatches magic collision damage
-KfMapObjectTailCopyWords	0x08	supported	game/map_object.h;GAME 0x80035a3c-0x80035a48	two copied resource words; their action-specific meanings remain unresolved
-KfMapObjectTailEventEffect	0x8	supported	game/map_object.h;event_spawn_effect_object	event effect-object index at map-object tail +0x39
-KfMapObjectTailEventImage	0x8	supported	game/map_object.h;func_80047c98	halfword view of tail bytes +0x38 and +0x39
-KfMapObjectTailFields	0x8	supported	game/map_object.h;asm;map object reset	12-byte map-object tail fields
-KfMapObjectTailGoldReward	0x8	supported	game/map_object.h	Kind 0x20 gives the player this amount when its interaction completes.
-KfMapObjectTailHalfword	0x2	supported	game/map_object.h;asm;map object collision	halfword and byte views in object tail
-KfMapObjectTailHalfwordBytes	0x2	supported	game/map_object.h;asm;map object collision	two bytes in object tail halfword
-KfMapObjectTailInitialRotation	0x8	supported	GAME 0x80035abc..0x80035b1c and 0x80035da8..0x80035de8;map_object_initialize_from_placements	three byte codes initialize object rotation axes for placement kinds 0x40 and 0x0d
-KfMapObjectTailLayerFade	0x8	supported	GAME 0x80036828 marker compare;GAME 0x80037ce4 delay copy	action 89 marker and initial layer-fade delay share one tail view
-KfMapObjectTailLinkedProperty	0x8	supported	GAME 0x800355d8;map_object_update_actions actions 5/8/22	linked map-object index used by property updates
-KfMapObjectTailMarker	0x8	supported	GAME 0x800367c4..0x80036894;map_object_apply_marker_signal;map_object_check_and_consume_marker	marker-driven actions compare and consume the tail +0x38 signal byte
-KfMapObjectTailNotification	0x8	supported	game/map_object.h;event_scene_command_dispatch;event_world_dispatch_interaction	Overlapping notification-byte view of the 12-byte tail; not a separate object
-KfMapObjectTailParams	0x8	supported	game/map_object.h;map_object_pool_reset;map_object_update_actions	per-operation bytes 0x38-0x3f, selected by the object action
-KfMapObjectTailPatternGate	0x8	supported	GAME 0x80037ee4..0x80037f84;map_cell_apply_rotated_pattern	action 84 checks camera region and chooses one of two map-cell patterns
-KfMapObjectTailRegionAction	0x8	supported	game/map_object.h	Action 225 uses the same camera-region bytes as action 224, followed by an operation byte, its operand, and the value written by operation 2.
-KfMapObjectTailResourceTrigger	0x8	supported	game/map_object.h;map_object_update_actions;resource_request_transition	Overlapping action-0xe0 resource-selector view of the 12-byte tail; not a separate object
-KfMapObjectTailScaleLink	0x8	supported	GAME 0x8003860c..0x800386dc;map_object_update_actions	action 19 controls a linked object's scale in 1/32 units
-KfMapObjectTailScatteredEffect	0x8	supported	game/map_object.h	The scattered effect pool stores the selected effect ID beside its spawn sequence; the preceding state bytes have action-specific uses elsewhere.
-KfMapObjectTailSceneInspect	0x8	supported	game/map_object.h	Scene command 0x55 checks this camera region and opens the selected image.
-KfMapObjectTailSwitch	0x8	supported	GAME 0x80037ab0 lbu;map_object_apply_marker_signal	action 83 emits a marker after each opening or closing phase
-KfMapObjectTailTransition	0x8	supported	game/map_object.h;map_object_update_actions action 34	Overlapping destination-cell and yaw-code view of the 12-byte tail; not a separate object
-KfMapObjectTemplate	0x18	supported	game/map_object.h;func_800355d8;func_80036190	24-byte map object template with action-specific parameters
-KfMapObjectTemplateCollisionParams	0xc	supported	GAME 0x80038324..0x80038350	collision-probe action interprets template halfwords +0x0c/+0x0e/+0x10 as vertex, reach, height
-KfMapObjectTemplateMarkerParams	0xc	supported	asm;map_object_refresh_cell_markers;GAME 0x8003718c..0x800372f0;0x80035c14..0x80035c30	marker selectors, rotated map-cell copy size and spatial sound selector
-KfMapObjectTemplateParams	0xc	supported	game/map_object.h;map-object action readers	action-specific interpretations of template bytes +0x0c..+0x17
-KfMapObjectTemplatePatternParams	0xc	supported	GAME 0x80035e48;0x80037f40;0x80038024;map_object_cell_patterns	action 0x54 selects one of two adjacent map-cell pattern rows
-KfMapObjectTemplatePoseParams	0xc	candidate	game/map_object.h;func_800475d8	pose offsets overlaid on marker bytes
-KfMapOccupancyCell	0x0a	supported	asm;render_map_cell_object;map_object_set_cell_marker	two five-byte layer records at a ten-byte grid stride
-KfMapOccupancyLayer	0x05	supported	asm;render_map_cell_object;collision_occupancy_add	shared map object, orientation, and lighting bytes
-KfMapPlacedEntry	0x18	supported	asm;map_placed_expand_sources;map resource caller	128 runtime rows at graphics runtime +0x170f0
-KfMapPlacedSource	0x10	supported	asm;map_placed_expand_sources;map resource caller	16-byte map resource rows
-KfMapWorkState	0x11844	supported	asm;game_main_loop startup clear;map-cell and collision-cache xrefs	layout from the reconstructed header
-KfMemoryBlock	0x0c	supported	game headers;asm;xrefs	layout from the reconstructed header
-KfMenuGlyphRow	0x18	supported	asm;menu_list_init;KF1 counterpart;loaded menu table;US lbu glyph reads	twenty-four byte glyph codes (0xff end) in a positioned menu row
-KfMenuGlyphString	0x1c	supported	asm;menu_list_init;KF1 counterpart;loaded menu table	layout from the reconstructed header
-KfMenuLabelSuffix	0x18	supported	retail bytes;menu label builder xrefs;US 0x18 row stride	one 24-byte label row copied into a positioned glyph row
-KfMenuList	0x24	supported	asm;menu_list_init;KF1 counterpart;loaded menu table	layout from the reconstructed header
-KfMenuPoint	0x04	supported	asm;menu_list_init;KF1 counterpart;loaded menu table	layout from the reconstructed header
-KfMenuRenderList	0x34	supported	game/menu.h;GAME 0x8001fcc4-0x8001fcd0;menu_render_list	shared renderer access view; caller records differ and original standalone ownership unproved
-KfMenuSpriteDef	0x0c	supported	asm;menu sprite blitters;seven-entry loaded descriptor table;KF1 counterpart	texture page, CLUT, UV origin and dimensions
-KfMenuWindowLayout	0x134	supported	asm;menu_list_init;KF1 counterpart;loaded menu table	layout from the reconstructed header
-KfNotificationControl	0x04	supported	game headers;asm;xrefs	layout from the reconstructed header
-KfNotificationQuad	0x12	supported	game/notification_quad.h;notification_draw_quad;notification_quads	seven 18-byte textured notification descriptors
-KfOrderingTable	0x8000	supported	game headers;asm;xrefs	layout from the reconstructed header
-KfPlayerDamageReaction	0x10	supported	asm;func_800293d4;func_80029464	rotation and motion view of the player reaction overlay
-KfPlayerLevelGrowth	0x0c	supported	asm;xrefs;KF1 player.h counterpart	layout from the reconstructed header
-KfPlayerMagicIdSequence	0xc	supported	asm;retail bytes;US 0xc data extent	12 effect IDs (US moved the u16 attack masks to .sbss)
-KfPlayerMagicSpawnFields	0x8	supported	game/player.h	One magic spawn offset; its SVECTOR pad slot carries the effect kind.
-KfPlayerMagicSpawnRecord	0x08	supported	asm;player_dispatch_magic_effect;retail bytes	Eight-byte offset copied as SVECTOR with signed effect kind at +6; original typedef spelling unresolved
-KfPlayerMovementSpeed	0x02	supported	asm;player_update_vertical_motion	one halfword read with both lh and lhu in vertical motion
-KfPlayerPadButtons	0x4	supported	asm;player_update_frame;player_handle_interaction_and_menu;player_clear_motion	pad button word read whole for press/hold edges or by halfword
-KfPlayerPositionReaction	0x14	supported	asm;func_800291ec	mode and three signed position words in the player reaction overlay
-KfPlayerReactionOverlay	0x14	supported	asm;func_800291ec;func_800293d4;func_80029464	three overlapping player reaction views
-KfPlayerState	0x160	supported	asm;xrefs;KF1 player.h counterpart	layout from the reconstructed header
-KfPlayerViewReaction	0x10	supported	asm;player_reset_view;player_get_camera_pose	camera view of the player reaction overlay
-KfPlayerViewRotation	0x08	supported	asm;player_get_camera_pose;player_reset_view	two rotation records copied by view reset
-KfPlayerViewRotationOffset	0x8	supported	game/player.h;player_reset_view;player_apply_map_object_reaction	pending view rotation offset, copied as an SVECTOR or cleared by halfword component
-KfPlayerVitals	0x08	supported	asm;xrefs;KF1 player.h counterpart	layout from the reconstructed header
-KfPoolRecord	0x14	supported	game headers;asm;xrefs	layout from the reconstructed header
-KfPrimitiveBuffer	0x0c	supported	game headers;asm;xrefs	layout from the reconstructed header
-KfQueuedMagicAction	0x04	supported	game/player.h;GAME 0x80027230-0x800273e4;player_update_frame	four byte fields at cur_avatar_status+0xd1..0xd4; original standalone object/typedef unproved
-KfRenderGridState	0x24c	supported	asm;build_camera_map_cell_layer_masks;func_80030f5c	scan origin, fog threshold, and contiguous 24-by-24 map mask grid
-KfRenderMaskScanState	0x20	supported	asm;update_current_map_cell_layer_mask;build_camera_map_cell_layer_masks	observed 32-byte window and layer-mask scan state
-KfRenderModelRow	0x24	supported	asm;retail row bytes;func_80031024;render_game_frame	36-byte mutable model render row
-KfRenderState	0x88	supported	game headers;asm;xrefs	view transforms and cell origins
-KfResourceState	0x1c	supported	asm;callback_invoke_slot_04_zero;game_main_loop startup clear	startup-cleared runtime state with an active callback-table pointer
-KfResourceTransitionOffset	0x03	supported	GAME resource_request_transition;resource_advance_transition;resource_run_initial_transition	signed X/Z/Y transition offsets stored in three bytes
-KfScreenVertex	0x08	supported	game headers;asm;xrefs	layout from the reconstructed header
-KfShapeCeilingRecord	0x4	supported	game/collision_cache.h;collision_evaluate_shape_records record operands	operands of shape record 0x11; record meaning from shape evaluation
-KfShapeHeightRecord	0x2	supported	game/collision_cache.h;collision_evaluate_shape_records record operands	operands of shape records 0x10, 0x18 and 0x19; record meaning from shape evaluation
-KfShapeLedgeRecord	0xa	supported	game/collision_cache.h;collision_evaluate_shape_records record operands	operands of shape record 0x31; record meaning from shape evaluation
-KfShapeSlopeRecord	0xc	supported	game/collision_cache.h;collision_evaluate_shape_records record operands	operands of shape records 0x30 and 0x32; record meaning from shape evaluation
-KfShapeWallRecord	0x8	supported	game/collision_cache.h;collision_evaluate_shape_records record operands	operands of shape records 0x20-0x23; record meaning from shape evaluation
-KfTargetAmbushParams	0xe	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
-KfTargetAttackFollowUp	0x10	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
-KfTargetAttackParams	0x20	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
-KfTargetAttackPursuit	0xc	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
-KfTargetCandidate	0x2c	candidate	game/actor.h;GAME 0x80039108;GAME 0x8003e140-0x8003e1b4	minimum observed view through unsigned halfword +0x2a; full extent and stride unknown
-KfTargetCandidateDamageReaction	0x2	supported	game/actor.h;actor_apply_magic_to_actor	word_02 damage-reaction view: reaction chance byte and an unused byte
-KfTargetCandidateSelectionScales	0x2	supported	game/actor.h;actor_score_target_candidate	word_02 target-selection view: initial and continuing score scales
-KfTargetCandidateWeights	0x2	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	selection scales, or a damage reaction's trigger chance
-KfTargetConeHit	0xa	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
-KfTargetContactDamageParams	0x12	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
-KfTargetDamageReactionParams	0x2	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
-KfTargetDeathDropParams	0x2	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
-KfTargetDriftParams	0x6	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
-KfTargetEffectScriptParams	0x10	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
-KfTargetEventStreamParams	0xa	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
-KfTargetFlyingKeepRangeParams	0x10	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
-KfTargetFlyingWanderParams	0xc	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
-KfTargetGroup	0x78	supported	game/actor.h;retail GAME actor chain	layout from reconstructed header
-KfTargetGroupHealthOrVertex	0x2	supported	game/actor.h;actor_copy_group_defaults;actor_load_records	initial health, or a linked actor's default attachment vertex
-KfTargetHeadingMoveParams	0x6	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
-KfTargetJumpAttackParams	0xc	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
-KfTargetKeepRangeParams	0xe	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
-KfTargetLungeParams	0x10	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
-KfTargetMotionClips	0x4	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
-KfTargetParams	0x20	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type parameters at candidate offset 0x0c, selected by type
-KfTargetPartnerTurnParams	0x2	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
-KfTargetReference	0x4	supported	game/actor.h;asm;actor target fixup	relative offset and target pointer share one slot
-KfTargetRepeatedHits	0x10	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
-KfTargetReturnHomeParams	0xc	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
-KfTargetSoundTrigger	0x2	supported	game/actor.h;actor_update_behavior	sound trigger word read whole and through its interval/mode bitfields
-KfTargetSoundTriggerFields	0x2	supported	game/actor.h	Low 14 bits: sound interval; high 2 bits: trigger mode.
-KfTargetWeaponRetreatParams	0x8	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
-KfTargetWeaponWaitParams	0x6	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
-KfTmdF3	0x0c	supported	game/tmd_packets.h;retail tmd_prepare_primitive_indices;KF1 exact counterpart	flat triangle primitive body
-KfTmdF4	0x10	supported	game/tmd_packets.h;retail tmd_prepare_primitive_indices;KF1 exact counterpart	flat quadrilateral primitive body
-KfTmdFt3	0x14	supported	game/tmd_packets.h;render_enqueue_map;TMD primitive mode 0x24	textured triangle primitive source layout
-KfTmdFt4	0x1c	supported	game/tmd_packets.h;render_enqueue_map;TMD primitive mode 0x2c	textured quadrilateral primitive source layout
-KfTmdFt4TexWords	0x10	supported	game/tmd_packets.h;tmd_prepare_subdivided_object FT3/FT4 texture-word copy and uv averaging	four texture words copied from an FT4 packet body, or the first three of an FT3
-KfTmdG3	0x10	supported	game/tmd_packets.h;retail tmd_prepare_primitive_indices;KF1 exact counterpart	shaded triangle primitive body
-KfTmdG4	0x14	supported	game/tmd_packets.h;retail tmd_prepare_primitive_indices;KF1 exact counterpart	shaded quadrilateral primitive body
-KfTmdGt3	0x18	supported	game/tmd_packets.h;retail tmd_prepare_primitive_indices;KF1 exact counterpart	textured shaded triangle primitive body
-KfTmdGt4	0x20	supported	game/tmd_packets.h;retail tmd_prepare_primitive_indices;KF1 exact counterpart	textured shaded quadrilateral primitive body
-KfTmdHeader	0x0c	supported	game headers;asm;xrefs	layout from the reconstructed header
-KfTmdObject	0x1c	supported	game headers;asm;xrefs	layout from the reconstructed header
-KfTmdPreparedAsset	0x1000	supported	game/tmd_packets.h;render_map_cell_object;func_8002ff5c	4096-byte temporary header, object, and payload
-KfTmdPrimitive	0x20	supported	game/tmd_packets.h;retail tmd_prepare_primitive_indices;KF1 exact counterpart	mode-discriminated primitive body
-KfTmdState	0x14	supported	game headers;asm;xrefs	layout from the reconstructed header
-KfTmdTexCoord	0x2	supported	game/tmd_packets.h;tmd_prepare_subdivided_object FT3/FT4 texture-word copy and uv averaging	u,v texture coordinate byte pair
-KfTmdTexWord	0x4	supported	game/tmd_packets.h;tmd_prepare_subdivided_object FT3/FT4 texture-word copy and uv averaging	whole-word and component views of one texture word
-KfTmdTexWordParts	0x4	supported	game/tmd_packets.h;tmd_prepare_subdivided_object FT3/FT4 texture-word copy and uv averaging	u,v pair followed by its CLUT, tpage or pad halfword
-KfVecXZi	0x08	supported	lib/math.h;asm;angle_to_forward_xz;vector3i_add_xz	two signed horizontal word coordinates
-KfWeaponAssetBuffer	0xc000	candidate	asm;player_initialize_session;KF1 48KiB capacity	extent remains candidate
-KfWeaponRecordGame	0x44	supported	asm;player_recalculate_combat_stats	68-byte weapon record with eight attack halfwords at +6
+Actor	0x7c	supported	game/actor.h;retail GAME actor chain	layout from reconstructed header
+ActorActionState	0x2	supported	game/actor.h;GAME 0x8003d8f0-0x8003d934;GAME 0x80038f7c	Signed halfword and two byte action-state views at actor +0x70
+ActorActionTail	0x8	supported	game/actor.h;GAME 0x8003e414-0x8003e468;GAME 0x8003d784;GAME 0x8003d804;GAME 0x8003ed70-0x8003eed4	SVECTOR output/copy overlaps motion baseline, signed state, and script halfwords
+ActorAnchor	0x6	supported	game/actor.h;actor_load_records;actor_update_frame;actor_update_behavior	placement bytes 0x20-0x25: home, linked-actor or object-link view
+ActorBallisticMotion	0x8	supported	actor_update_vertical_motion state 0x30	Vector extent with Y halfword interpreted as ballistic phase
+ActorHomeAnchor	0x6	supported	game/actor.h;actor_load_records;actor_update_frame;actor_update_behavior	home yaw and cell-local position
+ActorHoverMotion	0x8	supported	game/actor.h;GAME 0x8003d784;GAME 0x8003d804	Euler halfwords followed by signed actor +0x78 baseline
+ActorKeepRangeState	0x2	supported	game/actor.h;GAME 0x8003d8f0-0x8003da98;actor_update_behavior keep range	Two byte action-state view at actor +0x70/+0x71
+ActorLinkedActorAnchor	0x6	supported	game/actor.h;actor_load_records;actor_update_frame;actor_update_behavior	followed actor slot and its attachment vertex
+ActorLoadRecord	0x10	supported	game/actor.h;actor_load_records 16-byte stride;resource transition archive caller	map archive actor placement record
+ActorModelScaleY	0x2	supported	game/actor.h;actor_group_position;actor_spatial_sound	Q12 Y model scale and signed high-byte sound-note view
+ActorModelScaleYParts	0x2	supported	game/actor.h;actor_spatial_sound	low and signed high bytes of Y model scale
+ActorMotion	0x8	supported	actor_motion.c;actor_behavior_dispatch.c;effect_runtime.c	SVECTOR movement view with ballistic phase overlay
+ActorObjectAnchor	0x6	supported	game/actor.h;actor_load_records;actor_update_frame;actor_update_behavior	rise-from-object slot and attached map-object slot
+ActorOrientation	0x8	supported	game/actor.h;actor_update_behavior	actor rotation angles followed by two unresolved bytes
+ActorScriptCursor	0x4	supported	game/actor.h;GAME 0x8003ed70;GAME 0x8003ed88;GAME 0x8003eeb8;GAME 0x8003eed4	Minimum two-halfword action-script state; first word has signed and unsigned reads
+ActorStateGame	0x93cc	supported	game/actor.h;retail GAME actor chain	layout from reconstructed header
+AnimClip	0x08	candidate	game/animation.h;animation_select_keyframe	prefix with one offset; additional keyframes extend the record
+AnimKeyframe	0x08	supported	game/animation.h;animation_select_keyframe	eight-byte keyframe prefix
+AssetHeader	0x14	supported	game headers;asm;xrefs;animation_select_keyframe	minimum archive header through the clip-table offset
+AudioVabSlot	0x8	supported	game/audio.h;audio_acquire_vab_stream_slot;audio_initialize_runtime	eight-byte VAB slot: SDK VAB id and the stream slot that loaded it
+AudioVabStreamSlot	0x08	supported	game/audio.h;audio_acquire_vab_stream_slot;audio_vab_stream_callback	stream slot state and transfer buffer
+AudioVoiceHandle	0x04	supported	game/audio.h;GAME 0x80014124/0x8001414c/0x80014364	four-byte handle stride; original typedef spelling unproved
+AudioVoiceParams	0x0a	supported	game/audio.h;GAME 0x80013fc8-0x80013fe0;GAME 0x80014214-0x80014224	ten-byte parameter stride; original typedef spelling unproved
+AudioVoiceState	0xa28	supported	game/audio.h;audio_allocate_voice_handle;audio_key_on	ten voice handles followed by 256 sound parameter rows inside sound_status
+CardAssets	0x120	supported	game/card.h;memory_card_write_slot;retail bytes at 0x80066680	initialized card-file title followed by one 16-color icon palette per save slot
+CardHeader	0x280	supported	game/card.h;GAME 0x80022990/0x80022994;GAME 0x80023054-0x800230d0	640-byte copied card-file header prefix; reserved spans and original typedef spelling unproved
+CardMenuList	0x34	supported	game/menu.h;menu_card_load_browser;menu_card_load_slot_browser;menu_card_save_browser	card list prefix and row, level, and experience pointers
+CardPlayerSnapshot	0x58	supported	game/card_payload.h;GAME 0x80048da8-0x8004906c;GAME 0x80049370-0x80049638	88-byte player snapshot view; original typedef spelling unproved
+CardSavePayload	0x3c00	supported	game/card_payload.h;GAME 0x80048d24/0x800492dc;memory_card_write_slot	0x3c00-byte on-card payload format; interior gaps and tail unclassified; original C object extent unproved
+CardSlotGlyphRow	0x14	supported	game/menu.h;menu_card_build_slot_rows;menu_card_load_browser	twenty byte glyph codes per card slot (US sb stores)
+CdArchive	0x0c	supported	game/cd.h;cd_archive_open;cd_archive_entry_extent	sector-offset table and file extent
+CdExtent	0x08	supported	game/cd.h;cd_file_load;cd_archive_open	CD location and byte extent
+CdMemory	0x11304	supported	game/cd.h;asm;cd_initialize;cd_map_stream_read	CD state, archive slots and stream work buffer exported as one COMMON object (cdrom_ctl)
+CdRequest	0x28	supported	game/cd.h;asm;cd_initialize;func_80017d54	one queued asynchronous CD request
+CdRequestPayload	0x08	supported	game/cd.h;cd_request_service_stream;audio_vab_stream_callback	overlaid image rectangle and VAB stream payload
+CdRequestPayloadVab	0x08	supported	game/cd.h;audio_vab_stream_callback	VAB stream phase and slot state
+CdState	0x2a4	supported	game/cd.h;asm;cd_initialize;cd_close_events;cd_read_sectors	CD events, VSync counters and request ring
+CollisionCache	0x44	candidate	game/player.h;GAME 0x8002b67c and 0x8002b874 direct field references;focused strict matches	Typed interior view at pl_ext_7540+0x11800; equipment-record boundary and original object ownership unresolved
+CollisionDefaultRow	0x2c	supported	game/graphics.h;asm;collision defaults	44-byte initialized collision default row
+CollisionDefaultTail	0x6	supported	game/graphics.h;asm;collision defaults	six-byte default filter tail
+CollisionFilterPayload	0x2c	supported	game/graphics.h;asm;collision filter query	44-byte collision filter payload view
+CollisionHeights	0x14	supported	game/player.h;collision_evaluate_shape_records base pointer at pl_ext_7540+0x1180c	Height results inside CollisionCache; original object ownership unresolved
+CollisionKinds	0x4	supported	game/graphics.h;asm;collision query	three collision-kind bytes and pad
+CollisionMaskPoint	0x08	supported	game/render_mask.h;GAME 0x8002bfd4/0x8002bfe0 lw;GAME 0x8002c968-0x8002c9f4 corner walk	Two 32-bit map-mask coordinates in the rasterizer call view; original standalone type unproved
+CollisionMotion	0x12	supported	game/graphics.h;asm;collision rows	nine signed motion halfwords
+CollisionRotation	0x14	supported	game/graphics.h;asm;collision rows	3x3 signed rotation matrix and pad
+CollisionRow	0x68	supported	game/graphics.h;asm;collision rows	104-byte collision row
+CollisionShapeOffsetTable	0x200	supported	game/collision_cache.h;GAME 0x2ab5c..0x2ab80	256 halfword offsets at the start of the loaded collision-shape bank; record layout unresolved
+CollisionTail	0x6	supported	game/graphics.h;asm;collision rows	six-byte runtime filter tail
+DisplayState	0x10028	supported	game headers;asm;xrefs	layout from the reconstructed header
+EffectActorTurretTargeting	0x02	supported	GAME 0x80044d78-0x80044e9c;GAME 0x800409cc	Kind-10 actor index and remaining emissions at record +0x40
+EffectAttachedReleaseAttachment	0x06	supported	GAME 0x800415dc/0x800415e8/0x800415f8;GAME 0x80042940/0x80042984/0x80042a88	Signed actor and vertex indices followed by an unsigned animation-phase threshold at record +0x40
+EffectBallisticState	0x4	supported	game/effect.h	Ballistic kinds keep the launch Y and elapsed update count in the payload.
+EffectBounceFadeStage	0x1	supported	game/effect.h	Kinds 1 and 28 advance through initial, collision, and fade stages.
+EffectCacheTail	0x0c	supported	GAME 0x80032c4c effect+0x3c cursor;GAME 0x80032d24/0x80032d7c render stack arg;animation_prepare_asset_vertices owner_slot	Renderer animation-cache slot followed by eight bytes of kind-specific state
+EffectCollisionLatch	0x01	supported	game/effect.h;GAME 0x80042b3c lbu/0x80042b50 sb;effect_update_dispatch	One-byte collision-impact latch at effect record +0x40; overlaps other kind payloads
+EffectDelayedBurstCountdown	0x1	supported	game/effect.h	Kind 42 counts down before its scale step.
+EffectDropFromAboveState	0x8	supported	game/effect.h	Kind 114 keeps its launch Y after the preceding four payload bytes.
+EffectDropThenShrinkCounter	0x2	supported	game/effect.h	Kinds 103 and 121 decrement this count between fanout spawns.
+EffectExpandingRingScale	0x06	supported	game/effect.h;GAME 0x80043c1c/0x80043c6c/0x80043c78/0x80043c9c	Three halfwords at effect record +0x40; kind-2 payload view, not a standalone object
+EffectFallingDropEmitterTarget	0x2	supported	game/effect.h	Kind 111 follows an actor, with 0xff selecting the effect's own position.
+EffectHomingTarget	0x1	candidate	GAME 0x80040844/0x8004085c;GAME 0x8004441c	Kind-9 actor target index at +0x40; 0xfe player camera, 0xff unbound
+EffectKindPayload	0x8	supported	game/effect.h;effect_construct_record;effect_update_dispatch	eight-byte kind-dependent payload at effect record +0x40
+EffectLinkedColumnState	0x04	supported	GAME 0x80042dc8-0x80042ef0;effect_construct_record kind 46	Signed phase and linked-effect index, then unsigned Q12 age, at record +0x40
+EffectLowerBoundRipplePayload	0x02	supported	GAME 0x800455f8 lh;effect_construct_record kind 102	Signed amplitude at effect record +0x40
+EffectParticleMotion	0x04	supported	GAME 0x80045584/0x800455ac;effect_construct_record kind 101	Two unsigned halfword steps at effect record +0x40
+EffectRecord	0x48	supported	asm;effect_magic_power;effect_pool;game_main_loop startup clear	layout from the reconstructed header
+EffectRecordFollowerTarget	0x1	candidate	GAME 0x8004162c/0x80041638;GAME 0x80045b6c	Kind-109 linked effect record index at +0x40
+EffectRelaySeekerAim	0x08	supported	GAME 0x80040d90-0x80040db4;GAME 0x80043d44-0x80043d70	Four signed aiming parameters at record +0x40
+EffectRingWaveBurstChildren	0x1	supported	game/effect.h	Kind 106 waits for all fifteen spawned kind-8 children to finish.
+EffectRingWaveState	0x04	supported	GAME 0x8004488c/0x80044938/0x80044ab4;effect_construct_record kind 8	Parent effect index and unsigned vertical step at record +0x40
+EffectScaleStepArgument	0x2	supported	game/effect.h	Kinds 11, 45, and 54 pass this signed step to effect_scale_step.
+EffectScaleThreshold	0x02	supported	GAME 0x80042ec8-0x80042ecc;GAME 0x800449f0-0x80044b8c	Two signed halfword views of effect record +0x32 used by different effect kinds
+EffectStagePayload	0x1	supported	effect_construct_record kinds 26/27;effect_update_dispatch	Kinds 26 and 27 travel until blocked, then shrink away.
+EffectState	0x2a8c	supported	asm;effect_pool;game_main_loop startup clear	layout from the reconstructed header
+EffectTrailChildLink	0x02	supported	GAME 0x80044fd0-0x80044fd8;GAME 0x80045504-0x8004552c	Kind-107 parent record and trail lag indices
+EffectTrailRow	0x18	supported	game/effect.h;GAME 0x80040a80-0x80040ac8;GAME 0x8004513c-0x800451bc	kind-6 position and rotation row copied into a four-bank provisional trail buffer
+EffectTrailState	0x08	supported	game/effect.h;GAME 0x80045094-0x8004552c	kind-6 payload view at effect record +0x40; other effect kinds use variant payloads
+EffectVertexSwarmFanout	0x04	supported	GAME 0x80043fd4-0x8004416c;GAME 0x80044320/0x80044384	Kind-5 initial child count, actor index, and signed remaining count at record +0x40
+EffectVertexSwarmParticleAttachment	0x04	supported	GAME 0x800441e8-0x80044364;effect_construct_record kind 105	Parent effect slot, actor slot, and signed animation vertex at record +0x40
+EquipmentRecord	0x20	supported	asm;player_set_equipment_slot;game_main_loop startup clear	layout from the reconstructed header
+EulerAngles	0x06	supported	lib/math.h;asm;xrefs	three signed halfword angles
+EventArena	0x3800	supported	game/event_state.h;func_800482f8;save pointer helpers	memory-block arena and word/byte clear views
+EventControl	0x100	supported	game/event_state.h;func_800482f8;func_800461a0	word and byte views of event control storage
+EventControlFields	0x40	supported	game/event_state.h;event_state_initialize;event_scene_command_dispatch;event_target_stream_execute	control prefix with three object slots and stream actor ID
+EventControlObjectSlot	0x04	supported	game/event_state.h;event_scene_command_dispatch;map_object_update_actions	object index, resource ID, and unresolved final byte
+EventState	0x3918	supported	game/event_state.h;game_main_loop startup clear;func_800482f8;save pointer helpers	control region, memory arena and ten saved offsets
+FloorItem	0x18	supported	game headers;asm;xrefs	layout from the reconstructed header
+GameAudioState	0xe9c	supported	game/audio.h;audio_initialize_runtime;audio_key_on;sound_status startup clear	0xe9c-byte GAME audio state: sequence, listener, VAB slots, voices and stream slots
+GpuGT3	0x28	supported	game/tmd_packets.h;SDK POLY_GT3;render_enqueue_map	SDK and packed views of one GT3 GPU packet
+GpuGT3Packed	0x28	supported	game/tmd_packets.h;SDK POLY_GT3;render_enqueue_map	40-byte packed GT3 GPU packet view
+GpuGT4	0x34	supported	game/tmd_packets.h;SDK POLY_GT4;render_enqueue_map	SDK and packed views of one GT4 GPU packet
+GpuGT4Packed	0x34	supported	game/tmd_packets.h;SDK POLY_GT4;render_enqueue_map	52-byte packed GT4 GPU packet view
+GraphicsRuntimeGame	0x17cf0	supported	game headers;asm;xrefs	layout from the reconstructed header
+ItemMenuList	0x34	supported	game/menu.h;func_8001d030;func_8001d3b4;func_8001d6a8;func_80018ac8	item list prefix with glyph-row, byte-value, and code-word pointers
+MagicMenuList	0x34	supported	game/menu.h;menu_choose_magic_action;func_8001a2f4	menu list prefix plus row and value pointers
+MagicRecord	0x1a	supported	game/effect.h;asm;magic_load_records	26-byte archive magic record
+MapCellPattern	0x0a	supported	asm;func_80034f90;callers	two four-byte variants and signed cell offsets
+MapCellPatternVariant	0x04	supported	asm;func_80034f90;callers	four copy/skip bytes for one placement variant
+MapMaskShapePair	0x04	supported	game/render_mask.h;GAME 0x8002c6bc/0x8002c6c0 lh;GAME 0x8002c6d8 addiu +4;DATA 0x80067874/0x1c	Seven signed near/far halfword pairs in the pitch-shape table; original typedef unproved
+MapObject	0x44	supported	asm;map_object_start_action_if_idle;map_object_effect_pool_acquire;map_object_play_spatial_sound	layout from the reconstructed header
+MapObjectActionScratch	0x04	supported	asm;func_800291ec;map_object_step_offset_motion	pointer and byte views of map-object +0x40
+MapObjectHingeMotion	0x04	supported	game/map_object.h;map_object_initialize_from_placements;map_object_update_actions	two halfword views at map-object +0x40; union member, not a standalone allocation
+MapObjectLayerFadeState	0x04	supported	game/map_object.h;map_object_initialize_from_placements;map_object_update_actions	halfword countdown and byte layer mask at +0x40/+0x42; final byte is implicit alignment
+MapObjectOffsetMotionState	0x01	supported	game/map_object.h;map_object_step_offset_motion	single elapsed-frame byte view within map-object +0x40 union
+MapObjectPlacement	0x18	supported	game/map_object.h;GAME 0x800358e8-0x80035a48;GAME 0x8003602c-0x80036030	24-byte resource row; original allocation and typedef spelling unproved
+MapObjectRecord40	0x3a	candidate	game/map_object.h;player_apply_map_object_reaction;event_world_dispatch_interaction	observed prefix of the heap record referenced by map-object +0x40 during the player-reaction action; complete extent unresolved
+MapObjectResourceOffsets	0x03	supported	game/map_object.h;map_object_initialize_from_placements;map_object_update_actions	three signed resource-transition offset bytes in map-object +0x40 union
+MapObjectSavedLayerState	0x1	supported	GAME 0x80037f38/0x8003801c lbu;map_object_initialize_from_placements;map_object_update_actions	saved layer mask passed to action 0x54 map-cell pattern updates
+MapObjectStateGame	0x8744	supported	asm;map_object_effect_pool_acquire;game_main_loop startup clear	layout from the reconstructed header
+MapObjectTail	0xc	supported	game/map_object.h;asm;map object reset;display.c animation cache address	animation cache word, then the per-operation view union
+MapObjectTailAmbientSound	0x8	supported	GAME 0x80032858..0x80032a5c;map_object action 0x1f	ambient-sound action uses region, volume, range, attenuation, and repeat period bytes
+MapObjectTailAnimated	0x8	supported	game/map_object.h;render_scene_and_update_resources;resource_advance_transition	Overlapping action-0xf0 view of the 12-byte tail; not a separate object
+MapObjectTailCellCopy	0x8	supported	GAME 0x80035c08..0x80035c48;map_cell_copy_rotated_fields	actions 3 and 4 carry source and destination map-cell coordinates
+MapObjectTailCellCopyToggle	0x8	supported	GAME 0x80037c34..0x80037c74;map_cell_copy_rotated_fields	action 88 carries rotated copy coordinates and dimensions at its own tail offsets
+MapObjectTailCollisionProbe	0x8	supported	GAME 0x80038148..0x800383c8;effect_dispatch_magic_impact	action 81 uses a camera-region gate and dispatches magic collision damage
+MapObjectTailCopyWords	0x08	supported	game/map_object.h;GAME 0x80035a3c-0x80035a48	two copied resource words; their action-specific meanings remain unresolved
+MapObjectTailEventEffect	0x8	supported	game/map_object.h;event_spawn_effect_object	event effect-object index at map-object tail +0x39
+MapObjectTailEventImage	0x8	supported	game/map_object.h;func_80047c98	halfword view of tail bytes +0x38 and +0x39
+MapObjectTailFields	0x8	supported	game/map_object.h;asm;map object reset	12-byte map-object tail fields
+MapObjectTailGoldReward	0x8	supported	game/map_object.h	Kind 0x20 gives the player this amount when its interaction completes.
+MapObjectTailHalfword	0x2	supported	game/map_object.h;asm;map object collision	halfword and byte views in object tail
+MapObjectTailHalfwordBytes	0x2	supported	game/map_object.h;asm;map object collision	two bytes in object tail halfword
+MapObjectTailInitialRotation	0x8	supported	GAME 0x80035abc..0x80035b1c and 0x80035da8..0x80035de8;map_object_initialize_from_placements	three byte codes initialize object rotation axes for placement kinds 0x40 and 0x0d
+MapObjectTailLayerFade	0x8	supported	GAME 0x80036828 marker compare;GAME 0x80037ce4 delay copy	action 89 marker and initial layer-fade delay share one tail view
+MapObjectTailLinkedProperty	0x8	supported	GAME 0x800355d8;map_object_update_actions actions 5/8/22	linked map-object index used by property updates
+MapObjectTailMarker	0x8	supported	GAME 0x800367c4..0x80036894;map_object_apply_marker_signal;map_object_check_and_consume_marker	marker-driven actions compare and consume the tail +0x38 signal byte
+MapObjectTailNotification	0x8	supported	game/map_object.h;event_scene_command_dispatch;event_world_dispatch_interaction	Overlapping notification-byte view of the 12-byte tail; not a separate object
+MapObjectTailParams	0x8	supported	game/map_object.h;map_object_pool_reset;map_object_update_actions	per-operation bytes 0x38-0x3f, selected by the object action
+MapObjectTailPatternGate	0x8	supported	GAME 0x80037ee4..0x80037f84;map_cell_apply_rotated_pattern	action 84 checks camera region and chooses one of two map-cell patterns
+MapObjectTailRegionAction	0x8	supported	game/map_object.h	Action 225 uses the same camera-region bytes as action 224, followed by an operation byte, its operand, and the value written by operation 2.
+MapObjectTailResourceTrigger	0x8	supported	game/map_object.h;map_object_update_actions;resource_request_transition	Overlapping action-0xe0 resource-selector view of the 12-byte tail; not a separate object
+MapObjectTailScaleLink	0x8	supported	GAME 0x8003860c..0x800386dc;map_object_update_actions	action 19 controls a linked object's scale in 1/32 units
+MapObjectTailScatteredEffect	0x8	supported	game/map_object.h	The scattered effect pool stores the selected effect ID beside its spawn sequence; the preceding state bytes have action-specific uses elsewhere.
+MapObjectTailSceneInspect	0x8	supported	game/map_object.h	Scene command 0x55 checks this camera region and opens the selected image.
+MapObjectTailSwitch	0x8	supported	GAME 0x80037ab0 lbu;map_object_apply_marker_signal	action 83 emits a marker after each opening or closing phase
+MapObjectTailTransition	0x8	supported	game/map_object.h;map_object_update_actions action 34	Overlapping destination-cell and yaw-code view of the 12-byte tail; not a separate object
+MapObjectTemplate	0x18	supported	game/map_object.h;func_800355d8;func_80036190	24-byte map object template with action-specific parameters
+MapObjectTemplateCollisionParams	0xc	supported	GAME 0x80038324..0x80038350	collision-probe action interprets template halfwords +0x0c/+0x0e/+0x10 as vertex, reach, height
+MapObjectTemplateMarkerParams	0xc	supported	asm;map_object_refresh_cell_markers;GAME 0x8003718c..0x800372f0;0x80035c14..0x80035c30	marker selectors, rotated map-cell copy size and spatial sound selector
+MapObjectTemplateParams	0xc	supported	game/map_object.h;map-object action readers	action-specific interpretations of template bytes +0x0c..+0x17
+MapObjectTemplatePatternParams	0xc	supported	GAME 0x80035e48;0x80037f40;0x80038024;map_object_cell_patterns	action 0x54 selects one of two adjacent map-cell pattern rows
+MapObjectTemplatePoseParams	0xc	candidate	game/map_object.h;func_800475d8	pose offsets overlaid on marker bytes
+MapOccupancyCell	0x0a	supported	asm;render_map_cell_object;map_object_set_cell_marker	two five-byte layer records at a ten-byte grid stride
+MapOccupancyLayer	0x05	supported	asm;render_map_cell_object;collision_occupancy_add	shared map object, orientation, and lighting bytes
+MapPlacedEntry	0x18	supported	asm;map_placed_expand_sources;map resource caller	128 runtime rows at graphics runtime +0x170f0
+MapPlacedSource	0x10	supported	asm;map_placed_expand_sources;map resource caller	16-byte map resource rows
+MapWorkState	0x11844	supported	asm;game_main_loop startup clear;map-cell and collision-cache xrefs	layout from the reconstructed header
+MemoryBlock	0x0c	supported	game headers;asm;xrefs	layout from the reconstructed header
+MenuGlyphRow	0x18	supported	asm;menu_list_init;KF1 counterpart;loaded menu table;US lbu glyph reads	twenty-four byte glyph codes (0xff end) in a positioned menu row
+MenuGlyphString	0x1c	supported	asm;menu_list_init;KF1 counterpart;loaded menu table	layout from the reconstructed header
+MenuLabelSuffix	0x18	supported	retail bytes;menu label builder xrefs;US 0x18 row stride	one 24-byte label row copied into a positioned glyph row
+MenuList	0x24	supported	asm;menu_list_init;KF1 counterpart;loaded menu table	layout from the reconstructed header
+MenuPoint	0x04	supported	asm;menu_list_init;KF1 counterpart;loaded menu table	layout from the reconstructed header
+MenuRenderList	0x34	supported	game/menu.h;GAME 0x8001fcc4-0x8001fcd0;menu_render_list	shared renderer access view; caller records differ and original standalone ownership unproved
+MenuSpriteDef	0x0c	supported	asm;menu sprite blitters;seven-entry loaded descriptor table;KF1 counterpart	texture page, CLUT, UV origin and dimensions
+MenuWindowLayout	0x134	supported	asm;menu_list_init;KF1 counterpart;loaded menu table	layout from the reconstructed header
+NotificationControl	0x04	supported	game headers;asm;xrefs	layout from the reconstructed header
+NotificationQuad	0x12	supported	game/notification_quad.h;notification_draw_quad;notification_quads	seven 18-byte textured notification descriptors
+OrderingTable	0x8000	supported	game headers;asm;xrefs	layout from the reconstructed header
+PlayerDamageReaction	0x10	supported	asm;func_800293d4;func_80029464	rotation and motion view of the player reaction overlay
+PlayerLevelGrowth	0x0c	supported	asm;xrefs;KF1 player.h counterpart	layout from the reconstructed header
+PlayerMagicIdSequence	0xc	supported	asm;retail bytes;US 0xc data extent	12 effect IDs (US moved the u16 attack masks to .sbss)
+PlayerMagicSpawnFields	0x8	supported	game/player.h	One magic spawn offset; its SVECTOR pad slot carries the effect kind.
+PlayerMagicSpawnRecord	0x08	supported	asm;player_dispatch_magic_effect;retail bytes	Eight-byte offset copied as SVECTOR with signed effect kind at +6; original typedef spelling unresolved
+PlayerMovementSpeed	0x02	supported	asm;player_update_vertical_motion	one halfword read with both lh and lhu in vertical motion
+PlayerPadButtons	0x4	supported	asm;player_update_frame;player_handle_interaction_and_menu;player_clear_motion	pad button word read whole for press/hold edges or by halfword
+PlayerPositionReaction	0x14	supported	asm;func_800291ec	mode and three signed position words in the player reaction overlay
+PlayerReactionOverlay	0x14	supported	asm;func_800291ec;func_800293d4;func_80029464	three overlapping player reaction views
+PlayerState	0x160	supported	asm;xrefs;KF1 player.h counterpart	layout from the reconstructed header
+PlayerViewReaction	0x10	supported	asm;player_reset_view;player_get_camera_pose	camera view of the player reaction overlay
+PlayerViewRotation	0x08	supported	asm;player_get_camera_pose;player_reset_view	two rotation records copied by view reset
+PlayerViewRotationOffset	0x8	supported	game/player.h;player_reset_view;player_apply_map_object_reaction	pending view rotation offset, copied as an SVECTOR or cleared by halfword component
+PlayerVitals	0x08	supported	asm;xrefs;KF1 player.h counterpart	layout from the reconstructed header
+PoolRecord	0x14	supported	game headers;asm;xrefs	layout from the reconstructed header
+PrimitiveBuffer	0x0c	supported	game headers;asm;xrefs	layout from the reconstructed header
+QueuedMagicAction	0x04	supported	game/player.h;GAME 0x80027230-0x800273e4;player_update_frame	four byte fields at cur_avatar_status+0xd1..0xd4; original standalone object/typedef unproved
+RenderGridState	0x24c	supported	asm;build_camera_map_cell_layer_masks;func_80030f5c	scan origin, fog threshold, and contiguous 24-by-24 map mask grid
+RenderMaskScanState	0x20	supported	asm;update_current_map_cell_layer_mask;build_camera_map_cell_layer_masks	observed 32-byte window and layer-mask scan state
+RenderModelRow	0x24	supported	asm;retail row bytes;func_80031024;render_game_frame	36-byte mutable model render row
+RenderState	0x88	supported	game headers;asm;xrefs	view transforms and cell origins
+ResourceState	0x1c	supported	asm;callback_invoke_slot_04_zero;game_main_loop startup clear	startup-cleared runtime state with an active callback-table pointer
+ResourceTransitionOffset	0x03	supported	GAME resource_request_transition;resource_advance_transition;resource_run_initial_transition	signed X/Z/Y transition offsets stored in three bytes
+ScreenVertex	0x08	supported	game headers;asm;xrefs	layout from the reconstructed header
+ShapeCeilingRecord	0x4	supported	game/collision_cache.h;collision_evaluate_shape_records record operands	operands of shape record 0x11; record meaning from shape evaluation
+ShapeHeightRecord	0x2	supported	game/collision_cache.h;collision_evaluate_shape_records record operands	operands of shape records 0x10, 0x18 and 0x19; record meaning from shape evaluation
+ShapeLedgeRecord	0xa	supported	game/collision_cache.h;collision_evaluate_shape_records record operands	operands of shape record 0x31; record meaning from shape evaluation
+ShapeSlopeRecord	0xc	supported	game/collision_cache.h;collision_evaluate_shape_records record operands	operands of shape records 0x30 and 0x32; record meaning from shape evaluation
+ShapeWallRecord	0x8	supported	game/collision_cache.h;collision_evaluate_shape_records record operands	operands of shape records 0x20-0x23; record meaning from shape evaluation
+TargetAmbushParams	0xe	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
+TargetAttackFollowUp	0x10	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
+TargetAttackParams	0x20	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
+TargetAttackPursuit	0xc	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
+TargetCandidate	0x2c	candidate	game/actor.h;GAME 0x80039108;GAME 0x8003e140-0x8003e1b4	minimum observed view through unsigned halfword +0x2a; full extent and stride unknown
+TargetCandidateDamageReaction	0x2	supported	game/actor.h;actor_apply_magic_to_actor	word_02 damage-reaction view: reaction chance byte and an unused byte
+TargetCandidateSelectionScales	0x2	supported	game/actor.h;actor_score_target_candidate	word_02 target-selection view: initial and continuing score scales
+TargetCandidateWeights	0x2	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	selection scales, or a damage reaction's trigger chance
+TargetConeHit	0xa	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
+TargetContactDamageParams	0x12	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
+TargetDamageReactionParams	0x2	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
+TargetDeathDropParams	0x2	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
+TargetDriftParams	0x6	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
+TargetEffectScriptParams	0x10	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
+TargetEventStreamParams	0xa	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
+TargetFlyingKeepRangeParams	0x10	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
+TargetFlyingWanderParams	0xc	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
+TargetGroup	0x78	supported	game/actor.h;retail GAME actor chain	layout from reconstructed header
+TargetGroupHealthOrVertex	0x2	supported	game/actor.h;actor_copy_group_defaults;actor_load_records	initial health, or a linked actor's default attachment vertex
+TargetHeadingMoveParams	0x6	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
+TargetJumpAttackParams	0xc	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
+TargetKeepRangeParams	0xe	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
+TargetLungeParams	0x10	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
+TargetMotionClips	0x4	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
+TargetParams	0x20	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type parameters at candidate offset 0x0c, selected by type
+TargetPartnerTurnParams	0x2	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
+TargetReference	0x4	supported	game/actor.h;asm;actor target fixup	relative offset and target pointer share one slot
+TargetRepeatedHits	0x10	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
+TargetReturnHomeParams	0xc	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
+TargetSoundTrigger	0x2	supported	game/actor.h;actor_update_behavior	sound trigger word read whole and through its interval/mode bitfields
+TargetSoundTriggerFields	0x2	supported	game/actor.h	Low 14 bits: sound interval; high 2 bits: trigger mode.
+TargetWeaponRetreatParams	0x8	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
+TargetWeaponWaitParams	0x6	supported	game/actor.h;actor_update_behavior;actor_score_target_candidate	per-type candidate parameter view; layout from reconstructed header
+TmdF3	0x0c	supported	game/tmd_packets.h;retail tmd_prepare_primitive_indices;KF1 exact counterpart	flat triangle primitive body
+TmdF4	0x10	supported	game/tmd_packets.h;retail tmd_prepare_primitive_indices;KF1 exact counterpart	flat quadrilateral primitive body
+TmdFt3	0x14	supported	game/tmd_packets.h;render_enqueue_map;TMD primitive mode 0x24	textured triangle primitive source layout
+TmdFt4	0x1c	supported	game/tmd_packets.h;render_enqueue_map;TMD primitive mode 0x2c	textured quadrilateral primitive source layout
+TmdFt4TexWords	0x10	supported	game/tmd_packets.h;tmd_prepare_subdivided_object FT3/FT4 texture-word copy and uv averaging	four texture words copied from an FT4 packet body, or the first three of an FT3
+TmdG3	0x10	supported	game/tmd_packets.h;retail tmd_prepare_primitive_indices;KF1 exact counterpart	shaded triangle primitive body
+TmdG4	0x14	supported	game/tmd_packets.h;retail tmd_prepare_primitive_indices;KF1 exact counterpart	shaded quadrilateral primitive body
+TmdGt3	0x18	supported	game/tmd_packets.h;retail tmd_prepare_primitive_indices;KF1 exact counterpart	textured shaded triangle primitive body
+TmdGt4	0x20	supported	game/tmd_packets.h;retail tmd_prepare_primitive_indices;KF1 exact counterpart	textured shaded quadrilateral primitive body
+TmdHeader	0x0c	supported	game headers;asm;xrefs	layout from the reconstructed header
+TmdObject	0x1c	supported	game headers;asm;xrefs	layout from the reconstructed header
+TmdPreparedAsset	0x1000	supported	game/tmd_packets.h;render_map_cell_object;func_8002ff5c	4096-byte temporary header, object, and payload
+TmdPrimitive	0x20	supported	game/tmd_packets.h;retail tmd_prepare_primitive_indices;KF1 exact counterpart	mode-discriminated primitive body
+TmdState	0x14	supported	game headers;asm;xrefs	layout from the reconstructed header
+TmdTexCoord	0x2	supported	game/tmd_packets.h;tmd_prepare_subdivided_object FT3/FT4 texture-word copy and uv averaging	u,v texture coordinate byte pair
+TmdTexWord	0x4	supported	game/tmd_packets.h;tmd_prepare_subdivided_object FT3/FT4 texture-word copy and uv averaging	whole-word and component views of one texture word
+TmdTexWordParts	0x4	supported	game/tmd_packets.h;tmd_prepare_subdivided_object FT3/FT4 texture-word copy and uv averaging	u,v pair followed by its CLUT, tpage or pad halfword
+VecXZi	0x08	supported	lib/math.h;asm;angle_to_forward_xz;vector3i_add_xz	two signed horizontal word coordinates
+WeaponAssetBuffer	0xc000	candidate	asm;player_initialize_session;KF1 48KiB capacity	extent remains candidate
+WeaponRecordGame	0x44	supported	asm;player_recalculate_combat_stats	68-byte weapon record with eight attack halfwords at +6

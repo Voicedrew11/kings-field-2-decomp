@@ -1,13 +1,13 @@
-#ifndef KF_GAME_NOTIFICATION_QUAD_H
-#define KF_GAME_NOTIFICATION_QUAD_H
+#ifndef GAME_NOTIFICATION_QUAD_H
+#define GAME_NOTIFICATION_QUAD_H
 
 #include <kf/lib/offsetof.h>
 #include <kf/lib/types.h>
 #include <kf/game/render_types.h>
 
 /* Eighteen-byte textured rectangle rows used by notifications. */
-typedef struct KfNotificationQuad {
-    KfSpriteState kind;
+typedef struct NotificationQuad {
+    SpriteState kind;
     u8 texture_u;
     u8 texture_v;
     u8 texture_width;
@@ -18,15 +18,15 @@ typedef struct KfNotificationQuad {
     u16 height;
     u16 clut;
     u16 tpage;
-} KfNotificationQuad;
+} NotificationQuad;
 
-typedef char kf_notification_quad_size[sizeof(KfNotificationQuad) == 18 ? 1 : -1];
-typedef char kf_notification_quad_x_offset[
-    offsetof(KfNotificationQuad, x) == 6 ? 1 : -1];
+typedef char notification_quad_size[sizeof(NotificationQuad) == 18 ? 1 : -1];
+typedef char notification_quad_x_offset[
+    offsetof(NotificationQuad, x) == 6 ? 1 : -1];
 
-extern KfNotificationQuad notification_quads[7];
+extern NotificationQuad notification_quads[7];
 
-void notification_draw_quad(const KfNotificationQuad *source, u16 tpage_flags, const u8 *color);
+void notification_draw_quad(const NotificationQuad *source, u16 tpage_flags, const u8 *color);
 void notification_draw(void);
 
 #endif

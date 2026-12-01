@@ -1,24 +1,24 @@
-#ifndef KF_DISPLAY_H
-#define KF_DISPLAY_H
+#ifndef DISPLAY_H
+#define DISPLAY_H
 #include <kf/lib/types.h>
 #include <kf/lib/gpu.h>
 #include <psyq/sdk.h>
 
 /* Double-buffered display state shared by OPEN.EXE and END.EXE. */
 enum {
-    KF_ORDERING_TABLE_LENGTH = 1024,
-    KF_DISPLAY_HEIGHT = 240,
-    KF_PRIMITIVE_BUFFER_BYTES = 0x2000
+    ORDERING_TABLE_LENGTH = 1024,
+    DISPLAY_HEIGHT = 240,
+    PRIMITIVE_BUFFER_BYTES = 0x2000
 };
 
 typedef struct {
     DRAWENV draw;
     DISPENV disp;
-    u_long ordering_table[KF_ORDERING_TABLE_LENGTH];
+    u_long ordering_table[ORDERING_TABLE_LENGTH];
     POLY_FT4 *primitives;
-} KfDisplayBuffer;
+} DisplayBuffer;
 
-typedef char kf_display_buffer_size[sizeof(KfDisplayBuffer) == 0x1074 ? 1 : -1];
+typedef char display_buffer_size[sizeof(DisplayBuffer) == 0x1074 ? 1 : -1];
 
 /* PSYLINK places exported COMMON by a hash of the symbol's spelling, and the
  * retail OPEN and END layouts need different spellings for these globals.
@@ -36,9 +36,9 @@ typedef char kf_display_buffer_size[sizeof(KfDisplayBuffer) == 0x1074 ? 1 : -1];
 #define current_poly_ft4 cur_poly
 #endif
 
-extern KfDisplayBuffer display_buffers[2];
-extern KfDisplayBuffer *display_current;
-extern u8 display_primitives[2][KF_PRIMITIVE_BUFFER_BYTES];
+extern DisplayBuffer display_buffers[2];
+extern DisplayBuffer *display_current;
+extern u8 display_primitives[2][PRIMITIVE_BUFFER_BYTES];
 extern POLY_FT4 *current_poly_ft4;
 /* OPEN.EXE only: darkening applied to committed quads; cleared per frame. */
 extern u8 open_screen_shade;

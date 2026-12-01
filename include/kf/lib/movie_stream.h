@@ -1,5 +1,5 @@
-#ifndef KF_MOVIE_STREAM_H
-#define KF_MOVIE_STREAM_H
+#ifndef MOVIE_STREAM_H
+#define MOVIE_STREAM_H
 #include <kf/lib/bool.h>
 #include <kf/lib/types.h>
 #include <psyq/cd.h>
@@ -13,7 +13,7 @@ typedef struct {
     RECT rect[2];
     int rectid;
     RECT slice;
-    KfBool isdone;
+    Bool isdone;
 } DECENV;
 
 /* StSetStream frame argument that accepts any frame of the stream. */
@@ -21,7 +21,7 @@ enum {
     STR_FRAME_ANY = 0x0fffffff
 };
 
-typedef char kf_decenv_size[sizeof(DECENV) == 0x30 ? 1 : -1];
+typedef char decenv_size[sizeof(DECENV) == 0x30 ? 1 : -1];
 
 void strSetDefDecEnv(void);
 void strInit(CdlLOC *loc);

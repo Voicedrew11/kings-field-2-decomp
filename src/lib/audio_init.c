@@ -13,7 +13,7 @@ enum {
  * Its name and type are unknown; this one fits PSYLINK's bucket order. */
 s16 end_vab;
 #else
-char seq_table[SS_SEQ_TABSIZ * KF_AUDIO_SEQUENCE_CAPACITY * KF_AUDIO_TRACKS_PER_SEQUENCE];
+char seq_table[SS_SEQ_TABSIZ * AUDIO_SEQUENCE_CAPACITY * AUDIO_TRACKS_PER_SEQUENCE];
 #endif
 
 void audio_initialize(void)
@@ -25,7 +25,7 @@ void audio_initialize(void)
     SsSetMVol(AUDIO_MASTER_VOLUME_MAX, AUDIO_MASTER_VOLUME_MAX);
 #else
     SsSetTickMode(SS_TICK60);
-    SsSetTableSize(audio_sequence_table, KF_AUDIO_SEQUENCE_CAPACITY, KF_AUDIO_TRACKS_PER_SEQUENCE);
+    SsSetTableSize(audio_sequence_table, AUDIO_SEQUENCE_CAPACITY, AUDIO_TRACKS_PER_SEQUENCE);
     SsUtSetReverbType(SS_REV_TYPE_HALL);
     SsUtReverbOn();
     SsUtSetReverbDepth(AUDIO_REVERB_DEPTH, AUDIO_REVERB_DEPTH);

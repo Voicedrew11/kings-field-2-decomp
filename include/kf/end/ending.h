@@ -1,5 +1,5 @@
-#ifndef KF_END_ENDING_H
-#define KF_END_ENDING_H
+#ifndef END_ENDING_H
+#define END_ENDING_H
 #include <kf/lib/types.h>
 #include <sys/types.h>
 

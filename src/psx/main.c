@@ -10,9 +10,9 @@ const char *overlay_path_table[3] = {
     "cdrom:END.EXE;1",
 };
 
-long overlay_index = KF_OVERLAY_OPEN;
+long overlay_index = OVERLAY_OPEN;
 
-u8 *overlay_next_request = KF_OVERLAY_MAILBOX;
+u8 *overlay_next_request = OVERLAY_MAILBOX;
 
 struct EXEC overlay_header;
 
@@ -20,11 +20,11 @@ struct EXEC overlay_header;
  * leaves the index of its successor in the mailbox byte. */
 void main(void)
 {
-    SetMem(KF_MAIN_RAM_MEGABYTES);
+    SetMem(MAIN_RAM_MEGABYTES);
     _96_remove();
     _96_init();
-    *overlay_next_request = KF_OVERLAY_OPEN;
-    *KF_OVERLAY_MAILBOX_FLAG = 0;
+    *overlay_next_request = OVERLAY_OPEN;
+    *OVERLAY_MAILBOX_FLAG = 0;
     for (;;) {
         if (Load(overlay_path_table[overlay_index], &overlay_header) == 1) {
             _96_remove();

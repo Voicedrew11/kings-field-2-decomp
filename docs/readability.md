@@ -53,11 +53,11 @@ table or a named definition already has a home.
 ## Where the work is
 
 `--functions` ranks functions by gated findings. Most of the offset-named and
-union-view findings come from the `KfTargetCandidate` word unions in
+union-view findings come from the `TargetCandidate` word unions in
 `include/kf/game/actor.h`, read by `actor_update_behavior` and
 `actor_score_target_candidate`. Naming those members clears several metrics at
-once. Most value-echo constants belong to four enums: `KfEffectKind`,
-`KfObjectId`, `KfEffectRenderId` (`KF_EFFECT_MODEL_*`) and `KfActorTargetType`. Naming one enum
+once. Most value-echo constants belong to four enums: `EffectKind`,
+`ObjectId`, `EffectRenderId` (`KF_EFFECT_MODEL_*`) and `ActorTargetType`. Naming one enum
 value also clears the raw case labels and raw state values that spell it.
 
 When the rules here are wrong (a false positive, or a site that should be

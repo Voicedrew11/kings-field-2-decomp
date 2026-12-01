@@ -29,94 +29,94 @@
 
 
 enum {
-    KF_MAP_CELL_PREPARED_LIMIT = 16
+    MAP_CELL_PREPARED_LIMIT = 16
 };
 
 enum {
-    KF_PROJECTION_DISTANCE = 200,
-    KF_CLIP_DEPTH = 100,
-    KF_CLIP_FAR = 0x10000,
-    KF_INITIAL_FOG_NEAR_DISTANCE = 0x59d8,
+    PROJECTION_DISTANCE = 200,
+    CLIP_DEPTH = 100,
+    CLIP_FAR = 0x10000,
+    INITIAL_FOG_NEAR_DISTANCE = 0x59d8,
     /* SetFogNear takes a 15-bit distance at half scale. */
-    KF_FOG_DISTANCE_MASK = 0x7fff
+    FOG_DISTANCE_MASK = 0x7fff
 };
 
 enum {
     /* Fog near distances carry this flag above the 15-bit distance. */
-    KF_FOG_NEAR_FLAG = 0x8000,
+    FOG_NEAR_FLAG = 0x8000,
     /* GTE FLAG bit 12: IR0 (depth-cue factor) saturated. A projected vertex
      * is kept only when this is the sole flag set. */
-    KF_GTE_FLAG_IR0_SATURATED = 0x1000,
-    KF_POLY_GT4_WORDS = 0x0c,
-    KF_POLY_GT3_WORDS = 0x09,
-    KF_TMD_MODE_FT4_SEMI_TRANSPARENT = KF_TMD_MODE_FT4 | KF_TMD_MODE_SEMI_TRANSPARENT,
-    KF_TMD_MODE_FT3_SEMI_TRANSPARENT = KF_TMD_MODE_FT3 | KF_TMD_MODE_SEMI_TRANSPARENT,
-    /* Ordering-table index wrap: the table has KF_MAP_OT_DEPTH_LIMIT slots. */
-    KF_ORDERING_TABLE_INDEX_MASK = KF_MAP_OT_DEPTH_LIMIT - 1,
-    KF_ORDERING_TABLE_LAST_INDEX = KF_MAP_OT_DEPTH_LIMIT - 1,
+    GTE_FLAG_IR0_SATURATED = 0x1000,
+    POLY_GT4_WORDS = 0x0c,
+    POLY_GT3_WORDS = 0x09,
+    TMD_MODE_FT4_SEMI_TRANSPARENT = TMD_MODE_FT4 | TMD_MODE_SEMI_TRANSPARENT,
+    TMD_MODE_FT3_SEMI_TRANSPARENT = TMD_MODE_FT3 | TMD_MODE_SEMI_TRANSPARENT,
+    /* Ordering-table index wrap: the table has MAP_OT_DEPTH_LIMIT slots. */
+    ORDERING_TABLE_INDEX_MASK = MAP_OT_DEPTH_LIMIT - 1,
+    ORDERING_TABLE_LAST_INDEX = MAP_OT_DEPTH_LIMIT - 1,
     /* Map cell columns are carried as bytes. */
-    KF_MAP_CELL_COLUMN_MASK = 0xff,
+    MAP_CELL_COLUMN_MASK = 0xff,
     /* Colour overlay and sliding panel texture: CLUT word, page, UV origin and size. */
-    KF_OVERLAY_CLUT = 0x7bdc,
-    KF_COLOR_OVERLAY_TEXTURE_U = 0x80,
-    KF_COLOR_OVERLAY_TEXTURE_V = 0xd0,
-    KF_COLOR_OVERLAY_TEXTURE_SIZE = 0xf,
-    KF_COLOR_OVERLAY_TPAGE = 0x17,
-    KF_ACCUMULATED_OVERLAY_TPAGE = 0x37,
-    KF_COLOR_OVERLAY_BACK_DEPTH = 0xc,
+    OVERLAY_CLUT = 0x7bdc,
+    COLOR_OVERLAY_TEXTURE_U = 0x80,
+    COLOR_OVERLAY_TEXTURE_V = 0xd0,
+    COLOR_OVERLAY_TEXTURE_SIZE = 0xf,
+    COLOR_OVERLAY_TPAGE = 0x17,
+    ACCUMULATED_OVERLAY_TPAGE = 0x37,
+    COLOR_OVERLAY_BACK_DEPTH = 0xc,
     /* A light filter kind byte of 0xff leaves the override unset. */
-    KF_LIGHTING_FILTER_UNSET = 0xff,
-    KF_ACTOR_MODEL_REGISTRY_BASE = 0x80,
-    KF_ACTOR_MODEL_COUNT = 0x80,
-    KF_ACTOR_VAB_ENTRY = 0x20,
-    KF_ACTOR_VAB_COUNT = 0x40,
-    KF_MAP_OBJECT_MODEL_REGISTRY_BASE = 0x100,
-    KF_MAP_OBJECT_TMD_FLAG_ENTRY = 0x80,
-    KF_MAP_OBJECT_MODEL_COUNT = 0x140,
-    KF_AMBIENT_VAB_FLAG_ENTRY = 0x60,
-    KF_AMBIENT_VAB_SLOT_FIRST = 0x42,
-    KF_AMBIENT_VAB_SLOT_LIMIT = 0x82,
-    KF_AMBIENT_VAB_SLOT_COUNT = 0x40,
-    KF_EFFECT_MODEL_REGISTRY_BASE = 0x28,
-    KF_EFFECT_SCREEN_SPACE_DEPTH = 0x14
+    LIGHTING_FILTER_UNSET = 0xff,
+    ACTOR_MODEL_REGISTRY_BASE = 0x80,
+    ACTOR_MODEL_COUNT = 0x80,
+    ACTOR_VAB_ENTRY = 0x20,
+    ACTOR_VAB_COUNT = 0x40,
+    MAP_OBJECT_MODEL_REGISTRY_BASE = 0x100,
+    MAP_OBJECT_TMD_FLAG_ENTRY = 0x80,
+    MAP_OBJECT_MODEL_COUNT = 0x140,
+    AMBIENT_VAB_FLAG_ENTRY = 0x60,
+    AMBIENT_VAB_SLOT_FIRST = 0x42,
+    AMBIENT_VAB_SLOT_LIMIT = 0x82,
+    AMBIENT_VAB_SLOT_COUNT = 0x40,
+    EFFECT_MODEL_REGISTRY_BASE = 0x28,
+    EFFECT_SCREEN_SPACE_DEPTH = 0x14
 };
 
 #define GRAPHICS scene_display_sys
 #define DISPLAY scene_display_sys.display_state
 
 
-KfNotificationQuad notification_quads[7] = {
-    {KF_SPRITE_HIDDEN, 0, 0, 127, 14, 96, 203, 127, 14, 0x7f24, 0x1b},
-    {KF_SPRITE_HIDDEN, 0, 0, 127, 14, 160, 203, 127, 14, 0x7f24, 0x1b},
-    {KF_SPRITE_HIDDEN, 240, 0, 7, 14, 143, 203, 7, 14, 0x7f64, 0x1d},
-    {KF_SPRITE_HIDDEN, 240, 0, 7, 14, 134, 203, 7, 14, 0x7f64, 0x1d},
-    {KF_SPRITE_HIDDEN, 240, 0, 7, 14, 125, 203, 7, 14, 0x7f64, 0x1d},
-    {KF_SPRITE_HIDDEN, 240, 0, 7, 14, 116, 203, 7, 14, 0x7f64, 0x1d},
-    {KF_SPRITE_END, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+NotificationQuad notification_quads[7] = {
+    {SPRITE_HIDDEN, 0, 0, 127, 14, 96, 203, 127, 14, 0x7f24, 0x1b},
+    {SPRITE_HIDDEN, 0, 0, 127, 14, 160, 203, 127, 14, 0x7f24, 0x1b},
+    {SPRITE_HIDDEN, 240, 0, 7, 14, 143, 203, 7, 14, 0x7f64, 0x1d},
+    {SPRITE_HIDDEN, 240, 0, 7, 14, 134, 203, 7, 14, 0x7f64, 0x1d},
+    {SPRITE_HIDDEN, 240, 0, 7, 14, 125, 203, 7, 14, 0x7f64, 0x1d},
+    {SPRITE_HIDDEN, 240, 0, 7, 14, 116, 203, 7, 14, 0x7f64, 0x1d},
+    {SPRITE_END, 0, 0, 0, 0, 0, 0, 0, 0, 0}
 };
 
-KfRenderModelRow render_model_rows[KF_RENDER_MODEL_ROW_COUNT] = {
-    {KF_SPRITE_VISIBLE, 0, KF_LIGHTING_HUD_COMPASS,  0, 0, { 85,  85, 85, 0}, {290, 32, 50, 0}, {0}, NULL},
-    {KF_SPRITE_VISIBLE, 0, KF_LIGHTING_HUD,  1, 0, {256, 256,256, 0}, { 28, 25, 32, 0}, {0}, NULL},
-    {KF_SPRITE_VISIBLE, 0, KF_LIGHTING_HUD,  2, 0, {256, 256,256, 0}, { 28, 42, 32, 0}, {0}, NULL},
-    {KF_SPRITE_VISIBLE, 0, KF_LIGHTING_HUD,  3, 0, {256, 256,256, 0}, { 52, 25, 32, 0}, {0}, NULL},
-    {KF_SPRITE_VISIBLE, 0, KF_LIGHTING_HUD,  3, 0, {256, 256,256, 0}, { 64, 25, 32, 0}, {0}, NULL},
-    {KF_SPRITE_VISIBLE, 0, KF_LIGHTING_HUD,  3, 0, {256, 256,256, 0}, { 76, 25, 32, 0}, {0}, NULL},
-    {KF_SPRITE_VISIBLE, 0, KF_LIGHTING_HUD,  3, 0, {256, 256,256, 0}, { 52, 42, 32, 0}, {0}, NULL},
-    {KF_SPRITE_VISIBLE, 0, KF_LIGHTING_HUD,  3, 0, {256, 256,256, 0}, { 64, 42, 32, 0}, {0}, NULL},
-    {KF_SPRITE_VISIBLE, 0, KF_LIGHTING_HUD,  3, 0, {256, 256,256, 0}, { 76, 42, 32, 0}, {0}, NULL},
-    {KF_SPRITE_VISIBLE, 0, KF_LIGHTING_HUD, 13, 0, { 64,   8,  2, 0}, { 16, 35, 24, 0}, {0}, NULL},
-    {KF_SPRITE_VISIBLE, 0, KF_LIGHTING_HUD, 14, 0, { 64,   8,  2, 0}, { 16, 52, 24, 0}, {0}, NULL},
-    {KF_SPRITE_VISIBLE, 0, KF_LIGHTING_HUD, 15, 0, {204,   8,  2, 0}, { 16, 35, 32, 0}, {0}, NULL},
-    {KF_SPRITE_VISIBLE, 0, KF_LIGHTING_HUD, 15, 0, {204,   8,  2, 0}, { 16, 52, 32, 0}, {0}, NULL},
-    {KF_SPRITE_VISIBLE, 0, KF_LIGHTING_HUD_GAUGE_BRIGHT, 16, 0, {178, 200,  2, 0}, {  5, 12, 40, 0}, {0}, NULL},
-    {KF_SPRITE_END}
+RenderModelRow render_model_rows[RENDER_MODEL_ROW_COUNT] = {
+    {SPRITE_VISIBLE, 0, LIGHTING_HUD_COMPASS,  0, 0, { 85,  85, 85, 0}, {290, 32, 50, 0}, {0}, NULL},
+    {SPRITE_VISIBLE, 0, LIGHTING_HUD,  1, 0, {256, 256,256, 0}, { 28, 25, 32, 0}, {0}, NULL},
+    {SPRITE_VISIBLE, 0, LIGHTING_HUD,  2, 0, {256, 256,256, 0}, { 28, 42, 32, 0}, {0}, NULL},
+    {SPRITE_VISIBLE, 0, LIGHTING_HUD,  3, 0, {256, 256,256, 0}, { 52, 25, 32, 0}, {0}, NULL},
+    {SPRITE_VISIBLE, 0, LIGHTING_HUD,  3, 0, {256, 256,256, 0}, { 64, 25, 32, 0}, {0}, NULL},
+    {SPRITE_VISIBLE, 0, LIGHTING_HUD,  3, 0, {256, 256,256, 0}, { 76, 25, 32, 0}, {0}, NULL},
+    {SPRITE_VISIBLE, 0, LIGHTING_HUD,  3, 0, {256, 256,256, 0}, { 52, 42, 32, 0}, {0}, NULL},
+    {SPRITE_VISIBLE, 0, LIGHTING_HUD,  3, 0, {256, 256,256, 0}, { 64, 42, 32, 0}, {0}, NULL},
+    {SPRITE_VISIBLE, 0, LIGHTING_HUD,  3, 0, {256, 256,256, 0}, { 76, 42, 32, 0}, {0}, NULL},
+    {SPRITE_VISIBLE, 0, LIGHTING_HUD, 13, 0, { 64,   8,  2, 0}, { 16, 35, 24, 0}, {0}, NULL},
+    {SPRITE_VISIBLE, 0, LIGHTING_HUD, 14, 0, { 64,   8,  2, 0}, { 16, 52, 24, 0}, {0}, NULL},
+    {SPRITE_VISIBLE, 0, LIGHTING_HUD, 15, 0, {204,   8,  2, 0}, { 16, 35, 32, 0}, {0}, NULL},
+    {SPRITE_VISIBLE, 0, LIGHTING_HUD, 15, 0, {204,   8,  2, 0}, { 16, 52, 32, 0}, {0}, NULL},
+    {SPRITE_VISIBLE, 0, LIGHTING_HUD_GAUGE_BRIGHT, 16, 0, {178, 200,  2, 0}, {  5, 12, 40, 0}, {0}, NULL},
+    {SPRITE_END}
 };
 
 static RECT render_palette_rects[2] = {{0, 500, 16, 1}, {0, 499, 16, 1}};
 
 /* Startup may replace this load-image table from the archive. */
-KfCollisionDefaultRow collision_default_rows[KF_COLLISION_ROW_COUNT] = {
+CollisionDefaultRow collision_default_rows[COLLISION_ROW_COUNT] = {
     {0},
     {0},
     {0},
@@ -199,7 +199,7 @@ KfCollisionDefaultRow collision_default_rows[KF_COLLISION_ROW_COUNT] = {
     {0},
 };
 
-KfMapMaskShapePair map_mask_pitch_shape_pairs[7] = {
+MapMaskShapePair map_mask_pitch_shape_pairs[7] = {
     {0x0500, 0x0000},
     {(s16)0xf720, (s16)0xfb20},
     {0x0920, 0x0520},
@@ -215,77 +215,77 @@ s32 render_model_yaw_smoothing_accumulator = 0;
 
 static s32 display_unreferenced_sdata_word = 0;
 
-RECT menu_transition_rect = {KF_DISPLAY_WIDTH, 0, KF_DISPLAY_WIDTH, KF_DISPLAY_HEIGHT};
+RECT menu_transition_rect = {DISPLAY_WIDTH, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT};
 
-u8 ot_packet_memory[KF_DISPLAY_BUFFER_COUNT * KF_GAME_PRIMITIVE_BUFFER_BYTES];
+u8 ot_packet_memory[DISPLAY_BUFFER_COUNT * GAME_PRIMITIVE_BUFFER_BYTES];
 
-KfGraphicsRuntimeGame scene_display_sys;
+GraphicsRuntimeGame scene_display_sys;
 
 s32 frame_cleared_state;
 
-enum { KF_TMD_DEPTH_SHIFT = 2 };
+enum { TMD_DEPTH_SHIFT = 2 };
 
 
 void fog_set_near(s32 distance)
 {
     GRAPHICS.render_grid.fog_near_distance = distance;
-    SetFogNear((distance & KF_FOG_DISTANCE_MASK) >> 1, KF_PROJECTION_DISTANCE);
+    SetFogNear((distance & FOG_DISTANCE_MASK) >> 1, PROJECTION_DISTANCE);
 }
 
 void display_initialize(void)
 {
-    ResetGraph(KF_GPU_RESET_KEEP_DISPLAY);
+    ResetGraph(GPU_RESET_KEEP_DISPLAY);
     SetDispMask(1);
     InitGeom();
-    SetGeomOffset(KF_DISPLAY_WIDTH / 2, KF_DISPLAY_HEIGHT / 2);
-    SetGeomScreen(KF_PROJECTION_DISTANCE);
-    InitClip(GRAPHICS.clip_edges, KF_DISPLAY_WIDTH, KF_DISPLAY_HEIGHT, KF_CLIP_DEPTH, 0, KF_CLIP_FAR);
-    SetDefDrawEnv(&GRAPHICS.display_draw_environments[0], 0, 0, KF_DISPLAY_WIDTH, KF_DISPLAY_HEIGHT);
-    SetDefDispEnv(&GRAPHICS.display_disp_environments[0], 0, KF_DISPLAY_HEIGHT, KF_DISPLAY_WIDTH, KF_DISPLAY_HEIGHT);
-    SetDefDrawEnv(&GRAPHICS.display_draw_environments[1], 0, KF_DISPLAY_HEIGHT, KF_DISPLAY_WIDTH, KF_DISPLAY_HEIGHT);
-    SetDefDispEnv(&GRAPHICS.display_disp_environments[1], 0, 0, KF_DISPLAY_WIDTH, KF_DISPLAY_HEIGHT);
+    SetGeomOffset(DISPLAY_WIDTH / 2, DISPLAY_HEIGHT / 2);
+    SetGeomScreen(PROJECTION_DISTANCE);
+    InitClip(GRAPHICS.clip_edges, DISPLAY_WIDTH, DISPLAY_HEIGHT, CLIP_DEPTH, 0, CLIP_FAR);
+    SetDefDrawEnv(&GRAPHICS.display_draw_environments[0], 0, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT);
+    SetDefDispEnv(&GRAPHICS.display_disp_environments[0], 0, DISPLAY_HEIGHT, DISPLAY_WIDTH, DISPLAY_HEIGHT);
+    SetDefDrawEnv(&GRAPHICS.display_draw_environments[1], 0, DISPLAY_HEIGHT, DISPLAY_WIDTH, DISPLAY_HEIGHT);
+    SetDefDispEnv(&GRAPHICS.display_disp_environments[1], 0, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT);
     GRAPHICS.display_draw_environments[0].dtd = GRAPHICS.display_draw_environments[1].dtd = 1;
     GRAPHICS.display_draw_environments[0].isbg = 1;
     GRAPHICS.display_draw_environments[1].isbg = 1;
     setRGB0(&GRAPHICS.display_draw_environments[0], 0, 0, 0);
     setRGB0(&GRAPHICS.display_draw_environments[1], 0, 0, 0);
     PutDispEnv(&GRAPHICS.display_disp_environments[0]);
-    SetGeomScreen(KF_PROJECTION_DISTANCE);
+    SetGeomScreen(PROJECTION_DISTANCE);
     SetBackColor(0, 0, 0);
     SetFarColor(0, 0, 0);
-    fog_set_near(KF_INITIAL_FOG_NEAR_DISTANCE);
+    fog_set_near(INITIAL_FOG_NEAR_DISTANCE);
     display_reset();
 }
 
 void display_reset(void)
 {
     u8 *memory;
-    KfNotificationId *message_id;
+    NotificationId *message_id;
     u8 messages_left;
-    KfFloorItem *item;
+    FloorItem *item;
     s32 items_left;
 
-    DISPLAY.buffer_index = KF_DISPLAY_BUFFER_UNINITIALIZED;
+    DISPLAY.buffer_index = DISPLAY_BUFFER_UNINITIALIZED;
     memory = ot_packet_memory;
     DISPLAY.primitive_buffers[0].start = DISPLAY.asset_load_buffer = memory;
-    memory += KF_GAME_PRIMITIVE_BUFFER_BYTES;
+    memory += GAME_PRIMITIVE_BUFFER_BYTES;
     DISPLAY.primitive_buffers[1].start = DISPLAY.primitive_buffers[0].end = memory;
-    memory += KF_GAME_PRIMITIVE_BUFFER_BYTES;
+    memory += GAME_PRIMITIVE_BUFFER_BYTES;
     DISPLAY.primitive_buffers[1].end = memory;
-    GRAPHICS.notification_control.effect_phase = KF_NOTIFICATION_IDLE;
+    GRAPHICS.notification_control.effect_phase = NOTIFICATION_IDLE;
     GRAPHICS.notification_control.queue_tail = 0;
     GRAPHICS.notification_control.queue_head = 0;
     message_id = GRAPHICS.notification_message_ids;
-    messages_left = KF_NOTIFICATION_CAPACITY - 1;
+    messages_left = NOTIFICATION_CAPACITY - 1;
     do {
-        *message_id++ = KF_NOTIFICATION_NONE;
+        *message_id++ = NOTIFICATION_NONE;
     } while (messages_left-- != 0);
     item = GRAPHICS.floor_items;
-    for (items_left = KF_FLOOR_ITEM_CAPACITY - 1; items_left != -1; items_left--) {
-        item->kind = KF_FLOOR_ITEM_NONE;
+    for (items_left = FLOOR_ITEM_CAPACITY - 1; items_left != -1; items_left--) {
+        item->kind = FLOOR_ITEM_NONE;
         item++;
     }
-    GRAPHICS.color_overlay_control = KF_COLOR_OVERLAY_OFF;
+    GRAPHICS.color_overlay_control = COLOR_OVERLAY_OFF;
     GRAPHICS.map_placed_frame_counter = 0;
     pool_reset();
 }
@@ -295,7 +295,7 @@ void display_begin_frame(void)
     DISPLAY.buffer_index = display_next_buffer(DISPLAY.buffer_index);
     DISPLAY.primitive_buffer = &DISPLAY.primitive_buffers[KF_ENUM_ENCODE(u8, DISPLAY.buffer_index)];
     DISPLAY.ordering_table = DISPLAY.ordering_tables[KF_ENUM_ENCODE(u8, DISPLAY.buffer_index)].entries;
-    ClearOTagR(DISPLAY.ordering_table, KF_GAME_ORDERING_TABLE_LENGTH);
+    ClearOTagR(DISPLAY.ordering_table, GAME_ORDERING_TABLE_LENGTH);
     DISPLAY.primitive_buffer->cursor = DISPLAY.primitive_buffer->start;
     frame_cleared_state = 0;
     GRAPHICS.frame_counter_b = 0;
@@ -308,7 +308,7 @@ void display_present_frame(void)
     VSync(0);
     PutDrawEnv(&GRAPHICS.display_draw_environments[KF_ENUM_ENCODE(u8, DISPLAY.buffer_index)]);
     PutDispEnv(&GRAPHICS.display_disp_environments[KF_ENUM_ENCODE(u8, DISPLAY.buffer_index)]);
-    DrawOTag(DISPLAY.ordering_table + (KF_GAME_ORDERING_TABLE_LENGTH - 1));
+    DrawOTag(DISPLAY.ordering_table + (GAME_ORDERING_TABLE_LENGTH - 1));
 }
 
 void tmd_select(u16 slot)
@@ -316,7 +316,7 @@ void tmd_select(u16 slot)
     GRAPHICS.tmd_state.current_asset = GRAPHICS.tmd_state.slots[slot];
 }
 
-KfTmdObject *tmd_get_object(u16 index)
+TmdObject *tmd_get_object(u16 index)
 {
     return TMD_OBJECTS(GRAPHICS.tmd_state.current_asset) + index;
 }
@@ -334,14 +334,14 @@ void tmd_select_object_vertices(u16 index)
 
 void display_set_view_transform(const VECTOR *position, const SVECTOR *rotation)
 {
-    struct KfEulerAngles angles;
+    struct EulerAngles angles;
 
     if (position != NULL) {
         GRAPHICS.render_state.view_position = *position;
         GRAPHICS.render_state.view_cell_x =
-            GRAPHICS.render_state.view_position.vx >> KF_FIXED11_BITS;
+            GRAPHICS.render_state.view_position.vx >> FIXED11_BITS;
         GRAPHICS.render_state.view_cell_z =
-            GRAPHICS.render_state.view_position.vz >> KF_FIXED11_BITS;
+            GRAPHICS.render_state.view_position.vz >> FIXED11_BITS;
     }
     if (rotation != NULL) {
         GRAPHICS.render_state.view_rotation = *rotation;
@@ -354,14 +354,14 @@ void display_set_view_transform(const VECTOR *position, const SVECTOR *rotation)
     matrix_set_rotation_x(angles.x, &GRAPHICS.render_state.pitch_matrix);
 }
 
-void tmd_prepare_primitive_indices(KfTmdHeader *tmd)
+void tmd_prepare_primitive_indices(TmdHeader *tmd)
 {
-    KfTmdObject *object;
+    TmdObject *object;
     u8 *packet;
-    KfTmdPrimitive *primitive;
+    TmdPrimitive *primitive;
     u32 objects_left;
     u32 primitives_left;
-    KfTmdPacketHeader header;
+    TmdPacketHeader header;
 
     objects_left = tmd->object_count;
     object = TMD_OBJECTS(tmd);
@@ -369,78 +369,78 @@ void tmd_prepare_primitive_indices(KfTmdHeader *tmd)
         primitives_left = object->primitive_count;
         packet = TMD_SECTION(tmd, object->primitive_offset);
         while (--primitives_left != (u32)-1) {
-            primitive = (KfTmdPrimitive *)TMD_PACKET_BODY(packet);
+            primitive = (TmdPrimitive *)TMD_PACKET_BODY(packet);
             header.word = *(u32 *)packet;
-            packet = (u8 *)primitive + header.bytes.input_length * KF_TMD_WORD_BYTES;
+            packet = (u8 *)primitive + header.bytes.input_length * TMD_WORD_BYTES;
             switch (tmd_packet_kind(header.word)) {
-            case KF_TMD_MODE_F3: {
-                primitive->f3.vertex0 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
-                primitive->f3.vertex1 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
-                primitive->f3.vertex2 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
-                primitive->f3.normal <<= KF_TMD_VECTOR_OFFSET_SHIFT;
+            case TMD_MODE_F3: {
+                primitive->f3.vertex0 <<= TMD_VECTOR_OFFSET_SHIFT;
+                primitive->f3.vertex1 <<= TMD_VECTOR_OFFSET_SHIFT;
+                primitive->f3.vertex2 <<= TMD_VECTOR_OFFSET_SHIFT;
+                primitive->f3.normal <<= TMD_VECTOR_OFFSET_SHIFT;
                 break;
             }
-            case KF_TMD_MODE_G3: {
-                primitive->g3.vertex0 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
-                primitive->g3.vertex1 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
-                primitive->g3.vertex2 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
-                primitive->g3.normal0 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
-                primitive->g3.normal1 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
-                primitive->g3.normal2 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
+            case TMD_MODE_G3: {
+                primitive->g3.vertex0 <<= TMD_VECTOR_OFFSET_SHIFT;
+                primitive->g3.vertex1 <<= TMD_VECTOR_OFFSET_SHIFT;
+                primitive->g3.vertex2 <<= TMD_VECTOR_OFFSET_SHIFT;
+                primitive->g3.normal0 <<= TMD_VECTOR_OFFSET_SHIFT;
+                primitive->g3.normal1 <<= TMD_VECTOR_OFFSET_SHIFT;
+                primitive->g3.normal2 <<= TMD_VECTOR_OFFSET_SHIFT;
                 break;
             }
-            case KF_TMD_MODE_FT3: {
-                primitive->ft3.vertex0 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
-                primitive->ft3.vertex1 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
-                primitive->ft3.vertex2 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
-                primitive->ft3.normal <<= KF_TMD_VECTOR_OFFSET_SHIFT;
+            case TMD_MODE_FT3: {
+                primitive->ft3.vertex0 <<= TMD_VECTOR_OFFSET_SHIFT;
+                primitive->ft3.vertex1 <<= TMD_VECTOR_OFFSET_SHIFT;
+                primitive->ft3.vertex2 <<= TMD_VECTOR_OFFSET_SHIFT;
+                primitive->ft3.normal <<= TMD_VECTOR_OFFSET_SHIFT;
                 break;
             }
-            case KF_TMD_MODE_GT3: {
-                primitive->gt3.vertex0 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
-                primitive->gt3.vertex1 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
-                primitive->gt3.vertex2 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
-                primitive->gt3.normal0 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
-                primitive->gt3.normal1 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
-                primitive->gt3.normal2 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
+            case TMD_MODE_GT3: {
+                primitive->gt3.vertex0 <<= TMD_VECTOR_OFFSET_SHIFT;
+                primitive->gt3.vertex1 <<= TMD_VECTOR_OFFSET_SHIFT;
+                primitive->gt3.vertex2 <<= TMD_VECTOR_OFFSET_SHIFT;
+                primitive->gt3.normal0 <<= TMD_VECTOR_OFFSET_SHIFT;
+                primitive->gt3.normal1 <<= TMD_VECTOR_OFFSET_SHIFT;
+                primitive->gt3.normal2 <<= TMD_VECTOR_OFFSET_SHIFT;
                 break;
             }
-            case KF_TMD_MODE_F4: {
-                primitive->f4.vertex0 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
-                primitive->f4.vertex1 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
-                primitive->f4.vertex2 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
-                primitive->f4.vertex3 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
-                primitive->f4.normal <<= KF_TMD_VECTOR_OFFSET_SHIFT;
+            case TMD_MODE_F4: {
+                primitive->f4.vertex0 <<= TMD_VECTOR_OFFSET_SHIFT;
+                primitive->f4.vertex1 <<= TMD_VECTOR_OFFSET_SHIFT;
+                primitive->f4.vertex2 <<= TMD_VECTOR_OFFSET_SHIFT;
+                primitive->f4.vertex3 <<= TMD_VECTOR_OFFSET_SHIFT;
+                primitive->f4.normal <<= TMD_VECTOR_OFFSET_SHIFT;
                 break;
             }
-            case KF_TMD_MODE_G4: {
-                primitive->g4.vertex0 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
-                primitive->g4.vertex1 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
-                primitive->g4.vertex2 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
-                primitive->g4.vertex3 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
-                primitive->g4.normal0 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
-                primitive->g4.normal1 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
-                primitive->g4.normal2 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
-                primitive->g4.normal3 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
+            case TMD_MODE_G4: {
+                primitive->g4.vertex0 <<= TMD_VECTOR_OFFSET_SHIFT;
+                primitive->g4.vertex1 <<= TMD_VECTOR_OFFSET_SHIFT;
+                primitive->g4.vertex2 <<= TMD_VECTOR_OFFSET_SHIFT;
+                primitive->g4.vertex3 <<= TMD_VECTOR_OFFSET_SHIFT;
+                primitive->g4.normal0 <<= TMD_VECTOR_OFFSET_SHIFT;
+                primitive->g4.normal1 <<= TMD_VECTOR_OFFSET_SHIFT;
+                primitive->g4.normal2 <<= TMD_VECTOR_OFFSET_SHIFT;
+                primitive->g4.normal3 <<= TMD_VECTOR_OFFSET_SHIFT;
                 break;
             }
-            case KF_TMD_MODE_FT4: {
-                primitive->ft4.vertex0 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
-                primitive->ft4.vertex1 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
-                primitive->ft4.vertex2 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
-                primitive->ft4.vertex3 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
-                primitive->ft4.normal <<= KF_TMD_VECTOR_OFFSET_SHIFT;
+            case TMD_MODE_FT4: {
+                primitive->ft4.vertex0 <<= TMD_VECTOR_OFFSET_SHIFT;
+                primitive->ft4.vertex1 <<= TMD_VECTOR_OFFSET_SHIFT;
+                primitive->ft4.vertex2 <<= TMD_VECTOR_OFFSET_SHIFT;
+                primitive->ft4.vertex3 <<= TMD_VECTOR_OFFSET_SHIFT;
+                primitive->ft4.normal <<= TMD_VECTOR_OFFSET_SHIFT;
                 break;
             }
-            case KF_TMD_MODE_GT4: {
-                primitive->gt4.vertex0 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
-                primitive->gt4.vertex1 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
-                primitive->gt4.vertex2 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
-                primitive->gt4.vertex3 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
-                primitive->gt4.normal0 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
-                primitive->gt4.normal1 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
-                primitive->gt4.normal2 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
-                primitive->gt4.normal3 <<= KF_TMD_VECTOR_OFFSET_SHIFT;
+            case TMD_MODE_GT4: {
+                primitive->gt4.vertex0 <<= TMD_VECTOR_OFFSET_SHIFT;
+                primitive->gt4.vertex1 <<= TMD_VECTOR_OFFSET_SHIFT;
+                primitive->gt4.vertex2 <<= TMD_VECTOR_OFFSET_SHIFT;
+                primitive->gt4.vertex3 <<= TMD_VECTOR_OFFSET_SHIFT;
+                primitive->gt4.normal0 <<= TMD_VECTOR_OFFSET_SHIFT;
+                primitive->gt4.normal1 <<= TMD_VECTOR_OFFSET_SHIFT;
+                primitive->gt4.normal2 <<= TMD_VECTOR_OFFSET_SHIFT;
+                primitive->gt4.normal3 <<= TMD_VECTOR_OFFSET_SHIFT;
                 break;
             }
             }
@@ -449,13 +449,13 @@ void tmd_prepare_primitive_indices(KfTmdHeader *tmd)
     }
 }
 
-void tmd_register(u16 slot, KfTmdHeader *tmd)
+void tmd_register(u16 slot, TmdHeader *tmd)
 {
     scene_display_sys.tmd_state.current_asset = scene_display_sys.tmd_state.slots[slot] = tmd;
     tmd_prepare_primitive_indices(tmd);
 }
 
-void tmd_set_slot(u16 slot, KfTmdHeader *tmd)
+void tmd_set_slot(u16 slot, TmdHeader *tmd)
 {
     scene_display_sys.tmd_state.slots[slot] = tmd;
 }
@@ -467,7 +467,7 @@ void tmd_release_slot(void)
 
 void tmd_project_vertices_with_fog(s32 count)
 {
-    KfScreenVertex *projected;
+    ScreenVertex *projected;
     SVECTOR *vertex;
     long perspective;
     long gte_flags;
@@ -484,7 +484,7 @@ void tmd_project_vertices_with_fog(s32 count)
             projected++;
             vertex++;
         }
-    } else if (scene_display_sys.render_grid.fog_near_distance & KF_FOG_NEAR_FLAG) {
+    } else if (scene_display_sys.render_grid.fog_near_distance & FOG_NEAR_FLAG) {
         for (remaining--; remaining != -1; remaining--) {
             projected->sz = RotTransPers(vertex, (long *)projected,
                                          &perspective, &gte_flags);
@@ -512,7 +512,7 @@ void tmd_project_vertices_with_fog(s32 count)
 
 void tmd_project_vertices_mark_clipped(s32 count)
 {
-    KfScreenVertex *projected;
+    ScreenVertex *projected;
     SVECTOR *vertex;
     long perspective;
     long gte_flags;
@@ -525,7 +525,7 @@ void tmd_project_vertices_mark_clipped(s32 count)
         for (remaining--; remaining != -1; remaining--) {
             projected->sz = RotTransPers(vertex, (long *)projected,
                                          &perspective, &gte_flags);
-            if (gte_flags != KF_GTE_FLAG_IR0_SATURATED) {
+            if (gte_flags != GTE_FLAG_IR0_SATURATED) {
                 projected->sz = -1;
             }
             projected->depth_cue = 0;
@@ -536,7 +536,7 @@ void tmd_project_vertices_mark_clipped(s32 count)
         for (remaining--; remaining != -1; remaining--) {
             projected->sz = RotTransPers(vertex, (long *)projected,
                                          &perspective, &gte_flags);
-            if (gte_flags != KF_GTE_FLAG_IR0_SATURATED) {
+            if (gte_flags != GTE_FLAG_IR0_SATURATED) {
                 projected->sz = -1;
             }
             if (perspective >= 2800) {
@@ -551,7 +551,7 @@ void tmd_project_vertices_mark_clipped(s32 count)
 
 void tmd_transform_vertices(s32 count)
 {
-    KfScreenVertex *projected;
+    ScreenVertex *projected;
     SVECTOR *vertex;
     VECTOR transformed;
     long gte_flags;
@@ -564,7 +564,7 @@ void tmd_transform_vertices(s32 count)
         projected->x = transformed.vx;
         projected->y = transformed.vy;
         projected->depth_cue = transformed.vz;
-        projected->sz = transformed.vz >> KF_TMD_DEPTH_SHIFT;
+        projected->sz = transformed.vz >> TMD_DEPTH_SHIFT;
         projected++;
         vertex++;
     }
@@ -572,7 +572,7 @@ void tmd_transform_vertices(s32 count)
 
 void tmd_transform_vertices_depth(s32 count, s16 depth)
 {
-    KfScreenVertex *projected;
+    ScreenVertex *projected;
     SVECTOR *vertex;
     VECTOR transformed;
     long gte_flags;
@@ -593,7 +593,7 @@ void tmd_transform_vertices_depth(s32 count, s16 depth)
 
 void tmd_project_vertices(s32 count)
 {
-    KfScreenVertex *projected;
+    ScreenVertex *projected;
     SVECTOR *vertex;
     long perspective;
     long gte_flags;
@@ -611,14 +611,14 @@ void tmd_project_vertices(s32 count)
 
 /* Prepared vertex and normal indices are byte offsets into their arrays;
  * NormalClip and the GPU packets take each vertex's packed screen XY word. */
-#define TMD_VERTEX(base, offset) ((KfScreenVertex *)((u8 *)(base) + (offset)))
+#define TMD_VERTEX(base, offset) ((ScreenVertex *)((u8 *)(base) + (offset)))
 #define TMD_VECTOR(base, offset) ((SVECTOR *)((u8 *)(base) + (offset)))
 #define TMD_XY(vertex) (*(long *)(vertex))
 
 void render_enqueue_blended_tmd(u16 object_index, s32 depth_bias,
-                   KF_ENUM_PARAM(KfRenderQueueMode, s32) render_mode)
+                   KF_ENUM_PARAM(RenderQueueMode, s32) render_mode)
 {
-    KfTmdObject *object;
+    TmdObject *object;
     u8 *normals;
     u8 *packet;
     u32 remaining;
@@ -630,22 +630,22 @@ void render_enqueue_blended_tmd(u16 object_index, s32 depth_bias,
     remaining = object->primitive_count;
     while (remaining-- != 0) {
         u8 *vertices = (u8 *)scene_display_sys.tmd_projected_vertices;
-        KfTmdPacketHeader header;
+        TmdPacketHeader header;
         u8 mode;
-        KfTmdPrimitive *face;
-        KfScreenVertex *va;
-        KfScreenVertex *vb;
-        KfScreenVertex *vc;
-        KfScreenVertex *vd;
+        TmdPrimitive *face;
+        ScreenVertex *va;
+        ScreenVertex *vb;
+        ScreenVertex *vc;
+        ScreenVertex *vd;
         s32 depth;
         s32 average;
 
         header.word = *(u32 *)packet;
         mode = header.word >> 24;
-        packet += KF_TMD_PACKET_HEADER_BYTES;
-        face = (KfTmdPrimitive *)packet;
-        switch (mode & KF_TMD_MODE_MASK) {
-        case KF_TMD_MODE_FT3: {
+        packet += TMD_PACKET_HEADER_BYTES;
+        face = (TmdPrimitive *)packet;
+        switch (mode & TMD_MODE_MASK) {
+        case TMD_MODE_FT3: {
             POLY_FT3 *prim;
 
             va = TMD_VERTEX(vertices, face->ft3.vertex0);
@@ -661,7 +661,7 @@ void render_enqueue_blended_tmd(u16 object_index, s32 depth_bias,
                 return;
                 }
             prim->clut = face->ft3.clut;
-            prim->tpage = (face->ft3.tpage & KF_GPU_TPAGE_WITHOUT_ABR) | blend_bits;
+            prim->tpage = (face->ft3.tpage & GPU_TPAGE_WITHOUT_ABR) | blend_bits;
             *(long *)&prim->x0 = TMD_XY(va);
             *(long *)&prim->x1 = TMD_XY(vb);
             *(long *)&prim->x2 = TMD_XY(vc);
@@ -673,19 +673,19 @@ void render_enqueue_blended_tmd(u16 object_index, s32 depth_bias,
                            (va->depth_cue + vb->depth_cue + vc->depth_cue) / 3,
                            (CVECTOR *)&prim->r0);
             setlen(prim, 7);
-            prim->code = KF_TMD_MODE_FT3 | KF_TMD_MODE_SEMI_TRANSPARENT;
+            prim->code = TMD_MODE_FT3 | TMD_MODE_SEMI_TRANSPARENT;
             depth = (va->sz + vb->sz + vc->sz) / 3;
             if (depth <= 0) {
                 break;
             }
             depth += depth_bias;
-            if ((u32)depth < KF_MAP_OT_DEPTH_LIMIT) {
+            if ((u32)depth < MAP_OT_DEPTH_LIMIT) {
                 AddPrim((void *)&scene_display_sys.display_state.ordering_table[depth], (void *)prim);
             }
             break;
         }
-        case KF_TMD_MODE_GT3: {
-            KfGpuGT3 *prim;
+        case TMD_MODE_GT3: {
+            GpuGT3 *prim;
 
             va = TMD_VERTEX(vertices, face->gt3.vertex0);
             vb = TMD_VERTEX(vertices, face->gt3.vertex1);
@@ -693,14 +693,14 @@ void render_enqueue_blended_tmd(u16 object_index, s32 depth_bias,
             if (NormalClip(TMD_XY(va), TMD_XY(vb), TMD_XY(vc)) <= 0) {
                 break;
             }
-            prim = (KfGpuGT3 *)scene_display_sys.display_state.primitive_buffer->cursor;
+            prim = (GpuGT3 *)scene_display_sys.display_state.primitive_buffer->cursor;
             scene_display_sys.display_state.primitive_buffer->cursor += sizeof(POLY_GT3);
             if (scene_display_sys.display_state.primitive_buffer->cursor >
                 scene_display_sys.display_state.primitive_buffer->end) {
                 return;
                 }
             prim->packed.clut = face->gt3.clut;
-            prim->packed.tpage = (face->gt3.tpage & KF_GPU_TPAGE_WITHOUT_ABR) | blend_bits;
+            prim->packed.tpage = (face->gt3.tpage & GPU_TPAGE_WITHOUT_ABR) | blend_bits;
             prim->packed.xy0 = TMD_XY(va);
             prim->packed.xy1 = TMD_XY(vb);
             prim->packed.xy2 = TMD_XY(vc);
@@ -714,19 +714,19 @@ void render_enqueue_blended_tmd(u16 object_index, s32 depth_bias,
                             &prim->packed.color0, &prim->packed.color1,
                             &prim->packed.color2);
             setlen(&prim->sdk, 9);
-            prim->sdk.code = KF_TMD_MODE_GT3 | KF_TMD_MODE_SEMI_TRANSPARENT;
+            prim->sdk.code = TMD_MODE_GT3 | TMD_MODE_SEMI_TRANSPARENT;
             depth = (va->sz + vb->sz + vc->sz) / 3;
             if (depth <= 0) {
                 break;
             }
             depth += depth_bias;
-            if ((u32)depth < KF_MAP_OT_DEPTH_LIMIT) {
+            if ((u32)depth < MAP_OT_DEPTH_LIMIT) {
                 AddPrim((void *)&scene_display_sys.display_state.ordering_table[depth], (void *)&prim->sdk);
             }
             break;
         }
-        case KF_TMD_MODE_GT4: {
-            KfGpuGT4 *prim;
+        case TMD_MODE_GT4: {
+            GpuGT4 *prim;
 
             va = TMD_VERTEX(vertices, face->gt4.vertex0);
             vb = TMD_VERTEX(vertices, face->gt4.vertex1);
@@ -735,14 +735,14 @@ void render_enqueue_blended_tmd(u16 object_index, s32 depth_bias,
                 break;
             }
             vd = TMD_VERTEX(vertices, face->gt4.vertex3);
-            prim = (KfGpuGT4 *)scene_display_sys.display_state.primitive_buffer->cursor;
+            prim = (GpuGT4 *)scene_display_sys.display_state.primitive_buffer->cursor;
             scene_display_sys.display_state.primitive_buffer->cursor += sizeof(POLY_GT4);
             if (scene_display_sys.display_state.primitive_buffer->cursor >
                 scene_display_sys.display_state.primitive_buffer->end) {
                 return;
                 }
             prim->packed.clut = face->gt4.clut;
-            prim->packed.tpage = (face->gt4.tpage & KF_GPU_TPAGE_WITHOUT_ABR) | blend_bits;
+            prim->packed.tpage = (face->gt4.tpage & GPU_TPAGE_WITHOUT_ABR) | blend_bits;
             prim->packed.xy0 = TMD_XY(va);
             prim->packed.xy1 = TMD_XY(vb);
             prim->packed.xy2 = TMD_XY(vc);
@@ -761,18 +761,18 @@ void render_enqueue_blended_tmd(u16 object_index, s32 depth_bias,
                            &map_textured_primitive_color, va->depth_cue,
                            &prim->packed.color3);
             setlen(&prim->sdk, 12);
-            prim->sdk.code = KF_TMD_MODE_GT4 | KF_TMD_MODE_SEMI_TRANSPARENT;
+            prim->sdk.code = TMD_MODE_GT4 | TMD_MODE_SEMI_TRANSPARENT;
             average = (va->sz + vb->sz + vc->sz + vd->sz) >> 2;
             if (average <= 0) {
                 break;
             }
             depth = average + depth_bias;
-            if ((u32)depth < KF_MAP_OT_DEPTH_LIMIT) {
+            if ((u32)depth < MAP_OT_DEPTH_LIMIT) {
                 AddPrim((void *)&scene_display_sys.display_state.ordering_table[depth], (void *)&prim->sdk);
             }
             break;
         }
-        case KF_TMD_MODE_FT4: {
+        case TMD_MODE_FT4: {
             POLY_FT4 *prim;
 
             va = TMD_VERTEX(vertices, face->ft4.vertex0);
@@ -789,7 +789,7 @@ void render_enqueue_blended_tmd(u16 object_index, s32 depth_bias,
                 return;
                 }
             prim->clut = face->ft4.clut;
-            prim->tpage = (face->ft4.tpage & KF_GPU_TPAGE_WITHOUT_ABR) | blend_bits;
+            prim->tpage = (face->ft4.tpage & GPU_TPAGE_WITHOUT_ABR) | blend_bits;
             *(long *)&prim->x0 = TMD_XY(va);
             *(long *)&prim->x1 = TMD_XY(vb);
             *(long *)&prim->x2 = TMD_XY(vc);
@@ -803,13 +803,13 @@ void render_enqueue_blended_tmd(u16 object_index, s32 depth_bias,
                            (va->depth_cue + vb->depth_cue + vc->depth_cue + vd->depth_cue) >> 2,
                            (CVECTOR *)&prim->r0);
             setlen(prim, 9);
-            prim->code = KF_TMD_MODE_FT4 | KF_TMD_MODE_SEMI_TRANSPARENT;
+            prim->code = TMD_MODE_FT4 | TMD_MODE_SEMI_TRANSPARENT;
             average = (va->sz + vb->sz + vc->sz + vd->sz) >> 2;
             if (average <= 0) {
                 break;
             }
             depth = average + depth_bias;
-            if ((u32)depth < KF_MAP_OT_DEPTH_LIMIT) {
+            if ((u32)depth < MAP_OT_DEPTH_LIMIT) {
                 AddPrim((void *)&scene_display_sys.display_state.ordering_table[depth], (void *)prim);
             }
             break;
@@ -821,10 +821,10 @@ void render_enqueue_blended_tmd(u16 object_index, s32 depth_bias,
 
 void render_enqueue_textured_tmd(u16 object_index, s32 depth_bias)
 {
-    KfTmdObject *object;
+    TmdObject *object;
     u8 *normals;
     u8 *packet;
-    KfTmdPacketHeader header;
+    TmdPacketHeader header;
     u32 remaining;
 
     object = tmd_get_object(object_index);
@@ -834,20 +834,20 @@ void render_enqueue_textured_tmd(u16 object_index, s32 depth_bias)
     while (remaining-- != 0) {
         u8 *vertices = (u8 *)scene_display_sys.tmd_projected_vertices;
         s32 mode;
-        KfTmdPrimitive *face;
-        KfScreenVertex *va;
-        KfScreenVertex *vb;
-        KfScreenVertex *vc;
-        KfScreenVertex *vd;
+        TmdPrimitive *face;
+        ScreenVertex *va;
+        ScreenVertex *vb;
+        ScreenVertex *vc;
+        ScreenVertex *vd;
         s32 depth;
         s32 average;
 
         header.word = *(u32 *)packet;
         mode = header.word >> 24;
-        packet += KF_TMD_PACKET_HEADER_BYTES;
-        face = (KfTmdPrimitive *)packet;
-        switch (mode & KF_TMD_MODE_MASK) {
-        case KF_TMD_MODE_FT3: {
+        packet += TMD_PACKET_HEADER_BYTES;
+        face = (TmdPrimitive *)packet;
+        switch (mode & TMD_MODE_MASK) {
+        case TMD_MODE_FT3: {
             POLY_FT3 *prim;
 
             va = TMD_VERTEX(vertices, face->ft3.vertex0);
@@ -881,13 +881,13 @@ void render_enqueue_textured_tmd(u16 object_index, s32 depth_bias)
                 break;
             }
             depth += depth_bias;
-            if ((u32)depth < KF_MAP_OT_DEPTH_LIMIT) {
+            if ((u32)depth < MAP_OT_DEPTH_LIMIT) {
                 AddPrim((void *)&scene_display_sys.display_state.ordering_table[depth], (void *)prim);
             }
             break;
         }
-        case KF_TMD_MODE_GT3: {
-            KfGpuGT3 *prim;
+        case TMD_MODE_GT3: {
+            GpuGT3 *prim;
 
             va = TMD_VERTEX(vertices, face->gt3.vertex0);
             vb = TMD_VERTEX(vertices, face->gt3.vertex1);
@@ -895,7 +895,7 @@ void render_enqueue_textured_tmd(u16 object_index, s32 depth_bias)
             if (NormalClip(TMD_XY(va), TMD_XY(vb), TMD_XY(vc)) <= 0) {
                 break;
             }
-            prim = (KfGpuGT3 *)scene_display_sys.display_state.primitive_buffer->cursor;
+            prim = (GpuGT3 *)scene_display_sys.display_state.primitive_buffer->cursor;
             scene_display_sys.display_state.primitive_buffer->cursor += sizeof(POLY_GT3);
             if (scene_display_sys.display_state.primitive_buffer->cursor >
                 scene_display_sys.display_state.primitive_buffer->end) {
@@ -922,13 +922,13 @@ void render_enqueue_textured_tmd(u16 object_index, s32 depth_bias)
                 break;
             }
             depth += depth_bias;
-            if ((u32)depth < KF_MAP_OT_DEPTH_LIMIT) {
+            if ((u32)depth < MAP_OT_DEPTH_LIMIT) {
                 AddPrim((void *)&scene_display_sys.display_state.ordering_table[depth], (void *)&prim->sdk);
             }
             break;
         }
-        case KF_TMD_MODE_GT4: {
-            KfGpuGT4 *prim;
+        case TMD_MODE_GT4: {
+            GpuGT4 *prim;
 
             va = TMD_VERTEX(vertices, face->gt4.vertex0);
             vb = TMD_VERTEX(vertices, face->gt4.vertex1);
@@ -937,7 +937,7 @@ void render_enqueue_textured_tmd(u16 object_index, s32 depth_bias)
                 break;
             }
             vd = TMD_VERTEX(vertices, face->gt4.vertex3);
-            prim = (KfGpuGT4 *)scene_display_sys.display_state.primitive_buffer->cursor;
+            prim = (GpuGT4 *)scene_display_sys.display_state.primitive_buffer->cursor;
             scene_display_sys.display_state.primitive_buffer->cursor += sizeof(POLY_GT4);
             if (scene_display_sys.display_state.primitive_buffer->cursor >
                 scene_display_sys.display_state.primitive_buffer->end) {
@@ -969,12 +969,12 @@ void render_enqueue_textured_tmd(u16 object_index, s32 depth_bias)
                 break;
             }
             depth = average + depth_bias;
-            if ((u32)depth < KF_MAP_OT_DEPTH_LIMIT) {
+            if ((u32)depth < MAP_OT_DEPTH_LIMIT) {
                 AddPrim((void *)&scene_display_sys.display_state.ordering_table[depth], (void *)&prim->sdk);
             }
             break;
         }
-        case KF_TMD_MODE_FT4: {
+        case TMD_MODE_FT4: {
             POLY_FT4 *prim;
 
             va = TMD_VERTEX(vertices, face->ft4.vertex0);
@@ -1011,7 +1011,7 @@ void render_enqueue_textured_tmd(u16 object_index, s32 depth_bias)
                 break;
             }
             depth = average + depth_bias;
-            if ((u32)depth < KF_MAP_OT_DEPTH_LIMIT) {
+            if ((u32)depth < MAP_OT_DEPTH_LIMIT) {
                 AddPrim((void *)&scene_display_sys.display_state.ordering_table[depth], (void *)prim);
             }
             break;
@@ -1023,7 +1023,7 @@ void render_enqueue_textured_tmd(u16 object_index, s32 depth_bias)
 
 void render_enqueue_tmd_fixed_depth(u16 object_index, s32 blend_mode, s32 fixed_depth)
 {
-    KfTmdObject *object;
+    TmdObject *object;
     u8 *normals;
     u8 *packet;
     u32 remaining;
@@ -1035,22 +1035,22 @@ void render_enqueue_tmd_fixed_depth(u16 object_index, s32 blend_mode, s32 fixed_
     remaining = object->primitive_count;
     while (remaining-- != 0) {
         u8 *vertices = (u8 *)scene_display_sys.tmd_projected_vertices;
-        KfTmdPacketHeader header;
+        TmdPacketHeader header;
         u8 mode;
-        KfTmdPrimitive *face;
-        KfScreenVertex *va;
-        KfScreenVertex *vb;
-        KfScreenVertex *vc;
-        KfScreenVertex *vd;
+        TmdPrimitive *face;
+        ScreenVertex *va;
+        ScreenVertex *vb;
+        ScreenVertex *vc;
+        ScreenVertex *vd;
         s32 depth_index;
 
         header.word = *(u32 *)packet;
         mode = header.word >> 24;
-        packet += KF_TMD_PACKET_HEADER_BYTES;
-        face = (KfTmdPrimitive *)packet;
-        switch (mode & KF_TMD_MODE_MASK) {
-        case KF_TMD_MODE_GT3: {
-            KfGpuGT3 *prim;
+        packet += TMD_PACKET_HEADER_BYTES;
+        face = (TmdPrimitive *)packet;
+        switch (mode & TMD_MODE_MASK) {
+        case TMD_MODE_GT3: {
+            GpuGT3 *prim;
 
             va = TMD_VERTEX(vertices, face->gt3.vertex0);
             vb = TMD_VERTEX(vertices, face->gt3.vertex1);
@@ -1058,14 +1058,14 @@ void render_enqueue_tmd_fixed_depth(u16 object_index, s32 blend_mode, s32 fixed_
             if (NormalClip(TMD_XY(va), TMD_XY(vb), TMD_XY(vc)) <= 0) {
                 break;
             }
-            prim = (KfGpuGT3 *)scene_display_sys.display_state.primitive_buffer->cursor;
+            prim = (GpuGT3 *)scene_display_sys.display_state.primitive_buffer->cursor;
             scene_display_sys.display_state.primitive_buffer->cursor += sizeof(POLY_GT3);
             if (scene_display_sys.display_state.primitive_buffer->cursor >
                 scene_display_sys.display_state.primitive_buffer->end) {
                 return;
                 }
             prim->packed.clut = face->gt3.clut;
-            prim->packed.tpage = (face->gt3.tpage & KF_GPU_TPAGE_WITHOUT_ABR) | blend_mode;
+            prim->packed.tpage = (face->gt3.tpage & GPU_TPAGE_WITHOUT_ABR) | blend_mode;
             prim->packed.xy0 = TMD_XY(va);
             prim->packed.xy1 = TMD_XY(vb);
             prim->packed.xy2 = TMD_XY(vc);
@@ -1079,16 +1079,16 @@ void render_enqueue_tmd_fixed_depth(u16 object_index, s32 blend_mode, s32 fixed_
                             &prim->packed.color0, &prim->packed.color1,
                             &prim->packed.color2);
             setlen(&prim->sdk, 9);
-            prim->sdk.code = (mode & KF_TMD_MODE_SEMI_TRANSPARENT) | KF_TMD_MODE_GT3;
+            prim->sdk.code = (mode & TMD_MODE_SEMI_TRANSPARENT) | TMD_MODE_GT3;
             depth_index = (s16)fixed_depth;
-            if (depth_index > 0 && (u32)depth_index < KF_MAP_OT_DEPTH_LIMIT) {
+            if (depth_index > 0 && (u32)depth_index < MAP_OT_DEPTH_LIMIT) {
                 AddPrim((void *)&scene_display_sys.display_state.ordering_table[depth_index],
                         (void *)&prim->sdk);
             }
             break;
         }
-        case KF_TMD_MODE_GT4: {
-            KfGpuGT4 *prim;
+        case TMD_MODE_GT4: {
+            GpuGT4 *prim;
 
             va = TMD_VERTEX(vertices, face->gt4.vertex0);
             vb = TMD_VERTEX(vertices, face->gt4.vertex1);
@@ -1097,14 +1097,14 @@ void render_enqueue_tmd_fixed_depth(u16 object_index, s32 blend_mode, s32 fixed_
                 break;
             }
             vd = TMD_VERTEX(vertices, face->gt4.vertex3);
-            prim = (KfGpuGT4 *)scene_display_sys.display_state.primitive_buffer->cursor;
+            prim = (GpuGT4 *)scene_display_sys.display_state.primitive_buffer->cursor;
             scene_display_sys.display_state.primitive_buffer->cursor += sizeof(POLY_GT4);
             if (scene_display_sys.display_state.primitive_buffer->cursor >
                 scene_display_sys.display_state.primitive_buffer->end) {
                 return;
                 }
             prim->packed.clut = face->gt4.clut;
-            prim->packed.tpage = (face->gt4.tpage & KF_GPU_TPAGE_WITHOUT_ABR) | blend_mode;
+            prim->packed.tpage = (face->gt4.tpage & GPU_TPAGE_WITHOUT_ABR) | blend_mode;
             prim->packed.xy0 = TMD_XY(va);
             prim->packed.xy1 = TMD_XY(vb);
             prim->packed.xy2 = TMD_XY(vc);
@@ -1123,15 +1123,15 @@ void render_enqueue_tmd_fixed_depth(u16 object_index, s32 blend_mode, s32 fixed_
                            &map_textured_primitive_color,
                            &prim->packed.color3);
             setlen(&prim->sdk, 12);
-            prim->sdk.code = (mode & KF_TMD_MODE_SEMI_TRANSPARENT) | KF_TMD_MODE_GT4;
+            prim->sdk.code = (mode & TMD_MODE_SEMI_TRANSPARENT) | TMD_MODE_GT4;
             depth_index = (s16)fixed_depth;
-            if (depth_index > 0 && (u32)depth_index < KF_MAP_OT_DEPTH_LIMIT) {
+            if (depth_index > 0 && (u32)depth_index < MAP_OT_DEPTH_LIMIT) {
                 AddPrim((void *)&scene_display_sys.display_state.ordering_table[depth_index],
                         (void *)&prim->sdk);
             }
             break;
         }
-        case KF_TMD_MODE_G3: {
+        case TMD_MODE_G3: {
             POLY_G3 *prim;
 
             va = TMD_VERTEX(vertices, face->g3.vertex0);
@@ -1156,15 +1156,15 @@ void render_enqueue_tmd_fixed_depth(u16 object_index, s32 blend_mode, s32 fixed_
                             (CVECTOR *)&prim->r0, (CVECTOR *)&prim->r1,
                             (CVECTOR *)&prim->r2);
             setlen(prim, 6);
-            prim->code = KF_TMD_MODE_G3;
+            prim->code = TMD_MODE_G3;
             depth_index = (s16)fixed_depth;
-            if (depth_index > 0 && (u32)depth_index < KF_MAP_OT_DEPTH_LIMIT) {
+            if (depth_index > 0 && (u32)depth_index < MAP_OT_DEPTH_LIMIT) {
                 AddPrim((void *)&scene_display_sys.display_state.ordering_table[depth_index],
                         (void *)prim);
             }
             break;
         }
-        case KF_TMD_MODE_G4: {
+        case TMD_MODE_G4: {
             POLY_G4 *prim;
 
             va = TMD_VERTEX(vertices, face->g4.vertex0);
@@ -1194,9 +1194,9 @@ void render_enqueue_tmd_fixed_depth(u16 object_index, s32 blend_mode, s32 fixed_
                            &face->g4.color,
                            (CVECTOR *)&prim->r3);
             setlen(prim, 8);
-            prim->code = KF_TMD_MODE_G4;
+            prim->code = TMD_MODE_G4;
             depth_index = (s16)fixed_depth;
-            if (depth_index > 0 && (u32)depth_index < KF_MAP_OT_DEPTH_LIMIT) {
+            if (depth_index > 0 && (u32)depth_index < MAP_OT_DEPTH_LIMIT) {
                 AddPrim((void *)&scene_display_sys.display_state.ordering_table[depth_index],
                         (void *)prim);
             }
@@ -1209,16 +1209,16 @@ void render_enqueue_tmd_fixed_depth(u16 object_index, s32 blend_mode, s32 fixed_
 
 void render_enqueue_map(u16 object_index)
 {
-    KfTmdObject *object;
-    KfTmdPacketHeader header;
+    TmdObject *object;
+    TmdPacketHeader header;
     u8 *normals;
     u8 *packet;
     u32 remaining;
     CVECTOR shade;
-    KfScreenVertex *va;
-    KfScreenVertex *vb;
-    KfScreenVertex *vc;
-    KfScreenVertex *vd;
+    ScreenVertex *va;
+    ScreenVertex *vb;
+    ScreenVertex *vc;
+    ScreenVertex *vd;
 
     object = tmd_get_object(object_index);
     normals = TMD_SECTION(scene_display_sys.tmd_state.current_asset, object->normal_offset);
@@ -1229,11 +1229,11 @@ void render_enqueue_map(u16 object_index)
         u8 *vertices = (u8 *)scene_display_sys.tmd_projected_vertices;
 
         header.word = *(u32 *)packet;
-        packet += KF_TMD_PACKET_HEADER_BYTES;
-        switch (header.bytes.mode & KF_TMD_MODE_MASK) {
-        case KF_TMD_MODE_FT4: {
-            KfTmdFt4 *face = (KfTmdFt4 *)packet;
-            KfGpuGT4 *prim;
+        packet += TMD_PACKET_HEADER_BYTES;
+        switch (header.bytes.mode & TMD_MODE_MASK) {
+        case TMD_MODE_FT4: {
+            TmdFt4 *face = (TmdFt4 *)packet;
+            GpuGT4 *prim;
             s32 depth;
 
             va = TMD_VERTEX(vertices, face->vertex0);
@@ -1242,7 +1242,7 @@ void render_enqueue_map(u16 object_index)
             if (NormalClip(TMD_XY(va), TMD_XY(vb), TMD_XY(vc)) <= 0) {
                 break;
             }
-            prim = (KfGpuGT4 *)scene_display_sys.display_state.primitive_buffer->cursor;
+            prim = (GpuGT4 *)scene_display_sys.display_state.primitive_buffer->cursor;
             vd = TMD_VERTEX(vertices, face->vertex3);
             scene_display_sys.display_state.primitive_buffer->cursor += sizeof(POLY_GT4);
             if (scene_display_sys.display_state.primitive_buffer->cursor >
@@ -1265,19 +1265,19 @@ void render_enqueue_map(u16 object_index)
             DpqColor(&shade, vb->depth_cue, &prim->packed.color1);
             DpqColor(&shade, vc->depth_cue, &prim->packed.color2);
             DpqColor(&shade, vd->depth_cue, &prim->packed.color3);
-            setlen(&prim->sdk, KF_POLY_GT4_WORDS);
-            prim->sdk.code = header.bytes.mode | KF_TMD_MODE_GT4;
+            setlen(&prim->sdk, POLY_GT4_WORDS);
+            prim->sdk.code = header.bytes.mode | TMD_MODE_GT4;
             depth = ((va->sz + vb->sz + vc->sz + vd->sz) >> 2) +
-                KF_MAP_OT_DEPTH_BIAS;
-            if ((u32)depth < KF_MAP_OT_DEPTH_LIMIT) {
+                MAP_OT_DEPTH_BIAS;
+            if ((u32)depth < MAP_OT_DEPTH_LIMIT) {
                 AddPrim((void *)&scene_display_sys.display_state.ordering_table[depth],
                         (void *)&prim->sdk);
             }
             break;
         }
-        case KF_TMD_MODE_FT3: {
-            KfTmdFt3 *face = (KfTmdFt3 *)packet;
-            KfGpuGT3 *prim;
+        case TMD_MODE_FT3: {
+            TmdFt3 *face = (TmdFt3 *)packet;
+            GpuGT3 *prim;
             s32 depth;
 
             va = TMD_VERTEX(vertices, face->vertex0);
@@ -1286,7 +1286,7 @@ void render_enqueue_map(u16 object_index)
             if (NormalClip(TMD_XY(va), TMD_XY(vb), TMD_XY(vc)) <= 0) {
                 break;
             }
-            prim = (KfGpuGT3 *)scene_display_sys.display_state.primitive_buffer->cursor;
+            prim = (GpuGT3 *)scene_display_sys.display_state.primitive_buffer->cursor;
             scene_display_sys.display_state.primitive_buffer->cursor += sizeof(POLY_GT3);
             if (scene_display_sys.display_state.primitive_buffer->cursor >
                 scene_display_sys.display_state.primitive_buffer->end) {
@@ -1305,17 +1305,17 @@ void render_enqueue_map(u16 object_index)
             DpqColor(&shade, va->depth_cue, &prim->packed.color0);
             DpqColor(&shade, vb->depth_cue, &prim->packed.color1);
             DpqColor(&shade, vc->depth_cue, &prim->packed.color2);
-            setlen(&prim->sdk, KF_POLY_GT3_WORDS);
-            prim->sdk.code = header.bytes.mode | KF_TMD_MODE_GT3;
-            depth = (va->sz + vb->sz + vc->sz) / 3 + KF_MAP_OT_DEPTH_BIAS;
-            if ((u32)depth < KF_MAP_OT_DEPTH_LIMIT) {
+            setlen(&prim->sdk, POLY_GT3_WORDS);
+            prim->sdk.code = header.bytes.mode | TMD_MODE_GT3;
+            depth = (va->sz + vb->sz + vc->sz) / 3 + MAP_OT_DEPTH_BIAS;
+            if ((u32)depth < MAP_OT_DEPTH_LIMIT) {
                 AddPrim((void *)&scene_display_sys.display_state.ordering_table[depth],
                         (void *)&prim->sdk);
             }
             break;
         }
         }
-        packet += header.bytes.input_length * KF_TMD_WORD_BYTES;
+        packet += header.bytes.input_length * TMD_WORD_BYTES;
     }
 }
 
@@ -1343,20 +1343,20 @@ void render_enqueue_clipped_tmd_polygon(s32 vertex_count, SVECTOR *normal, u16 c
     NormalColorCol(normal, &map_textured_primitive_color, &shade);
     next = scene_display_sys.clip_result_vertices;
     first = *next++;
-    packet_code = mode | KF_TMD_MODE_GT3;
+    packet_code = mode | TMD_MODE_GT3;
     DpqColor(&shade, first->sxyz.pad >> 1, &first_color);
     second = *next++;
     DpqColor(&shade, second->sxyz.pad >> 1, &second->rgb);
 
     vertex_count -= 2;
     while (vertex_count-- > 0) {
-        KfGpuGT3 *packet;
+        GpuGT3 *packet;
         s32 depth;
         s32 summed_depth;
 
         third = *next++;
         DpqColor(&shade, third->sxyz.pad >> 1, &third->rgb);
-        packet = (KfGpuGT3 *)scene_display_sys.display_state.primitive_buffer->cursor;
+        packet = (GpuGT3 *)scene_display_sys.display_state.primitive_buffer->cursor;
         scene_display_sys.display_state.primitive_buffer->cursor += sizeof(POLY_GT3);
         if (scene_display_sys.display_state.primitive_buffer->cursor >
             scene_display_sys.display_state.primitive_buffer->end) {
@@ -1380,7 +1380,7 @@ void render_enqueue_clipped_tmd_polygon(s32 vertex_count, SVECTOR *normal, u16 c
         if (depth < 16) {
             depth = 16;
         }
-        AddPrim((void *)&scene_display_sys.display_state.ordering_table[depth & KF_ORDERING_TABLE_INDEX_MASK],
+        AddPrim((void *)&scene_display_sys.display_state.ordering_table[depth & ORDERING_TABLE_INDEX_MASK],
                 (void *)&packet->sdk);
 
         second = third;
@@ -1391,14 +1391,14 @@ void render_enqueue_clipped_tmd_polygon(s32 vertex_count, SVECTOR *normal, u16 c
 #define MAP_OUTSIDE_X(delta) ((u32)(delta) + 1023u >= 2047u)
 
 /* Faces are read through the packet cursor itself; retail keeps no copy. */
-#define FT4_FACE ((KfTmdFt4 *)packet)
-#define FT3_FACE ((KfTmdFt3 *)packet)
+#define FT4_FACE ((TmdFt4 *)packet)
+#define FT3_FACE ((TmdFt3 *)packet)
 
 void render_enqueue_tmd_with_clipping(u16 object_index, s32 depth_bias,
-                   KfTmdPreparedAsset *prepared_asset)
+                   TmdPreparedAsset *prepared_asset)
 {
-    KfTmdPacketHeader header;
-    KfTmdObject *object;
+    TmdPacketHeader header;
+    TmdObject *object;
     u8 *normals;
     u8 *packet;
     u8 *vertices;
@@ -1408,10 +1408,10 @@ void render_enqueue_tmd_with_clipping(u16 object_index, s32 depth_bias,
      * array still occupies the retail frame below shade. */
     EVECTOR *clip_vertices[10];
     CVECTOR shade;
-    KfScreenVertex *va;
-    KfScreenVertex *vb;
-    KfScreenVertex *vc;
-    KfScreenVertex *vd;
+    ScreenVertex *va;
+    ScreenVertex *vb;
+    ScreenVertex *vc;
+    ScreenVertex *vd;
     s32 dy0, dy1, dy2, dy3, dy4;
     s32 dx0, dx1, dx2, dx3, dx4;
 
@@ -1436,12 +1436,12 @@ void render_enqueue_tmd_with_clipping(u16 object_index, s32 depth_bias,
     while (remaining-- != 0) {
         vertices = (u8 *)scene_display_sys.tmd_projected_vertices;
         header.word = *(u32 *)packet;
-        packet += KF_TMD_PACKET_HEADER_BYTES;
-        switch (header.bytes.mode & KF_TMD_MODE_MASK) {
-        case KF_TMD_MODE_FT4: {
+        packet += TMD_PACKET_HEADER_BYTES;
+        switch (header.bytes.mode & TMD_MODE_MASK) {
+        case TMD_MODE_FT4: {
             s32 clipped_count;
             s32 depth;
-            KfGpuGT4 *prim;
+            GpuGT4 *prim;
 
             va = TMD_VERTEX(vertices, FT4_FACE->vertex0);
             vb = TMD_VERTEX(vertices, FT4_FACE->vertex1);
@@ -1466,7 +1466,7 @@ void render_enqueue_tmd_with_clipping(u16 object_index, s32 depth_bias,
                 if (NormalClip(TMD_XY(va), TMD_XY(vb), TMD_XY(vc)) <= 0) {
                     break;
                 }
-                prim = (KfGpuGT4 *)scene_display_sys.display_state.primitive_buffer->cursor;
+                prim = (GpuGT4 *)scene_display_sys.display_state.primitive_buffer->cursor;
                 scene_display_sys.display_state.primitive_buffer->cursor += sizeof(POLY_GT4);
                 if (scene_display_sys.display_state.primitive_buffer->cursor >
                     scene_display_sys.display_state.primitive_buffer->end) {
@@ -1489,7 +1489,7 @@ void render_enqueue_tmd_with_clipping(u16 object_index, s32 depth_bias,
                 DpqColor(&shade, vc->depth_cue, &prim->packed.color2);
                 DpqColor(&shade, vd->depth_cue, &prim->packed.color3);
                 setlen(&prim->sdk, 12);
-                prim->sdk.code = (header.bytes.mode & KF_TMD_MODE_SEMI_TRANSPARENT) | KF_TMD_MODE_GT4;
+                prim->sdk.code = (header.bytes.mode & TMD_MODE_SEMI_TRANSPARENT) | TMD_MODE_GT4;
                 depth = ((va->sz + vb->sz + vc->sz + vd->sz) >> 2) + depth_bias;
                 if (depth < 16) {
                     depth = 16;
@@ -1510,15 +1510,15 @@ void render_enqueue_tmd_with_clipping(u16 object_index, s32 depth_bias,
                     render_enqueue_clipped_tmd_polygon(clipped_count,
                                    TMD_VECTOR(normals, FT4_FACE->normal),
                                    FT4_FACE->clut, FT4_FACE->tpage,
-                                   header.bytes.mode & KF_TMD_MODE_SEMI_TRANSPARENT, depth_bias);
+                                   header.bytes.mode & TMD_MODE_SEMI_TRANSPARENT, depth_bias);
                 }
             }
             break;
         }
-        case KF_TMD_MODE_FT3: {
+        case TMD_MODE_FT3: {
             s32 clipped_count;
             s32 depth;
-            KfGpuGT3 *prim;
+            GpuGT3 *prim;
 
             va = TMD_VERTEX(vertices, FT3_FACE->vertex0);
             vb = TMD_VERTEX(vertices, FT3_FACE->vertex1);
@@ -1536,7 +1536,7 @@ void render_enqueue_tmd_with_clipping(u16 object_index, s32 depth_bias,
                 if (NormalClip(TMD_XY(va), TMD_XY(vb), TMD_XY(vc)) <= 0) {
                     break;
                 }
-                prim = (KfGpuGT3 *)scene_display_sys.display_state.primitive_buffer->cursor;
+                prim = (GpuGT3 *)scene_display_sys.display_state.primitive_buffer->cursor;
                 scene_display_sys.display_state.primitive_buffer->cursor += sizeof(POLY_GT3);
                 if (scene_display_sys.display_state.primitive_buffer->cursor >
                     scene_display_sys.display_state.primitive_buffer->end) {
@@ -1556,7 +1556,7 @@ void render_enqueue_tmd_with_clipping(u16 object_index, s32 depth_bias,
                 DpqColor(&shade, vb->depth_cue, &prim->packed.color1);
                 DpqColor(&shade, vc->depth_cue, &prim->packed.color2);
                 setlen(&prim->sdk, 9);
-                prim->sdk.code = (header.bytes.mode & KF_TMD_MODE_SEMI_TRANSPARENT) | KF_TMD_MODE_GT3;
+                prim->sdk.code = (header.bytes.mode & TMD_MODE_SEMI_TRANSPARENT) | TMD_MODE_GT3;
                 depth = (va->sz + vb->sz + vc->sz) / 3 + depth_bias;
                 if (depth < 16) {
                     depth = 16;
@@ -1575,13 +1575,13 @@ void render_enqueue_tmd_with_clipping(u16 object_index, s32 depth_bias,
                     render_enqueue_clipped_tmd_polygon(clipped_count,
                                    TMD_VECTOR(normals, FT3_FACE->normal),
                                    FT3_FACE->clut, FT3_FACE->tpage,
-                                   header.bytes.mode & KF_TMD_MODE_SEMI_TRANSPARENT, depth_bias);
+                                   header.bytes.mode & TMD_MODE_SEMI_TRANSPARENT, depth_bias);
                 }
             }
             break;
         }
         }
-        packet += header.bytes.input_length * KF_TMD_WORD_BYTES;
+        packet += header.bytes.input_length * TMD_WORD_BYTES;
     }
 }
 
@@ -1636,22 +1636,22 @@ void render_enqueue_tmd_with_clipping(u16 object_index, s32 depth_bias,
 }
 #define SUBDIVIDE_NEXT_PACKET() do { \
     packet_word = *(u32 *)packet; \
-    packet += (WORD_BYTE(1) + 1) * KF_TMD_WORD_BYTES; \
+    packet += (WORD_BYTE(1) + 1) * TMD_WORD_BYTES; \
 } while (0)
 
-void tmd_prepare_subdivided_object(KfTmdHeader *asset, s32 object_index, u8 *out)
+void tmd_prepare_subdivided_object(TmdHeader *asset, s32 object_index, u8 *out)
 {
     SVECTOR corners[4];
-    KfTmdFt4TexWords tex;
+    TmdFt4TexWords tex;
     SVECTOR midpoints[128];
     u32 packet_word;
     u8 *base;
     u32 midpoint_count;
-    KfTmdObject *source;
-    KfTmdObject *target;
+    TmdObject *source;
+    TmdObject *target;
     u32 output_bytes;
     u32 remaining;
-    KfTmdTexWord uv0, uv1, uv2, uv3, uv4;
+    TmdTexWord uv0, uv1, uv2, uv3, uv4;
     u8 *packet;
     SVECTOR *midpoint_end;
     u32 count;
@@ -1660,12 +1660,12 @@ void tmd_prepare_subdivided_object(KfTmdHeader *asset, s32 object_index, u8 *out
     midpoint_count = 0;
     output_bytes = 0;
     midpoint_end = midpoints;
-    out += KF_TMD_HEADER_BYTES;
-    target = (KfTmdObject *)out;
-    base = (u8 *)asset + KF_TMD_HEADER_BYTES;
-    source = (KfTmdObject *)base + object_index;
-    out += sizeof(KfTmdObject);
-    target->primitive_offset = sizeof(KfTmdObject);
+    out += TMD_HEADER_BYTES;
+    target = (TmdObject *)out;
+    base = (u8 *)asset + TMD_HEADER_BYTES;
+    source = (TmdObject *)base + object_index;
+    out += sizeof(TmdObject);
+    target->primitive_offset = sizeof(TmdObject);
     target->primitive_count = source->primitive_count;
     packet = base + source->primitive_offset;
     remaining = source->primitive_count;
@@ -1673,7 +1673,7 @@ void tmd_prepare_subdivided_object(KfTmdHeader *asset, s32 object_index, u8 *out
         /* Retail stores the header word twice before testing its mode. */
         packet_word = *(u32 *)packet;
         packet_word = *(u32 *)packet;
-        if (WORD_BYTE(3) == KF_TMD_MODE_FT4 || WORD_BYTE(3) == KF_TMD_MODE_FT4_SEMI_TRANSPARENT) {
+        if (WORD_BYTE(3) == TMD_MODE_FT4 || WORD_BYTE(3) == TMD_MODE_FT4_SEMI_TRANSPARENT) {
             resource_copy_words((u32 *)out, (u32 *)packet, 8);
             packet_word = *(u32 *)(packet + 20);
             SUBDIVIDE_CORNER(corners[0], 1);
@@ -1729,7 +1729,7 @@ void tmd_prepare_subdivided_object(KfTmdHeader *asset, s32 object_index, u8 *out
             output_bytes += 128;
             midpoint_count += 5;
             target->primitive_count += 3;
-        } else if (WORD_BYTE(3) == KF_TMD_MODE_FT3 || WORD_BYTE(3) == KF_TMD_MODE_FT3_SEMI_TRANSPARENT) {
+        } else if (WORD_BYTE(3) == TMD_MODE_FT3 || WORD_BYTE(3) == TMD_MODE_FT3_SEMI_TRANSPARENT) {
             resource_copy_words((u32 *)out, (u32 *)packet, 6);
             packet_word = *(u32 *)(packet + 16);
             SUBDIVIDE_CORNER(corners[0], 1);
@@ -1805,17 +1805,17 @@ void tmd_prepare_subdivided_object(KfTmdHeader *asset, s32 object_index, u8 *out
 #undef SUBDIVIDE_WRITE_INDEX_WORD
 #undef SUBDIVIDE_NEXT_PACKET
 
-void render_map_cell_object(const KfMapCellShape *shape, SVECTOR *position,
-                            KfMapLayerMask flags)
+void render_map_cell_object(const MapCellShape *shape, SVECTOR *position,
+                            MapLayerMask flags)
 {
     MATRIX cell_matrix;
     long gte_flags;
-    KfCollisionRow *lighting;
+    CollisionRow *lighting;
     u16 object_index;
-    KF_ENUM_STORAGE(KfQuarterTurn, s32) orientation;
+    KF_ENUM_STORAGE(QuarterTurn, s32) orientation;
 
-    orientation = KF_ENUM_DECODE(KfQuarterTurn,
-                                 shape->quarter_turns & KF_MAP_CELL_QUARTER_TURN_MASK);
+    orientation = KF_ENUM_DECODE(QuarterTurn,
+                                 shape->quarter_turns & MAP_CELL_QUARTER_TURN_MASK);
     SetRotMatrix(&scene_display_sys.render_state.view_matrix);
     SetTransMatrix(&scene_display_sys.render_state.view_matrix);
     RotTrans(position, (VECTOR *)&cell_matrix.t, &gte_flags);
@@ -1825,7 +1825,7 @@ void render_map_cell_object(const KfMapCellShape *shape, SVECTOR *position,
     SetTransMatrix(&cell_matrix);
 
     lighting = &scene_display_sys.collision_rows[
-        shape->lighting_index & KF_MAP_CELL_LIGHTING_MASK];
+        shape->lighting_index & MAP_CELL_LIGHTING_MASK];
     SetLightMatrix((MATRIX *)&lighting->rotations[KF_ENUM_ENCODE(s32, orientation)]);
     SetColorMatrix((MATRIX *)&lighting->motion);
     fog_set_near(lighting->filter.angle);
@@ -1834,15 +1834,15 @@ void render_map_cell_object(const KfMapCellShape *shape, SVECTOR *position,
                  lighting->filter.kinds.types[2]);
 
     object_index = shape->object_index;
-    if (asset_status.transition_active == KF_TRUE && asset_status.tmd_object_limit_active &&
+    if (asset_status.transition_active == TRUE && asset_status.tmd_object_limit_active &&
         object_index >= scene_display_sys.tmd_state.current_asset->flags) {
         return;
     }
     tmd_select_object_vertices(object_index);
-    if ((flags & KF_MAP_LAYER_NEAR_CLIPPED) != KF_MAP_LAYER_NONE) {
-        if ((flags & KF_MAP_LAYER_NEAR_PREPARE) != KF_MAP_LAYER_NONE) {
-            if (tmd_get_object(object_index)->primitive_count < KF_MAP_CELL_PREPARED_LIMIT) {
-                KfTmdPreparedAsset prepared_asset;
+    if ((flags & MAP_LAYER_NEAR_CLIPPED) != MAP_LAYER_NONE) {
+        if ((flags & MAP_LAYER_NEAR_PREPARE) != MAP_LAYER_NONE) {
+            if (tmd_get_object(object_index)->primitive_count < MAP_CELL_PREPARED_LIMIT) {
+                TmdPreparedAsset prepared_asset;
 
                 tmd_prepare_subdivided_object(scene_display_sys.tmd_state.current_asset,
                               object_index, (u8 *)&prepared_asset);
@@ -1857,49 +1857,49 @@ void render_map_cell_object(const KfMapCellShape *shape, SVECTOR *position,
 }
 
 enum {
-    KF_MAP_GRID_EMPTY_OBJECT = 240,
-    KF_MAP_GRID_CELL_LENGTH = 1 << KF_MAP_CELL_POSITION_SHIFT,
-    KF_MAP_GRID_CELL_MIDPOINT = 1024,
-    KF_MAP_GRID_ELEVATION_LENGTH = 1 << KF_MAP_CELL_ELEVATION_SHIFT
+    MAP_GRID_EMPTY_OBJECT = 240,
+    MAP_GRID_CELL_LENGTH = 1 << MAP_CELL_POSITION_SHIFT,
+    MAP_GRID_CELL_MIDPOINT = 1024,
+    MAP_GRID_ELEVATION_LENGTH = 1 << MAP_CELL_ELEVATION_SHIFT
 };
 
-void render_map_cell_layers(s32 x, s32 z, KfMapLayerMask flags)
+void render_map_cell_layers(s32 x, s32 z, MapLayerMask flags)
 {
-    KfMapOccupancyCell *cell = &pl_ext_7540.map_cells[z][x];
+    MapOccupancyCell *cell = &pl_ext_7540.map_cells[z][x];
     s32 object_index = cell->layer[0].object_index;
     SVECTOR position;
 
-    if ((flags & KF_MAP_LAYER_FIRST) != KF_MAP_LAYER_NONE &&
-        object_index < KF_MAP_GRID_EMPTY_OBJECT) {
-        position.vx = x * KF_MAP_GRID_CELL_LENGTH -
+    if ((flags & MAP_LAYER_FIRST) != MAP_LAYER_NONE &&
+        object_index < MAP_GRID_EMPTY_OBJECT) {
+        position.vx = x * MAP_GRID_CELL_LENGTH -
                       scene_display_sys.render_state.view_position.vx +
-                      KF_MAP_GRID_CELL_MIDPOINT;
-        position.vy = -cell->layer[0].elevation * KF_MAP_GRID_ELEVATION_LENGTH -
+                      MAP_GRID_CELL_MIDPOINT;
+        position.vy = -cell->layer[0].elevation * MAP_GRID_ELEVATION_LENGTH -
                       scene_display_sys.render_state.view_position.vy;
-        position.vz = z * KF_MAP_GRID_CELL_LENGTH -
+        position.vz = z * MAP_GRID_CELL_LENGTH -
                       scene_display_sys.render_state.view_position.vz +
-                      KF_MAP_GRID_CELL_MIDPOINT;
+                      MAP_GRID_CELL_MIDPOINT;
         render_map_cell_object(&cell->layer[0], &position, flags);
 
         object_index = cell->layer[1].object_index;
-        if ((flags & KF_MAP_LAYER_SECOND) != KF_MAP_LAYER_NONE &&
-            object_index < KF_MAP_GRID_EMPTY_OBJECT) {
-            position.vy = -cell->layer[1].elevation * KF_MAP_GRID_ELEVATION_LENGTH -
+        if ((flags & MAP_LAYER_SECOND) != MAP_LAYER_NONE &&
+            object_index < MAP_GRID_EMPTY_OBJECT) {
+            position.vy = -cell->layer[1].elevation * MAP_GRID_ELEVATION_LENGTH -
                           scene_display_sys.render_state.view_position.vy;
             render_map_cell_object(&cell->layer[1], &position, flags);
         }
     } else {
         object_index = cell->layer[1].object_index;
-        if ((flags & KF_MAP_LAYER_SECOND) != KF_MAP_LAYER_NONE &&
-            object_index < KF_MAP_GRID_EMPTY_OBJECT) {
-            position.vx = x * KF_MAP_GRID_CELL_LENGTH -
+        if ((flags & MAP_LAYER_SECOND) != MAP_LAYER_NONE &&
+            object_index < MAP_GRID_EMPTY_OBJECT) {
+            position.vx = x * MAP_GRID_CELL_LENGTH -
                           scene_display_sys.render_state.view_position.vx +
-                          KF_MAP_GRID_CELL_MIDPOINT;
-            position.vy = -cell->layer[1].elevation * KF_MAP_GRID_ELEVATION_LENGTH -
+                          MAP_GRID_CELL_MIDPOINT;
+            position.vy = -cell->layer[1].elevation * MAP_GRID_ELEVATION_LENGTH -
                           scene_display_sys.render_state.view_position.vy;
-            position.vz = z * KF_MAP_GRID_CELL_LENGTH -
+            position.vz = z * MAP_GRID_CELL_LENGTH -
                           scene_display_sys.render_state.view_position.vz +
-                          KF_MAP_GRID_CELL_MIDPOINT;
+                          MAP_GRID_CELL_MIDPOINT;
             render_map_cell_object(&cell->layer[1], &position, flags);
         }
     }
@@ -1909,30 +1909,30 @@ void render_map_cell_window(void)
 {
     s32 row;
     s32 remaining_rows;
-    KfMapLayerMask *mask;
+    MapLayerMask *mask;
     s32 start_x;
-    KfRenderGridState *render = &scene_display_sys.render_grid;
+    RenderGridState *render = &scene_display_sys.render_grid;
 
-    tmd_select(KF_TMD_SLOT_MAP);
+    tmd_select(TMD_SLOT_MAP);
     mask = &render->map_cell_layer_masks[0][0];
-    remaining_rows = KF_MAP_CELL_GRID_SIDE;
+    remaining_rows = MAP_CELL_GRID_SIDE;
     start_x = render->map_scan_start_x;
     row = render->map_scan_start_z;
     while (remaining_rows != 0) {
-        if ((u32)row < KF_MAP_WORLD_GRID_SIDE) {
+        if ((u32)row < MAP_WORLD_GRID_SIDE) {
             s32 x = start_x;
-            s32 remaining_columns = KF_MAP_CELL_GRID_SIDE;
+            s32 remaining_columns = MAP_CELL_GRID_SIDE;
             do {
-                s32 column = x & KF_MAP_CELL_COLUMN_MASK;
+                s32 column = x & MAP_CELL_COLUMN_MASK;
                 x++;
-                if ((u32)column < KF_MAP_WORLD_GRID_SIDE && *mask != KF_MAP_LAYER_NONE) {
+                if ((u32)column < MAP_WORLD_GRID_SIDE && *mask != MAP_LAYER_NONE) {
                     render_map_cell_layers(column, row, *mask);
                 }
                 mask++;
                 remaining_columns--;
             } while (remaining_columns != 0);
         } else {
-            mask += KF_MAP_CELL_GRID_SIDE;
+            mask += MAP_CELL_GRID_SIDE;
         }
         remaining_rows--;
         row++;
@@ -1941,19 +1941,19 @@ void render_map_cell_window(void)
 
 void render_active_model_rows(void)
 {
-    KfRenderModelRow *model_row;
-    KfCollisionRow *lighting;
-    KfTmdObject *object;
+    RenderModelRow *model_row;
+    CollisionRow *lighting;
+    TmdObject *object;
     MATRIX model;
     VECTOR scale;
     MATRIX light_matrix;
 
     model_row = render_model_rows;
-    if (model_row->state == KF_SPRITE_END) {
+    if (model_row->state == SPRITE_END) {
         return;
     }
     do {
-        if (model_row->state == KF_SPRITE_VISIBLE) {
+        if (model_row->state == SPRITE_VISIBLE) {
             lighting = &scene_display_sys.collision_rows[KF_ENUM_ENCODE(u8, model_row->lighting_index)];
             model.t[0] = model_row->translation.vx;
             model.t[1] = model_row->translation.vy;
@@ -1973,7 +1973,7 @@ void render_active_model_rows(void)
             asset_registry_select(model_row->asset_id);
             object = tmd_get_object(0);
             if (animation_prepare_asset_vertices(&model_row->animation_state, model_row->asset_id,
-                              KF_ENUM_DECODE(KfAnimationClip, model_row->animation_clip), model_row->animation_phase,
+                              KF_ENUM_DECODE(AnimationClip, model_row->animation_clip), model_row->animation_phase,
                               object->vertex_count)) {
                 tmd_select_object_vertices(0);
             }
@@ -1981,7 +1981,7 @@ void render_active_model_rows(void)
             render_enqueue_textured_tmd(0, 0);
         }
         model_row++;
-    } while (model_row->state != KF_SPRITE_END);
+    } while (model_row->state != SPRITE_END);
 }
 
 void render_textured_quad(s32 x, s32 y, s32 right, s32 bottom,
@@ -1998,7 +1998,7 @@ void render_textured_quad(s32 x, s32 y, s32 right, s32 bottom,
     }
 
     setPolyFT4(quad);
-    if (semitrans != KF_TEXTURED_QUAD_OPAQUE) {
+    if (semitrans != TEXTURED_QUAD_OPAQUE) {
         setSemiTrans(quad, semitrans);
     }
     setRGB0(quad, red, green, blue);
@@ -2017,7 +2017,7 @@ void render_textured_quad(s32 x, s32 y, s32 right, s32 bottom,
     quad->y0 = quad->y1 = y;
     quad->y2 = quad->y3 = bottom;
 
-    if (depth > 0 && (u32)depth < KF_GAME_ORDERING_TABLE_LENGTH) {
+    if (depth > 0 && (u32)depth < GAME_ORDERING_TABLE_LENGTH) {
         AddPrim((void *)&scene_display_sys.display_state.ordering_table[depth], (void *)quad);
     }
 }
@@ -2031,8 +2031,8 @@ void render_sliding_panel_primary(void)
         if (y < 0) {
             y = 0;
         }
-        render_textured_quad(0, y, 320, 240, 128, 192, 15, 15, KF_TEXTURED_QUAD_SEMI_TRANSPARENT, 55,
-                             KF_OVERLAY_CLUT, 60, 60, 60, 12);
+        render_textured_quad(0, y, 320, 240, 128, 192, 15, 15, TEXTURED_QUAD_SEMI_TRANSPARENT, 55,
+                             OVERLAY_CLUT, 60, 60, 60, 12);
     }
 }
 
@@ -2045,28 +2045,28 @@ void render_sliding_panel_secondary(void)
         if (y < 0) {
             y = 0;
         }
-        render_textured_quad(0, y, 320, 240, 144, 192, 15, 15, KF_TEXTURED_QUAD_SEMI_TRANSPARENT, 55,
-                             KF_OVERLAY_CLUT, 60, 60, 60, 12);
+        render_textured_quad(0, y, 320, 240, 144, 192, 15, 15, TEXTURED_QUAD_SEMI_TRANSPARENT, 55,
+                             OVERLAY_CLUT, 60, 60, 60, 12);
     }
 }
 
 void render_color_overlay(void)
 {
-    if (scene_display_sys.color_overlay_control != KF_COLOR_OVERLAY_OFF) {
-        render_textured_quad(0, 0, KF_DISPLAY_WIDTH, KF_DISPLAY_HEIGHT,
-                             KF_COLOR_OVERLAY_TEXTURE_U, KF_COLOR_OVERLAY_TEXTURE_V, KF_COLOR_OVERLAY_TEXTURE_SIZE, KF_COLOR_OVERLAY_TEXTURE_SIZE, KF_TEXTURED_QUAD_SEMI_TRANSPARENT,
-                             KF_GPU_TPAGE_ABR(scene_display_sys.color_overlay_control & KF_COLOR_OVERLAY_BLEND_MASK)
-                                 | KF_COLOR_OVERLAY_TPAGE,
-                             KF_OVERLAY_CLUT,
+    if (scene_display_sys.color_overlay_control != COLOR_OVERLAY_OFF) {
+        render_textured_quad(0, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT,
+                             COLOR_OVERLAY_TEXTURE_U, COLOR_OVERLAY_TEXTURE_V, COLOR_OVERLAY_TEXTURE_SIZE, COLOR_OVERLAY_TEXTURE_SIZE, TEXTURED_QUAD_SEMI_TRANSPARENT,
+                             GPU_TPAGE_ABR(scene_display_sys.color_overlay_control & COLOR_OVERLAY_BLEND_MASK)
+                                 | COLOR_OVERLAY_TPAGE,
+                             OVERLAY_CLUT,
                              scene_display_sys.color_overlay_rgb[0],
                              scene_display_sys.color_overlay_rgb[1],
                              scene_display_sys.color_overlay_rgb[2],
-                             (scene_display_sys.color_overlay_control & KF_COLOR_OVERLAY_FRONT) != KF_COLOR_OVERLAY_NO_FLAGS
-                                 ? 1 : KF_COLOR_OVERLAY_BACK_DEPTH);
+                             (scene_display_sys.color_overlay_control & COLOR_OVERLAY_FRONT) != COLOR_OVERLAY_NO_FLAGS
+                                 ? 1 : COLOR_OVERLAY_BACK_DEPTH);
     }
 }
 
-void render_set_color_overlay(KfColorOverlayControl control, u8 red, u8 green, u8 blue)
+void render_set_color_overlay(ColorOverlayControl control, u8 red, u8 green, u8 blue)
 {
     scene_display_sys.color_overlay_control = control;
     scene_display_sys.color_overlay_rgb[0] = red;
@@ -2077,24 +2077,24 @@ void render_set_color_overlay(KfColorOverlayControl control, u8 red, u8 green, u
 void render_accumulated_color_overlay(void)
 {
     if (scene_display_sys.color_overlay_sample_count != 0) {
-        render_textured_quad(0, 0, KF_DISPLAY_WIDTH, KF_DISPLAY_HEIGHT,
-                      KF_COLOR_OVERLAY_TEXTURE_U, KF_COLOR_OVERLAY_TEXTURE_V, KF_COLOR_OVERLAY_TEXTURE_SIZE, KF_COLOR_OVERLAY_TEXTURE_SIZE, KF_TEXTURED_QUAD_SEMI_TRANSPARENT, KF_ACCUMULATED_OVERLAY_TPAGE, KF_OVERLAY_CLUT,
+        render_textured_quad(0, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT,
+                      COLOR_OVERLAY_TEXTURE_U, COLOR_OVERLAY_TEXTURE_V, COLOR_OVERLAY_TEXTURE_SIZE, COLOR_OVERLAY_TEXTURE_SIZE, TEXTURED_QUAD_SEMI_TRANSPARENT, ACCUMULATED_OVERLAY_TPAGE, OVERLAY_CLUT,
                       *(s16 *)&scene_display_sys.color_overlay_red_sum /
                           scene_display_sys.color_overlay_sample_count,
                       *(s16 *)&scene_display_sys.color_overlay_green_sum /
                           scene_display_sys.color_overlay_sample_count,
                       *(s16 *)&scene_display_sys.color_overlay_blue_sum /
                           scene_display_sys.color_overlay_sample_count,
-                      KF_COLOR_OVERLAY_BACK_DEPTH);
+                      COLOR_OVERLAY_BACK_DEPTH);
     }
 }
 
 void accumulate_color_overlay(s32 first, s32 second, s32 third, s32 scale)
 {
     scene_display_sys.color_overlay_sample_count++;
-    scene_display_sys.color_overlay_red_sum += (first * scale) >> KF_FIXED12_BITS;
-    scene_display_sys.color_overlay_green_sum += (second * scale) >> KF_FIXED12_BITS;
-    scene_display_sys.color_overlay_blue_sum += (third * scale) >> KF_FIXED12_BITS;
+    scene_display_sys.color_overlay_red_sum += (first * scale) >> FIXED12_BITS;
+    scene_display_sys.color_overlay_green_sum += (second * scale) >> FIXED12_BITS;
+    scene_display_sys.color_overlay_blue_sum += (third * scale) >> FIXED12_BITS;
 }
 
 void render_player_weapon(void)
@@ -2102,22 +2102,22 @@ void render_player_weapon(void)
     s32 cell_x;
     s32 cell_z;
     u8 *layer;
-    KfCollisionRow *row;
-    KfWeaponRecordGame *weapon;
-    KfTmdObject *object;
+    CollisionRow *row;
+    WeaponRecordGame *weapon;
+    TmdObject *object;
     MATRIX model;
 
-    if (cur_avatar_status.weapon_attack_phase == KF_WEAPON_ATTACK_INACTIVE) {
+    if (cur_avatar_status.weapon_attack_phase == WEAPON_ATTACK_INACTIVE) {
         return;
     }
 
-    cell_z = cur_avatar_status.camera_position.vz >> KF_MAP_CELL_POSITION_SHIFT;
-    cell_x = cur_avatar_status.camera_position.vx >> KF_MAP_CELL_POSITION_SHIFT;
+    cell_z = cur_avatar_status.camera_position.vz >> MAP_CELL_POSITION_SHIFT;
+    cell_x = cur_avatar_status.camera_position.vx >> MAP_CELL_POSITION_SHIFT;
     layer = &pl_ext_7540.map_cells[0][0].layer[0].lighting_index;
     row = &scene_display_sys.collision_rows[
-        layer[cell_x * sizeof(KfMapOccupancyCell) +
+        layer[cell_x * sizeof(MapOccupancyCell) +
               cell_z * sizeof(pl_ext_7540.map_cells[0]) +
-              cur_avatar_status.map_layer_index] & KF_MAP_CELL_LIGHTING_MASK];
+              cur_avatar_status.map_layer_index] & MAP_CELL_LIGHTING_MASK];
     SetColorMatrix((MATRIX *)&row->motion);
     SetLightMatrix((MATRIX *)&row->rotations[0]);
     fog_set_near(row->filter.angle);
@@ -2131,9 +2131,9 @@ void render_player_weapon(void)
     RotMatrix((SVECTOR *)&weapon->rotation_offset_x, &model);
     SetRotMatrix(&model);
     SetTransMatrix(&model);
-    asset_registry_select(KF_PLAYER_WEAPON_ASSET_INDEX);
+    asset_registry_select(PLAYER_WEAPON_ASSET_INDEX);
     object = tmd_get_object(0);
-    if (animation_prepare_asset_vertices(&cur_avatar_status.weapon_animation_cache, KF_PLAYER_WEAPON_ASSET_INDEX,
+    if (animation_prepare_asset_vertices(&cur_avatar_status.weapon_animation_cache, PLAYER_WEAPON_ASSET_INDEX,
                       cur_avatar_status.weapon_attack_mode,
                       cur_avatar_status.weapon_attack_phase,
                       object->vertex_count) != 0) {
@@ -2142,11 +2142,11 @@ void render_player_weapon(void)
     }
 }
 
-void render_world_model(KfMapLayerMask map_layer, u16 asset_index, const VECTOR *position,
-                   const struct KfEulerAngles *rotation, const SVECTOR *scale,
-                   KfPoolRecord **cache, MATRIX *world_matrix, KF_ENUM_PARAM(KfAnimationClip, u16) clip,
-                   u16 phase, KfLightingIndex lighting_override, s16 lighting_blend,
-                   KfRenderQueueMode render_mode, s32 depth)
+void render_world_model(MapLayerMask map_layer, u16 asset_index, const VECTOR *position,
+                   const struct EulerAngles *rotation, const SVECTOR *scale,
+                   PoolRecord **cache, MATRIX *world_matrix, KF_ENUM_PARAM(AnimationClip, u16) clip,
+                   u16 phase, LightingIndex lighting_override, s16 lighting_blend,
+                   RenderQueueMode render_mode, s32 depth)
 {
     /* Retail reads vy after a null world_matrix path without initializing it. */
     SVECTOR relative;
@@ -2155,9 +2155,9 @@ void render_world_model(KfMapLayerMask map_layer, u16 asset_index, const VECTOR 
     MATRIX light_matrix;
     MATRIX color_matrix;
     long gte_flags;
-    KfCollisionRow *lighting;
-    KfCollisionRow *override;
-    KfTmdObject *object;
+    CollisionRow *lighting;
+    CollisionRow *override;
+    TmdObject *object;
     u16 object_index;
     s32 red;
     s32 green;
@@ -2166,9 +2166,9 @@ void render_world_model(KfMapLayerMask map_layer, u16 asset_index, const VECTOR 
     SetRotMatrix(&scene_display_sys.render_state.view_matrix);
     SetTransMatrix(&scene_display_sys.render_state.view_matrix);
     if (world_matrix != NULL) {
-        KfMapOccupancyCell *cell;
-        KfMapOccupancyCell *row;
-        KfMapOccupancyLayer *lighting_layer;
+        MapOccupancyCell *cell;
+        MapOccupancyCell *row;
+        MapOccupancyLayer *lighting_layer;
 
         relative.vx = position->vx - scene_display_sys.render_state.view_position.vx;
         relative.vy = position->vy - scene_display_sys.render_state.view_position.vy;
@@ -2176,13 +2176,13 @@ void render_world_model(KfMapLayerMask map_layer, u16 asset_index, const VECTOR 
         RotTrans(&relative, (VECTOR *)&model.t, &gte_flags);
         row = pl_ext_7540.map_cells[position->vz >> 11];
         cell = &row[position->vx >> 11];
-        if (map_layer != KF_MAP_LAYER_FIRST) {
+        if (map_layer != MAP_LAYER_FIRST) {
             lighting_layer = &cell->layer[1];
         } else {
             lighting_layer = &cell->layer[0];
         }
         lighting = &scene_display_sys.collision_rows[
-            lighting_layer->lighting_index & KF_MAP_CELL_LIGHTING_MASK];
+            lighting_layer->lighting_index & MAP_CELL_LIGHTING_MASK];
     } else {
         model.t[0] = position->vx;
         model.t[1] = position->vy;
@@ -2191,15 +2191,15 @@ void render_world_model(KfMapLayerMask map_layer, u16 asset_index, const VECTOR 
             u16 layer_offset = cur_avatar_status.map_layer_index;
             u8 lighting_index = *(
                 &pl_ext_7540.map_cells[
-                    scene_display_sys.render_state.view_position.vz >> KF_MAP_CELL_POSITION_SHIFT][
-                    scene_display_sys.render_state.view_position.vx >> KF_MAP_CELL_POSITION_SHIFT]
+                    scene_display_sys.render_state.view_position.vz >> MAP_CELL_POSITION_SHIFT][
+                    scene_display_sys.render_state.view_position.vx >> MAP_CELL_POSITION_SHIFT]
                     .layer[0].lighting_index + layer_offset);
-            lighting = &scene_display_sys.collision_rows[lighting_index & KF_MAP_CELL_LIGHTING_MASK];
+            lighting = &scene_display_sys.collision_rows[lighting_index & MAP_CELL_LIGHTING_MASK];
         }
     }
 
-    if (render_mode == KF_RENDER_QUEUE_TEXTURED_UNBIASED) {
-        render_mode = KF_RENDER_QUEUE_TEXTURED;
+    if (render_mode == RENDER_QUEUE_TEXTURED_UNBIASED) {
+        render_mode = RENDER_QUEUE_TEXTURED;
     } else if (relative.vy <= 0) {
         depth += 240;
     }
@@ -2212,7 +2212,7 @@ void render_world_model(KfMapLayerMask map_layer, u16 asset_index, const VECTOR 
         ScaleMatrix(&model, &scale_vector);
     }
 
-    if (lighting_override != KF_LIGHTING_NONE) {
+    if (lighting_override != LIGHTING_NONE) {
         override = &scene_display_sys.collision_rows[KF_ENUM_ENCODE(u8, lighting_override)];
         if (override->motion.values[0] != -1) {
             fixed_lerp_nine_halfwords_q12(lighting->motion.values, override->motion.values,
@@ -2233,7 +2233,7 @@ void render_world_model(KfMapLayerMask map_layer, u16 asset_index, const VECTOR 
         } else {
             fog_set_near(lighting->filter.angle);
         }
-        if (override->filter.kinds.types[0] != KF_LIGHTING_FILTER_UNSET) {
+        if (override->filter.kinds.types[0] != LIGHTING_FILTER_UNSET) {
             red = fixed_lerp_q12(lighting->filter.kinds.types[0],
                                 override->filter.kinds.types[0], lighting_blend);
             green = fixed_lerp_q12(lighting->filter.kinds.types[1],
@@ -2262,7 +2262,7 @@ void render_world_model(KfMapLayerMask map_layer, u16 asset_index, const VECTOR 
     SetTransMatrix(&model);
 
     asset_registry_select(asset_index);
-    if (clip < KF_ANIMATION_CLIP_STATIC_OBJECT_FIRST) {
+    if (clip < ANIMATION_CLIP_STATIC_OBJECT_FIRST) {
         object_index = 0;
         object = tmd_get_object(0);
         if (animation_prepare_asset_vertices(cache, asset_index, clip, phase,
@@ -2270,7 +2270,7 @@ void render_world_model(KfMapLayerMask map_layer, u16 asset_index, const VECTOR 
             tmd_select_object_vertices(0);
         }
     } else {
-        object_index = KF_ENUM_ENCODE(u16, clip) & KF_ASSET_OBJECT_INDEX_MASK;
+        object_index = KF_ENUM_ENCODE(u16, clip) & ASSET_OBJECT_INDEX_MASK;
         tmd_select_object_vertices(object_index);
         object = tmd_get_object(object_index);
     }
@@ -2279,23 +2279,23 @@ void render_world_model(KfMapLayerMask map_layer, u16 asset_index, const VECTOR 
     } else {
         tmd_transform_vertices_depth(object->vertex_count, depth);
     }
-    if (render_mode == KF_RENDER_QUEUE_TEXTURED) {
+    if (render_mode == RENDER_QUEUE_TEXTURED) {
         render_enqueue_textured_tmd(object_index, depth);
-    } else if (render_mode == KF_RENDER_QUEUE_CLIPPED) {
+    } else if (render_mode == RENDER_QUEUE_CLIPPED) {
         render_enqueue_tmd_with_clipping(object_index, depth, NULL);
     } else {
         render_enqueue_blended_tmd(object_index, depth, render_mode);
     }
 }
 
-void render_animated_object(u16 asset_index, const struct KfEulerAngles *rotation,
-                   KfPoolRecord **cache, KF_ENUM_PARAM(KfAnimationClip, u16) clip, u16 phase,
+void render_animated_object(u16 asset_index, const struct EulerAngles *rotation,
+                   PoolRecord **cache, KF_ENUM_PARAM(AnimationClip, u16) clip, u16 phase,
                    s32 blend_mode, s32 lighting_flags, s16 depth)
 {
     MATRIX model;
-    KfCollisionRotation reversed_light;
-    KfCollisionRow *lighting;
-    KfTmdObject *object;
+    CollisionRotation reversed_light;
+    CollisionRow *lighting;
+    TmdObject *object;
 
     model.t[2] = 0;
     model.t[1] = 0;
@@ -2305,12 +2305,12 @@ void render_animated_object(u16 asset_index, const struct KfEulerAngles *rotatio
     SetRotMatrix(&model);
     SetTransMatrix(&model);
 
-    lighting = &scene_display_sys.collision_rows[lighting_flags & KF_LIGHTING_FLAGS_INDEX_MASK];
+    lighting = &scene_display_sys.collision_rows[lighting_flags & LIGHTING_FLAGS_INDEX_MASK];
     SetColorMatrix((MATRIX *)&lighting->motion);
     SetBackColor(lighting->filter.kinds.types[0],
                  lighting->filter.kinds.types[1],
                  lighting->filter.kinds.types[2]);
-    if (lighting_flags & KF_LIGHTING_FLAG_REVERSED_LIGHT) {
+    if (lighting_flags & LIGHTING_FLAG_REVERSED_LIGHT) {
         reversed_light.m[0][0] = -lighting->rotations[0].m[0][0];
         reversed_light.m[0][1] = -lighting->rotations[0].m[0][1];
         reversed_light.m[0][2] = -lighting->rotations[0].m[0][2];
@@ -2339,9 +2339,9 @@ void render_animated_object(u16 asset_index, const struct KfEulerAngles *rotatio
     }
 }
 
-KfAssetHeader *resource_registry_get(u16 index)
+AssetHeader *resource_registry_get(u16 index)
 {
-    KfAssetHeader *asset = scene_display_sys.asset_registry_entries[index];
+    AssetHeader *asset = scene_display_sys.asset_registry_entries[index];
 
     if (index < 104) {
         return asset;
@@ -2355,33 +2355,33 @@ KfAssetHeader *resource_registry_get(u16 index)
 
 void resource_tmd_read_complete(u8 *block)
 {
-    KfAssetHeader *asset = (KfAssetHeader *)block;
+    AssetHeader *asset = (AssetHeader *)block;
 
     tmd_prepare_primitive_indices(ASSET_TMD(asset));
-    memory_block_set_kind(block, KF_MEMORY_BLOCK_OWNED);
+    memory_block_set_kind(block, MEMORY_BLOCK_OWNED);
 }
 
-KF_ENUM_PARAM(KfMapLayerMask, u32) map_cell_layer_mask(const VECTOR *position)
+KF_ENUM_PARAM(MapLayerMask, u32) map_cell_layer_mask(const VECTOR *position)
 {
-    s32 z = (position->vz >> KF_MAP_CELL_POSITION_SHIFT) + scene_display_sys.render_state.cell_origin_z;
+    s32 z = (position->vz >> MAP_CELL_POSITION_SHIFT) + scene_display_sys.render_state.cell_origin_z;
     s32 x;
 
-    if ((u32)z >= KF_MAP_CELL_GRID_SIDE) {
-        return KF_MAP_LAYER_NONE;
+    if ((u32)z >= MAP_CELL_GRID_SIDE) {
+        return MAP_LAYER_NONE;
     }
-    x = (position->vx >> KF_MAP_CELL_POSITION_SHIFT) + scene_display_sys.render_state.cell_origin_x;
-    if ((u32)x >= KF_MAP_CELL_GRID_SIDE) {
-        return KF_MAP_LAYER_NONE;
+    x = (position->vx >> MAP_CELL_POSITION_SHIFT) + scene_display_sys.render_state.cell_origin_x;
+    if ((u32)x >= MAP_CELL_GRID_SIDE) {
+        return MAP_LAYER_NONE;
     }
     return scene_display_sys.render_grid.map_cell_layer_masks[z][x];
 }
 
-KF_ENUM_PARAM(KfMapLayerMask, u32) map_cell_layer_mask_radius(
+KF_ENUM_PARAM(MapLayerMask, u32) map_cell_layer_mask_radius(
     const VECTOR *position, s32 radius)
 {
-    KfMapLayerMask mask = KF_MAP_LAYER_NONE;
-    s32 z = (position->vz >> KF_MAP_CELL_POSITION_SHIFT) + scene_display_sys.render_state.cell_origin_z - radius;
-    s32 x0 = (position->vx >> KF_MAP_CELL_POSITION_SHIFT) + scene_display_sys.render_state.cell_origin_x - radius;
+    MapLayerMask mask = MAP_LAYER_NONE;
+    s32 z = (position->vz >> MAP_CELL_POSITION_SHIFT) + scene_display_sys.render_state.cell_origin_z - radius;
+    s32 x0 = (position->vx >> MAP_CELL_POSITION_SHIFT) + scene_display_sys.render_state.cell_origin_x - radius;
     s32 x;
     s32 rows;
     s32 columns;
@@ -2389,11 +2389,11 @@ KF_ENUM_PARAM(KfMapLayerMask, u32) map_cell_layer_mask_radius(
     radius *= 2;
     rows = radius;
     do {
-        if (z >= 0 && (u32)z < KF_MAP_CELL_GRID_SIDE) {
+        if (z >= 0 && (u32)z < MAP_CELL_GRID_SIDE) {
             x = x0;
             columns = radius;
             do {
-                if (x >= 0 && (u32)x < KF_MAP_CELL_GRID_SIDE) {
+                if (x >= 0 && (u32)x < MAP_CELL_GRID_SIDE) {
                     mask |= scene_display_sys.render_grid.map_cell_layer_masks[z][x];
                 }
                 x++;
@@ -2408,18 +2408,18 @@ KF_ENUM_PARAM(KfMapLayerMask, u32) map_cell_layer_mask_radius(
 
 b32 map_cell_visible(const VECTOR *position, s32 radius_x, s32 radius_z)
 {
-    s32 z = position->vz >> KF_MAP_CELL_POSITION_SHIFT;
+    s32 z = position->vz >> MAP_CELL_POSITION_SHIFT;
     s32 x;
 
     if (z - radius_z <= scene_display_sys.render_state.view_cell_z &&
         scene_display_sys.render_state.view_cell_z <= z + radius_z) {
-        x = position->vx >> KF_MAP_CELL_POSITION_SHIFT;
+        x = position->vx >> MAP_CELL_POSITION_SHIFT;
         if (x - radius_x <= scene_display_sys.render_state.view_cell_x &&
             scene_display_sys.render_state.view_cell_x <= x + radius_x) {
-            return KF_TRUE;
+            return TRUE;
         }
     }
-    return KF_FALSE;
+    return FALSE;
 }
 
 void resource_tmd_queue_read(s32 archive_slot, s32 archive_entry, s32 registry_index)
@@ -2427,14 +2427,14 @@ void resource_tmd_queue_read(s32 archive_slot, s32 archive_entry, s32 registry_i
     u32 size = cd_archive_entry_size(archive_slot, archive_entry);
     u8 *block;
 
-    block = memory_arena_allocate_block(KF_GAME_RESOURCE_ARENA_BASE, size,
+    block = memory_arena_allocate_block(GAME_RESOURCE_ARENA_BASE, size,
         (u8 **)&scene_display_sys.asset_registry_entries[registry_index]);
     if (block != NULL) {
-        memory_block_set_kind(block, KF_MEMORY_BLOCK_PENDING);
+        memory_block_set_kind(block, MEMORY_BLOCK_PENDING);
         memory_block_set_tag(block, registry_index);
         /* Kind 0x10 completion passes the destination, not the request. */
         cd_archive_queue_read(archive_slot, archive_entry, (u_long *)block,
-            (KfCdRequestCallback)resource_tmd_read_complete);
+            (CdRequestCallback)resource_tmd_read_complete);
     }
 }
 
@@ -2444,17 +2444,17 @@ void resource_vab_update_range(s32 archive_slot, s32 archive_entry, s32 vab_slot
     s32 end = count + archive_entry;
 
     while (archive_entry < end) {
-        KfAudioVabSlot *slot = &sound_status.vab_slots[vab_slot];
-        KfAudioVabStreamSlot *state = slot->stream_slot;
+        AudioVabSlot *slot = &sound_status.vab_slots[vab_slot];
+        AudioVabStreamSlot *state = slot->stream_slot;
 
         if (*flags++) {
             if (state == NULL) {
                 audio_queue_vab_stream(archive_slot, archive_entry, vab_slot);
-            } else if (state->state == KF_AUDIO_VAB_STREAM_RECLAIMABLE) {
-                state->state = KF_AUDIO_VAB_STREAM_IN_USE;
+            } else if (state->state == AUDIO_VAB_STREAM_RECLAIMABLE) {
+                state->state = AUDIO_VAB_STREAM_IN_USE;
             }
-        } else if (state != NULL && state->state == KF_AUDIO_VAB_STREAM_IN_USE) {
-            state->state = KF_AUDIO_VAB_STREAM_RECLAIMABLE;
+        } else if (state != NULL && state->state == AUDIO_VAB_STREAM_IN_USE) {
+            state->state = AUDIO_VAB_STREAM_RECLAIMABLE;
         }
         archive_entry++;
         vab_slot++;
@@ -2473,13 +2473,13 @@ void resource_tmd_update_range(s32 archive_slot, s32 archive_entry, s32 registry
             block = (u8 *)scene_display_sys.asset_registry_entries[registry_index];
             if (block == NULL) {
                 resource_tmd_queue_read(archive_slot, archive_entry, registry_index);
-            } else if (memory_block_kind(block) == KF_MEMORY_BLOCK_RECLAIMABLE) {
-                memory_block_set_kind(block, KF_MEMORY_BLOCK_OWNED);
+            } else if (memory_block_kind(block) == MEMORY_BLOCK_RECLAIMABLE) {
+                memory_block_set_kind(block, MEMORY_BLOCK_OWNED);
             }
         } else {
             block = (u8 *)scene_display_sys.asset_registry_entries[registry_index];
-            if (block != NULL && memory_block_kind(block) != KF_MEMORY_BLOCK_PENDING) {
-                memory_block_set_kind(block, KF_MEMORY_BLOCK_RECLAIMABLE);
+            if (block != NULL && memory_block_kind(block) != MEMORY_BLOCK_PENDING) {
+                memory_block_set_kind(block, MEMORY_BLOCK_RECLAIMABLE);
             }
         }
         archive_entry++;
@@ -2489,50 +2489,50 @@ void resource_tmd_update_range(s32 archive_slot, s32 archive_entry, s32 registry
 /* The two flag ranges are consumed as byte arrays by the resource updaters. */
 void render_scene_and_update_resources(void)
 {
-    struct KfEulerAngles rotation;
+    struct EulerAngles rotation;
     /* Unreferenced 8-byte slot between rotation and actor_position. */
     SVECTOR unused;
     VECTOR actor_position;
     b8 tmd_flags[320];
     /* The second stack region spans 320 bytes; the VAB updater reads 64. */
     b8 vab_flags[320];
-    KfActor *actor;
-    KfMapObject *object;
-    KfEffectRecord *effect;
-    KfMapPlacedEntry *placed;
+    Actor *actor;
+    MapObject *object;
+    EffectRecord *effect;
+    MapPlacedEntry *placed;
     s32 frame;
     s16 remaining;
 
     repeat_store_word((u32 *)tmd_flags, 0, 32);
     repeat_store_word((u32 *)vab_flags, 0, 16);
-    for (actor = actor_status.actors, remaining = KF_ACTOR_CAPACITY - 1; remaining != -1;
+    for (actor = actor_status.actors, remaining = ACTOR_CAPACITY - 1; remaining != -1;
          actor++, remaining--) {
-        KF_ENUM_STORAGE(KfMapLayerMask, u32) layer;
-        KfTargetGroup *group;
+        KF_ENUM_STORAGE(MapLayerMask, u32) layer;
+        TargetGroup *group;
         const VECTOR *position;
 
-        if (actor->lifecycle != KF_ACTOR_LIFECYCLE_ACTIVE) {
+        if (actor->lifecycle != ACTOR_LIFECYCLE_ACTIVE) {
             continue;
         }
-        if ((actor->flags & KF_ACTOR_FLAG_RENDER_INCLUDE_LAYER_0X20) != KF_ACTOR_FLAGS_NONE) {
-            layer = actor->current_map_layer | KF_MAP_LAYER_IN_VIEW;
+        if ((actor->flags & ACTOR_FLAG_RENDER_INCLUDE_LAYER_0X20) != ACTOR_FLAGS_NONE) {
+            layer = actor->current_map_layer | MAP_LAYER_IN_VIEW;
         } else {
             layer = actor->current_map_layer;
         }
-        if ((actor->flags & KF_ACTOR_FLAG_RENDER_RADIUS_VISIBILITY) != KF_ACTOR_FLAGS_NONE) {
+        if ((actor->flags & ACTOR_FLAG_RENDER_RADIUS_VISIBILITY) != ACTOR_FLAGS_NONE) {
             goto actor_radius_check;
         }
-        if ((map_cell_layer_mask(&actor->position) & layer) == KF_MAP_LAYER_NONE) {
+        if ((map_cell_layer_mask(&actor->position) & layer) == MAP_LAYER_NONE) {
             continue;
         }
 actor_visible:
-        if (resource_registry_get(actor->definition_id + KF_ACTOR_MODEL_REGISTRY_BASE) != NULL) {
+        if (resource_registry_get(actor->definition_id + ACTOR_MODEL_REGISTRY_BASE) != NULL) {
             position = actor_resolve_group_position(actor, &actor_position);
-            if ((actor->flags & KF_ACTOR_FLAG_RENDER_WITH_IDENTITY_MATRIX) != KF_ACTOR_FLAGS_NONE) {
+            if ((actor->flags & ACTOR_FLAG_RENDER_WITH_IDENTITY_MATRIX) != ACTOR_FLAGS_NONE) {
                 rotation.z = 0;
                 rotation.y = 0;
                 rotation.x = 0;
-                render_world_model(actor->current_map_layer, actor->definition_id + KF_ACTOR_MODEL_REGISTRY_BASE,
+                render_world_model(actor->current_map_layer, actor->definition_id + ACTOR_MODEL_REGISTRY_BASE,
                                &actor->position, &rotation, (SVECTOR *)&actor->model_scale_x,
                                &actor->animation_cache, &render_world_identity_matrix,
                                actor->animation_id, actor->animation_phase,
@@ -2540,9 +2540,9 @@ actor_visible:
                                actor->render_mode, (s8)actor->render_depth);
             } else {
                 rotation.x = actor->rotation.x;
-                rotation.y = actor->rotation.y + KF_ANGLE_HALF_TURN;
+                rotation.y = actor->rotation.y + ANGLE_HALF_TURN;
                 rotation.z = actor->rotation.z;
-                render_world_model(actor->current_map_layer, actor->definition_id + KF_ACTOR_MODEL_REGISTRY_BASE,
+                render_world_model(actor->current_map_layer, actor->definition_id + ACTOR_MODEL_REGISTRY_BASE,
                                position, &rotation, (SVECTOR *)&actor->model_scale_x,
                                &actor->animation_cache,
                                &scene_display_sys.render_state.view_matrix,
@@ -2552,76 +2552,76 @@ actor_visible:
             }
         }
         group = &actor_status.target_groups[actor->group_index];
-        vab_flags[group->vab_resource_indices[0]] = KF_TRUE;
-        vab_flags[group->vab_resource_indices[1]] = KF_TRUE;
-        tmd_flags[actor->definition_id] = KF_TRUE;
+        vab_flags[group->vab_resource_indices[0]] = TRUE;
+        vab_flags[group->vab_resource_indices[1]] = TRUE;
+        tmd_flags[actor->definition_id] = TRUE;
         continue;
 actor_radius_check:
         if ((map_cell_layer_mask_radius(&actor->position, 3) &
-             actor->current_map_layer) != KF_MAP_LAYER_NONE) {
+             actor->current_map_layer) != MAP_LAYER_NONE) {
                  goto actor_visible;
              }
     }
-    resource_tmd_update_range(KF_RESOURCE_ARCHIVE_MO, 0, KF_ACTOR_MODEL_REGISTRY_BASE, KF_ACTOR_MODEL_COUNT, tmd_flags);
-    resource_vab_update_range(KF_RESOURCE_ARCHIVE_VAB, KF_ACTOR_VAB_ENTRY, 2, KF_ACTOR_VAB_COUNT, vab_flags);
+    resource_tmd_update_range(RESOURCE_ARCHIVE_MO, 0, ACTOR_MODEL_REGISTRY_BASE, ACTOR_MODEL_COUNT, tmd_flags);
+    resource_vab_update_range(RESOURCE_ARCHIVE_VAB, ACTOR_VAB_ENTRY, 2, ACTOR_VAB_COUNT, vab_flags);
 
     frame = cdrom_ctl.state.frame_count;
     repeat_store_word((u32 *)tmd_flags, 0, 80);
     repeat_store_word((u32 *)vab_flags, 0, 16);
-    for (object = map_objects_slots.objects, remaining = KF_MAP_OBJECT_CAPACITY - 1; remaining != -1;
+    for (object = map_objects_slots.objects, remaining = MAP_OBJECT_CAPACITY - 1; remaining != -1;
          object++, remaining--) {
-        KF_ENUM_STORAGE(KfMapLayerMask, u32) visibility;
+        KF_ENUM_STORAGE(MapLayerMask, u32) visibility;
 
-        if (object->object_id == KF_OBJECT_NONE) {
+        if (object->object_id == OBJECT_NONE) {
             continue;
         }
-        object->collision_flags &= ~KF_MAP_OBJECT_FLAG_RENDERED;
+        object->collision_flags &= ~MAP_OBJECT_FLAG_RENDERED;
         switch (object->action) {
-        case KF_MAP_OBJECT_OP_ANIMATED_MODEL:
+        case MAP_OBJECT_OP_ANIMATED_MODEL:
             if (map_cell_visible(&object->position,
                                  object->tail.params.animated.radius_x,
                                  object->tail.params.animated.radius_z) &&
-                (object->layer_mask & render_masks_scan_state.first_layer_mask) != KF_MAP_LAYER_NONE) {
-                if (resource_registry_get(KF_ENUM_ENCODE(u16, object->object_id) + KF_MAP_OBJECT_MODEL_REGISTRY_BASE) != NULL) {
-                    render_animated_object(KF_ENUM_ENCODE(u16, object->object_id) + KF_MAP_OBJECT_MODEL_REGISTRY_BASE,
-                                   (const struct KfEulerAngles *)&object->rotation,
+                (object->layer_mask & render_masks_scan_state.first_layer_mask) != MAP_LAYER_NONE) {
+                if (resource_registry_get(KF_ENUM_ENCODE(u16, object->object_id) + MAP_OBJECT_MODEL_REGISTRY_BASE) != NULL) {
+                    render_animated_object(KF_ENUM_ENCODE(u16, object->object_id) + MAP_OBJECT_MODEL_REGISTRY_BASE,
+                                   (const struct EulerAngles *)&object->rotation,
                                    &object->tail.animation_cache,
                                    object->asset_clip_selector, object->phase_q12,
                                    object->tail.params.animated.blend_mode,
                                    object->tail.params.animated.lighting_flags,
-                                   KF_ORDERING_TABLE_LAST_INDEX - object->tail.params.animated.depth_code);
-                    object->collision_flags |= KF_MAP_OBJECT_FLAG_RENDERED;
+                                   ORDERING_TABLE_LAST_INDEX - object->tail.params.animated.depth_code);
+                    object->collision_flags |= MAP_OBJECT_FLAG_RENDERED;
                 }
-                tmd_flags[KF_ENUM_ENCODE(u16, object->object_id)] = KF_TRUE;
+                tmd_flags[KF_ENUM_ENCODE(u16, object->object_id)] = TRUE;
             }
             break;
-        case KF_MAP_OBJECT_OP_AMBIENT_SOUND: {
+        case MAP_OBJECT_OP_AMBIENT_SOUND: {
             s32 sound;
             s32 distance;
             s32 nearest;
             s32 volume;
 
-            if (player_camera_within_map_region(object->position.vx >> KF_MAP_CELL_POSITION_SHIFT,
-                              object->position.vz >> KF_MAP_CELL_POSITION_SHIFT,
+            if (player_camera_within_map_region(object->position.vx >> MAP_CELL_POSITION_SHIFT,
+                              object->position.vz >> MAP_CELL_POSITION_SHIFT,
                               object->tail.params.ambient_sound.region_width,
-                              object->tail.params.ambient_sound.region_depth, KF_MAP_REGION_HEIGHT_ANY) != 0) {
+                              object->tail.params.ambient_sound.region_depth, MAP_REGION_HEIGHT_ANY) != 0) {
                 sound = object->tail.params.ambient_sound.sound_id;
-                if (sound_status.voices.params[sound].vab_slot_index >= KF_AMBIENT_VAB_SLOT_FIRST
-                    && sound_status.voices.params[sound].vab_slot_index < KF_AMBIENT_VAB_SLOT_LIMIT) {
+                if (sound_status.voices.params[sound].vab_slot_index >= AMBIENT_VAB_SLOT_FIRST
+                    && sound_status.voices.params[sound].vab_slot_index < AMBIENT_VAB_SLOT_LIMIT) {
                     /* This update starts at the first ambient VAB slot. */
-                    vab_flags[sound_status.voices.params[sound].vab_slot_index - KF_AMBIENT_VAB_SLOT_FIRST] = KF_TRUE;
+                    vab_flags[sound_status.voices.params[sound].vab_slot_index - AMBIENT_VAB_SLOT_FIRST] = TRUE;
                 }
                 if ((s32)(object->action_scratch.next_sound_frame - frame) < 0) {
                     object->action_scratch.next_sound_frame = frame +
                         object->tail.params.ambient_sound.repeat_delay_units * 6;
                     /* One local carries each half extent, the audible radius and finally the volume. */
-                    volume = object->tail.params.ambient_sound.region_width * (KF_MAP_CELL_SIZE / 2);
+                    volume = object->tail.params.ambient_sound.region_width * (MAP_CELL_SIZE / 2);
                     nearest = cur_avatar_status.camera_position.vx - (volume + object->position.vx);
                     if (nearest < 0) {
                         nearest = -nearest;
                     }
                     nearest = volume - nearest;
-                    volume = object->tail.params.ambient_sound.region_depth * (KF_MAP_CELL_SIZE / 2);
+                    volume = object->tail.params.ambient_sound.region_depth * (MAP_CELL_SIZE / 2);
                     distance = cur_avatar_status.camera_position.vz - (volume + object->position.vz);
                     if (distance < 0) {
                         distance = -distance;
@@ -2658,31 +2658,31 @@ actor_radius_check:
             break;
         }
         default: {
-            KfRenderQueueMode render_mode;
-            KfMapObjectTemplate *object_template;
+            RenderQueueMode render_mode;
+            MapObjectTemplate *object_template;
             SVECTOR *scale;
-            if ((object->collision_flags & KF_MAP_OBJECT_FLAG_RADIUS_VISIBLE) != KF_MAP_OBJECT_FLAGS_NONE) {
+            if ((object->collision_flags & MAP_OBJECT_FLAG_RADIUS_VISIBLE) != MAP_OBJECT_FLAGS_NONE) {
                 goto map_radius_check;
             }
             visibility = map_cell_layer_mask(&object->position);
-            if ((visibility & object->layer_mask) == KF_MAP_LAYER_NONE) {
+            if ((visibility & object->layer_mask) == MAP_LAYER_NONE) {
                 continue;
             }
             object_template = &map_objects_slots.templates[KF_ENUM_ENCODE(u16, object->object_id)];
 map_ordinary_visible:
-            tmd_flags[KF_ENUM_ENCODE(u16, object->object_id)] = KF_TRUE;
-            vab_flags[object_template->vab_resource_index] = KF_TRUE;
+            tmd_flags[KF_ENUM_ENCODE(u16, object->object_id)] = TRUE;
+            vab_flags[object_template->vab_resource_index] = TRUE;
             scale = &object->scale;
-            if (resource_registry_get(KF_ENUM_ENCODE(u16, object->object_id) + KF_MAP_OBJECT_MODEL_REGISTRY_BASE) != NULL) {
+            if (resource_registry_get(KF_ENUM_ENCODE(u16, object->object_id) + MAP_OBJECT_MODEL_REGISTRY_BASE) != NULL) {
                 rotation.x = object->rotation.vx;
-                rotation.y = object->rotation.vy + KF_ANGLE_HALF_TURN;
+                rotation.y = object->rotation.vy + ANGLE_HALF_TURN;
                 rotation.z = object->rotation.vz;
                 render_mode = object->render_queue_mode;
-                if ((object->collision_flags & KF_MAP_OBJECT_FLAG_NEAR_CLIP) != KF_MAP_OBJECT_FLAGS_NONE) {
-                    render_mode = (visibility & KF_MAP_LAYER_NEAR_CLIPPED) != KF_MAP_LAYER_NONE
-                        ? KF_RENDER_QUEUE_CLIPPED : KF_RENDER_QUEUE_TEXTURED;
+                if ((object->collision_flags & MAP_OBJECT_FLAG_NEAR_CLIP) != MAP_OBJECT_FLAGS_NONE) {
+                    render_mode = (visibility & MAP_LAYER_NEAR_CLIPPED) != MAP_LAYER_NONE
+                        ? RENDER_QUEUE_CLIPPED : RENDER_QUEUE_TEXTURED;
                 }
-                render_world_model(object->layer_mask, KF_ENUM_ENCODE(u16, object->object_id) + KF_MAP_OBJECT_MODEL_REGISTRY_BASE,
+                render_world_model(object->layer_mask, KF_ENUM_ENCODE(u16, object->object_id) + MAP_OBJECT_MODEL_REGISTRY_BASE,
                                &object->position, &rotation, scale,
                                &object->tail.animation_cache,
                                &scene_display_sys.render_state.view_matrix,
@@ -2690,39 +2690,39 @@ map_ordinary_visible:
                                object->lighting_override_index, object->lighting_blend_q12,
                                render_mode,
                                object->render_depth_offset);
-                object->collision_flags |= KF_MAP_OBJECT_FLAG_RENDERED;
+                object->collision_flags |= MAP_OBJECT_FLAG_RENDERED;
             }
             continue;
 map_radius_check:
             object_template = &map_objects_slots.templates[KF_ENUM_ENCODE(u16, object->object_id)];
             visibility = map_cell_layer_mask_radius(&object->position,
                 object_template->params.marker.action_05_cell_marker);
-            if ((visibility & object->layer_mask) != KF_MAP_LAYER_NONE) {
+            if ((visibility & object->layer_mask) != MAP_LAYER_NONE) {
                 goto map_ordinary_visible;
             }
             break;
         }
         }
     }
-    resource_tmd_update_range(KF_RESOURCE_ARCHIVE_MO, KF_MAP_OBJECT_TMD_FLAG_ENTRY, KF_MAP_OBJECT_MODEL_REGISTRY_BASE, KF_MAP_OBJECT_MODEL_COUNT, tmd_flags);
-    resource_vab_update_range(KF_RESOURCE_ARCHIVE_VAB, KF_AMBIENT_VAB_FLAG_ENTRY, KF_AMBIENT_VAB_SLOT_FIRST, KF_AMBIENT_VAB_SLOT_COUNT, vab_flags);
+    resource_tmd_update_range(RESOURCE_ARCHIVE_MO, MAP_OBJECT_TMD_FLAG_ENTRY, MAP_OBJECT_MODEL_REGISTRY_BASE, MAP_OBJECT_MODEL_COUNT, tmd_flags);
+    resource_vab_update_range(RESOURCE_ARCHIVE_VAB, AMBIENT_VAB_FLAG_ENTRY, AMBIENT_VAB_SLOT_FIRST, AMBIENT_VAB_SLOT_COUNT, vab_flags);
 
-    for (effect = effect_status.records, remaining = KF_EFFECT_CAPACITY - 1; remaining != -1;
+    for (effect = effect_status.records, remaining = EFFECT_CAPACITY - 1; remaining != -1;
          effect++, remaining--) {
-        if (effect->type == KF_EFFECT_SLOT_FREE ||
-            (effect->render_flags & KF_EFFECT_RENDER_VISIBILITY_MASK) == KF_EFFECT_RENDER_HIDDEN) {
+        if (effect->type == EFFECT_SLOT_FREE ||
+            (effect->render_flags & EFFECT_RENDER_VISIBILITY_MASK) == EFFECT_RENDER_HIDDEN) {
             continue;
         }
-        if ((effect->render_flags & KF_EFFECT_RENDER_VISIBILITY_MASK) != KF_EFFECT_RENDER_ALWAYS_VISIBLE &&
-            (map_cell_layer_mask(&effect->position) & effect->map_layer_mask) == KF_MAP_LAYER_NONE) {
+        if ((effect->render_flags & EFFECT_RENDER_VISIBILITY_MASK) != EFFECT_RENDER_ALWAYS_VISIBLE &&
+            (map_cell_layer_mask(&effect->position) & effect->map_layer_mask) == MAP_LAYER_NONE) {
             continue;
         }
-        switch (effect->render_flags & KF_EFFECT_RENDER_TRANSFORM_MASK) {
-        case KF_EFFECT_RENDER_WORLD_TRANSFORM:
+        switch (effect->render_flags & EFFECT_RENDER_TRANSFORM_MASK) {
+        case EFFECT_RENDER_WORLD_TRANSFORM:
             rotation.x = effect->rotation.vx;
-            rotation.y = effect->rotation.vy + KF_ANGLE_HALF_TURN;
+            rotation.y = effect->rotation.vy + ANGLE_HALF_TURN;
             rotation.z = effect->rotation.vz;
-            render_world_model(effect->map_layer_mask, KF_ENUM_ENCODE(u8, effect->render_id) + KF_EFFECT_MODEL_REGISTRY_BASE,
+            render_world_model(effect->map_layer_mask, KF_ENUM_ENCODE(u8, effect->render_id) + EFFECT_MODEL_REGISTRY_BASE,
                            &effect->position, &rotation, (SVECTOR *)&effect->scale_x,
                            &effect->cache_tail.animation_cache,
                            &scene_display_sys.render_state.view_matrix,
@@ -2730,33 +2730,33 @@ map_radius_check:
                            effect->lighting_override_index, effect->lighting_blend_q12,
                            effect->render_queue_mode, -60);
             break;
-        case KF_EFFECT_RENDER_IDENTITY_TRANSFORM:
-            render_world_model(effect->map_layer_mask, KF_ENUM_ENCODE(u8, effect->render_id) + KF_EFFECT_MODEL_REGISTRY_BASE,
-                           &effect->position, (const struct KfEulerAngles *)&effect->rotation,
+        case EFFECT_RENDER_IDENTITY_TRANSFORM:
+            render_world_model(effect->map_layer_mask, KF_ENUM_ENCODE(u8, effect->render_id) + EFFECT_MODEL_REGISTRY_BASE,
+                           &effect->position, (const struct EulerAngles *)&effect->rotation,
                            (SVECTOR *)&effect->scale_x, &effect->cache_tail.animation_cache,
                            &render_world_identity_matrix,
                            effect->animation_clip, effect->animation_phase_q12,
                            effect->lighting_override_index, effect->lighting_blend_q12,
                            effect->render_queue_mode, -60);
             break;
-        case KF_EFFECT_RENDER_PITCH_TRANSFORM:
-            render_world_model(effect->map_layer_mask, KF_ENUM_ENCODE(u8, effect->render_id) + KF_EFFECT_MODEL_REGISTRY_BASE,
-                           &effect->position, (const struct KfEulerAngles *)&effect->rotation,
+        case EFFECT_RENDER_PITCH_TRANSFORM:
+            render_world_model(effect->map_layer_mask, KF_ENUM_ENCODE(u8, effect->render_id) + EFFECT_MODEL_REGISTRY_BASE,
+                           &effect->position, (const struct EulerAngles *)&effect->rotation,
                            (SVECTOR *)&effect->scale_x, &effect->cache_tail.animation_cache,
                            &scene_display_sys.render_state.pitch_matrix,
                            effect->animation_clip, effect->animation_phase_q12,
                            effect->lighting_override_index, effect->lighting_blend_q12,
                            effect->render_queue_mode, -60);
             break;
-        case KF_EFFECT_RENDER_SCREEN_SPACE:
-            render_world_model(effect->map_layer_mask, KF_ENUM_ENCODE(u8, effect->render_id) + KF_EFFECT_MODEL_REGISTRY_BASE,
+        case EFFECT_RENDER_SCREEN_SPACE:
+            render_world_model(effect->map_layer_mask, KF_ENUM_ENCODE(u8, effect->render_id) + EFFECT_MODEL_REGISTRY_BASE,
                            &effect->position,
-                           (const struct KfEulerAngles *)&effect->rotation,
+                           (const struct EulerAngles *)&effect->rotation,
                            (SVECTOR *)&effect->scale_x,
                            &effect->cache_tail.animation_cache, NULL,
                            effect->animation_clip, effect->animation_phase_q12,
                            effect->lighting_override_index, effect->lighting_blend_q12,
-                           effect->render_queue_mode, KF_EFFECT_SCREEN_SPACE_DEPTH);
+                           effect->render_queue_mode, EFFECT_SCREEN_SPACE_DEPTH);
             break;
         default:
             break;
@@ -2767,22 +2767,22 @@ map_radius_check:
     rotation.z = 0;
     rotation.y = 0;
     rotation.x = 0;
-    remaining = KF_MAP_PLACED_ENTRY_COUNT - 1;
+    remaining = MAP_PLACED_ENTRY_COUNT - 1;
     while (remaining != -1) {
-        KF_ENUM_STORAGE(KfMapLayerMask, u32) visibility;
-        if (placed->model_index != KF_MAP_PLACED_NONE) {
+        KF_ENUM_STORAGE(MapLayerMask, u32) visibility;
+        if (placed->model_index != MAP_PLACED_NONE) {
             visibility = map_cell_layer_mask(&placed->position);
-            if ((visibility & placed->layer_mask) != KF_MAP_LAYER_NONE) {
+            if ((visibility & placed->layer_mask) != MAP_LAYER_NONE) {
                 render_world_model(placed->layer_mask,
-                               placed->model_index + KF_MAP_PLACED_ASSET_BASE,
+                               placed->model_index + MAP_PLACED_ASSET_BASE,
                                &placed->position, &rotation, NULL, NULL,
                                &scene_display_sys.render_state.pitch_matrix,
-                               KF_ENUM_DECODE(KF_ENUM_PROMOTED(KfAnimationClip),
-                                              placed->frame_index + KF_MAP_PLACED_CLIP_BASE),
-                               0, KF_LIGHTING_MAP_PLACED,
-                               KF_FIXED12_ONE, KF_RENDER_QUEUE_BLEND_ADD, 0);
+                               KF_ENUM_DECODE(KF_ENUM_PROMOTED(AnimationClip),
+                                              placed->frame_index + MAP_PLACED_CLIP_BASE),
+                               0, LIGHTING_MAP_PLACED,
+                               FIXED12_ONE, RENDER_QUEUE_BLEND_ADD, 0);
             }
-            if (placed->frame_period != KF_MAP_PLACED_ANIMATION_DISABLED &&
+            if (placed->frame_period != MAP_PLACED_ANIMATION_DISABLED &&
                 scene_display_sys.map_placed_frame_counter % placed->frame_period == 0) {
                 placed->frame_index++;
                 if (placed->frame_index >= placed->frame_count) {
@@ -2796,7 +2796,7 @@ map_radius_check:
     scene_display_sys.map_placed_frame_counter++;
 }
 
-void notification_draw_quad(const KfNotificationQuad *source, u16 tpage_flags, const u8 *color)
+void notification_draw_quad(const NotificationQuad *source, u16 tpage_flags, const u8 *color)
 {
     POLY_FT4 *quad = (POLY_FT4 *)scene_display_sys.display_state.primitive_buffer->cursor;
 
@@ -2824,129 +2824,129 @@ void notification_draw_quad(const KfNotificationQuad *source, u16 tpage_flags, c
 
 void notification_draw(void)
 {
-    KfNotificationQuad *quad = notification_quads;
+    NotificationQuad *quad = notification_quads;
     u8 color[3];
 
     color[0] = color[1] = color[2] = scene_display_sys.notification_brightness;
-    if (quad->kind == KF_SPRITE_END) {
+    if (quad->kind == SPRITE_END) {
         return;
     }
     do {
-        if (quad->kind != KF_SPRITE_HIDDEN) {
-            notification_draw_quad(quad, KF_GPU_TPAGE_ABR(KF_RENDER_QUEUE_BLEND_ADD), color);
-            notification_draw_quad(quad, KF_GPU_TPAGE_ABR(KF_RENDER_QUEUE_BLEND_SUBTRACT), color);
+        if (quad->kind != SPRITE_HIDDEN) {
+            notification_draw_quad(quad, GPU_TPAGE_ABR(RENDER_QUEUE_BLEND_ADD), color);
+            notification_draw_quad(quad, GPU_TPAGE_ABR(RENDER_QUEUE_BLEND_SUBTRACT), color);
         }
         quad++;
-    } while (quad->kind != KF_SPRITE_END);
+    } while (quad->kind != SPRITE_END);
 }
 
-void notify_enqueue(KF_ENUM_PARAM(KfNotificationId, s32) message_id, ...)
+void notify_enqueue(KF_ENUM_PARAM(NotificationId, s32) message_id, ...)
 {
     u8 *head;
 
-    if (message_id > KF_NOTIFICATION_MAX_QUEUED_ID) {
+    if (message_id > NOTIFICATION_MAX_QUEUED_ID) {
         return;
     }
     head = &scene_display_sys.notification_control.queue_head;
-    if (scene_display_sys.notification_message_ids[*head] == KF_NOTIFICATION_NONE) {
+    if (scene_display_sys.notification_message_ids[*head] == NOTIFICATION_NONE) {
         scene_display_sys.notification_message_ids[*head] = message_id;
-        if (message_id == KF_NOTIFICATION_PAYLOAD_ID) {
+        if (message_id == NOTIFICATION_PAYLOAD_ID) {
             va_list arguments;
             va_start(arguments, message_id);
             scene_display_sys.notification_payloads[*head] = va_arg(arguments, s32);
             va_end(arguments);
         }
-        *head = (*head + 1) & (KF_NOTIFICATION_CAPACITY - 1);
+        *head = (*head + 1) & (NOTIFICATION_CAPACITY - 1);
     }
 }
 
-void notification_digit_set_v(KfNotificationDigitSprite *sprite, s32 digit)
+void notification_digit_set_v(NotificationDigitSprite *sprite, s32 digit)
 {
     sprite->texture_v = digit * 15;
 }
 
 static inline void notification_dequeue_group(void)
 {
-    KfNotificationControl *control;
-    KF_ENUM_STORAGE(KfNotificationId, s32) id;
+    NotificationControl *control;
+    KF_ENUM_STORAGE(NotificationId, s32) id;
 
     control = &scene_display_sys.notification_control;
     id = scene_display_sys.notification_message_ids[
         scene_display_sys.notification_control.queue_tail];
     do {
         scene_display_sys.notification_message_ids[control->queue_tail] =
-            KF_NOTIFICATION_NONE;
-        control->queue_tail = (control->queue_tail + 1) & (KF_NOTIFICATION_CAPACITY - 1);
+            NOTIFICATION_NONE;
+        control->queue_tail = (control->queue_tail + 1) & (NOTIFICATION_CAPACITY - 1);
     } while (id == scene_display_sys.notification_message_ids[control->queue_tail]
-             && id != KF_NOTIFICATION_PAYLOAD_ID);
-    control->effect_phase = KF_NOTIFICATION_IDLE;
+             && id != NOTIFICATION_PAYLOAD_ID);
+    control->effect_phase = NOTIFICATION_IDLE;
 }
 
 void notification_update(void)
 {
     switch (scene_display_sys.notification_control.effect_phase) {
-    case KF_NOTIFICATION_IDLE: {
+    case NOTIFICATION_IDLE: {
         u8 tail = scene_display_sys.notification_control.queue_tail;
-        KfNotificationId id = scene_display_sys.notification_message_ids[tail];
-        if (id == KF_NOTIFICATION_NONE) {
+        NotificationId id = scene_display_sys.notification_message_ids[tail];
+        if (id == NOTIFICATION_NONE) {
             break;
         }
-        scene_display_sys.notification_control.effect_phase = KF_NOTIFICATION_FADE_IN;
+        scene_display_sys.notification_control.effect_phase = NOTIFICATION_FADE_IN;
         scene_display_sys.notification_brightness = 0;
         scene_display_sys.notification_control.hold_frames = 15;
-        if (id == KF_NOTIFICATION_PAYLOAD_ID) {
+        if (id == NOTIFICATION_PAYLOAD_ID) {
             u8 digits[24];
 
-            notification_quads[KF_NOTIFICATION_TEXT_SPRITE].kind = KF_SPRITE_HIDDEN;
-            notification_quads[KF_NOTIFICATION_GOLD_SPRITE].kind = KF_SPRITE_VISIBLE;
-            notification_quads[KF_NOTIFICATION_GOLD_SPRITE].texture_u = 128;
-            notification_quads[KF_NOTIFICATION_GOLD_SPRITE].texture_v = 42;
+            notification_quads[NOTIFICATION_TEXT_SPRITE].kind = SPRITE_HIDDEN;
+            notification_quads[NOTIFICATION_GOLD_SPRITE].kind = SPRITE_VISIBLE;
+            notification_quads[NOTIFICATION_GOLD_SPRITE].texture_u = 128;
+            notification_quads[NOTIFICATION_GOLD_SPRITE].texture_v = 42;
             menu_format_number(scene_display_sys.notification_payloads[tail],
-                               4, KF_FORMAT_PAD_SPACES, KF_MENU_FORMAT_STYLE_PLAIN, digits);
-            notification_quads[KF_NOTIFICATION_ONES_SPRITE].kind = KF_SPRITE_VISIBLE;
-            notification_digit_set_v(&notification_quads[KF_NOTIFICATION_ONES_SPRITE], digits[3]);
-            notification_quads[KF_NOTIFICATION_TENS_SPRITE].kind = KF_SPRITE_VISIBLE;
-            notification_digit_set_v(&notification_quads[KF_NOTIFICATION_TENS_SPRITE], digits[2]);
-            notification_quads[KF_NOTIFICATION_HUNDREDS_SPRITE].kind = KF_SPRITE_VISIBLE;
-            notification_digit_set_v(&notification_quads[KF_NOTIFICATION_HUNDREDS_SPRITE], digits[1]);
-            notification_quads[KF_NOTIFICATION_THOUSANDS_SPRITE].kind = KF_SPRITE_VISIBLE;
-            notification_digit_set_v(&notification_quads[KF_NOTIFICATION_THOUSANDS_SPRITE], digits[0]);
+                               4, FORMAT_PAD_SPACES, MENU_FORMAT_STYLE_PLAIN, digits);
+            notification_quads[NOTIFICATION_ONES_SPRITE].kind = SPRITE_VISIBLE;
+            notification_digit_set_v(&notification_quads[NOTIFICATION_ONES_SPRITE], digits[3]);
+            notification_quads[NOTIFICATION_TENS_SPRITE].kind = SPRITE_VISIBLE;
+            notification_digit_set_v(&notification_quads[NOTIFICATION_TENS_SPRITE], digits[2]);
+            notification_quads[NOTIFICATION_HUNDREDS_SPRITE].kind = SPRITE_VISIBLE;
+            notification_digit_set_v(&notification_quads[NOTIFICATION_HUNDREDS_SPRITE], digits[1]);
+            notification_quads[NOTIFICATION_THOUSANDS_SPRITE].kind = SPRITE_VISIBLE;
+            notification_digit_set_v(&notification_quads[NOTIFICATION_THOUSANDS_SPRITE], digits[0]);
         } else {
-            notification_quads[KF_NOTIFICATION_TEXT_SPRITE].kind = KF_SPRITE_VISIBLE;
-            notification_quads[KF_NOTIFICATION_THOUSANDS_SPRITE].kind = KF_SPRITE_HIDDEN;
-            notification_quads[KF_NOTIFICATION_HUNDREDS_SPRITE].kind = KF_SPRITE_HIDDEN;
-            notification_quads[KF_NOTIFICATION_TENS_SPRITE].kind = KF_SPRITE_HIDDEN;
-            notification_quads[KF_NOTIFICATION_ONES_SPRITE].kind = KF_SPRITE_HIDDEN;
-            notification_quads[KF_NOTIFICATION_GOLD_SPRITE].kind = KF_SPRITE_HIDDEN;
-            notification_quads[KF_NOTIFICATION_TEXT_SPRITE].texture_u = (KF_ENUM_VALUE(id) / 18) << 7;
-            notification_quads[KF_NOTIFICATION_TEXT_SPRITE].texture_v = (KF_ENUM_VALUE(id) % 18) * 14;
+            notification_quads[NOTIFICATION_TEXT_SPRITE].kind = SPRITE_VISIBLE;
+            notification_quads[NOTIFICATION_THOUSANDS_SPRITE].kind = SPRITE_HIDDEN;
+            notification_quads[NOTIFICATION_HUNDREDS_SPRITE].kind = SPRITE_HIDDEN;
+            notification_quads[NOTIFICATION_TENS_SPRITE].kind = SPRITE_HIDDEN;
+            notification_quads[NOTIFICATION_ONES_SPRITE].kind = SPRITE_HIDDEN;
+            notification_quads[NOTIFICATION_GOLD_SPRITE].kind = SPRITE_HIDDEN;
+            notification_quads[NOTIFICATION_TEXT_SPRITE].texture_u = (KF_ENUM_VALUE(id) / 18) << 7;
+            notification_quads[NOTIFICATION_TEXT_SPRITE].texture_v = (KF_ENUM_VALUE(id) % 18) * 14;
         }
         break;
     }
-    case KF_NOTIFICATION_FADE_IN:
+    case NOTIFICATION_FADE_IN:
         scene_display_sys.notification_brightness += 20;
         if (scene_display_sys.notification_brightness >= 100) {
-            scene_display_sys.notification_control.effect_phase = KF_NOTIFICATION_HOLD;
+            scene_display_sys.notification_control.effect_phase = NOTIFICATION_HOLD;
         }
         break;
-    case KF_NOTIFICATION_HOLD:
+    case NOTIFICATION_HOLD:
     {
         u8 frames = scene_display_sys.notification_control.hold_frames - 1;
         scene_display_sys.notification_control.hold_frames = frames;
         if (frames == 0) {
-            scene_display_sys.notification_control.effect_phase = KF_NOTIFICATION_FADE_OUT;
+            scene_display_sys.notification_control.effect_phase = NOTIFICATION_FADE_OUT;
         }
         break;
     }
-    case KF_NOTIFICATION_FADE_OUT:
+    case NOTIFICATION_FADE_OUT:
         scene_display_sys.notification_brightness -= 20;
         if (scene_display_sys.notification_brightness == 0) {
-            notification_quads[KF_NOTIFICATION_THOUSANDS_SPRITE].kind = KF_SPRITE_HIDDEN;
-            notification_quads[KF_NOTIFICATION_HUNDREDS_SPRITE].kind = KF_SPRITE_HIDDEN;
-            notification_quads[KF_NOTIFICATION_TENS_SPRITE].kind = KF_SPRITE_HIDDEN;
-            notification_quads[KF_NOTIFICATION_ONES_SPRITE].kind = KF_SPRITE_HIDDEN;
-            notification_quads[KF_NOTIFICATION_GOLD_SPRITE].kind = KF_SPRITE_HIDDEN;
-            notification_quads[KF_NOTIFICATION_TEXT_SPRITE].kind = KF_SPRITE_HIDDEN;
+            notification_quads[NOTIFICATION_THOUSANDS_SPRITE].kind = SPRITE_HIDDEN;
+            notification_quads[NOTIFICATION_HUNDREDS_SPRITE].kind = SPRITE_HIDDEN;
+            notification_quads[NOTIFICATION_TENS_SPRITE].kind = SPRITE_HIDDEN;
+            notification_quads[NOTIFICATION_ONES_SPRITE].kind = SPRITE_HIDDEN;
+            notification_quads[NOTIFICATION_GOLD_SPRITE].kind = SPRITE_HIDDEN;
+            notification_quads[NOTIFICATION_TEXT_SPRITE].kind = SPRITE_HIDDEN;
             notification_dequeue_group();
         }
         break;
@@ -2971,7 +2971,7 @@ void render_game_frame(const VECTOR *position, const SVECTOR *rotation)
     s32 attack_width;
     s32 magic_width;
     s32 yaw_delta;
-    KfSpriteState row_state;
+    SpriteState row_state;
 
     display_set_view_transform(position, rotation);
     floor_item_update_textures();
@@ -2982,9 +2982,9 @@ void render_game_frame(const VECTOR *position, const SVECTOR *rotation)
     render_player_weapon();
 
     /* The option bytes encode HIDDEN/VISIBLE directly. */
-    render_model_rows[0].state = KF_ENUM_DECODE(KfSpriteState,
+    render_model_rows[0].state = KF_ENUM_DECODE(SpriteState,
         KF_ENUM_VALUE(cur_avatar_status.compass_enabled));
-    row_state = KF_ENUM_DECODE(KfSpriteState, KF_ENUM_VALUE(cur_avatar_status.hud_gauges_enabled));
+    row_state = KF_ENUM_DECODE(SpriteState, KF_ENUM_VALUE(cur_avatar_status.hud_gauges_enabled));
     render_model_rows[13].state = row_state;
     render_model_rows[12].state = row_state;
     render_model_rows[11].state = row_state;
@@ -3046,18 +3046,18 @@ void render_game_frame(const VECTOR *position, const SVECTOR *rotation)
 }
 
 enum {
-    KF_MENU_MODEL_BACK_COLOR = 60,
-    KF_MENU_MODEL_GEOM_SCREEN = 200,
-    KF_MENU_MODEL_FOG_NEAR = 0x59d8
+    MENU_MODEL_BACK_COLOR = 60,
+    MENU_MODEL_GEOM_SCREEN = 200,
+    MENU_MODEL_FOG_NEAR = 0x59d8
 };
 
 void menu_render_item_model(void)
 {
-    SetBackColor(KF_MENU_MODEL_BACK_COLOR, KF_MENU_MODEL_BACK_COLOR, KF_MENU_MODEL_BACK_COLOR);
-    SetGeomScreen(KF_MENU_MODEL_GEOM_SCREEN);
-    tmd_select(KF_TMD_SLOT_MENU_ITEM);
+    SetBackColor(MENU_MODEL_BACK_COLOR, MENU_MODEL_BACK_COLOR, MENU_MODEL_BACK_COLOR);
+    SetGeomScreen(MENU_MODEL_GEOM_SCREEN);
+    tmd_select(TMD_SLOT_MENU_ITEM);
     tmd_select_object_vertices(0);
-    fog_set_near(KF_MENU_MODEL_FOG_NEAR);
+    fog_set_near(MENU_MODEL_FOG_NEAR);
     tmd_project_vertices_with_fog(tmd_get_object(0)->vertex_count);
     render_enqueue_textured_tmd(0, 0);
 }
@@ -3066,12 +3066,12 @@ void asset_registry_load_tmd_archive(u16 first_asset_id, u8 *archive)
 {
     u16 count = *(u16 *)archive;
 
-    archive += KF_ASSET_ARCHIVE_HEADER_BYTES;
+    archive += ASSET_ARCHIVE_HEADER_BYTES;
     while (count-- != 0) {
-        KfAssetHeader *asset = (KfAssetHeader *)archive;
+        AssetHeader *asset = (AssetHeader *)archive;
         u32 size = asset->byte_size;
 
-        if (size >= KF_ASSET_MIN_REGISTERED_BYTES) {
+        if (size >= ASSET_MIN_REGISTERED_BYTES) {
             scene_display_sys.asset_registry_entries[first_asset_id] = asset;
             asset_registry_select(first_asset_id);
             tmd_prepare_primitive_indices(scene_display_sys.tmd_state.current_asset);
@@ -3081,7 +3081,7 @@ void asset_registry_load_tmd_archive(u16 first_asset_id, u8 *archive)
     }
 }
 
-void asset_registry_set(u16 index, KfAssetHeader *asset)
+void asset_registry_set(u16 index, AssetHeader *asset)
 {
     scene_display_sys.asset_registry_entries[index] = asset;
     asset_registry_select(index);
@@ -3090,36 +3090,36 @@ void asset_registry_set(u16 index, KfAssetHeader *asset)
 
 void asset_registry_select(u16 index)
 {
-    KfAssetHeader *asset = scene_display_sys.asset_registry_entries[index];
+    AssetHeader *asset = scene_display_sys.asset_registry_entries[index];
 
     scene_display_sys.tmd_state.current_asset = ASSET_TMD(asset);
 }
 
-enum { KF_ANIMATION_BLEND_ONE = 0x1000, KF_ANIMATION_BLEND_SHIFT = 12 };
+enum { ANIMATION_BLEND_ONE = 0x1000, ANIMATION_BLEND_SHIFT = 12 };
 
-KfAnimKeyframe *animation_select_keyframe(KfAssetHeader *asset,
-    KF_ENUM_PARAM(KfAnimationClip, s32) clip_index, s32 phase, s32 *keyframe_index,
+AnimKeyframe *animation_select_keyframe(AssetHeader *asset,
+    KF_ENUM_PARAM(AnimationClip, s32) clip_index, s32 phase, s32 *keyframe_index,
     u32 *blend_fraction)
 {
     u32 *clip_table = ASSET_CLIP_TABLE(asset);
-    KfAnimClip *clip = ASSET_CLIP(asset, clip_table[KF_ENUM_ENCODE(s32, clip_index)]);
+    AnimClip *clip = ASSET_CLIP(asset, clip_table[KF_ENUM_ENCODE(s32, clip_index)]);
     u32 *offsets = clip->keyframe_offsets;
     s32 remaining = clip->keyframe_count;
     s32 index = 0;
     s32 phase_end = 0;
     s32 phase_start = 0;
     u32 fraction;
-    KfAnimKeyframe *keyframe;
+    AnimKeyframe *keyframe;
 
     for (--remaining; remaining != -1; --remaining) {
         keyframe = ASSET_KEYFRAME(asset, *offsets++);
 
         phase_end += keyframe->duration;
         if (phase < phase_end) {
-            fraction = ((u32)(phase - phase_start) << KF_ANIMATION_BLEND_SHIFT)
+            fraction = ((u32)(phase - phase_start) << ANIMATION_BLEND_SHIFT)
                 / keyframe->duration;
             if (keyframe->reverse != 0) {
-                fraction = KF_ANIMATION_BLEND_ONE - fraction;
+                fraction = ANIMATION_BLEND_ONE - fraction;
             }
             goto selected;
         }
@@ -3127,7 +3127,7 @@ KfAnimKeyframe *animation_select_keyframe(KfAssetHeader *asset,
         index++;
     }
     index--;
-    fraction = KF_ANIMATION_BLEND_ONE;
+    fraction = ANIMATION_BLEND_ONE;
 
 selected:
     *keyframe_index = index;
@@ -3135,7 +3135,7 @@ selected:
     return keyframe;
 }
 
-enum { KF_ANIMATION_SPARSE_SKIP = -32768 };
+enum { ANIMATION_SPARSE_SKIP = -32768 };
 
 void animation_expand_sparse_vertices(SVECTOR *vertices, const SVECTOR *base,
                                       const s16 *encoded)
@@ -3145,7 +3145,7 @@ void animation_expand_sparse_vertices(SVECTOR *vertices, const SVECTOR *base,
     for (--remaining; remaining != -1; --remaining) {
         u16 sparse_value = *encoded++;
 
-        if ((s16)sparse_value == KF_ANIMATION_SPARSE_SKIP) {
+        if ((s16)sparse_value == ANIMATION_SPARSE_SKIP) {
             s32 copy_count = *encoded++;
 
             for (--copy_count; copy_count != -1; --copy_count) {
@@ -3170,7 +3170,7 @@ void animation_decode_sparse_vertices(SVECTOR *vertices, const s16 *encoded)
     for (--remaining; remaining != -1; --remaining) {
         u16 sparse_value = *encoded++;
 
-        if ((s16)sparse_value == KF_ANIMATION_SPARSE_SKIP) {
+        if ((s16)sparse_value == ANIMATION_SPARSE_SKIP) {
             vertices += *encoded++;
         } else {
             vertices->vx = sparse_value;
@@ -3204,7 +3204,7 @@ void animation_apply_sparse_morph(SVECTOR *vertices, const s16 *encoded, s32 ble
     for (--remaining; remaining != -1; --remaining) {
         s16 sparse_value = *encoded++;
 
-        if (sparse_value == KF_ANIMATION_SPARSE_SKIP) {
+        if (sparse_value == ANIMATION_SPARSE_SKIP) {
             cursor += *encoded++;
             if (pending != 0) {
                 s16 *scaled;
@@ -3270,7 +3270,7 @@ const s16 *animation_find_sparse_vertex(const s16 *encoded, s32 vertex_index)
     for (--remaining; remaining != -1; --remaining) {
         s16 sparse_value = *encoded;
 
-        if (sparse_value == KF_ANIMATION_SPARSE_SKIP) {
+        if (sparse_value == ANIMATION_SPARSE_SKIP) {
             encoded++;
             current += *encoded++;
             if (vertex_index < current) {
@@ -3288,13 +3288,13 @@ const s16 *animation_find_sparse_vertex(const s16 *encoded, s32 vertex_index)
 }
 
 
-s32 animation_prepare_asset_vertices(KfPoolRecord **owner_slot, s32 asset_index,
-                  KF_ENUM_PARAM(KfAnimationClip, s32) clip,
+s32 animation_prepare_asset_vertices(PoolRecord **owner_slot, s32 asset_index,
+                  KF_ENUM_PARAM(AnimationClip, s32) clip,
                   s32 phase, s32 vertex_count)
 {
-    KfAssetHeader *asset = scene_display_sys.asset_registry_entries[asset_index];
-    KfPoolRecord *cache_slot = *owner_slot;
-    KfAnimKeyframe *keyframe;
+    AssetHeader *asset = scene_display_sys.asset_registry_entries[asset_index];
+    PoolRecord *cache_slot = *owner_slot;
+    AnimKeyframe *keyframe;
     u32 *morph_offsets;
     u16 *morph_indices;
     u16 remaining;
@@ -3328,7 +3328,7 @@ allocate_vertices:
         *owner_slot = cache_slot;
     } else if (cache_slot->asset_index != asset_index) {
         pool_record_release(cache_slot);
-        cache_slot->clip_index = KF_ANIMATION_CLIP_NONE;
+        cache_slot->clip_index = ANIMATION_CLIP_NONE;
         goto allocate_vertices;
     }
 
@@ -3377,18 +3377,18 @@ allocate_vertices:
                    ASSET_MORPH(asset, cache_slot->rest_morph_offset),
                    blend_fraction);
     tmd_set_current_vertices(scene_display_sys.animation_vertex_scratch);
-    cache_slot->state = KF_ANIMATION_CACHE_LIVE;
+    cache_slot->state = ANIMATION_CACHE_LIVE;
     return (s32)cache_slot;
 }
 
-b32 animation_sample_vertex(s32 asset_index, KF_ENUM_PARAM(KfAnimationClip, s32) clip, s32 phase,
+b32 animation_sample_vertex(s32 asset_index, KF_ENUM_PARAM(AnimationClip, s32) clip, s32 phase,
                             s32 vertex_index,
                   SVECTOR *output)
 {
-    KfAssetHeader *asset = resource_registry_get(asset_index);
-    KfTmdHeader *tmd;
+    AssetHeader *asset = resource_registry_get(asset_index);
+    TmdHeader *tmd;
     SVECTOR *vertices;
-    KfAnimKeyframe *keyframe;
+    AnimKeyframe *keyframe;
     SVECTOR vertex;
     u32 *morph_offsets;
     u16 *morph_indices;
@@ -3401,19 +3401,19 @@ b32 animation_sample_vertex(s32 asset_index, KF_ENUM_PARAM(KfAnimationClip, s32)
         output->vz = 0;
         output->vy = 0;
         output->vx = 0;
-        return KF_TRUE;
+        return TRUE;
     }
 
     tmd = ASSET_TMD(asset);
-    if (clip >= KF_ANIMATION_CLIP_STATIC_OBJECT_FIRST) {
+    if (clip >= ANIMATION_CLIP_STATIC_OBJECT_FIRST) {
 copy_object_vertex:
         vertices = TMD_OBJECT_VERTICES(tmd, &TMD_OBJECTS(tmd)[KF_ENUM_ENCODE(s32,
-            clip) & KF_ASSET_OBJECT_INDEX_MASK]);
+            clip) & ASSET_OBJECT_INDEX_MASK]);
         *output = vertices[vertex_index];
         goto finished;
     }
     if (asset->animation_present == 0) {
-        clip = KF_ANIMATION_CLIP_FIRST;
+        clip = ANIMATION_CLIP_FIRST;
         goto copy_object_vertex;
     }
 
@@ -3438,26 +3438,26 @@ copy_object_vertex:
         ASSET_MORPH(asset, morph_offsets[keyframe->rest_index]),
         vertex_index);
     if (encoded != NULL) {
-        vertex.vx = (((*encoded++ - vertex.vx) * (s32)blend_fraction) >> KF_FIXED12_BITS) + vertex.vx;
-        vertex.vy = (((*encoded - vertex.vy) * (s32)blend_fraction) >> KF_FIXED12_BITS) + vertex.vy;
-        vertex.vz = (((encoded[1] - vertex.vz) * (s32)blend_fraction) >> KF_FIXED12_BITS) + vertex.vz;
+        vertex.vx = (((*encoded++ - vertex.vx) * (s32)blend_fraction) >> FIXED12_BITS) + vertex.vx;
+        vertex.vy = (((*encoded - vertex.vy) * (s32)blend_fraction) >> FIXED12_BITS) + vertex.vy;
+        vertex.vz = (((encoded[1] - vertex.vz) * (s32)blend_fraction) >> FIXED12_BITS) + vertex.vz;
     }
     *output = vertex;
 finished:
-    return KF_FALSE;
+    return FALSE;
 }
 
-u32 asset_vertex_count(s32 asset_index, KF_ENUM_PARAM(KfAnimationClip, s32) clip)
+u32 asset_vertex_count(s32 asset_index, KF_ENUM_PARAM(AnimationClip, s32) clip)
 {
-    KfAssetHeader *asset = scene_display_sys.asset_registry_entries[asset_index];
-    KfTmdHeader *tmd;
+    AssetHeader *asset = scene_display_sys.asset_registry_entries[asset_index];
+    TmdHeader *tmd;
 
     if (asset == NULL) {
         return 0;
     }
     tmd = ASSET_TMD(asset);
-    if (clip >= KF_ANIMATION_CLIP_STATIC_OBJECT_FIRST) {
-        return TMD_OBJECTS(tmd)[KF_ENUM_ENCODE(s32, clip) & KF_ASSET_OBJECT_INDEX_MASK].vertex_count;
+    if (clip >= ANIMATION_CLIP_STATIC_OBJECT_FIRST) {
+        return TMD_OBJECTS(tmd)[KF_ENUM_ENCODE(s32, clip) & ASSET_OBJECT_INDEX_MASK].vertex_count;
     }
     return TMD_OBJECTS(tmd)[0].vertex_count;
 }

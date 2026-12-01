@@ -21,7 +21,7 @@ void strSetDefDecEnv(void)
     dec.vlcid = 0;
     dec.imgbuf = imgbuf;
     dec.rectid = 0;
-    dec.isdone = KF_FALSE;
+    dec.isdone = FALSE;
     setRECT(&dec.rect[0], 0, 0, SCR_WIDTH, SCR_HEIGHT);
     setRECT(&dec.rect[1], 0, SCR_HEIGHT, SCR_WIDTH, SCR_HEIGHT);
     setRECT(&dec.slice, 0, 0, SLICE_WIDTH_PIXELS, SCR_HEIGHT);
@@ -30,7 +30,7 @@ void strSetDefDecEnv(void)
 void strInit(CdlLOC *loc)
 {
     DecDCTReset(0);
-    Rewind_Switch = KF_FALSE;
+    Rewind_Switch = FALSE;
     DecDCToutCallback(strCallback);
     StSetRing(Ring_Buff, RING_SIZE);
     StSetStream(0, 1, STR_FRAME_ANY, NULL, NULL);
@@ -46,7 +46,7 @@ void strCallback(void)
     if (dec.slice.x < dec.rect[dec.rectid].x + dec.rect[dec.rectid].w) {
         DecDCTout((u_long *)dec.imgbuf, dec.slice.w * dec.slice.h / 2);
     } else {
-        dec.isdone = KF_TRUE;
+        dec.isdone = TRUE;
         dec.rectid = dec.rectid ? 0 : 1;
         dec.slice.x = dec.rect[dec.rectid].x;
         dec.slice.y = dec.rect[dec.rectid].y;
@@ -90,7 +90,7 @@ u_long *strNext(DECENV *env)
     StrFrame = sector->header.frameCount;
 #endif
     if (sector->header.frameCount > movie_last_frame) {
-        Rewind_Switch = KF_TRUE;
+        Rewind_Switch = TRUE;
     }
     return addr;
 }
@@ -101,13 +101,13 @@ void strSync(DECENV *env)
 
     while (!env->isdone) {
         if (--cnt == 0) {
-            env->isdone = KF_TRUE;
+            env->isdone = TRUE;
             env->rectid = env->rectid ? 0 : 1;
             env->slice.x = env->rect[env->rectid].x;
             env->slice.y = env->rect[env->rectid].y;
         }
     }
-    env->isdone = KF_FALSE;
+    env->isdone = FALSE;
 }
 
 void strKickCD(CdlLOC *loc)

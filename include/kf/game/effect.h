@@ -1,5 +1,5 @@
-#ifndef KF_GAME_EFFECT_H
-#define KF_GAME_EFFECT_H
+#ifndef GAME_EFFECT_H
+#define GAME_EFFECT_H
 
 #include <kf/lib/bool.h>
 #include <kf/lib/offsetof.h>
@@ -11,97 +11,97 @@
 #include <kf/game/pool.h>
 #include <psyq/sdk.h>
 
-struct KfPoolRecord;
+struct PoolRecord;
 
 enum {
-    KF_EFFECT_CAPACITY = 128,
-    KF_MAGIC_RECORD_COUNT = 64
+    EFFECT_CAPACITY = 128,
+    MAGIC_RECORD_COUNT = 64
 };
 
 /*
  * Effect record type. The low three bits choose what the
  * collision probe tests (player, actors, both, or shapes only); bits 4-5 are
- * the source class that actor damage keeps (KfActorDamageFlags): 0x10 casts
+ * the source class that actor damage keeps (ActorDamageFlags): 0x10 casts
  * with the player's magic power, 0x20 marks actor and map hazards. 0xff
  * frees the pool slot.
  */
-KF_ENUM_BEGIN(KfEffectType, u8)
-    KF_EFFECT_TYPE_NONE = 0,
-    KF_EFFECT_TARGET_PLAYER = 1,
-    KF_EFFECT_TARGET_ACTORS = 2,
-    KF_EFFECT_TARGET_ACTORS_AND_PLAYER = 3,
-    KF_EFFECT_TARGET_SHAPES_ONLY = 4,
-    KF_EFFECT_TARGET_MASK = 7,
-    KF_EFFECT_USE_PLAYER_MAGIC = 0x10,
-    KF_EFFECT_SOURCE_HAZARD = 0x20,
-    KF_EFFECT_SOURCE_MASK = 0x30,
-    KF_EFFECT_SLOT_FREE = 0xff
-KF_ENUM_END(KfEffectType)
-KF_ENUM_FLAGS(KfEffectType, u8)
+KF_ENUM_BEGIN(EffectType, u8)
+    EFFECT_TYPE_NONE = 0,
+    EFFECT_TARGET_PLAYER = 1,
+    EFFECT_TARGET_ACTORS = 2,
+    EFFECT_TARGET_ACTORS_AND_PLAYER = 3,
+    EFFECT_TARGET_SHAPES_ONLY = 4,
+    EFFECT_TARGET_MASK = 7,
+    EFFECT_USE_PLAYER_MAGIC = 0x10,
+    EFFECT_SOURCE_HAZARD = 0x20,
+    EFFECT_SOURCE_MASK = 0x30,
+    EFFECT_SLOT_FREE = 0xff
+KF_ENUM_END(EffectType)
+KF_ENUM_FLAGS(EffectType, u8)
 
 /* Effect model row: the renderer and vertex sampler draw asset
  * render_id + 0x28. base_render_id keeps the constructor's row for kinds that
  * switch models. A row is named after the only effect kind that draws it;
  * a row that several kinds share is named after what they have in common. */
-KF_ENUM_BEGIN(KfEffectRenderId, u8)
-    KF_EFFECT_MODEL_HOLDING_TRAIL = 0,
-    KF_EFFECT_MODEL_PROJECTILE = 8,
-    KF_EFFECT_MODEL_EXPANDING_RING = 9,
-    KF_EFFECT_MODEL_FLAT_SHOT = 10,
-    KF_EFFECT_MODEL_RADIAL_BURST = 11,
-    KF_EFFECT_MODEL_LOWER_BOUND_RIPPLE = 12,
-    KF_EFFECT_MODEL_IMPACT_ORB = 13,
-    KF_EFFECT_MODEL_PARTICLE = 14,
-    KF_EFFECT_MODEL_DROP_THEN_SHRINK = 15,
-    KF_EFFECT_MODEL_COLUMN = 16,
-    KF_EFFECT_MODEL_STEPPED_BURST = 17,
-    KF_EFFECT_MODEL_IMPACT_BURST = 19,
-    KF_EFFECT_MODEL_RING_WAVE_SPREAD = 20,
-    KF_EFFECT_MODEL_ACTOR_TURRET = 21,
-    KF_EFFECT_MODEL_HOLDING_TRAIL_HOLD = 22,
-    KF_EFFECT_MODEL_HOLDING_TRAIL_HEAD = 23,
-    KF_EFFECT_MODEL_HOLDING_TRAIL_TAIL = 24,
-    KF_EFFECT_MODEL_DEFENSE_BOOST = 25,
-    KF_EFFECT_MODEL_ATTACK_BOOST = 26,
-    KF_EFFECT_MODEL_ARROW = 28,
-    KF_EFFECT_MODEL_BOLT = 29,
-    KF_EFFECT_MODEL_GRAVITY_SHOT = 30,
-    KF_EFFECT_MODEL_SPINNING_PROJECTILE = 31,
-    KF_EFFECT_MODEL_BOUNCE_FADE = 32,
-    KF_EFFECT_MODEL_PLAYER_HOMING = 33,
-    KF_EFFECT_MODEL_AIMED_MISSILE = 34,
-    KF_EFFECT_MODEL_HOLDING_TRAIL_SEGMENT = 35,
-    KF_EFFECT_MODEL_RADIAL_HAZARD = 36,
-    KF_EFFECT_MODEL_RADIAL_PULSE = 37,
-    KF_EFFECT_MODEL_DROP_FROM_ABOVE = 38,
-    KF_EFFECT_MODEL_SPINNING_LEVEL = 40,
-    KF_EFFECT_MODEL_SPINNING_LEVEL_ALT = 41,
-    KF_EFFECT_MODEL_ARROW_VARIANT = 42,
-    KF_EFFECT_MODEL_BOLT_VARIANT = 43,
-    KF_EFFECT_MODEL_SPRAY = 44,
-    KF_EFFECT_MODEL_GROUND_GROWTH_SCATTER = 45,
-    KF_EFFECT_MODEL_DROP_THEN_SHRINK_ALT = 46,
-    KF_EFFECT_MODEL_PULSE_COLUMN_ALT = 47,
-    KF_EFFECT_MODEL_STEPPED_BURST_ALT = 48,
-    KF_EFFECT_MODEL_ACTOR_SEEK_GROWTH = 49,
-    KF_EFFECT_MODEL_FALLING_DROP_BURST = 50
-KF_ENUM_END(KfEffectRenderId)
+KF_ENUM_BEGIN(EffectRenderId, u8)
+    EFFECT_MODEL_HOLDING_TRAIL = 0,
+    EFFECT_MODEL_PROJECTILE = 8,
+    EFFECT_MODEL_EXPANDING_RING = 9,
+    EFFECT_MODEL_FLAT_SHOT = 10,
+    EFFECT_MODEL_RADIAL_BURST = 11,
+    EFFECT_MODEL_LOWER_BOUND_RIPPLE = 12,
+    EFFECT_MODEL_IMPACT_ORB = 13,
+    EFFECT_MODEL_PARTICLE = 14,
+    EFFECT_MODEL_DROP_THEN_SHRINK = 15,
+    EFFECT_MODEL_COLUMN = 16,
+    EFFECT_MODEL_STEPPED_BURST = 17,
+    EFFECT_MODEL_IMPACT_BURST = 19,
+    EFFECT_MODEL_RING_WAVE_SPREAD = 20,
+    EFFECT_MODEL_ACTOR_TURRET = 21,
+    EFFECT_MODEL_HOLDING_TRAIL_HOLD = 22,
+    EFFECT_MODEL_HOLDING_TRAIL_HEAD = 23,
+    EFFECT_MODEL_HOLDING_TRAIL_TAIL = 24,
+    EFFECT_MODEL_DEFENSE_BOOST = 25,
+    EFFECT_MODEL_ATTACK_BOOST = 26,
+    EFFECT_MODEL_ARROW = 28,
+    EFFECT_MODEL_BOLT = 29,
+    EFFECT_MODEL_GRAVITY_SHOT = 30,
+    EFFECT_MODEL_SPINNING_PROJECTILE = 31,
+    EFFECT_MODEL_BOUNCE_FADE = 32,
+    EFFECT_MODEL_PLAYER_HOMING = 33,
+    EFFECT_MODEL_AIMED_MISSILE = 34,
+    EFFECT_MODEL_HOLDING_TRAIL_SEGMENT = 35,
+    EFFECT_MODEL_RADIAL_HAZARD = 36,
+    EFFECT_MODEL_RADIAL_PULSE = 37,
+    EFFECT_MODEL_DROP_FROM_ABOVE = 38,
+    EFFECT_MODEL_SPINNING_LEVEL = 40,
+    EFFECT_MODEL_SPINNING_LEVEL_ALT = 41,
+    EFFECT_MODEL_ARROW_VARIANT = 42,
+    EFFECT_MODEL_BOLT_VARIANT = 43,
+    EFFECT_MODEL_SPRAY = 44,
+    EFFECT_MODEL_GROUND_GROWTH_SCATTER = 45,
+    EFFECT_MODEL_DROP_THEN_SHRINK_ALT = 46,
+    EFFECT_MODEL_PULSE_COLUMN_ALT = 47,
+    EFFECT_MODEL_STEPPED_BURST_ALT = 48,
+    EFFECT_MODEL_ACTOR_SEEK_GROWTH = 49,
+    EFFECT_MODEL_FALLING_DROP_BURST = 50
+KF_ENUM_END(EffectRenderId)
 
 /* render_flags: the low two bits hide the effect, draw it inside visible map
  * layers, or always draw it; bits 2-3 choose the world, identity, pitch or
  * screen-space transform in render_scene_and_update_resources. */
-KF_ENUM_BEGIN(KfEffectRenderFlags, u8)
-    KF_EFFECT_RENDER_HIDDEN = 0,
-    KF_EFFECT_RENDER_VISIBLE = 1,
-    KF_EFFECT_RENDER_ALWAYS_VISIBLE = 2,
-    KF_EFFECT_RENDER_VISIBILITY_MASK = 3,
-    KF_EFFECT_RENDER_WORLD_TRANSFORM = 0,
-    KF_EFFECT_RENDER_IDENTITY_TRANSFORM = 4,
-    KF_EFFECT_RENDER_PITCH_TRANSFORM = 8,
-    KF_EFFECT_RENDER_SCREEN_SPACE = 0x0c,
-    KF_EFFECT_RENDER_TRANSFORM_MASK = 0x0c
-KF_ENUM_END(KfEffectRenderFlags)
-KF_ENUM_FLAGS(KfEffectRenderFlags, u8)
+KF_ENUM_BEGIN(EffectRenderFlags, u8)
+    EFFECT_RENDER_HIDDEN = 0,
+    EFFECT_RENDER_VISIBLE = 1,
+    EFFECT_RENDER_ALWAYS_VISIBLE = 2,
+    EFFECT_RENDER_VISIBILITY_MASK = 3,
+    EFFECT_RENDER_WORLD_TRANSFORM = 0,
+    EFFECT_RENDER_IDENTITY_TRANSFORM = 4,
+    EFFECT_RENDER_PITCH_TRANSFORM = 8,
+    EFFECT_RENDER_SCREEN_SPACE = 0x0c,
+    EFFECT_RENDER_TRANSFORM_MASK = 0x0c
+KF_ENUM_END(EffectRenderFlags)
+KF_ENUM_FLAGS(EffectRenderFlags, u8)
 
 /*
  * Stage byte at payload +0 for the kinds that run a small state machine
@@ -110,306 +110,306 @@ KF_ENUM_FLAGS(KfEffectRenderFlags, u8)
  * shrink; kind 46 tracks its linked effect, then collapses; kind 50 charges
  * at the weapon, flies and bursts.
  */
-KF_ENUM_BEGIN(KfEffectStage, u8)
-    KF_EFFECT_STAGE_TRAVEL = 0,
-    KF_EFFECT_STAGE_BOUNCED = 1,
-    KF_EFFECT_STAGE_FADE = 2,
-    KF_EFFECT_STAGE_SHRINK = 1,
-    KF_EFFECT_STAGE_TRACK = 0,
-    KF_EFFECT_STAGE_COLLAPSE = 1,
-    KF_EFFECT_STAGE_CHARGE = 0,
-    KF_EFFECT_STAGE_FLIGHT = 1,
-    KF_EFFECT_STAGE_BURST = 2
-KF_ENUM_END(KfEffectStage)
+KF_ENUM_BEGIN(EffectStage, u8)
+    EFFECT_STAGE_TRAVEL = 0,
+    EFFECT_STAGE_BOUNCED = 1,
+    EFFECT_STAGE_FADE = 2,
+    EFFECT_STAGE_SHRINK = 1,
+    EFFECT_STAGE_TRACK = 0,
+    EFFECT_STAGE_COLLAPSE = 1,
+    EFFECT_STAGE_CHARGE = 0,
+    EFFECT_STAGE_FLIGHT = 1,
+    EFFECT_STAGE_BURST = 2
+KF_ENUM_END(EffectStage)
 
 /* Result of the effect motion helpers: the step was clear, the moved
  * position collided, or effect_target_motion was already within its minimum
  * distance of the target. */
-KF_ENUM_BEGIN(KfEffectMotionResult, s32)
-    KF_EFFECT_MOTION_ARRIVED = -2,
-    KF_EFFECT_MOTION_BLOCKED = -1,
-    KF_EFFECT_MOTION_CLEAR = 0
-KF_ENUM_END(KfEffectMotionResult)
+KF_ENUM_BEGIN(EffectMotionResult, s32)
+    EFFECT_MOTION_ARRIVED = -2,
+    EFFECT_MOTION_BLOCKED = -1,
+    EFFECT_MOTION_CLEAR = 0
+KF_ENUM_END(EffectMotionResult)
 
-typedef union KfEffectScaleThreshold {
+typedef union EffectScaleThreshold {
     s16 interpolation_start_y;
     s16 next_probe_phase;
-} KfEffectScaleThreshold;
+} EffectScaleThreshold;
 
-typedef char kf_effect_scale_threshold_size[sizeof(KfEffectScaleThreshold) == 2 ? 1 : -1];
+typedef char effect_scale_threshold_size[sizeof(EffectScaleThreshold) == 2 ? 1 : -1];
 
 /* Kind 6 copies a position and rotation into each 24-byte trail row. */
-typedef struct KfEffectTrailRow {
+typedef struct EffectTrailRow {
     VECTOR position;
     SVECTOR rotation;
-} KfEffectTrailRow;
+} EffectTrailRow;
 
-typedef char kf_effect_trail_row_size[sizeof(KfEffectTrailRow) == 24 ? 1 : -1];
-typedef char kf_effect_trail_rotation_offset[offsetof(KfEffectTrailRow, rotation) == 16 ? 1 : -1];
+typedef char effect_trail_row_size[sizeof(EffectTrailRow) == 24 ? 1 : -1];
+typedef char effect_trail_rotation_offset[offsetof(EffectTrailRow, rotation) == 16 ? 1 : -1];
 
 /* Kinds 6 and 107 share this view of kind 6's payload at record +0x40. */
-typedef struct KfEffectTrailState {
-    KfEffectTrailRow *rows;
+typedef struct EffectTrailState {
+    EffectTrailRow *rows;
     u8 frame_index;
     u8 phase_counter;
     u8 actor_index;
-} KfEffectTrailState;
+} EffectTrailState;
 
-typedef char kf_effect_trail_state_size[sizeof(KfEffectTrailState) == 8 ? 1 : -1];
-typedef char kf_effect_trail_state_frame_offset[offsetof(KfEffectTrailState, frame_index) == 4 ? 1 : -1];
-typedef char kf_effect_trail_state_actor_offset[offsetof(KfEffectTrailState, actor_index) == 6 ? 1 : -1];
+typedef char effect_trail_state_size[sizeof(EffectTrailState) == 8 ? 1 : -1];
+typedef char effect_trail_state_frame_offset[offsetof(EffectTrailState, frame_index) == 4 ? 1 : -1];
+typedef char effect_trail_state_actor_offset[offsetof(EffectTrailState, actor_index) == 6 ? 1 : -1];
 
-typedef struct KfEffectLowerBoundRipplePayload {
+typedef struct EffectLowerBoundRipplePayload {
     s16 amplitude;
-} KfEffectLowerBoundRipplePayload;
+} EffectLowerBoundRipplePayload;
 
-typedef char kf_effect_lower_bound_ripple_payload_size[sizeof(KfEffectLowerBoundRipplePayload) == 2 ? 1 : -1];
+typedef char effect_lower_bound_ripple_payload_size[sizeof(EffectLowerBoundRipplePayload) == 2 ? 1 : -1];
 
 /* Ballistic kinds keep the launch Y and elapsed update count in the payload. */
-typedef struct KfEffectBallisticState {
+typedef struct EffectBallisticState {
     s16 origin_y;
     s16 age;
-} KfEffectBallisticState;
+} EffectBallisticState;
 
-typedef char kf_effect_ballistic_state_size[sizeof(KfEffectBallisticState) == 4 ? 1 : -1];
-typedef char kf_effect_ballistic_age_offset[offsetof(KfEffectBallisticState, age) == 2 ? 1 : -1];
+typedef char effect_ballistic_state_size[sizeof(EffectBallisticState) == 4 ? 1 : -1];
+typedef char effect_ballistic_age_offset[offsetof(EffectBallisticState, age) == 2 ? 1 : -1];
 
 /* Kind 23 tracks an actor vertex until its animation reaches a phase threshold. */
-typedef struct KfEffectAttachedReleaseAttachment {
+typedef struct EffectAttachedReleaseAttachment {
     s16 actor_index;
     s16 vertex_index;
     u16 release_animation_phase;
-} KfEffectAttachedReleaseAttachment;
+} EffectAttachedReleaseAttachment;
 
-typedef char kf_effect_attached_release_attachment_size[sizeof(KfEffectAttachedReleaseAttachment) == 6 ? 1 : -1];
-typedef char kf_effect_attached_release_attachment_vertex_offset[offsetof(KfEffectAttachedReleaseAttachment, vertex_index) == 2 ? 1 : -1];
-typedef char kf_effect_attached_release_attachment_phase_offset[offsetof(KfEffectAttachedReleaseAttachment, release_animation_phase) == 4 ? 1 : -1];
+typedef char effect_attached_release_attachment_size[sizeof(EffectAttachedReleaseAttachment) == 6 ? 1 : -1];
+typedef char effect_attached_release_attachment_vertex_offset[offsetof(EffectAttachedReleaseAttachment, vertex_index) == 2 ? 1 : -1];
+typedef char effect_attached_release_attachment_phase_offset[offsetof(EffectAttachedReleaseAttachment, release_animation_phase) == 4 ? 1 : -1];
 
 /* Kind 46 tracks a linked effect before fading its captured Y scale. */
-typedef struct KfEffectLinkedColumnState {
-    KF_ENUM_STORAGE(KfEffectStage, s8) phase;
+typedef struct EffectLinkedColumnState {
+    KF_ENUM_STORAGE(EffectStage, s8) phase;
     s8 linked_effect_index;
     u16 age_q12;
-} KfEffectLinkedColumnState;
+} EffectLinkedColumnState;
 
-typedef char kf_effect_linked_column_state_size[sizeof(KfEffectLinkedColumnState) == 4 ? 1 : -1];
-typedef char kf_effect_linked_column_state_age_offset[offsetof(KfEffectLinkedColumnState, age_q12) == 2 ? 1 : -1];
+typedef char effect_linked_column_state_size[sizeof(EffectLinkedColumnState) == 4 ? 1 : -1];
+typedef char effect_linked_column_state_age_offset[offsetof(EffectLinkedColumnState, age_q12) == 2 ? 1 : -1];
 
 /* Kind 5 fans out into kind-105 children attached to one actor. */
-typedef struct KfEffectVertexSwarmFanout {
+typedef struct EffectVertexSwarmFanout {
     u8 initial_child_count;
     u8 actor_index;
     s16 children_remaining;
-} KfEffectVertexSwarmFanout;
+} EffectVertexSwarmFanout;
 
-typedef char kf_effect_vertex_swarm_fanout_size[sizeof(KfEffectVertexSwarmFanout) == 4 ? 1 : -1];
-typedef char kf_effect_vertex_swarm_fanout_remaining_offset[offsetof(KfEffectVertexSwarmFanout, children_remaining) == 2 ? 1 : -1];
+typedef char effect_vertex_swarm_fanout_size[sizeof(EffectVertexSwarmFanout) == 4 ? 1 : -1];
+typedef char effect_vertex_swarm_fanout_remaining_offset[offsetof(EffectVertexSwarmFanout, children_remaining) == 2 ? 1 : -1];
 
 /* Kind 111 follows an actor, with 0xff selecting the effect's own position. */
-typedef struct KfEffectFallingDropEmitterTarget {
+typedef struct EffectFallingDropEmitterTarget {
     s16 actor_index;
-} KfEffectFallingDropEmitterTarget;
+} EffectFallingDropEmitterTarget;
 
-typedef char kf_effect_falling_drop_emitter_target_size[sizeof(KfEffectFallingDropEmitterTarget) == 2 ? 1 : -1];
+typedef char effect_falling_drop_emitter_target_size[sizeof(EffectFallingDropEmitterTarget) == 2 ? 1 : -1];
 
 /* Kinds 103 and 121 decrement this count between fanout spawns. */
-typedef struct KfEffectDropThenShrinkCounter {
+typedef struct EffectDropThenShrinkCounter {
     u16 remaining;
-} KfEffectDropThenShrinkCounter;
+} EffectDropThenShrinkCounter;
 
-typedef char kf_effect_drop_then_shrink_counter_size[sizeof(KfEffectDropThenShrinkCounter) == 2 ? 1 : -1];
+typedef char effect_drop_then_shrink_counter_size[sizeof(EffectDropThenShrinkCounter) == 2 ? 1 : -1];
 
 /* Kind 2 grows a radial effect until it reaches the requested scale. */
-typedef struct KfEffectExpandingRingScale {
+typedef struct EffectExpandingRingScale {
     s16 max_scale;
     s16 scale_step;
     s16 radial_damage_parameter;
-} KfEffectExpandingRingScale;
+} EffectExpandingRingScale;
 
-typedef char kf_effect_expanding_ring_scale_size[sizeof(KfEffectExpandingRingScale) == 6 ? 1 : -1];
-typedef char kf_effect_expanding_ring_scale_step_offset[offsetof(KfEffectExpandingRingScale, scale_step) == 2 ? 1 : -1];
-typedef char kf_effect_expanding_ring_scale_damage_offset[offsetof(KfEffectExpandingRingScale, radial_damage_parameter) == 4 ? 1 : -1];
+typedef char effect_expanding_ring_scale_size[sizeof(EffectExpandingRingScale) == 6 ? 1 : -1];
+typedef char effect_expanding_ring_scale_step_offset[offsetof(EffectExpandingRingScale, scale_step) == 2 ? 1 : -1];
+typedef char effect_expanding_ring_scale_damage_offset[offsetof(EffectExpandingRingScale, radial_damage_parameter) == 4 ? 1 : -1];
 
 /* Several collision effects apply the current magic once per contact. */
-typedef struct KfEffectCollisionLatch {
+typedef struct EffectCollisionLatch {
     u8 impact_handled;
-} KfEffectCollisionLatch;
+} EffectCollisionLatch;
 
-typedef char kf_effect_collision_latch_size[sizeof(KfEffectCollisionLatch) == 1 ? 1 : -1];
+typedef char effect_collision_latch_size[sizeof(EffectCollisionLatch) == 1 ? 1 : -1];
 
 /* Kind 42 counts down before its scale step. */
-typedef struct KfEffectDelayedBurstCountdown {
+typedef struct EffectDelayedBurstCountdown {
     s8 ticks_remaining;
-} KfEffectDelayedBurstCountdown;
+} EffectDelayedBurstCountdown;
 
-typedef char kf_effect_delayed_burst_countdown_size[sizeof(KfEffectDelayedBurstCountdown) == 1 ? 1 : -1];
+typedef char effect_delayed_burst_countdown_size[sizeof(EffectDelayedBurstCountdown) == 1 ? 1 : -1];
 
 /* Kinds 1 and 28 advance through initial, collision, and fade stages. */
-typedef struct KfEffectBounceFadeStage {
-    KfEffectStage collision_stage;
-} KfEffectBounceFadeStage;
+typedef struct EffectBounceFadeStage {
+    EffectStage collision_stage;
+} EffectBounceFadeStage;
 
-typedef char kf_effect_bounce_fade_stage_size[sizeof(KfEffectBounceFadeStage) == 1 ? 1 : -1];
+typedef char effect_bounce_fade_stage_size[sizeof(EffectBounceFadeStage) == 1 ? 1 : -1];
 
 /* Kinds 26, 27 and 50 keep their stage byte in this one payload view. */
-typedef struct KfEffectStagePayload {
-    KF_ENUM_STORAGE(KfEffectStage, s8) stage;
-} KfEffectStagePayload;
+typedef struct EffectStagePayload {
+    KF_ENUM_STORAGE(EffectStage, s8) stage;
+} EffectStagePayload;
 
-typedef char kf_effect_stage_payload_size[sizeof(KfEffectStagePayload) == 1 ? 1 : -1];
+typedef char effect_stage_payload_size[sizeof(EffectStagePayload) == 1 ? 1 : -1];
 
 /* Kind 106 waits for all fifteen spawned kind-8 children to finish. */
-typedef struct KfEffectRingWaveBurstChildren {
+typedef struct EffectRingWaveBurstChildren {
     u8 children_remaining;
-} KfEffectRingWaveBurstChildren;
+} EffectRingWaveBurstChildren;
 
-typedef char kf_effect_ring_wave_burst_children_size[sizeof(KfEffectRingWaveBurstChildren) == 1 ? 1 : -1];
+typedef char effect_ring_wave_burst_children_size[sizeof(EffectRingWaveBurstChildren) == 1 ? 1 : -1];
 
 /* Kinds 11, 45, and 54 pass this signed step to effect_scale_step. */
-typedef struct KfEffectScaleStepArgument {
+typedef struct EffectScaleStepArgument {
     s16 scale_step;
-} KfEffectScaleStepArgument;
+} EffectScaleStepArgument;
 
-typedef char kf_effect_scale_step_argument_size[sizeof(KfEffectScaleStepArgument) == 2 ? 1 : -1];
+typedef char effect_scale_step_argument_size[sizeof(EffectScaleStepArgument) == 2 ? 1 : -1];
 
 /* Kind 107 follows one kind-6 record at an offset of three frames per row. */
-typedef struct KfEffectTrailChildLink {
+typedef struct EffectTrailChildLink {
     u8 parent_index;
     u8 lag_index;
-} KfEffectTrailChildLink;
+} EffectTrailChildLink;
 
-typedef char kf_effect_trail_child_link_size[sizeof(KfEffectTrailChildLink) == 2 ? 1 : -1];
-typedef char kf_effect_trail_child_lag_offset[offsetof(KfEffectTrailChildLink, lag_index) == 1 ? 1 : -1];
+typedef char effect_trail_child_link_size[sizeof(EffectTrailChildLink) == 2 ? 1 : -1];
+typedef char effect_trail_child_lag_offset[offsetof(EffectTrailChildLink, lag_index) == 1 ? 1 : -1];
 
 /* Kind 8 follows a parent effect and applies a per-tick vertical step. */
-typedef struct KfEffectRingWaveState {
+typedef struct EffectRingWaveState {
     u8 parent_index;
     u16 vertical_step;
-} KfEffectRingWaveState;
+} EffectRingWaveState;
 
-typedef char kf_effect_ring_wave_state_size[sizeof(KfEffectRingWaveState) == 4 ? 1 : -1];
-typedef char kf_effect_ring_wave_state_vertical_step_offset[offsetof(KfEffectRingWaveState, vertical_step) == 2 ? 1 : -1];
+typedef char effect_ring_wave_state_size[sizeof(EffectRingWaveState) == 4 ? 1 : -1];
+typedef char effect_ring_wave_state_vertical_step_offset[offsetof(EffectRingWaveState, vertical_step) == 2 ? 1 : -1];
 
 /* Actor-index payload bytes of kinds 5, 9, 105 and 111 (and the player
  * dispatcher's optional target word): 0xff names no actor, which kind 111
  * treats as its own position; kind 9 also accepts 0xfe for the player. */
 enum {
-    KF_EFFECT_TARGET_ACTOR_PLAYER = 0xfe,
-    KF_EFFECT_TARGET_ACTOR_NONE = 0xff
+    EFFECT_TARGET_ACTOR_PLAYER = 0xfe,
+    EFFECT_TARGET_ACTOR_NONE = 0xff
 };
 
-typedef struct KfEffectHomingTarget {
+typedef struct EffectHomingTarget {
     u8 actor_index;
-} KfEffectHomingTarget;
+} EffectHomingTarget;
 
-typedef char kf_effect_homing_target_size[sizeof(KfEffectHomingTarget) == 1 ? 1 : -1];
+typedef char effect_homing_target_size[sizeof(EffectHomingTarget) == 1 ? 1 : -1];
 
 /* Kind 109 follows another record in the effect pool. */
-typedef struct KfEffectRecordFollowerTarget {
+typedef struct EffectRecordFollowerTarget {
     u8 effect_index;
-} KfEffectRecordFollowerTarget;
+} EffectRecordFollowerTarget;
 
-typedef char kf_effect_record_follower_target_size[sizeof(KfEffectRecordFollowerTarget) == 1 ? 1 : -1];
+typedef char effect_record_follower_target_size[sizeof(EffectRecordFollowerTarget) == 1 ? 1 : -1];
 
 /* Kind 114 keeps its launch Y after the preceding four payload bytes. */
-typedef struct KfEffectDropFromAboveState {
+typedef struct EffectDropFromAboveState {
     u8 unused_40[4];
     s32 origin_y;
-} KfEffectDropFromAboveState;
+} EffectDropFromAboveState;
 
-typedef char kf_effect_drop_from_above_state_size[sizeof(KfEffectDropFromAboveState) == 8 ? 1 : -1];
-typedef char kf_effect_drop_from_above_state_origin_y_offset[offsetof(KfEffectDropFromAboveState, origin_y) == 4 ? 1 : -1];
+typedef char effect_drop_from_above_state_size[sizeof(EffectDropFromAboveState) == 8 ? 1 : -1];
+typedef char effect_drop_from_above_state_origin_y_offset[offsetof(EffectDropFromAboveState, origin_y) == 4 ? 1 : -1];
 
-typedef struct KfEffectParticleMotion {
+typedef struct EffectParticleMotion {
     u16 scale_step;
     u16 vertical_step;
-} KfEffectParticleMotion;
+} EffectParticleMotion;
 
-typedef char kf_effect_particle_motion_size[sizeof(KfEffectParticleMotion) == 4 ? 1 : -1];
-typedef char kf_effect_particle_motion_vertical_step_offset[offsetof(KfEffectParticleMotion, vertical_step) == 2 ? 1 : -1];
+typedef char effect_particle_motion_size[sizeof(EffectParticleMotion) == 4 ? 1 : -1];
+typedef char effect_particle_motion_vertical_step_offset[offsetof(EffectParticleMotion, vertical_step) == 2 ? 1 : -1];
 
-typedef struct KfEffectActorTurretTargeting {
+typedef struct EffectActorTurretTargeting {
     u8 actor_index;
     u8 emissions_remaining;
-} KfEffectActorTurretTargeting;
+} EffectActorTurretTargeting;
 
-typedef char kf_effect_actor_turret_targeting_size[sizeof(KfEffectActorTurretTargeting) == 2 ? 1 : -1];
+typedef char effect_actor_turret_targeting_size[sizeof(EffectActorTurretTargeting) == 2 ? 1 : -1];
 
 /* Kind 105 follows an animation vertex and reports to its parent effect. */
-typedef struct KfEffectVertexSwarmParticleAttachment {
+typedef struct EffectVertexSwarmParticleAttachment {
     u8 parent_index;
     u8 actor_index;
     s16 vertex_index;
-} KfEffectVertexSwarmParticleAttachment;
+} EffectVertexSwarmParticleAttachment;
 
-typedef char kf_effect_vertex_swarm_particle_attachment_size[sizeof(KfEffectVertexSwarmParticleAttachment) == 4 ? 1 : -1];
-typedef char kf_effect_vertex_swarm_particle_attachment_vertex_offset[offsetof(KfEffectVertexSwarmParticleAttachment, vertex_index) == 2 ? 1 : -1];
+typedef char effect_vertex_swarm_particle_attachment_size[sizeof(EffectVertexSwarmParticleAttachment) == 4 ? 1 : -1];
+typedef char effect_vertex_swarm_particle_attachment_vertex_offset[offsetof(EffectVertexSwarmParticleAttachment, vertex_index) == 2 ? 1 : -1];
 
-typedef struct KfEffectRelaySeekerAim {
+typedef struct EffectRelaySeekerAim {
     s16 max_length;
     s16 scale;
     s16 turn_step;
     s16 close_scale;
-} KfEffectRelaySeekerAim;
+} EffectRelaySeekerAim;
 
-typedef char kf_effect_relay_seeker_aim_size[sizeof(KfEffectRelaySeekerAim) == 8 ? 1 : -1];
-typedef char kf_effect_relay_seeker_aim_close_scale_offset[offsetof(KfEffectRelaySeekerAim, close_scale) == 6 ? 1 : -1];
+typedef char effect_relay_seeker_aim_size[sizeof(EffectRelaySeekerAim) == 8 ? 1 : -1];
+typedef char effect_relay_seeker_aim_close_scale_offset[offsetof(EffectRelaySeekerAim, close_scale) == 6 ? 1 : -1];
 
-typedef union KfEffectKindPayload {
+typedef union EffectKindPayload {
     u8 raw[8];
-    KfEffectTrailState trail;
-    KfEffectLowerBoundRipplePayload lower_bound_ripple;
-    KfEffectBallisticState ballistic;
-    KfEffectAttachedReleaseAttachment attached_release;
-    KfEffectLinkedColumnState linked_column;
-    KfEffectVertexSwarmFanout vertex_swarm;
-    KfEffectFallingDropEmitterTarget falling_drop_emitter;
-    KfEffectDropThenShrinkCounter drop_then_shrink;
-    KfEffectExpandingRingScale expanding_ring;
-    KfEffectCollisionLatch collision_latch;
-    KfEffectDelayedBurstCountdown delayed_burst;
-    KfEffectBounceFadeStage bounce_fade;
-    KfEffectStagePayload radial_hazard;
-    KfEffectStagePayload charged_burst;
-    KfEffectRingWaveBurstChildren ring_wave_burst;
-    KfEffectScaleStepArgument scale_step_argument;
-    KfEffectTrailChildLink trail_child;
-    KfEffectRingWaveState ring_wave;
-    KfEffectHomingTarget homing;
-    KfEffectRecordFollowerTarget record_follower;
-    KfEffectDropFromAboveState drop_from_above;
-    KfEffectParticleMotion particle;
-    KfEffectActorTurretTargeting actor_turret;
-    KfEffectVertexSwarmParticleAttachment vertex_swarm_particle;
-    KfEffectRelaySeekerAim relay_seeker;
-} KfEffectKindPayload;
+    EffectTrailState trail;
+    EffectLowerBoundRipplePayload lower_bound_ripple;
+    EffectBallisticState ballistic;
+    EffectAttachedReleaseAttachment attached_release;
+    EffectLinkedColumnState linked_column;
+    EffectVertexSwarmFanout vertex_swarm;
+    EffectFallingDropEmitterTarget falling_drop_emitter;
+    EffectDropThenShrinkCounter drop_then_shrink;
+    EffectExpandingRingScale expanding_ring;
+    EffectCollisionLatch collision_latch;
+    EffectDelayedBurstCountdown delayed_burst;
+    EffectBounceFadeStage bounce_fade;
+    EffectStagePayload radial_hazard;
+    EffectStagePayload charged_burst;
+    EffectRingWaveBurstChildren ring_wave_burst;
+    EffectScaleStepArgument scale_step_argument;
+    EffectTrailChildLink trail_child;
+    EffectRingWaveState ring_wave;
+    EffectHomingTarget homing;
+    EffectRecordFollowerTarget record_follower;
+    EffectDropFromAboveState drop_from_above;
+    EffectParticleMotion particle;
+    EffectActorTurretTargeting actor_turret;
+    EffectVertexSwarmParticleAttachment vertex_swarm_particle;
+    EffectRelaySeekerAim relay_seeker;
+} EffectKindPayload;
 
-typedef char kf_effect_kind_payload_size[sizeof(KfEffectKindPayload) == 8 ? 1 : -1];
+typedef char effect_kind_payload_size[sizeof(EffectKindPayload) == 8 ? 1 : -1];
 
 /* Renderer-owned cache slot followed by the effect kind's variant payload. */
-typedef struct KfEffectCacheTail {
-    struct KfPoolRecord *animation_cache;
-    KfEffectKindPayload payload;
-} KfEffectCacheTail;
+typedef struct EffectCacheTail {
+    struct PoolRecord *animation_cache;
+    EffectKindPayload payload;
+} EffectCacheTail;
 
-typedef char kf_effect_cache_tail_size[sizeof(KfEffectCacheTail) == 12 ? 1 : -1];
-typedef char kf_effect_cache_payload_offset[offsetof(KfEffectCacheTail, payload) == 4 ? 1 : -1];
+typedef char effect_cache_tail_size[sizeof(EffectCacheTail) == 12 ? 1 : -1];
+typedef char effect_cache_payload_offset[offsetof(EffectCacheTail, payload) == 4 ? 1 : -1];
 
 /* The pool scan and reset visit 128 records at a 72-byte stride. */
-typedef struct KfEffectRecord {
-    KfEffectType type;
-    KfEffectKind kind;
-    KfEffectRenderId base_render_id;
-    KfEffectRenderId render_id;
-    KfAnimationClip animation_clip;
+typedef struct EffectRecord {
+    EffectType type;
+    EffectKind kind;
+    EffectRenderId base_render_id;
+    EffectRenderId render_id;
+    AnimationClip animation_clip;
     u8 zeroed_on_construct;
     u8 damage_multiplier_tenths;
     u8 phase;
-    KfEffectRenderFlags render_flags;
-    KfRenderQueueMode render_queue_mode;
-    KfMapLayerMask map_layer_mask;
+    EffectRenderFlags render_flags;
+    RenderQueueMode render_queue_mode;
+    MapLayerMask map_layer_mask;
     u8 cooldown;
-    KfLightingIndex lighting_override_index;
+    LightingIndex lighting_override_index;
     b8 midpoint_collision_enabled;
     s16 updates_remaining;
     s16 lighting_blend_q12;
@@ -419,30 +419,30 @@ typedef struct KfEffectRecord {
     s16 scale_x;
     s16 scale_y;
     s16 scale_z;
-    KfEffectScaleThreshold scale_threshold;
+    EffectScaleThreshold scale_threshold;
     SVECTOR direction;
-    KfEffectCacheTail cache_tail;
-} KfEffectRecord;
+    EffectCacheTail cache_tail;
+} EffectRecord;
 
-typedef char kf_effect_record_size[sizeof(KfEffectRecord) == 72 ? 1 : -1];
-typedef char kf_effect_damage_multiplier_offset[offsetof(KfEffectRecord, damage_multiplier_tenths) == 0x06 ? 1 : -1];
-typedef char kf_effect_render_flags_offset[offsetof(KfEffectRecord, render_flags) == 0x08 ? 1 : -1];
-typedef char kf_effect_map_layer_mask_offset[offsetof(KfEffectRecord, map_layer_mask) == 0x0a ? 1 : -1];
-typedef char kf_effect_render_queue_mode_offset[offsetof(KfEffectRecord, render_queue_mode) == 0x09 ? 1 : -1];
-typedef char kf_effect_lighting_override_offset[offsetof(KfEffectRecord, lighting_override_index) == 0x0c ? 1 : -1];
-typedef char kf_effect_midpoint_collision_offset[offsetof(KfEffectRecord, midpoint_collision_enabled) == 0x0d ? 1 : -1];
-typedef char kf_effect_lighting_blend_offset[offsetof(KfEffectRecord, lighting_blend_q12) == 0x10 ? 1 : -1];
-typedef char kf_effect_animation_phase_offset[offsetof(KfEffectRecord, animation_phase_q12) == 0x12 ? 1 : -1];
-typedef char kf_effect_position_offset[offsetof(KfEffectRecord, position) == 0x14 ? 1 : -1];
-typedef char kf_effect_scale_offset[offsetof(KfEffectRecord, scale_x) == 0x2c ? 1 : -1];
-typedef char kf_effect_scale_threshold_offset[offsetof(KfEffectRecord, scale_threshold) == 0x32 ? 1 : -1];
-typedef char kf_effect_direction_offset[offsetof(KfEffectRecord, direction) == 0x34 ? 1 : -1];
-typedef char kf_effect_cache_tail_offset[offsetof(KfEffectRecord, cache_tail) == 0x3c ? 1 : -1];
+typedef char effect_record_size[sizeof(EffectRecord) == 72 ? 1 : -1];
+typedef char effect_damage_multiplier_offset[offsetof(EffectRecord, damage_multiplier_tenths) == 0x06 ? 1 : -1];
+typedef char effect_render_flags_offset[offsetof(EffectRecord, render_flags) == 0x08 ? 1 : -1];
+typedef char effect_map_layer_mask_offset[offsetof(EffectRecord, map_layer_mask) == 0x0a ? 1 : -1];
+typedef char effect_render_queue_mode_offset[offsetof(EffectRecord, render_queue_mode) == 0x09 ? 1 : -1];
+typedef char effect_lighting_override_offset[offsetof(EffectRecord, lighting_override_index) == 0x0c ? 1 : -1];
+typedef char effect_midpoint_collision_offset[offsetof(EffectRecord, midpoint_collision_enabled) == 0x0d ? 1 : -1];
+typedef char effect_lighting_blend_offset[offsetof(EffectRecord, lighting_blend_q12) == 0x10 ? 1 : -1];
+typedef char effect_animation_phase_offset[offsetof(EffectRecord, animation_phase_q12) == 0x12 ? 1 : -1];
+typedef char effect_position_offset[offsetof(EffectRecord, position) == 0x14 ? 1 : -1];
+typedef char effect_scale_offset[offsetof(EffectRecord, scale_x) == 0x2c ? 1 : -1];
+typedef char effect_scale_threshold_offset[offsetof(EffectRecord, scale_threshold) == 0x32 ? 1 : -1];
+typedef char effect_direction_offset[offsetof(EffectRecord, direction) == 0x34 ? 1 : -1];
+typedef char effect_cache_tail_offset[offsetof(EffectRecord, cache_tail) == 0x3c ? 1 : -1];
 
-typedef char kf_effect_trail_payload_offset[offsetof(KfEffectRecord, cache_tail.payload.trail) == 0x40 ? 1 : -1];
+typedef char effect_trail_payload_offset[offsetof(EffectRecord, cache_tail.payload.trail) == 0x40 ? 1 : -1];
 
 /* The effect sweep indexes this 26-byte row family by the record kind. */
-typedef struct KfMagicRecord {
+typedef struct MagicRecord {
     u8 menu_available;
     u8 charge_rate;
     u8 unused_02[2];
@@ -450,79 +450,79 @@ typedef struct KfMagicRecord {
     u16 damage_components[8];
     u16 mp_cost;
     u8 unused_18[2];
-} KfMagicRecord;
+} MagicRecord;
 
-typedef char kf_magic_record_size[sizeof(KfMagicRecord) == 26 ? 1 : -1];
-typedef char kf_magic_record_charge_rate_offset[offsetof(KfMagicRecord, charge_rate) == 1 ? 1 : -1];
-typedef char kf_magic_record_damage_components_offset[offsetof(KfMagicRecord, damage_components) == 0x06 ? 1 : -1];
-typedef char kf_magic_record_status_flags_offset[offsetof(KfMagicRecord, player_status_flags) == 0x04 ? 1 : -1];
-typedef char kf_magic_record_mp_cost_offset[offsetof(KfMagicRecord, mp_cost) == 0x16 ? 1 : -1];
+typedef char magic_record_size[sizeof(MagicRecord) == 26 ? 1 : -1];
+typedef char magic_record_charge_rate_offset[offsetof(MagicRecord, charge_rate) == 1 ? 1 : -1];
+typedef char magic_record_damage_components_offset[offsetof(MagicRecord, damage_components) == 0x06 ? 1 : -1];
+typedef char magic_record_status_flags_offset[offsetof(MagicRecord, player_status_flags) == 0x04 ? 1 : -1];
+typedef char magic_record_mp_cost_offset[offsetof(MagicRecord, mp_cost) == 0x16 ? 1 : -1];
 
 /* game_main_loop clears this complete region at startup. */
-typedef struct KfEffectState {
-    KfMagicRecord magic_records[KF_MAGIC_RECORD_COUNT];
-    KfEffectRecord records[KF_EFFECT_CAPACITY];
-    KfMagicRecord *current_magic;
-    KfEffectRecord *current_record;
+typedef struct EffectState {
+    MagicRecord magic_records[MAGIC_RECORD_COUNT];
+    EffectRecord records[EFFECT_CAPACITY];
+    MagicRecord *current_magic;
+    EffectRecord *current_record;
     s32 current_index;
-} KfEffectState;
+} EffectState;
 
-typedef char kf_effect_state_size[sizeof(KfEffectState) == 0x2a8c ? 1 : -1];
-typedef char kf_effect_records_offset[offsetof(KfEffectState, records) == 0x680 ? 1 : -1];
-typedef char kf_effect_current_magic_offset[offsetof(KfEffectState, current_magic) == 0x2a80 ? 1 : -1];
-typedef char kf_effect_current_index_offset[offsetof(KfEffectState, current_index) == 0x2a88 ? 1 : -1];
+typedef char effect_state_size[sizeof(EffectState) == 0x2a8c ? 1 : -1];
+typedef char effect_records_offset[offsetof(EffectState, records) == 0x680 ? 1 : -1];
+typedef char effect_current_magic_offset[offsetof(EffectState, current_magic) == 0x2a80 ? 1 : -1];
+typedef char effect_current_index_offset[offsetof(EffectState, current_index) == 0x2a88 ? 1 : -1];
 
-extern KfEffectState effect_status;
+extern EffectState effect_status;
 
-int effect_magic_power(KfEffectRecord *effect);
-void effect_dispatch_magic_impact(KF_ENUM_PARAM(KfCollisionHitFlags, s32) kind,
-                                  KF_ENUM_PARAM(KfActorDamageFlags, s32) source_flags,
+int effect_magic_power(EffectRecord *effect);
+void effect_dispatch_magic_impact(KF_ENUM_PARAM(CollisionHitFlags, s32) kind,
+                                  KF_ENUM_PARAM(ActorDamageFlags, s32) source_flags,
                    s32 radius, u16 power,
                    u8 damage_multiplier_tenths, u16 damage_component_0, u16 damage_component_1, u16 damage_component_2,
                    u16 magic_04, u16 damage_component_3, u16 damage_component_4, u16 damage_component_5,
                    u16 damage_component_6, u16 damage_component_7, const VECTOR *position);
-KF_ENUM_PARAM(KfCollisionHitFlags, s32) effect_probe_collision_by_type(const VECTOR *position, s32 radius,
+KF_ENUM_PARAM(CollisionHitFlags, s32) effect_probe_collision_by_type(const VECTOR *position, s32 radius,
     s32 height_flags);
-void effect_apply_current_magic(KF_ENUM_PARAM(KfCollisionHitFlags, s32) kind, s32 radius,
+void effect_apply_current_magic(KF_ENUM_PARAM(CollisionHitFlags, s32) kind, s32 radius,
                                 const VECTOR *position);
-void effect_apply_current_magic_backstep(KF_ENUM_PARAM(KfCollisionHitFlags, s32) kind);
+void effect_apply_current_magic_backstep(KF_ENUM_PARAM(CollisionHitFlags, s32) kind);
 void effect_apply_radial_magic_damage(VECTOR *position, s32 start, s32 end,
                                       s32 mode, s32 falloff, s32 scale_and_flags);
-KF_ENUM_PARAM(KfEffectMotionResult, s32) effect_move_probe(s32 scale, s32 max_length, s32 probe_radius,
+KF_ENUM_PARAM(EffectMotionResult, s32) effect_move_probe(s32 scale, s32 max_length, s32 probe_radius,
                       s32 probe_height_flags, SVECTOR *motion);
-KF_ENUM_PARAM(KfEffectMotionResult, s32) effect_aim_and_move(s32 max_length, s32 scale, s32 turn_step,
+KF_ENUM_PARAM(EffectMotionResult, s32) effect_aim_and_move(s32 max_length, s32 scale, s32 turn_step,
                         s32 probe_radius, s32 probe_height_flags, s32 proximity,
                         s32 close_scale, s32 target_filter);
-KF_ENUM_PARAM(KfEffectMotionResult, s32) effect_target_motion(const VECTOR *target, s32 max_length, s32 scale,
+KF_ENUM_PARAM(EffectMotionResult, s32) effect_target_motion(const VECTOR *target, s32 max_length, s32 scale,
                          s32 settle_distance, s32 min_distance,
                          s32 probe_radius, s32 probe_height_flags);
 void effect_scale_step(s32 multiplier, s32 limit, s32 increment,
                        s32 falloff, s32 mode);
-void effect_spawn_zero_direction(KfEffectRecord *record, s32 mode);
+void effect_spawn_zero_direction(EffectRecord *record, s32 mode);
 b32 effect_spawn_at_lower_bound(const VECTOR *position, s32 scale, s32 amplitude,
                                 s32 vertical_window);
-void effect_spawn_motion(KfEffectRecord *record, s32 position_mode,
+void effect_spawn_motion(EffectRecord *record, s32 position_mode,
                    s32 motion_mode, s32 scale, s32 scale_step, s32 updates_remaining,
                    s32 render_id, s32 vertical_step, ...);
 b32 effect_scatter_lower_bound(const VECTOR *origin, s32 count, s32 spread,
                   s32 scale_x, s32 scale_z, s32 variation);
-KF_ENUM_PARAM(KfCollisionHitFlags, s32) effect_collision_step(s32 radius, s32 angle, s32 step);
+KF_ENUM_PARAM(CollisionHitFlags, s32) effect_collision_step(s32 radius, s32 angle, s32 step);
 void effect_collision_backtrack(void);
 void effect_spawn_radial_ring(s32 count, s32 radius, s32 vertical_angle, s32 vertical_step);
-KfAudioPlaybackResult effect_play_spatial_sound(KfEffectRecord *effect, s32 sound);
-KfEffectRecord *effect_pool_find_free(void);
-KfEffectRecord *effect_construct_record(u8 damage_multiplier_tenths, KfEffectType type, KfEffectKind kind,
+AudioPlaybackResult effect_play_spatial_sound(EffectRecord *effect, s32 sound);
+EffectRecord *effect_pool_find_free(void);
+EffectRecord *effect_construct_record(u8 damage_multiplier_tenths, EffectType type, EffectKind kind,
                               const VECTOR *position,
                               const SVECTOR *direction, ...);
-void effect_sample_rotated_vertex(KfEffectRecord *record, s32 mode, VECTOR *output,
+void effect_sample_rotated_vertex(EffectRecord *record, s32 mode, VECTOR *output,
                    const SVECTOR *scale);
-void effect_sample_world_vertex(KfEffectRecord *record, s32 mode, VECTOR *position,
+void effect_sample_world_vertex(EffectRecord *record, s32 mode, VECTOR *position,
                    const SVECTOR *scale);
-void effect_pool_initialize_scaled(KfEffectRecord *record, KfEffectRenderId render_id, u16 scale);
-void effect_pool_initialize_fixed(KfEffectRecord *record, KfEffectRenderId render_id);
+void effect_pool_initialize_scaled(EffectRecord *record, EffectRenderId render_id, u16 scale);
+void effect_pool_initialize_fixed(EffectRecord *record, EffectRenderId render_id);
 void effect_pool_reset(void);
 void effect_rotate_scale_offset_y(const SVECTOR *offset, VECTOR *output, s16 angle, s32 scale);
-void magic_load_records(const KfMagicRecord *records);
+void magic_load_records(const MagicRecord *records);
 void effect_pool_sweep(void);
 void effect_update_dispatch(void);
 

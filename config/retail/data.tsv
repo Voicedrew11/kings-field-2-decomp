@@ -484,32 +484,32 @@ GAME.EXE	0x80062794	0x51f94	0x28	unclassified	coverage-gap			payload-complement	
 GAME.EXE	0x800627c8	0x51fc8	0x4	unclassified	coverage-gap			payload-complement	may contain missed code, tables, constants, padding, or writable data
 GAME.EXE	0x80064b30	0x54330	0x20	defined	manual:render world identity matrix	render_world_identity_matrix	MATRIX	retail bytes;render_scene_and_update_resources+0x114/+0x8f4 xrefs;SDK layout	initialized 32-byte identity matrix passed as world transform to func_80031850
 GAME.EXE	0x80064b50	0x54350	0x14	defined	manual:unreferenced-data-bytes		u8[20]	retail bytes 0,0,0,0,0,1,1,1,1,0,2,2,2,2,0,3,3,3,3,0;no HI/LO, pointer or table reference in JP, US or EU GAME;follows the identity matrix that opens .data	unreferenced initialized bytes; owner and element type unresolved
-GAME.EXE	0x80064b64	0x54364	0x80	pointer	manual:callback default table		KfCallback[32]	retail words;resource_advance_transition initialized-table address	32 callback pointers, all to no-op stub 0x80015dcc; original TU unresolved
-GAME.EXE	0x80064be4	0x543e4	0xf0	defined	manual-reviewed	menu_sprite_defs	KfMenuSpriteDef[20]	asm;xrefs;load bytes;KF1 counterpart	20 contiguous 12-byte menu sprite descriptors; nine-grid reaches next table at 0x80064cd4
-GAME.EXE	0x80064cd4	0x544d4	0x9a0	defined	manual-reviewed	menu_window_layouts	KfMenuWindowLayout[8]	manual:menu_list	loaded menu window title and selectable glyph rows; eight 308-byte layouts
-GAME.EXE	0x80065674	0x54e74	0x108	defined	manual-reviewed		KfMenuLabelSuffix[11]	retail bytes;200-byte menu copy at 0x80019af0;eleventh row at 0x800649d8 has the same glyph-row layout and no reference	eleven 20-byte initialized glyph rows
-GAME.EXE	0x8006577c	0x54f7c	0x18	defined	manual-reviewed		KfMenuLabelSuffix	retail bytes;three four-code row copies;zero padding through 0x80064a00 matches adjacent 20-byte label rows	four glyph codes for the final no-selection row in equipment and magic lists; original TU owner provisional
-GAME.EXE	0x80065794	0x54f94	0x120	defined	manual:menu header labels		KfMenuLabelSuffix[12]	retail bytes;menu render xrefs	twelve 20-byte glyph suffix rows
-GAME.EXE	0x800658b4	0x550b4	0x270	defined	manual:menu label suffixes		KfMenuLabelSuffix[16]	retail bytes;menu label builder xrefs	sixteen 20-byte glyph suffix templates
-GAME.EXE	0x80065b24	0x55324	0xb40	defined	manual:menu glyph rows		KfMenuGlyphRow[120]	retail bytes;selector xrefs	120 glyph rows of 24 bytes
-GAME.EXE	0x80066664	0x55e64	0x1e0	defined	manual:menu glyph rows		KfMenuGlyphRow[20]	retail bytes;second table xrefs	20 further glyph rows of 24 bytes
+GAME.EXE	0x80064b64	0x54364	0x80	pointer	manual:callback default table		Callback[32]	retail words;resource_advance_transition initialized-table address	32 callback pointers, all to no-op stub 0x80015dcc; original TU unresolved
+GAME.EXE	0x80064be4	0x543e4	0xf0	defined	manual-reviewed	menu_sprite_defs	MenuSpriteDef[20]	asm;xrefs;load bytes;KF1 counterpart	20 contiguous 12-byte menu sprite descriptors; nine-grid reaches next table at 0x80064cd4
+GAME.EXE	0x80064cd4	0x544d4	0x9a0	defined	manual-reviewed	menu_window_layouts	MenuWindowLayout[8]	manual:menu_list	loaded menu window title and selectable glyph rows; eight 308-byte layouts
+GAME.EXE	0x80065674	0x54e74	0x108	defined	manual-reviewed		MenuLabelSuffix[11]	retail bytes;200-byte menu copy at 0x80019af0;eleventh row at 0x800649d8 has the same glyph-row layout and no reference	eleven 20-byte initialized glyph rows
+GAME.EXE	0x8006577c	0x54f7c	0x18	defined	manual-reviewed		MenuLabelSuffix	retail bytes;three four-code row copies;zero padding through 0x80064a00 matches adjacent 20-byte label rows	four glyph codes for the final no-selection row in equipment and magic lists; original TU owner provisional
+GAME.EXE	0x80065794	0x54f94	0x120	defined	manual:menu header labels		MenuLabelSuffix[12]	retail bytes;menu render xrefs	twelve 20-byte glyph suffix rows
+GAME.EXE	0x800658b4	0x550b4	0x270	defined	manual:menu label suffixes		MenuLabelSuffix[16]	retail bytes;menu label builder xrefs	sixteen 20-byte glyph suffix templates
+GAME.EXE	0x80065b24	0x55324	0xb40	defined	manual:menu glyph rows		MenuGlyphRow[120]	retail bytes;selector xrefs	120 glyph rows of 24 bytes
+GAME.EXE	0x80066664	0x55e64	0x1e0	defined	manual:menu glyph rows		MenuGlyphRow[20]	retail bytes;second table xrefs	20 further glyph rows of 24 bytes
 GAME.EXE	0x80066844	0x56044	0x2d0	defined	manual-reviewed	menu_item_mask_pages	u8[6][120]	retail bytes;0x1d030,0x1d8d0,0x1ddd0 indexed page xrefs	six mutable 120-byte item selection masks; page 3 byte 51 formerly split as a singleton
 GAME.EXE	0x80066b14	0x56314	0x5a0	defined	manual:menu item code pages		u16[6][120]	retail bytes;func_8001d340 group stride and lookup	six 240-byte lookup pages
 GAME.EXE	0x800670b4	0x568b4	0x4b0	defined	manual:menu item code pages		u16[5][120]	retail bytes;func_8001d654 indexed halfword lookup	five 240-byte pages ending at card-file prefix
 GAME.EXE	0x80067564	0x56d64	0x10	defined	manual:card save prefix		char[16]	retail bytes;four card-file xrefs	12-character save prefix, NUL and alignment zeros
-GAME.EXE	0x80067574	0x56d74	0x120	defined	manual:card title and icon palettes		KfCardAssets	retail title bytes;card-writer indexed palette copy	Shift-JIS title and seven 16-color icon palettes
-GAME.EXE	0x80067694	0x56e94	0x28	defined	manual:player effect spawn records	player_magic_spawn_records	KfPlayerMagicSpawnRecord[5]	retail bytes;player_dispatch_magic_effect eight-byte copy stride;source DATA claim	five rows copy as SVECTOR and provide a signed effect kind at +6; original C type and TU unresolved
+GAME.EXE	0x80067574	0x56d74	0x120	defined	manual:card title and icon palettes		CardAssets	retail title bytes;card-writer indexed palette copy	Shift-JIS title and seven 16-color icon palettes
+GAME.EXE	0x80067694	0x56e94	0x28	defined	manual:player effect spawn records	player_magic_spawn_records	PlayerMagicSpawnRecord[5]	retail bytes;player_dispatch_magic_effect eight-byte copy stride;source DATA claim	five rows copy as SVECTOR and provide a signed effect kind at +6; original C type and TU unresolved
 GAME.EXE	0x800676bc	0x56ebc	0x20	defined	manual:player effect vector templates	player_magic_square_offsets	SVECTOR[4]	retail bytes;func_80025a18 eight-byte copy stride	four signed corner records read by the bounded effect-spawn loop; defining TU unresolved
-GAME.EXE	0x800676dc	0x56edc	0xc	defined	manual:player magic IDs	player_magic_id_sequence	KfPlayerMagicIdSequence	retail bytes;indexed lbu in player code	12 effect IDs; US keeps the attack masks in .sbss; source owner unresolved
-GAME.EXE	0x800676e8	0x56ee8	0xa	defined	manual:collision grid sample		KfMapOccupancyCell	retail bytes;func_8002a988 fallback pointer	two five-byte layers with object index 0xff and flags 0x3f
+GAME.EXE	0x800676dc	0x56edc	0xc	defined	manual:player magic IDs	player_magic_id_sequence	PlayerMagicIdSequence	retail bytes;indexed lbu in player code	12 effect IDs; US keeps the attack masks in .sbss; source owner unresolved
+GAME.EXE	0x800676e8	0x56ee8	0xa	defined	manual:collision grid sample		MapOccupancyCell	retail bytes;func_8002a988 fallback pointer	two five-byte layers with object index 0xff and flags 0x3f
 GAME.EXE	0x800676f2	0x56ef2	0x2	unclassified	coverage-gap			payload-complement	may contain missed code, tables, constants, padding, or writable data
-GAME.EXE	0x800676f4	0x56ef4	0x7e	defined	manual:notification quads		KfNotificationQuad[7]	retail bytes;func_80033140;notification mutation xrefs	six textured rectangles followed by 0xff terminator
+GAME.EXE	0x800676f4	0x56ef4	0x7e	defined	manual:notification quads		NotificationQuad[7]	retail bytes;func_80033140;notification mutation xrefs	six textured rectangles followed by 0xff terminator
 GAME.EXE	0x80067772	0x56f72	0x2	unclassified	coverage-gap			payload-complement	may contain missed code, tables, constants, padding, or writable data
-GAME.EXE	0x80067774	0x56f74	0x21c	defined	manual:render model rows	render_model_rows	KfRenderModelRow[15]	retail bytes;func_80031024 scan;render_game_frame writes	14 active 36-byte rows and one complete 0xff sentinel
+GAME.EXE	0x80067774	0x56f74	0x21c	defined	manual:render model rows	render_model_rows	RenderModelRow[15]	retail bytes;func_80031024 scan;render_game_frame writes	14 active 36-byte rows and one complete 0xff sentinel
 GAME.EXE	0x80067990	0x57190	0x10	defined	manual:kf1-render-palette-rects	render_palette_rects	RECT[2]	retail bytes {0,500,16,1},{0,499,16,1};same two CLUT rows as KF1 render_palette_rects;no reference in JP, US or EU GAME	unreferenced renderer palette rectangles
-GAME.EXE	0x800679a0	0x571a0	0xdc0	defined	manual:collision defaults		KfCollisionDefaultRow[80]	retail bytes;func_8002bc18 row copy;startup archive write	mutable default collision rows copied into the graphics runtime
-GAME.EXE	0x80068760	0x57f60	0x1c	defined	reviewed-asm		KfMapMaskShapePair[7]	build_camera_map_cell_layer_masks table walk;retail bytes	seven s16 near/far pairs interpolated by view pitch
-GAME.EXE	0x8006877c	0x57f7c	0x10e	defined	reviewed-asm		KfMapCellPattern[9][3]	map_object_initialize_from_placements and func_80034f90 pattern argument;retail bytes	nine groups of three 10-byte patterns
+GAME.EXE	0x800679a0	0x571a0	0xdc0	defined	manual:collision defaults		CollisionDefaultRow[80]	retail bytes;func_8002bc18 row copy;startup archive write	mutable default collision rows copied into the graphics runtime
+GAME.EXE	0x80068760	0x57f60	0x1c	defined	reviewed-asm		MapMaskShapePair[7]	build_camera_map_cell_layer_masks table walk;retail bytes	seven s16 near/far pairs interpolated by view pitch
+GAME.EXE	0x8006877c	0x57f7c	0x10e	defined	reviewed-asm		MapCellPattern[9][3]	map_object_initialize_from_placements and func_80034f90 pattern argument;retail bytes	nine groups of three 10-byte patterns
 GAME.EXE	0x8006888a	0x5808a	0x2	unclassified	coverage-gap			payload-complement	may contain missed code, tables, constants, padding, or writable data
 GAME.EXE	0x8006888c	0x5808c	0x8	defined	reviewed-asm		u8[8]	func_8004678c 0x46f00 pointer and retail bytes	four magic IDs then 0xff terminator and padding; source TU WIP
 GAME.EXE	0x80068894	0x58094	0x8	defined	reviewed-asm		u8[8]	func_8004678c 0x46f10 pointer and retail bytes	four magic IDs then 0xff terminator and padding; source TU WIP
@@ -826,7 +826,7 @@ GAME.EXE	0x8006eb14	0x5e314	0x4	defined	reviewed	t_prim	pointer	Psy-Q 3.0 LIBGPU
 GAME.EXE	0x8006eb18	0x5e318	0x4	unclassified	coverage-gap			payload-complement	may contain missed code, tables, constants, padding, or writable data
 GAME.EXE	0x8006eb1c	0x5e31c	0x4	defined	reviewed	n_prim	u32	Psy-Q 3.0 LIBGPU TMD.OBJ local .sbss+0x20;retail OpenTMD store	private current TMD primitive count; physical linked bytes are zero
 GAME.EXE	0x8006eb20	0x5e320	0x4	unclassified	coverage-gap			payload-complement	may contain missed code, tables, constants, padding, or writable data
-GAME.EXE	0x8006eb24	0x5e324	0x18	bss	reviewed	menu_saved_primitive_buffers	KfPrimitiveBuffer[2]	manual:menu display transition	zero-initialized snapshots of both display primitive buffers
+GAME.EXE	0x8006eb24	0x5e324	0x18	bss	reviewed	menu_saved_primitive_buffers	PrimitiveBuffer[2]	manual:menu display transition	zero-initialized snapshots of both display primitive buffers
 GAME.EXE	0x8006eb3c	0x5e33c	0x400	bss	reviewed	memory_card_buffer_storage	u8[0x400]	manual:memory_card	first 0x400 bytes of the 0x4000-byte buffer occupy the padded load payload
 GAME.EXE	0x8006ef3c	0x5e73c	0xc4	unclassified	coverage-gap			payload-complement	may contain missed code, tables, constants, padding, or writable data
 OPEN.EXE	0x80011000	0x800	0x2d	unclassified	coverage-gap			payload-complement	may contain missed code, tables, constants, padding, or writable data
@@ -1311,11 +1311,11 @@ OPEN.EXE	0x8003e718	0x2df18	0x4	defined	manual:open-game-data	DAT_8003e718	s32	a
 OPEN.EXE	0x8003e71c	0x2df1c	0x4	defined	manual:open-game-data	DAT_8003e71c	s32	audio source DATA claim and xrefs;zero-initialized retail word	US sweep phase
 OPEN.EXE	0x8003e720	0x2df20	0x4	defined	manual:open-game-data	DAT_8003e720	s32	audio source DATA claim and xrefs;zero-initialized retail word	US sweep frame counter
 OPEN.EXE	0x8003e724	0x2df24	0x4	defined	manual:open-game-data	title_level	s32	title source DATA claim and xrefs;zero-initialized retail word;candidate 60-byte game DATA record exact after reordering	title tile brightness
-OPEN.EXE	0x8003e728	0x2df28	0x4	defined	manual:open-game-data	title_phase	KfTitlePhase	title source DATA claim and xrefs;zero-initialized retail word;candidate 60-byte game DATA record exact after reordering	title fade phase
+OPEN.EXE	0x8003e728	0x2df28	0x4	defined	manual:open-game-data	title_phase	TitlePhase	title source DATA claim and xrefs;zero-initialized retail word;candidate 60-byte game DATA record exact after reordering	title fade phase
 OPEN.EXE	0x8003e72c	0x2df2c	0x4	defined	manual:open-game-data	banner_level	s32	title source DATA claim and xrefs;zero-initialized retail word;candidate 60-byte game DATA record exact after reordering	banner brightness
-OPEN.EXE	0x8003e730	0x2df30	0x4	defined	manual:open-game-data	banner_phase	KfTitlePhase	title source DATA claim and xrefs;zero-initialized retail word;candidate 60-byte game DATA record exact after reordering	banner fade phase
+OPEN.EXE	0x8003e730	0x2df30	0x4	defined	manual:open-game-data	banner_phase	TitlePhase	title source DATA claim and xrefs;zero-initialized retail word;candidate 60-byte game DATA record exact after reordering	banner fade phase
 OPEN.EXE	0x8003e734	0x2df34	0x4	defined	manual:open-game-data	prompt_level	s32	title source DATA claim and xrefs;retail word 0x30;candidate 60-byte game DATA record exact after reordering	prompt brightness
-OPEN.EXE	0x8003e738	0x2df38	0x4	defined	manual:open-game-data	prompt_phase	KfPromptPhase	title source DATA claim and xrefs;zero-initialized retail word;candidate 60-byte game DATA record exact after reordering	prompt pulse phase
+OPEN.EXE	0x8003e738	0x2df38	0x4	defined	manual:open-game-data	prompt_phase	PromptPhase	title source DATA claim and xrefs;zero-initialized retail word;candidate 60-byte game DATA record exact after reordering	prompt pulse phase
 OPEN.EXE	0x8003e73c	0x2df3c	0x4	defined	manual:open-game-data	pad_previous_buttons	u32	title source DATA claim and xrefs;zero-initialized retail word;candidate 60-byte game DATA record exact after reordering	previous pad button state
 OPEN.EXE	0x8003e740	0x2df40	0x5	string	reviewed		ascii	manual:display	escaped text: \\OP\\ (cd_path_prefix)
 OPEN.EXE	0x8003e745	0x2df45	0x3	unclassified	coverage-gap			payload-complement	may contain missed code, tables, constants, padding, or writable data

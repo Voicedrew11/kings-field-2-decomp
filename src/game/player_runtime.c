@@ -24,10 +24,10 @@
 #include <kf/game/pool.h>
 #include <kf/lib/types.h>
 
-void player_apply_map_object_reaction(KfMapObject *object);
+void player_apply_map_object_reaction(MapObject *object);
 
 
-KfPlayerMagicSpawnRecord player_magic_spawn_records[5] = {
+PlayerMagicSpawnRecord player_magic_spawn_records[5] = {
     {{0, 0, 100, 0}},
     {{-1000, 0, 0, 46}},
     {{-2000, 0, -2000, 46}},
@@ -42,7 +42,7 @@ SVECTOR player_magic_square_offsets[4] = {
     {400, 400, 200, 0}
 };
 
-KfPlayerMagicIdSequence player_magic_id_sequence = {
+PlayerMagicIdSequence player_magic_id_sequence = {
     {39, 40, 60, 66, 84, 86, 39, 40, 60, 66, 84, 86}
 };
 
@@ -61,9 +61,9 @@ static u16 player_magic_attack_masks[4];
  * the name fits PSYLINK's bucket order. */
 u8 old_buf_6814[0x18];
 
-KfPlayerLevelGrowth player_lv_grow_list[KF_PLAYER_LEVEL_GROWTH_COUNT];
+PlayerLevelGrowth player_lv_grow_list[PLAYER_LEVEL_GROWTH_COUNT];
 
-KfWeaponAssetBuffer player_weapon_asset_bufs;
+WeaponAssetBuffer player_weapon_asset_bufs;
 
 /* Unreferenced: retail reserves an exported COMMON slot here that no retail
  * code reads or writes. Its type, purpose and original spelling are unknown;
@@ -71,26 +71,26 @@ KfWeaponAssetBuffer player_weapon_asset_bufs;
 u8 unref_82cdc[0x3800];
 
 
-KfPlayerState cur_avatar_status;
+PlayerState cur_avatar_status;
 
-KfWeaponRecordGame g_weapon_table[18];
+WeaponRecordGame g_weapon_table[18];
 
-KfMapWorkState pl_ext_7540;
+MapWorkState pl_ext_7540;
 
 
 
 
 void player_restore_equipment_effects(void)
 {
-    player_set_equipment_slot(KF_OBJECT_NONE, KF_EQUIPMENT_SLOT_NONE);
+    player_set_equipment_slot(OBJECT_NONE, EQUIPMENT_SLOT_NONE);
     player_equip_weapon(cur_avatar_status.equipped_weapon_id);
     player_reset_view();
     if (cur_avatar_status.defense_boost_timer != 0) {
-        effect_construct_record(10, KF_EFFECT_USE_PLAYER_MAGIC, KF_EFFECT_KIND_DEFENSE_BOOST,
+        effect_construct_record(10, EFFECT_USE_PLAYER_MAGIC, EFFECT_KIND_DEFENSE_BOOST,
                                 &cur_avatar_status.camera_position, NULL);
     }
     if (cur_avatar_status.attack_boost_timer != 0) {
-        effect_construct_record(10, KF_EFFECT_USE_PLAYER_MAGIC, KF_EFFECT_KIND_ATTACK_BOOST,
+        effect_construct_record(10, EFFECT_USE_PLAYER_MAGIC, EFFECT_KIND_ATTACK_BOOST,
                                 &cur_avatar_status.camera_position, NULL);
     }
     player_recalculate_combat_stats();
@@ -101,16 +101,16 @@ enum {
     PLAYER_VIEW_TARGET_MAX_DISTANCE = 0x55f0,
     PLAYER_VIEW_TARGET_YAW_LIMIT = 0x200,
     PLAYER_VIEW_TARGET_PITCH_LIMIT = 0x200,
-    /* KF_EFFECT_KIND_EXPANDING_RING payload: max_scale, scale_step, radial_damage_parameter. */
-    PLAYER_MAGIC_KIND2_MAX_SCALE = KF_FIXED12_ONE,
-    PLAYER_MAGIC_KIND2_SCALE_STEP = KF_FIXED12_ONE / 16,
-    PLAYER_MAGIC_KIND2_RADIAL_DAMAGE = KF_FIXED12_ONE,
+    /* EFFECT_KIND_EXPANDING_RING payload: max_scale, scale_step, radial_damage_parameter. */
+    PLAYER_MAGIC_KIND2_MAX_SCALE = FIXED12_ONE,
+    PLAYER_MAGIC_KIND2_SCALE_STEP = FIXED12_ONE / 16,
+    PLAYER_MAGIC_KIND2_RADIAL_DAMAGE = FIXED12_ONE,
     PLAYER_VERTICAL_IMPACT_DIVISOR = 0x1ccf0,
     PLAYER_MAGIC_ATTACK_MASK_FULL = 0xffff,
     PLAYER_DARKNESS_PHASE_SCALE = 0xc00,
     PLAYER_DARKNESS_FILTER_ANGLE = 0xef9,
     PLAYER_MAGIC_TINT_PHASE_SCALE = 0xe10,
-    PLAYER_PARALYSIS_OVERLAY_SCALE = 3 * KF_FIXED12_ONE / 4,
+    PLAYER_PARALYSIS_OVERLAY_SCALE = 3 * FIXED12_ONE / 4,
     PLAYER_RESET_CAMERA_HEIGHT = 0x2480,
     PLAYER_RESET_CAMERA_X = 0x1e000,
     PLAYER_RESET_CAMERA_Z = 0x22000,
@@ -128,15 +128,15 @@ void player_reload_map_resources(
     s32 first, s32 second, s32 third, s32 fourth, s32 fifth, s32 optional_resource)
 {
     cd_request_wait_idle();
-    asset_status.active_resource_ids[KF_RESOURCE_SLOT_MAP_REGION] = KF_RESOURCE_ACTIVE_UNINITIALIZED;
-    asset_status.active_resource_ids[KF_RESOURCE_SLOT_TMD] = KF_RESOURCE_ACTIVE_UNINITIALIZED;
-    asset_status.active_resource_ids[KF_RESOURCE_SLOT_TIM] = KF_RESOURCE_ACTIVE_UNINITIALIZED;
-    asset_status.active_resource_ids[KF_RESOURCE_SLOT_VAB] = KF_RESOURCE_ACTIVE_UNINITIALIZED;
-    asset_status.active_resource_ids[KF_RESOURCE_SLOT_SEQUENCE] = KF_RESOURCE_ACTIVE_UNINITIALIZED;
+    asset_status.active_resource_ids[RESOURCE_SLOT_MAP_REGION] = RESOURCE_ACTIVE_UNINITIALIZED;
+    asset_status.active_resource_ids[RESOURCE_SLOT_TMD] = RESOURCE_ACTIVE_UNINITIALIZED;
+    asset_status.active_resource_ids[RESOURCE_SLOT_TIM] = RESOURCE_ACTIVE_UNINITIALIZED;
+    asset_status.active_resource_ids[RESOURCE_SLOT_VAB] = RESOURCE_ACTIVE_UNINITIALIZED;
+    asset_status.active_resource_ids[RESOURCE_SLOT_SEQUENCE] = RESOURCE_ACTIVE_UNINITIALIZED;
     resource_request_transition(first, second, third,
-                                KF_RESOURCE_REQUEST_KEEP, KF_RESOURCE_REQUEST_KEEP,
-                                KF_RESOURCE_OFFSET_NO_SHIFT, KF_RESOURCE_OFFSET_NO_SHIFT,
-                                KF_RESOURCE_OFFSET_NO_SHIFT);
+                                RESOURCE_REQUEST_KEEP, RESOURCE_REQUEST_KEEP,
+                                RESOURCE_OFFSET_NO_SHIFT, RESOURCE_OFFSET_NO_SHIFT,
+                                RESOURCE_OFFSET_NO_SHIFT);
     do {
         cd_request_yield();
         resource_advance_transition();
@@ -146,11 +146,11 @@ void player_reload_map_resources(
     VSync(0);
     DrawSync(0);
     VSync(0);
-    if (optional_resource != KF_RESOURCE_REQUEST_KEEP) {
-        resource_request_transition(KF_RESOURCE_REQUEST_KEEP, KF_RESOURCE_REQUEST_KEEP,
-                                    optional_resource, KF_RESOURCE_REQUEST_KEEP,
-                                    KF_RESOURCE_REQUEST_KEEP, KF_RESOURCE_OFFSET_NO_SHIFT,
-                                    KF_RESOURCE_OFFSET_NO_SHIFT, KF_RESOURCE_OFFSET_NO_SHIFT);
+    if (optional_resource != RESOURCE_REQUEST_KEEP) {
+        resource_request_transition(RESOURCE_REQUEST_KEEP, RESOURCE_REQUEST_KEEP,
+                                    optional_resource, RESOURCE_REQUEST_KEEP,
+                                    RESOURCE_REQUEST_KEEP, RESOURCE_OFFSET_NO_SHIFT,
+                                    RESOURCE_OFFSET_NO_SHIFT, RESOURCE_OFFSET_NO_SHIFT);
         do {
             cd_request_yield();
             resource_advance_transition();
@@ -164,39 +164,39 @@ void player_reload_map_resources(
 
     player_sync_position_to_map();
     reset_collision_rows_and_overlay();
-    render_frames_with_color_overlay(KF_COLOR_OVERLAY_SUBTRACT | KF_COLOR_OVERLAY_FRONT, KF_FIXED12_ONE, KF_FIXED12_ONE, 0);
-    if (scene_display_sys.asset_registry_entries[KF_MO_ON_DEMAND_MODEL_SLOT] == NULL) {
-        resource_tmd_queue_read(KF_RESOURCE_ARCHIVE_MO, KF_MO_ON_DEMAND_MODEL_ENTRY, KF_MO_ON_DEMAND_MODEL_SLOT);
+    render_frames_with_color_overlay(COLOR_OVERLAY_SUBTRACT | COLOR_OVERLAY_FRONT, FIXED12_ONE, FIXED12_ONE, 0);
+    if (scene_display_sys.asset_registry_entries[MO_ON_DEMAND_MODEL_SLOT] == NULL) {
+        resource_tmd_queue_read(RESOURCE_ARCHIVE_MO, MO_ON_DEMAND_MODEL_ENTRY, MO_ON_DEMAND_MODEL_SLOT);
     }
     cd_request_wait_idle();
-    render_frames_with_color_overlay(KF_COLOR_OVERLAY_SUBTRACT | KF_COLOR_OVERLAY_FRONT, KF_FIXED12_ONE, 0, -128);
-    resource_request_transition(KF_RESOURCE_REQUEST_KEEP, KF_RESOURCE_REQUEST_KEEP,
-                                KF_RESOURCE_REQUEST_KEEP, fourth, fifth,
-                                KF_RESOURCE_OFFSET_NO_SHIFT, KF_RESOURCE_OFFSET_NO_SHIFT,
-                                KF_RESOURCE_OFFSET_NO_SHIFT);
+    render_frames_with_color_overlay(COLOR_OVERLAY_SUBTRACT | COLOR_OVERLAY_FRONT, FIXED12_ONE, 0, -128);
+    resource_request_transition(RESOURCE_REQUEST_KEEP, RESOURCE_REQUEST_KEEP,
+                                RESOURCE_REQUEST_KEEP, fourth, fifth,
+                                RESOURCE_OFFSET_NO_SHIFT, RESOURCE_OFFSET_NO_SHIFT,
+                                RESOURCE_OFFSET_NO_SHIFT);
 }
 
 enum {
-    KF_PLAYER_VALUE_SCALE_BITS = 6
+    PLAYER_VALUE_SCALE_BITS = 6
 };
 
 s32 player_charge_gain_for_rank(s32 value, s32 rank)
 {
-    s32 scaled = ((value << KF_PLAYER_VALUE_SCALE_BITS) / (rank + 1)) + 1;
-    if (scaled >= KF_PLAYER_CHARGE_FULL) {
-        return KF_PLAYER_CHARGE_FULL;
+    s32 scaled = ((value << PLAYER_VALUE_SCALE_BITS) / (rank + 1)) + 1;
+    if (scaled >= PLAYER_CHARGE_FULL) {
+        return PLAYER_CHARGE_FULL;
     }
     return scaled;
 }
 
-void player_add_equipment_bonuses(KF_ENUM_PARAM(KfObjectId, s32) item_id)
+void player_add_equipment_bonuses(KF_ENUM_PARAM(ObjectId, s32) item_id)
 {
-    const KfEquipmentRecord *record;
+    const EquipmentRecord *record;
 
-    if (item_id == KF_OBJECT_NONE) {
+    if (item_id == OBJECT_NONE) {
         return;
     }
-    record = &item_gear_recs[KF_ENUM_ENCODE(s32, item_id) - KF_EQUIPMENT_RECORD_FIRST_ID];
+    record = &item_gear_recs[KF_ENUM_ENCODE(s32, item_id) - EQUIPMENT_RECORD_FIRST_ID];
     cur_avatar_status.combat_components[0] += record->bonus_components[0];
     cur_avatar_status.combat_components[1] += record->bonus_components[1];
     cur_avatar_status.combat_components[2] += record->bonus_components[2];
@@ -214,12 +214,12 @@ enum {
     PLAYER_STATUS_POWER_BONUS = 30,
     PLAYER_WEAPON_ATTACK_PENALTY = 10,
     PLAYER_BONUS_OVERFLOW_LIMIT = 0x7fff,
-    PLAYER_POWER_CAP_THRESHOLD = KF_PLAYER_POWER_MAX + 1
+    PLAYER_POWER_CAP_THRESHOLD = PLAYER_POWER_MAX + 1
 };
 
 void player_recalculate_combat_stats(void)
 {
-    const KfWeaponRecordGame *weapon;
+    const WeaponRecordGame *weapon;
     s32 power;
 
     cur_avatar_status.attack_components[0] = 0;
@@ -250,7 +250,7 @@ void player_recalculate_combat_stats(void)
         cur_avatar_status.physical_power = power;
     }
 
-    if (cur_avatar_status.equipped_weapon_id != KF_OBJECT_NONE) {
+    if (cur_avatar_status.equipped_weapon_id != OBJECT_NONE) {
         weapon = &g_weapon_table[KF_ENUM_ENCODE(u8, cur_avatar_status.equipped_weapon_id)];
         cur_avatar_status.attack_components[0] += weapon->attack_components[0];
         cur_avatar_status.attack_components[1] += weapon->attack_components[1];
@@ -282,41 +282,41 @@ void player_recalculate_combat_stats(void)
         cur_avatar_status.magic += PLAYER_STATUS_POWER_BONUS;
     }
 
-    if (cur_avatar_status.equipped_weapon_id == KF_ITEM_SHIDEN) {
+    if (cur_avatar_status.equipped_weapon_id == ITEM_SHIDEN) {
         cur_avatar_status.combat_components[1] -= PLAYER_WEAPON_ATTACK_PENALTY;
         cur_avatar_status.combat_components[2] -= PLAYER_WEAPON_ATTACK_PENALTY;
     }
-    if (cur_avatar_status.equipped_weapon_id == KF_ITEM_SPIDER) {
+    if (cur_avatar_status.equipped_weapon_id == ITEM_SPIDER) {
         cur_avatar_status.combat_components[4] -= PLAYER_WEAPON_ATTACK_PENALTY;
         cur_avatar_status.combat_components[5] -= PLAYER_WEAPON_ATTACK_PENALTY;
         cur_avatar_status.combat_components[7] -= PLAYER_WEAPON_ATTACK_PENALTY;
         cur_avatar_status.combat_components[8] -= PLAYER_WEAPON_ATTACK_PENALTY;
     }
-    if (cur_avatar_status.equipped_accessory_id == KF_ITEM_ATTACK_BONUS_ACCESSORY
-        || cur_avatar_status.equipped_extra_id == KF_ITEM_ATTACK_BONUS_ACCESSORY) {
+    if (cur_avatar_status.equipped_accessory_id == ITEM_ATTACK_BONUS_ACCESSORY
+        || cur_avatar_status.equipped_extra_id == ITEM_ATTACK_BONUS_ACCESSORY) {
         cur_avatar_status.attack_components[1] += 5;
         cur_avatar_status.attack_components[2] += 5;
         cur_avatar_status.attack_components[3] += 22;
         cur_avatar_status.attack_components[7] += 12;
     }
-    if (cur_avatar_status.equipped_accessory_id == KF_ITEM_MAGIC_BONUS_ACCESSORY
-        || cur_avatar_status.equipped_extra_id == KF_ITEM_MAGIC_BONUS_ACCESSORY) {
+    if (cur_avatar_status.equipped_accessory_id == ITEM_MAGIC_BONUS_ACCESSORY
+        || cur_avatar_status.equipped_extra_id == ITEM_MAGIC_BONUS_ACCESSORY) {
         cur_avatar_status.magic += 8;
     }
-    if (cur_avatar_status.equipped_accessory_id == KF_ITEM_PHYSICAL_POWER_BONUS_ACCESSORY
-        || cur_avatar_status.equipped_extra_id == KF_ITEM_PHYSICAL_POWER_BONUS_ACCESSORY) {
+    if (cur_avatar_status.equipped_accessory_id == ITEM_PHYSICAL_POWER_BONUS_ACCESSORY
+        || cur_avatar_status.equipped_extra_id == ITEM_PHYSICAL_POWER_BONUS_ACCESSORY) {
         cur_avatar_status.physical_power += 8;
     }
 
     if (cur_avatar_status.physical_power > PLAYER_BONUS_OVERFLOW_LIMIT) {
         cur_avatar_status.physical_power = 0;
     } else if (cur_avatar_status.physical_power >= PLAYER_POWER_CAP_THRESHOLD) {
-        cur_avatar_status.physical_power = KF_PLAYER_POWER_MAX;
+        cur_avatar_status.physical_power = PLAYER_POWER_MAX;
     }
     if (cur_avatar_status.magic > PLAYER_BONUS_OVERFLOW_LIMIT) {
         cur_avatar_status.magic = 0;
     } else if (cur_avatar_status.magic >= PLAYER_POWER_CAP_THRESHOLD) {
-        cur_avatar_status.magic = KF_PLAYER_POWER_MAX;
+        cur_avatar_status.magic = PLAYER_POWER_MAX;
     }
     if (cur_avatar_status.attack_components[0] > PLAYER_BONUS_OVERFLOW_LIMIT) {
         cur_avatar_status.attack_components[0] = 0;
@@ -374,13 +374,13 @@ void player_recalculate_combat_stats(void)
 void player_increment_physical_power_training(void)
 {
     cur_avatar_status.physical_power_training++;
-    if (cur_avatar_status.physical_power_training >= KF_PLAYER_TRAINING_POINTS_PER_GAIN) {
+    if (cur_avatar_status.physical_power_training >= PLAYER_TRAINING_POINTS_PER_GAIN) {
         cur_avatar_status.base_physical_power++;
         cur_avatar_status.physical_power_training = 0;
-        if (cur_avatar_status.base_physical_power > KF_PLAYER_POWER_MAX) {
-            cur_avatar_status.base_physical_power = KF_PLAYER_POWER_MAX;
+        if (cur_avatar_status.base_physical_power > PLAYER_POWER_MAX) {
+            cur_avatar_status.base_physical_power = PLAYER_POWER_MAX;
         } else {
-            notify_enqueue(KF_NOTIFICATION_PHYSICAL_POWER_INCREASED);
+            notify_enqueue(NOTIFICATION_PHYSICAL_POWER_INCREASED);
         }
         player_recalculate_combat_stats();
     }
@@ -389,13 +389,13 @@ void player_increment_physical_power_training(void)
 void player_increment_magic_training(void)
 {
     cur_avatar_status.magic_training++;
-    if (cur_avatar_status.magic_training >= KF_PLAYER_TRAINING_POINTS_PER_GAIN) {
+    if (cur_avatar_status.magic_training >= PLAYER_TRAINING_POINTS_PER_GAIN) {
         cur_avatar_status.base_magic++;
         cur_avatar_status.magic_training = 0;
-        if (cur_avatar_status.base_magic > KF_PLAYER_POWER_MAX) {
-            cur_avatar_status.base_magic = KF_PLAYER_POWER_MAX;
+        if (cur_avatar_status.base_magic > PLAYER_POWER_MAX) {
+            cur_avatar_status.base_magic = PLAYER_POWER_MAX;
         } else {
-            notify_enqueue(KF_NOTIFICATION_MAGIC_POWER_INCREASED);
+            notify_enqueue(NOTIFICATION_MAGIC_POWER_INCREASED);
         }
         player_recalculate_combat_stats();
     }
@@ -403,21 +403,21 @@ void player_increment_magic_training(void)
 
 void player_add_experience(s16 amount)
 {
-    const KfPlayerLevelGrowth *growth;
+    const PlayerLevelGrowth *growth;
     u8 level;
 
     cur_avatar_status.experience += amount;
-    if (cur_avatar_status.experience > KF_PLAYER_EXPERIENCE_MAX) {
-        cur_avatar_status.experience = KF_PLAYER_EXPERIENCE_MAX;
+    if (cur_avatar_status.experience > PLAYER_EXPERIENCE_MAX) {
+        cur_avatar_status.experience = PLAYER_EXPERIENCE_MAX;
     }
     while (cur_avatar_status.experience >= cur_avatar_status.next_level_experience) {
         level = cur_avatar_status.level;
-        if (cur_avatar_status.level >= KF_PLAYER_LEVEL_MAX) {
+        if (cur_avatar_status.level >= PLAYER_LEVEL_MAX) {
             break;
         }
         cur_avatar_status.level = level + 1;
-        if (level >= KF_PLAYER_LEVEL_GROWTH_COUNT) {
-            growth = &player_lv_grow_list[KF_PLAYER_LEVEL_GROWTH_COUNT - 1];
+        if (level >= PLAYER_LEVEL_GROWTH_COUNT) {
+            growth = &player_lv_grow_list[PLAYER_LEVEL_GROWTH_COUNT - 1];
             cur_avatar_status.vitals.maximum_hp +=
                 growth->maximum_hp
                 - growth[-1].maximum_hp;
@@ -437,27 +437,27 @@ void player_add_experience(s16 amount)
             cur_avatar_status.base_magic += growth->magic_step;
             cur_avatar_status.next_level_experience = growth->experience_threshold;
         }
-        if (cur_avatar_status.vitals.maximum_hp > KF_PLAYER_VITAL_MAX) {
-            cur_avatar_status.vitals.maximum_hp = KF_PLAYER_VITAL_MAX;
+        if (cur_avatar_status.vitals.maximum_hp > PLAYER_VITAL_MAX) {
+            cur_avatar_status.vitals.maximum_hp = PLAYER_VITAL_MAX;
         }
-        if (cur_avatar_status.vitals.maximum_mp > KF_PLAYER_VITAL_MAX) {
-            cur_avatar_status.vitals.maximum_mp = KF_PLAYER_VITAL_MAX;
+        if (cur_avatar_status.vitals.maximum_mp > PLAYER_VITAL_MAX) {
+            cur_avatar_status.vitals.maximum_mp = PLAYER_VITAL_MAX;
         }
-        if (cur_avatar_status.base_physical_power > KF_PLAYER_POWER_MAX) {
-            cur_avatar_status.base_physical_power = KF_PLAYER_POWER_MAX;
+        if (cur_avatar_status.base_physical_power > PLAYER_POWER_MAX) {
+            cur_avatar_status.base_physical_power = PLAYER_POWER_MAX;
         }
-        if (cur_avatar_status.base_magic > KF_PLAYER_POWER_MAX) {
-            cur_avatar_status.base_magic = KF_PLAYER_POWER_MAX;
+        if (cur_avatar_status.base_magic > PLAYER_POWER_MAX) {
+            cur_avatar_status.base_magic = PLAYER_POWER_MAX;
         }
         player_recalculate_combat_stats();
-        notify_enqueue(KF_NOTIFICATION_LEVEL_UP);
+        notify_enqueue(NOTIFICATION_LEVEL_UP);
     }
 }
 
 enum {
-    KF_DAMAGE_SUBUNITS_PER_HP = 16,
-    KF_DAMAGE_POWER_DIVISOR = 5,
-    KF_DAMAGE_THRESHOLD_MULTIPLIER = 2
+    DAMAGE_SUBUNITS_PER_HP = 16,
+    DAMAGE_POWER_DIVISOR = 5,
+    DAMAGE_THRESHOLD_MULTIPLIER = 2
 };
 
 s32 player_calculate_damage_component(s32 base_power, s32 defense, s32 attack)
@@ -479,11 +479,11 @@ s32 player_calculate_damage_component(s32 base_power, s32 defense, s32 attack)
         excess = 0;
     }
     if (threshold == 0) {
-        threshold = KF_DAMAGE_SUBUNITS_PER_HP;
+        threshold = DAMAGE_SUBUNITS_PER_HP;
     }
     return (excess + (attack_scaled * attack_scaled)
-                     / (threshold * KF_DAMAGE_THRESHOLD_MULTIPLIER))
-           / KF_DAMAGE_POWER_DIVISOR;
+                     / (threshold * DAMAGE_THRESHOLD_MULTIPLIER))
+           / DAMAGE_POWER_DIVISOR;
 }
 
 void player_adjust_hp_unclamped(s32 delta)
@@ -500,13 +500,13 @@ void player_adjust_hp_unclamped(s32 delta)
 
 
 enum {
-    KF_PLAYER_DAMAGE_ORIGIN_HEIGHT = 850,
-    KF_PLAYER_DAMAGE_MOTION_MIN = 80,
-    KF_PLAYER_DAMAGE_MOTION_MAX = 300,
-    KF_PLAYER_DAMAGE_STRONG_MAX = 600,
-    KF_PLAYER_DAMAGE_VERTICAL_LIMIT = 200,
-    KF_PLAYER_DAMAGE_DURATION_BASE = 1300,
-    KF_PLAYER_DAMAGE_DURATION_MIN = 70
+    PLAYER_DAMAGE_ORIGIN_HEIGHT = 850,
+    PLAYER_DAMAGE_MOTION_MIN = 80,
+    PLAYER_DAMAGE_MOTION_MAX = 300,
+    PLAYER_DAMAGE_STRONG_MAX = 600,
+    PLAYER_DAMAGE_VERTICAL_LIMIT = 200,
+    PLAYER_DAMAGE_DURATION_BASE = 1300,
+    PLAYER_DAMAGE_DURATION_MIN = 70
 };
 
 /* Eight sectors of the hit direction relative to the camera; each selects
@@ -524,7 +524,7 @@ enum {
 
 void player_apply_damage_reaction(const VECTOR *origin, s32 damage, s32 reaction_flags)
 {
-    struct KfEulerAngles angles;
+    struct EulerAngles angles;
     SVECTOR direction;
     s32 remaining;
     s32 intensity;
@@ -533,7 +533,7 @@ void player_apply_damage_reaction(const VECTOR *origin, s32 damage, s32 reaction
     s32 direction_index;
     s32 origin_height;
 
-    if (cur_avatar_status.death_state == KF_PLAYER_REACTION_DEATH || damage == 0) {
+    if (cur_avatar_status.death_state == PLAYER_REACTION_DEATH || damage == 0) {
         return;
     }
     remaining = cur_avatar_status.vitals.current_hp - damage;
@@ -545,28 +545,28 @@ void player_apply_damage_reaction(const VECTOR *origin, s32 damage, s32 reaction
 
     if (origin != NULL) {
         magnitude = intensity >> 2;
-        origin_height = origin->vy + KF_PLAYER_DAMAGE_ORIGIN_HEIGHT;
+        origin_height = origin->vy + PLAYER_DAMAGE_ORIGIN_HEIGHT;
         vector_displacement_to_pitch_yaw(
             cur_avatar_status.camera_position.vx - origin->vx,
             cur_avatar_status.camera_position.vy - origin_height,
             cur_avatar_status.camera_position.vz - origin->vz, &angles);
-        if (magnitude < KF_PLAYER_DAMAGE_MOTION_MIN) {
-            magnitude = KF_PLAYER_DAMAGE_MOTION_MIN;
+        if (magnitude < PLAYER_DAMAGE_MOTION_MIN) {
+            magnitude = PLAYER_DAMAGE_MOTION_MIN;
         }
-        if (reaction_flags & KF_PLAYER_DAMAGE_REACTION_STRONG) {
+        if (reaction_flags & PLAYER_DAMAGE_REACTION_STRONG) {
             magnitude *= 5;
-            if (magnitude > KF_PLAYER_DAMAGE_STRONG_MAX) {
-                magnitude = KF_PLAYER_DAMAGE_STRONG_MAX;
+            if (magnitude > PLAYER_DAMAGE_STRONG_MAX) {
+                magnitude = PLAYER_DAMAGE_STRONG_MAX;
             }
-        } else if (magnitude > KF_PLAYER_DAMAGE_MOTION_MAX) {
-            magnitude = KF_PLAYER_DAMAGE_MOTION_MAX;
+        } else if (magnitude > PLAYER_DAMAGE_MOTION_MAX) {
+            magnitude = PLAYER_DAMAGE_MOTION_MAX;
         }
         pitch_yaw_to_forward_vector(&angles, &direction);
         vector3s_scale_shift12(magnitude, &direction);
-        if (direction.vy > KF_PLAYER_DAMAGE_VERTICAL_LIMIT) {
-            direction.vy = KF_PLAYER_DAMAGE_VERTICAL_LIMIT;
-        } else if (direction.vy < -KF_PLAYER_DAMAGE_VERTICAL_LIMIT) {
-            direction.vy = -KF_PLAYER_DAMAGE_VERTICAL_LIMIT;
+        if (direction.vy > PLAYER_DAMAGE_VERTICAL_LIMIT) {
+            direction.vy = PLAYER_DAMAGE_VERTICAL_LIMIT;
+        } else if (direction.vy < -PLAYER_DAMAGE_VERTICAL_LIMIT) {
+            direction.vy = -PLAYER_DAMAGE_VERTICAL_LIMIT;
         }
     } else {
         direction.vz = 0;
@@ -574,9 +574,9 @@ void player_apply_damage_reaction(const VECTOR *origin, s32 damage, s32 reaction
         direction.vx = 0;
     }
 
-    duration = (KF_PLAYER_DAMAGE_DURATION_BASE - (intensity >> 1)) >> 2;
-    if (duration <= KF_PLAYER_DAMAGE_DURATION_MIN) {
-        duration = KF_PLAYER_DAMAGE_DURATION_MIN;
+    duration = (PLAYER_DAMAGE_DURATION_BASE - (intensity >> 1)) >> 2;
+    if (duration <= PLAYER_DAMAGE_DURATION_MIN) {
+        duration = PLAYER_DAMAGE_DURATION_MIN;
     }
     if (remaining == 0) {
         player_death_begin(&direction);
@@ -596,10 +596,10 @@ void player_apply_damage_reaction(const VECTOR *origin, s32 damage, s32 reaction
     } else if (intensity > 42) {
         intensity = 42;
     }
-    if (reaction_flags & KF_PLAYER_DAMAGE_REACTION_STRONG) {
+    if (reaction_flags & PLAYER_DAMAGE_REACTION_STRONG) {
         intensity <<= 1;
     }
-    if (reaction_flags & KF_PLAYER_DAMAGE_REACTION_ROTATION_ONLY) {
+    if (reaction_flags & PLAYER_DAMAGE_REACTION_ROTATION_ONLY) {
         angles.x = 0;
         if (rand() >= 16385) {
             angles.z = intensity;
@@ -653,40 +653,40 @@ void player_apply_damage_reaction(const VECTOR *origin, s32 damage, s32 reaction
 }
 
 enum {
-    KF_PLAYER_STATUS_CAP = 64
+    PLAYER_STATUS_CAP = 64
 };
 
-void player_cap_status_components(KfPlayerStatusMask mask)
+void player_cap_status_components(PlayerStatusMask mask)
 {
-    if ((mask & KF_PLAYER_STATUS_FIRST) != KF_PLAYER_STATUS_NONE) {
-        if (cur_avatar_status.curse_strength > KF_PLAYER_STATUS_CAP) {
-            cur_avatar_status.curse_strength = KF_PLAYER_STATUS_CAP;
+    if ((mask & PLAYER_STATUS_FIRST) != PLAYER_STATUS_NONE) {
+        if (cur_avatar_status.curse_strength > PLAYER_STATUS_CAP) {
+            cur_avatar_status.curse_strength = PLAYER_STATUS_CAP;
         }
         cur_avatar_status.curse_phase_limit = 0;
     }
-    if ((mask & KF_PLAYER_STATUS_SECOND) != KF_PLAYER_STATUS_NONE) {
-        if (cur_avatar_status.darkness_phase > KF_PLAYER_STATUS_CAP) {
-            cur_avatar_status.darkness_phase = KF_PLAYER_STATUS_CAP;
+    if ((mask & PLAYER_STATUS_SECOND) != PLAYER_STATUS_NONE) {
+        if (cur_avatar_status.darkness_phase > PLAYER_STATUS_CAP) {
+            cur_avatar_status.darkness_phase = PLAYER_STATUS_CAP;
         }
         cur_avatar_status.darkness_phase_limit = 0;
     }
-    if ((mask & (KF_PLAYER_STATUS_FIRST | KF_PLAYER_STATUS_SECOND)) != KF_PLAYER_STATUS_NONE) {
+    if ((mask & (PLAYER_STATUS_FIRST | PLAYER_STATUS_SECOND)) != PLAYER_STATUS_NONE) {
         cur_avatar_status.poison_timer = 0;
     }
-    if ((mask & (KF_PLAYER_STATUS_FIRST | KF_PLAYER_STATUS_THIRD)) != KF_PLAYER_STATUS_NONE) {
-        if (cur_avatar_status.slow_timer > KF_PLAYER_STATUS_CAP) {
-            cur_avatar_status.slow_timer = KF_PLAYER_STATUS_CAP;
+    if ((mask & (PLAYER_STATUS_FIRST | PLAYER_STATUS_THIRD)) != PLAYER_STATUS_NONE) {
+        if (cur_avatar_status.slow_timer > PLAYER_STATUS_CAP) {
+            cur_avatar_status.slow_timer = PLAYER_STATUS_CAP;
         }
     }
-    if ((mask & KF_PLAYER_STATUS_THIRD) != KF_PLAYER_STATUS_NONE) {
+    if ((mask & PLAYER_STATUS_THIRD) != PLAYER_STATUS_NONE) {
         cur_avatar_status.paralysis_timer = 0;
     }
 }
 
 enum {
-    KF_PLAYER_STATUS_GUARD_CHANCE = 16384,
-    KF_PLAYER_POISON_ROLL_SCALE = 100,
-    KF_PLAYER_POISON_ROLL_SHIFT = 15
+    PLAYER_STATUS_GUARD_CHANCE = 16384,
+    PLAYER_POISON_ROLL_SCALE = 100,
+    PLAYER_POISON_ROLL_SHIFT = 15
 };
 
 /* The encoded low-nibble status kind is one greater than this switch index. */
@@ -718,14 +718,14 @@ void player_apply_damage(u16 damage0, u16 damage1, u16 damage2, u16 damage_flags
     if (cur_avatar_status.weapon_guard_active != 0) {
         return;
     }
-    if (cur_avatar_status.equipped_accessory_id == KF_ITEM_STATUS_GUARD_ACCESSORY
-        || cur_avatar_status.equipped_extra_id == KF_ITEM_STATUS_GUARD_ACCESSORY) {
-        if (rand() < KF_PLAYER_STATUS_GUARD_CHANCE) {
-            flags &= ~KF_PLAYER_DAMAGE_GUARDED_STATUS;
+    if (cur_avatar_status.equipped_accessory_id == ITEM_STATUS_GUARD_ACCESSORY
+        || cur_avatar_status.equipped_extra_id == ITEM_STATUS_GUARD_ACCESSORY) {
+        if (rand() < PLAYER_STATUS_GUARD_CHANCE) {
+            flags &= ~PLAYER_DAMAGE_GUARDED_STATUS;
         }
     }
-    if (cur_avatar_status.equipped_accessory_id == KF_ITEM_STATUS_DURATION_HALVING_ACCESSORY
-        || cur_avatar_status.equipped_extra_id == KF_ITEM_STATUS_DURATION_HALVING_ACCESSORY) {
+    if (cur_avatar_status.equipped_accessory_id == ITEM_STATUS_DURATION_HALVING_ACCESSORY
+        || cur_avatar_status.equipped_extra_id == ITEM_STATUS_DURATION_HALVING_ACCESSORY) {
         curse_phase_limit = 300;
         darkness_phase_limit = 250;
         poison_duration = 300;
@@ -739,7 +739,7 @@ void player_apply_damage(u16 damage0, u16 damage1, u16 damage2, u16 damage_flags
         slow_duration = 600;
     }
 
-    switch (flags & KF_PLAYER_DAMAGE_STATUS_MASK) {
+    switch (flags & PLAYER_DAMAGE_STATUS_MASK) {
     case PLAYER_DAMAGE_STATUS_CURSE:
         cur_avatar_status.curse_phase_limit = curse_phase_limit;
         cur_avatar_status.curse_strength = 1;
@@ -749,14 +749,14 @@ void player_apply_damage(u16 damage0, u16 damage1, u16 damage2, u16 damage_flags
         cur_avatar_status.darkness_phase_limit = darkness_phase_limit;
         break;
     case PLAYER_DAMAGE_STATUS_POISON:
-        if (cur_avatar_status.equipped_accessory_id == KF_ITEM_POISON_GUARD_ACCESSORY
-            || cur_avatar_status.equipped_extra_id == KF_ITEM_POISON_GUARD_ACCESSORY) {
-            if (rand() < KF_PLAYER_STATUS_GUARD_CHANCE) {
+        if (cur_avatar_status.equipped_accessory_id == ITEM_POISON_GUARD_ACCESSORY
+            || cur_avatar_status.equipped_extra_id == ITEM_POISON_GUARD_ACCESSORY) {
+            if (rand() < PLAYER_STATUS_GUARD_CHANCE) {
                 break;
             }
         }
-        if (cur_avatar_status.combat_components[KF_PLAYER_COMBAT_POISON_RESISTANCE]
-            < ((rand() * KF_PLAYER_POISON_ROLL_SCALE) >> KF_PLAYER_POISON_ROLL_SHIFT)) {
+        if (cur_avatar_status.combat_components[PLAYER_COMBAT_POISON_RESISTANCE]
+            < ((rand() * PLAYER_POISON_ROLL_SCALE) >> PLAYER_POISON_ROLL_SHIFT)) {
             cur_avatar_status.poison_timer = poison_duration;
         }
         break;
@@ -801,9 +801,9 @@ void player_apply_damage(u16 damage0, u16 damage1, u16 damage2, u16 damage_flags
 }
 
 enum {
-    KF_RADIAL_REACH_OFFSET = 800,
-    KF_RADIAL_NO_REACTION_ORIGIN = 0x8000,
-    KF_RADIAL_BASE_SCALE_MASK = 0x7fff
+    RADIAL_REACH_OFFSET = 800,
+    RADIAL_NO_REACTION_ORIGIN = 0x8000,
+    RADIAL_BASE_SCALE_MASK = 0x7fff
 };
 
 void player_apply_radial_damage(VECTOR *position, s32 start, s32 end, s32 mode,
@@ -816,27 +816,27 @@ void player_apply_radial_damage(VECTOR *position, s32 start, s32 end, s32 mode,
     u16 attenuation;
     u16 base_scale;
 
-    if (scale_and_flags & KF_RADIAL_NO_REACTION_ORIGIN) {
+    if (scale_and_flags & RADIAL_NO_REACTION_ORIGIN) {
         reaction_origin = NULL;
     }
-    base_scale = scale_and_flags & KF_RADIAL_BASE_SCALE_MASK;
+    base_scale = scale_and_flags & RADIAL_BASE_SCALE_MASK;
 
-    if (mode == KF_RADIAL_MODE_REACH) {
+    if (mode == RADIAL_MODE_REACH) {
         distance = vector_distance_between_with_reach(position, end, &cur_avatar_status.camera_position,
-                                  KF_RADIAL_REACH_OFFSET, KF_PLAYER_HEIGHT);
-    } else if (mode == KF_RADIAL_MODE_REACH_ABOVE) {
-        if (position->vy < cur_avatar_status.camera_position.vy - KF_PLAYER_HEIGHT) {
-            distance = KF_DISTANCE_OUTSIDE_REACH;
+                                  RADIAL_REACH_OFFSET, PLAYER_HEIGHT);
+    } else if (mode == RADIAL_MODE_REACH_ABOVE) {
+        if (position->vy < cur_avatar_status.camera_position.vy - PLAYER_HEIGHT) {
+            distance = DISTANCE_OUTSIDE_REACH;
         } else {
             distance = vector_distance_between_with_reach(position, end,
                                       &cur_avatar_status.camera_position,
-                                      KF_RADIAL_REACH_OFFSET, KF_PLAYER_HEIGHT);
+                                      RADIAL_REACH_OFFSET, PLAYER_HEIGHT);
         }
     } else {
         distance = player_distance_to_point(position->vx, position->vy,
                                             position->vz, end, mode);
-        if (distance == KF_DISTANCE_NONE) {
-            distance = KF_DISTANCE_OUTSIDE_REACH;
+        if (distance == DISTANCE_NONE) {
+            distance = DISTANCE_OUTSIDE_REACH;
         }
     }
 
@@ -844,11 +844,11 @@ void player_apply_radial_damage(VECTOR *position, s32 start, s32 end, s32 mode,
         return;
     }
 
-    if (falloff != KF_FIXED12_ONE) {
-        u16 ratio = (distance << KF_FIXED12_BITS) / end;
-        u16 factor = KF_FIXED12_ONE
-                   - ((u32)(ratio * (KF_FIXED12_ONE - falloff)) >> KF_FIXED12_BITS);
-        attenuation = (base_scale * factor) >> KF_FIXED12_BITS;
+    if (falloff != FIXED12_ONE) {
+        u16 ratio = (distance << FIXED12_BITS) / end;
+        u16 factor = FIXED12_ONE
+                   - ((u32)(ratio * (FIXED12_ONE - falloff)) >> FIXED12_BITS);
+        attenuation = (base_scale * factor) >> FIXED12_BITS;
     } else {
         attenuation = base_scale;
     }
@@ -863,7 +863,7 @@ void player_get_camera_pose(VECTOR *position, SVECTOR *angles)
     position->vx = cur_avatar_status.camera_position.vx;
     position->vz = cur_avatar_status.camera_position.vz;
     position->vy = cur_avatar_status.camera_vertical_offset + cur_avatar_status.camera_position.vy
-                 + cur_avatar_status.landing_vertical_offset - KF_PLAYER_CAMERA_EYE_OFFSET;
+                 + cur_avatar_status.landing_vertical_offset - PLAYER_CAMERA_EYE_OFFSET;
     angles->vx = cur_avatar_status.camera_rotation.angles[0];
     angles->vy = cur_avatar_status.camera_rotation.angles[1];
     angles->vz = cur_avatar_status.camera_rotation.angles[2];
@@ -885,7 +885,7 @@ void player_reset_status(void)
     cur_avatar_status.curse_phase_limit = 0;
     cur_avatar_status.curse_strength = 0;
     cur_avatar_status.poison_timer = 0;
-    cur_avatar_status.fatal_fall_latch = KF_FALSE;
+    cur_avatar_status.fatal_fall_latch = FALSE;
     cur_avatar_status.vitals.current_hp = cur_avatar_status.vitals.maximum_hp;
     cur_avatar_status.vitals.current_mp = cur_avatar_status.vitals.maximum_mp;
     player_reset_view();
@@ -903,31 +903,31 @@ enum {
 void player_initialize_state(void)
 {
     s32 i;
-    KfMagicRecord *entry;
+    MagicRecord *entry;
 
     cur_avatar_status.experience = 0;
     cur_avatar_status.level = PLAYER_INITIAL_LEVEL;
     cur_avatar_status.gold = 0;
     cur_avatar_status.damage_red_overlay_scale = 0;
     cur_avatar_status.damage_red_overlay_decay = 0;
-    cur_avatar_status.equipped_head_id = KF_OBJECT_NONE;
-    cur_avatar_status.equipped_body_id = KF_OBJECT_NONE;
-    cur_avatar_status.equipped_leg_id = KF_OBJECT_NONE;
-    cur_avatar_status.equipped_shield_id = KF_OBJECT_NONE;
-    cur_avatar_status.equipped_arm_id = KF_OBJECT_NONE;
-    cur_avatar_status.equipped_accessory_id = KF_OBJECT_NONE;
-    cur_avatar_status.equipped_extra_id = KF_OBJECT_NONE;
+    cur_avatar_status.equipped_head_id = OBJECT_NONE;
+    cur_avatar_status.equipped_body_id = OBJECT_NONE;
+    cur_avatar_status.equipped_leg_id = OBJECT_NONE;
+    cur_avatar_status.equipped_shield_id = OBJECT_NONE;
+    cur_avatar_status.equipped_arm_id = OBJECT_NONE;
+    cur_avatar_status.equipped_accessory_id = OBJECT_NONE;
+    cur_avatar_status.equipped_extra_id = OBJECT_NONE;
     cur_avatar_status.vitals.maximum_hp = player_lv_grow_list[0].maximum_hp;
     cur_avatar_status.vitals.maximum_mp = player_lv_grow_list[0].maximum_mp;
     cur_avatar_status.base_physical_power = player_lv_grow_list[0].physical_power_step;
     cur_avatar_status.base_magic = player_lv_grow_list[0].magic_step;
     cur_avatar_status.next_level_experience = player_lv_grow_list[0].experience_threshold;
-    player_set_equipment_slot(KF_OBJECT_NONE, KF_EQUIPMENT_SLOT_NONE);
+    player_set_equipment_slot(OBJECT_NONE, EQUIPMENT_SLOT_NONE);
     cur_avatar_status.selected_magic_record = NULL;
-    player_set_primary_magic_shortcut_id(KF_MAGIC_NONE);
-    player_equip_weapon(KF_ITEM_STARTING_WEAPON);
-    player_set_secondary_magic_shortcut_id(KF_MAGIC_NONE);
-    player_set_secondary_item_shortcut_id(KF_OBJECT_NONE);
+    player_set_primary_magic_shortcut_id(MAGIC_NONE);
+    player_equip_weapon(ITEM_STARTING_WEAPON);
+    player_set_secondary_magic_shortcut_id(MAGIC_NONE);
+    player_set_secondary_item_shortcut_id(OBJECT_NONE);
     cur_avatar_status.camera_rotation_target.angles[0] = 0;
     cur_avatar_status.camera_rotation_target.angles[1] = PLAYER_INITIAL_CAMERA_PITCH;
     cur_avatar_status.camera_rotation_target.angles[2] = 0;
@@ -936,7 +936,7 @@ void player_initialize_state(void)
     cur_avatar_status.camera_position.vz = PLAYER_INITIAL_CAMERA_Z;
     cur_avatar_status.map_layer_index = PLAYER_INITIAL_MAP_LAYER;
     entry = effect_status.magic_records;
-    for (i = KF_MAGIC_RECORD_COUNT - 1; i != -1; i--) {
+    for (i = MAGIC_RECORD_COUNT - 1; i != -1; i--) {
         entry->menu_available = 0;
         entry++;
     }
@@ -945,15 +945,15 @@ void player_initialize_state(void)
 
 void game_initialize_session(void)
 {
-    cur_avatar_status.weapon_asset_buffer = (KfAssetHeader *)&player_weapon_asset_bufs;
+    cur_avatar_status.weapon_asset_buffer = (AssetHeader *)&player_weapon_asset_bufs;
     player_initialize_state();
-    cur_avatar_status.audio_effects_enabled = KF_PLAYER_OPTION_ON;
-    cur_avatar_status.audio_music_enabled = KF_PLAYER_OPTION_ON;
-    cur_avatar_status.hud_gauges_enabled = KF_PLAYER_OPTION_ON;
-    cur_avatar_status.compass_enabled = KF_PLAYER_OPTION_ON;
-    cur_avatar_status.item_preview_enabled = KF_PLAYER_OPTION_ON;
-    cur_avatar_status.walking_bob_enabled = KF_PLAYER_OPTION_ON;
-    cur_avatar_status.force_actor_lifecycle_refresh = KF_FALSE;
+    cur_avatar_status.audio_effects_enabled = PLAYER_OPTION_ON;
+    cur_avatar_status.audio_music_enabled = PLAYER_OPTION_ON;
+    cur_avatar_status.hud_gauges_enabled = PLAYER_OPTION_ON;
+    cur_avatar_status.compass_enabled = PLAYER_OPTION_ON;
+    cur_avatar_status.item_preview_enabled = PLAYER_OPTION_ON;
+    cur_avatar_status.walking_bob_enabled = PLAYER_OPTION_ON;
+    cur_avatar_status.force_actor_lifecycle_refresh = FALSE;
 }
 
 void player_clear_motion(void)
@@ -968,25 +968,25 @@ void player_clear_motion(void)
 
 void player_sync_position_to_map(void)
 {
-    KF_ENUM_STORAGE(KfMapLayerMask, s32) layer;
+    KF_ENUM_STORAGE(MapLayerMask, s32) layer;
 
     cur_avatar_status.equipment_effect_ticks = 0;
-    layer = KF_MAP_LAYER_SECOND;
+    layer = MAP_LAYER_SECOND;
     if (cur_avatar_status.map_layer_index == 0) {
-        layer = KF_MAP_LAYER_FIRST;
+        layer = MAP_LAYER_FIRST;
     }
     cur_avatar_status.camera_position.vy =
         collision_sample_map_layer_height(layer, cur_avatar_status.camera_position.vx,
                       cur_avatar_status.camera_position.vz,
-                      KF_PLAYER_COLLISION_RADIUS, KF_PLAYER_HEIGHT);
+                      PLAYER_COLLISION_RADIUS, PLAYER_HEIGHT);
     player_update_collision_bounds();
-    cur_avatar_status.force_actor_lifecycle_refresh = KF_TRUE;
-    cur_avatar_status.vertical_motion_state = KF_PLAYER_VERTICAL_GROUNDED;
+    cur_avatar_status.force_actor_lifecycle_refresh = TRUE;
+    cur_avatar_status.vertical_motion_state = PLAYER_VERTICAL_GROUNDED;
     cur_avatar_status.vertical_velocity = 0;
-    cur_avatar_status.death_state = KF_PLAYER_REACTION_NORMAL;
+    cur_avatar_status.death_state = PLAYER_REACTION_NORMAL;
     player_clear_motion();
     map_cell_add_layer_occupancy(cur_avatar_status.camera_position.vx,
-                  cur_avatar_status.camera_position.vz, KF_PLAYER_COLLISION_RADIUS, 1);
+                  cur_avatar_status.camera_position.vz, PLAYER_COLLISION_RADIUS, 1);
 }
 
 s32 player_distance_to_point_in_cone(
@@ -995,15 +995,15 @@ s32 player_distance_to_point_in_cone(
     s32 distance;
     s16 delta;
 
-    distance = player_distance_to_point(point->vx, KF_DISTANCE_IGNORE_HEIGHT, point->vz, max_distance, 0);
-    if (distance != KF_DISTANCE_NONE) {
+    distance = player_distance_to_point(point->vx, DISTANCE_IGNORE_HEIGHT, point->vz, max_distance, 0);
+    if (distance != DISTANCE_NONE) {
         delta = (vector_xz_to_angle(
                      cur_avatar_status.camera_position.vx - point->vx,
                      cur_avatar_status.camera_position.vz - point->vz)
-                 - facing) & KF_ANGLE_WRAP_MASK;
+                 - facing) & ANGLE_WRAP_MASK;
         delta = angle_error_magnitude(delta);
         if (angle_tolerance < delta) {
-            distance = KF_DISTANCE_NONE;
+            distance = DISTANCE_NONE;
         }
     }
     return distance;
@@ -1014,99 +1014,99 @@ s32 player_distance_to_point(
 {
     return vector_distance_to_point(
         &cur_avatar_status.camera_position, point_x, point_y, point_z, max_distance,
-        KF_PLAYER_HEIGHT, point_height);
+        PLAYER_HEIGHT, point_height);
 }
 
 
 
-void player_set_primary_magic_shortcut_id(KfEffectKind value)
+void player_set_primary_magic_shortcut_id(EffectKind value)
 {
     cur_avatar_status.primary_magic_shortcut_id = value;
 }
 
-void player_set_secondary_magic_shortcut_id(KfEffectKind value)
+void player_set_secondary_magic_shortcut_id(EffectKind value)
 {
     cur_avatar_status.secondary_magic_shortcut_id = value;
-    if (value != KF_MAGIC_NONE) {
-        cur_avatar_status.secondary_item_shortcut_id = KF_OBJECT_NONE;
+    if (value != MAGIC_NONE) {
+        cur_avatar_status.secondary_item_shortcut_id = OBJECT_NONE;
     }
 }
 
-void player_set_secondary_item_shortcut_id(KF_ENUM_PARAM(KfObjectId, u8) value)
+void player_set_secondary_item_shortcut_id(KF_ENUM_PARAM(ObjectId, u8) value)
 {
     cur_avatar_status.secondary_item_shortcut_id = value;
-    if (value != KF_OBJECT_NONE) {
-        cur_avatar_status.secondary_magic_shortcut_id = KF_MAGIC_NONE;
+    if (value != OBJECT_NONE) {
+        cur_avatar_status.secondary_magic_shortcut_id = MAGIC_NONE;
     }
 }
 
-void player_set_equipment_slot(KF_ENUM_PARAM(KfObjectId, u8) item_id, KfEquipmentSlot slot)
+void player_set_equipment_slot(KF_ENUM_PARAM(ObjectId, u8) item_id, EquipmentSlot slot)
 {
     switch (slot) {
-    case KF_EQUIPMENT_SLOT_HEAD:
+    case EQUIPMENT_SLOT_HEAD:
         cur_avatar_status.equipped_head_id = item_id;
         break;
-    case KF_EQUIPMENT_SLOT_BODY:
+    case EQUIPMENT_SLOT_BODY:
         cur_avatar_status.equipped_body_id = item_id;
         break;
-    case KF_EQUIPMENT_SLOT_LEG:
+    case EQUIPMENT_SLOT_LEG:
         cur_avatar_status.equipped_leg_id = item_id;
         break;
-    case KF_EQUIPMENT_SLOT_SHIELD:
+    case EQUIPMENT_SLOT_SHIELD:
         cur_avatar_status.equipped_shield_id = item_id;
         break;
-    case KF_EQUIPMENT_SLOT_ARM:
+    case EQUIPMENT_SLOT_ARM:
         cur_avatar_status.equipped_arm_id = item_id;
         break;
-    case KF_EQUIPMENT_SLOT_ACCESSORY:
+    case EQUIPMENT_SLOT_ACCESSORY:
         cur_avatar_status.equipped_accessory_id = item_id;
         break;
-    case KF_EQUIPMENT_SLOT_EXTRA:
+    case EQUIPMENT_SLOT_EXTRA:
         cur_avatar_status.equipped_extra_id = item_id;
         break;
     default:
         break;
     }
 
-    if (cur_avatar_status.equipped_head_id != KF_OBJECT_NONE) {
+    if (cur_avatar_status.equipped_head_id != OBJECT_NONE) {
         cur_avatar_status.equipped_head_record = &item_gear_recs[KF_ENUM_ENCODE(u8,
-            cur_avatar_status.equipped_head_id) - KF_EQUIPMENT_RECORD_FIRST_ID];
+            cur_avatar_status.equipped_head_id) - EQUIPMENT_RECORD_FIRST_ID];
     } else {
         cur_avatar_status.equipped_head_record = NULL;
     }
-    if (cur_avatar_status.equipped_body_id != KF_OBJECT_NONE) {
+    if (cur_avatar_status.equipped_body_id != OBJECT_NONE) {
         cur_avatar_status.equipped_body_record = &item_gear_recs[KF_ENUM_ENCODE(u8,
-            cur_avatar_status.equipped_body_id) - KF_EQUIPMENT_RECORD_FIRST_ID];
+            cur_avatar_status.equipped_body_id) - EQUIPMENT_RECORD_FIRST_ID];
     } else {
         cur_avatar_status.equipped_body_record = NULL;
     }
-    if (cur_avatar_status.equipped_leg_id != KF_OBJECT_NONE) {
+    if (cur_avatar_status.equipped_leg_id != OBJECT_NONE) {
         cur_avatar_status.equipped_leg_record = &item_gear_recs[KF_ENUM_ENCODE(u8,
-            cur_avatar_status.equipped_leg_id) - KF_EQUIPMENT_RECORD_FIRST_ID];
+            cur_avatar_status.equipped_leg_id) - EQUIPMENT_RECORD_FIRST_ID];
     } else {
         cur_avatar_status.equipped_leg_record = NULL;
     }
-    if (cur_avatar_status.equipped_shield_id != KF_OBJECT_NONE) {
+    if (cur_avatar_status.equipped_shield_id != OBJECT_NONE) {
         cur_avatar_status.equipped_shield_record = &item_gear_recs[KF_ENUM_ENCODE(u8,
-            cur_avatar_status.equipped_shield_id) - KF_EQUIPMENT_RECORD_FIRST_ID];
+            cur_avatar_status.equipped_shield_id) - EQUIPMENT_RECORD_FIRST_ID];
     } else {
         cur_avatar_status.equipped_shield_record = NULL;
     }
-    if (cur_avatar_status.equipped_arm_id != KF_OBJECT_NONE) {
+    if (cur_avatar_status.equipped_arm_id != OBJECT_NONE) {
         cur_avatar_status.equipped_arm_record = &item_gear_recs[KF_ENUM_ENCODE(u8,
-            cur_avatar_status.equipped_arm_id) - KF_EQUIPMENT_RECORD_FIRST_ID];
+            cur_avatar_status.equipped_arm_id) - EQUIPMENT_RECORD_FIRST_ID];
     } else {
         cur_avatar_status.equipped_arm_record = NULL;
     }
-    if (cur_avatar_status.equipped_accessory_id != KF_OBJECT_NONE) {
+    if (cur_avatar_status.equipped_accessory_id != OBJECT_NONE) {
         cur_avatar_status.equipped_accessory_record = &item_gear_recs[KF_ENUM_ENCODE(u8,
-            cur_avatar_status.equipped_accessory_id) - KF_EQUIPMENT_RECORD_FIRST_ID];
+            cur_avatar_status.equipped_accessory_id) - EQUIPMENT_RECORD_FIRST_ID];
     } else {
         cur_avatar_status.equipped_accessory_record = NULL;
     }
-    if (cur_avatar_status.equipped_extra_id != KF_OBJECT_NONE) {
+    if (cur_avatar_status.equipped_extra_id != OBJECT_NONE) {
         cur_avatar_status.equipped_extra_record = &item_gear_recs[KF_ENUM_ENCODE(u8,
-            cur_avatar_status.equipped_extra_id) - KF_EQUIPMENT_RECORD_FIRST_ID];
+            cur_avatar_status.equipped_extra_id) - EQUIPMENT_RECORD_FIRST_ID];
     } else {
         cur_avatar_status.equipped_extra_record = NULL;
     }
@@ -1118,38 +1118,38 @@ enum {
     PLAYER_WEAPON_ARCHIVE_FIRST_ENTRY = 49
 };
 
-void player_equip_weapon(KF_ENUM_PARAM(KfObjectId, u8) weapon_id)
+void player_equip_weapon(KF_ENUM_PARAM(ObjectId, u8) weapon_id)
 {
     cur_avatar_status.attack_charge_current = 0;
     cur_avatar_status.attack_charge_committed = 0;
     cur_avatar_status.weapon_charge_delay = PLAYER_WEAPON_CHARGE_DELAY_UPDATES;
     cur_avatar_status.equipped_weapon_id = weapon_id;
-    if (weapon_id != KF_OBJECT_NONE) {
+    if (weapon_id != OBJECT_NONE) {
         cur_avatar_status.equipped_weapon_record = &g_weapon_table[KF_ENUM_ENCODE(u8, weapon_id)];
-        cd_archive_read(KF_RESOURCE_ARCHIVE_FDAT,
+        cd_archive_read(RESOURCE_ARCHIVE_FDAT,
                         KF_ENUM_ENCODE(u8, weapon_id) + PLAYER_WEAPON_ARCHIVE_FIRST_ENTRY,
                         (u_long *)cur_avatar_status.weapon_asset_buffer);
-        asset_registry_set(KF_PLAYER_WEAPON_ASSET_INDEX,
+        asset_registry_set(PLAYER_WEAPON_ASSET_INDEX,
                            cur_avatar_status.weapon_asset_buffer);
     }
-    cur_avatar_status.weapon_attack_phase = KF_WEAPON_ATTACK_INACTIVE;
+    cur_avatar_status.weapon_attack_phase = WEAPON_ATTACK_INACTIVE;
     cur_avatar_status.weapon_animation_cache = NULL;
     cur_avatar_status.weapon_magic_shots_remaining = 0;
-    cur_avatar_status.weapon_guard_active = KF_FALSE;
+    cur_avatar_status.weapon_guard_active = FALSE;
     player_recalculate_combat_stats();
 }
 
-void player_begin_weapon_attack(KF_ENUM_PARAM(KfAnimationClip, s32) mode)
+void player_begin_weapon_attack(KF_ENUM_PARAM(AnimationClip, s32) mode)
 {
-    if (cur_avatar_status.weapon_attack_phase != KF_WEAPON_ATTACK_INACTIVE
-        || cur_avatar_status.equipped_weapon_id == KF_OBJECT_NONE
+    if (cur_avatar_status.weapon_attack_phase != WEAPON_ATTACK_INACTIVE
+        || cur_avatar_status.equipped_weapon_id == OBJECT_NONE
         || cur_avatar_status.paralysis_timer != 0) {
         return;
     }
 
     cur_avatar_status.weapon_attack_mode = mode;
-    cur_avatar_status.weapon_attack_phase = KF_WEAPON_ATTACK_START;
-    if (mode == KF_ANIMATION_CLIP_FIRST) {
+    cur_avatar_status.weapon_attack_phase = WEAPON_ATTACK_START;
+    if (mode == ANIMATION_CLIP_FIRST) {
         cur_avatar_status.weapon_attack_window = cur_avatar_status.equipped_weapon_record->normal_attack_end_phase;
         cur_avatar_status.weapon_next_sound_phase = cur_avatar_status.equipped_weapon_record->normal_attack_sound_phase;
     } else {
@@ -1157,23 +1157,23 @@ void player_begin_weapon_attack(KF_ENUM_PARAM(KfAnimationClip, s32) mode)
         cur_avatar_status.weapon_next_sound_phase = cur_avatar_status.equipped_weapon_record->alternate_attack_sound_start_phase;
     }
     cur_avatar_status.attack_charge_committed = cur_avatar_status.attack_charge_current;
-    if (cur_avatar_status.attack_charge_current == KF_PLAYER_CHARGE_FULL
-        && cur_avatar_status.magic_charge == KF_PLAYER_CHARGE_FULL) {
-        cur_avatar_status.weapon_attack_fully_charged = KF_TRUE;
+    if (cur_avatar_status.attack_charge_current == PLAYER_CHARGE_FULL
+        && cur_avatar_status.magic_charge == PLAYER_CHARGE_FULL) {
+        cur_avatar_status.weapon_attack_fully_charged = TRUE;
         cur_avatar_status.weapon_magic_shots_configured = cur_avatar_status.equipped_weapon_record->magic_shots;
     } else {
-        cur_avatar_status.weapon_attack_fully_charged = KF_FALSE;
+        cur_avatar_status.weapon_attack_fully_charged = FALSE;
     }
     cur_avatar_status.attack_charge_current = 0;
     cur_avatar_status.zeroed_on_attack_start[0] = 0;
 }
 
-KfActor *player_probe_view_target_and_vectors(s32 scale, VECTOR *position, SVECTOR *direction,
+Actor *player_probe_view_target_and_vectors(s32 scale, VECTOR *position, SVECTOR *direction,
                        s32 *distance)
 {
-    struct KfEulerAngles angles;
-    KfActor *actor;
-    KfTargetCandidate *target;
+    struct EulerAngles angles;
+    Actor *actor;
+    TargetCandidate *target;
     s32 height;
 
     if (position != NULL) {
@@ -1182,7 +1182,7 @@ KfActor *player_probe_view_target_and_vectors(s32 scale, VECTOR *position, SVECT
         angles.z = cur_avatar_status.camera_rotation.angles[2];
         vector_rotate_yxz(&angles, &cur_avatar_status.magic_origin_offset, position);
         position->vx += cur_avatar_status.camera_position.vx;
-        height = position->vy - KF_PLAYER_CAMERA_EYE_OFFSET;
+        height = position->vy - PLAYER_CAMERA_EYE_OFFSET;
         position->vy = height + cur_avatar_status.camera_position.vy;
         position->vz += cur_avatar_status.camera_position.vz;
     }
@@ -1194,9 +1194,9 @@ KfActor *player_probe_view_target_and_vectors(s32 scale, VECTOR *position, SVECT
     actor_status.player_view_target = actor;
     if (actor != NULL) {
         target = actor_find_target_of_type(&actor_status.target_groups[actor->group_index],
-                                           KF_ACTOR_TARGET_PLAYER_VIEW_REACTION);
+                                           ACTOR_TARGET_PLAYER_VIEW_REACTION);
         if (target != NULL &&
-            (actor->flags & KF_ACTOR_FLAG_BLOCK_PLAYER_TARGETING) == KF_ACTOR_FLAGS_NONE) {
+            (actor->flags & ACTOR_FLAG_BLOCK_PLAYER_TARGETING) == ACTOR_FLAGS_NONE) {
             actor_set_target(actor, target);
         }
     }
@@ -1211,7 +1211,7 @@ KfActor *player_probe_view_target_and_vectors(s32 scale, VECTOR *position, SVECT
     return actor;
 }
 
-void player_dispatch_magic_effect(KF_ENUM_PARAM(KfEffectKind, s32) effect_id, ...)
+void player_dispatch_magic_effect(KF_ENUM_PARAM(EffectKind, s32) effect_id, ...)
 {
     VECTOR position;
     SVECTOR direction;
@@ -1219,8 +1219,8 @@ void player_dispatch_magic_effect(KF_ENUM_PARAM(KfEffectKind, s32) effect_id, ..
     s16 frame_reserve[4];
     s32 distance;
     s32 adjusted_distance;
-    KfActor *actor;
-    KfEffectRecord *effect;
+    Actor *actor;
+    EffectRecord *effect;
     s32 i;
     s32 kind;
     s32 rotation_scale;
@@ -1234,20 +1234,20 @@ void player_dispatch_magic_effect(KF_ENUM_PARAM(KfEffectKind, s32) effect_id, ..
     arguments = (char *)&effect_id;
 
     switch (effect_id) {
-    case KF_EFFECT_KIND_GROUND_GROWTH_SCATTER:
+    case EFFECT_KIND_GROUND_GROWTH_SCATTER:
         simple_scale = 1000;
 simple_probe:
         player_probe_view_target_and_vectors(simple_scale, &position, &direction, &distance);
 emit_simple_effect:
-        effect_construct_record(10, KF_EFFECT_USE_PLAYER_MAGIC | KF_EFFECT_TARGET_ACTORS, effect_id,
+        effect_construct_record(10, EFFECT_USE_PLAYER_MAGIC | EFFECT_TARGET_ACTORS, effect_id,
                                 &position, &direction);
         break;
-    case KF_EFFECT_KIND_EXPANDING_RING:
-        effect_construct_record(10, KF_EFFECT_USE_PLAYER_MAGIC | KF_EFFECT_TARGET_ACTORS_AND_PLAYER,
+    case EFFECT_KIND_EXPANDING_RING:
+        effect_construct_record(10, EFFECT_USE_PLAYER_MAGIC | EFFECT_TARGET_ACTORS_AND_PLAYER,
                                 effect_id, &cur_avatar_status.camera_position,
                        NULL, PLAYER_MAGIC_KIND2_MAX_SCALE, PLAYER_MAGIC_KIND2_SCALE_STEP, PLAYER_MAGIC_KIND2_RADIAL_DAMAGE);
         break;
-    case KF_EFFECT_KIND_DROP_FROM_ABOVE_BURST:
+    case EFFECT_KIND_DROP_FROM_ABOVE_BURST:
         actor = player_probe_view_target_and_vectors(5000, &position, &direction, &distance);
         if (actor == NULL) {
             /* Both axes share the reused sum/base temporaries, and the camera
@@ -1272,7 +1272,7 @@ emit_simple_effect:
         position.vy = ((s32)actor->motion.vector.vy << 14) / 600 + actor->position.vy;
         position.vz = ((s32)actor->motion.vector.vz << 14) / 600 + actor->position.vz;
         if (collision_query_shapes_with_layer_sample(position.vx, position.vy, position.vz, 10, 10) !=
-            KF_COLLISION_HIT_NONE) {
+            COLLISION_HIT_NONE) {
             position.vx = actor->position.vx;
             position.vy = actor->position.vy;
             case3_z = actor->position.vz;
@@ -1282,22 +1282,22 @@ emit_simple_effect:
 case3_store_z:
         position.vz = case3_z;
 case3_emit:
-        effect_construct_record(10, KF_EFFECT_USE_PLAYER_MAGIC | KF_EFFECT_TARGET_ACTORS, KF_EFFECT_KIND_DROP_FROM_ABOVE,
+        effect_construct_record(10, EFFECT_USE_PLAYER_MAGIC | EFFECT_TARGET_ACTORS, EFFECT_KIND_DROP_FROM_ABOVE,
                                 &position, NULL);
         break;
-    case KF_EFFECT_KIND_FALLING_DROP:
+    case EFFECT_KIND_FALLING_DROP:
         actor = player_probe_view_target_and_vectors(5000, &position, &direction, &distance);
         if (actor == NULL) {
-            kind = KF_EFFECT_TARGET_ACTOR_NONE;
+            kind = EFFECT_TARGET_ACTOR_NONE;
         } else {
             kind = actor - actor_status.actors;
         }
         position.vx += direction.vx;
         position.vz += direction.vz;
-        effect_construct_record(10, KF_EFFECT_USE_PLAYER_MAGIC | KF_EFFECT_TARGET_ACTORS, KF_EFFECT_KIND_FALLING_DROP_EMITTER,
+        effect_construct_record(10, EFFECT_USE_PLAYER_MAGIC | EFFECT_TARGET_ACTORS, EFFECT_KIND_FALLING_DROP_EMITTER,
                                 &position, NULL, kind);
         break;
-    case KF_EFFECT_KIND_GROUND_GROWTH: {
+    case EFFECT_KIND_GROUND_GROWTH: {
         const SVECTOR *sequence = player_magic_square_offsets;
         for (i = 3; i != -1; i--) {
             cur_avatar_status.magic_origin_offset = *sequence;
@@ -1306,28 +1306,28 @@ case3_emit:
             direction.vx += -32 + (rand() >> 9);
             direction.vy += -32 + (rand() >> 9);
             direction.vz += -32 + (rand() >> 9);
-            effect_construct_record(10, KF_EFFECT_USE_PLAYER_MAGIC | KF_EFFECT_TARGET_ACTORS, effect_id,
+            effect_construct_record(10, EFFECT_USE_PLAYER_MAGIC | EFFECT_TARGET_ACTORS, effect_id,
                                     &position, &direction);
         }
         break;
     }
-    case KF_EFFECT_KIND_RADIAL_GROWTH_SMALL:
-        effect_id = KF_EFFECT_KIND_IMPACT_BURST_SMALL;
+    case EFFECT_KIND_RADIAL_GROWTH_SMALL:
+        effect_id = EFFECT_KIND_IMPACT_BURST_SMALL;
         goto simple_effect;
-    case KF_EFFECT_KIND_RADIAL_GROWTH_LARGE:
-        effect_id = KF_EFFECT_KIND_IMPACT_BURST_LARGE;
+    case EFFECT_KIND_RADIAL_GROWTH_LARGE:
+        effect_id = EFFECT_KIND_IMPACT_BURST_LARGE;
         /* fall through */
-    case KF_EFFECT_KIND_SPINNING_PROJECTILE:
+    case EFFECT_KIND_SPINNING_PROJECTILE:
 simple_effect:
         rotation_scale = 700;
 probe_rotation_effect:
         player_probe_view_target_and_vectors(rotation_scale, &position, &direction, &distance);
 emit_rotation_effect:
-        effect_construct_record(10, KF_EFFECT_USE_PLAYER_MAGIC | KF_EFFECT_TARGET_ACTORS, effect_id,
+        effect_construct_record(10, EFFECT_USE_PLAYER_MAGIC | EFFECT_TARGET_ACTORS, effect_id,
                                 &position, &direction,
                        &cur_avatar_status.camera_rotation);
         break;
-    case KF_EFFECT_KIND_GROWING_SHOCK:
+    case EFFECT_KIND_GROWING_SHOCK:
         player_probe_view_target_and_vectors(600, &position, &direction, &adjusted_distance);
         if (adjusted_distance != -1) {
             adjusted_distance = adjusted_distance / 600 - 8;
@@ -1338,61 +1338,61 @@ emit_rotation_effect:
             adjusted_distance = 10;
         }
         direction.vy = 0;
-        effect_construct_record(10, KF_EFFECT_USE_PLAYER_MAGIC | KF_EFFECT_TARGET_ACTORS, KF_EFFECT_KIND_DROP_THEN_SHRINK,
+        effect_construct_record(10, EFFECT_USE_PLAYER_MAGIC | EFFECT_TARGET_ACTORS, EFFECT_KIND_DROP_THEN_SHRINK,
                                 &position, &direction, adjusted_distance);
         break;
-    case KF_EFFECT_KIND_VERTEX_SWARM:
+    case EFFECT_KIND_VERTEX_SWARM:
         target_scale = 200;
 select_actor_effect:
         actor = player_probe_view_target_and_vectors(target_scale, &position, &direction, &distance);
         if (actor == NULL) {
-            kind = KF_EFFECT_TARGET_ACTOR_NONE;
+            kind = EFFECT_TARGET_ACTOR_NONE;
         } else {
             kind = actor - actor_status.actors;
         }
-        effect_construct_record(10, KF_EFFECT_USE_PLAYER_MAGIC | KF_EFFECT_TARGET_ACTORS, effect_id,
+        effect_construct_record(10, EFFECT_USE_PLAYER_MAGIC | EFFECT_TARGET_ACTORS, effect_id,
                                 &position, &direction, kind);
         break;
-    case KF_EFFECT_KIND_HOMING:
+    case EFFECT_KIND_HOMING:
         target_scale = 500;
         goto select_actor_effect;
-    case KF_EFFECT_KIND_RING_WAVE:
+    case EFFECT_KIND_RING_WAVE:
         player_probe_view_target_and_vectors(700, &position, &direction, &distance);
-        effect_construct_record(10, KF_EFFECT_USE_PLAYER_MAGIC | KF_EFFECT_TARGET_ACTORS, KF_EFFECT_KIND_RING_WAVE_BURST,
+        effect_construct_record(10, EFFECT_USE_PLAYER_MAGIC | EFFECT_TARGET_ACTORS, EFFECT_KIND_RING_WAVE_BURST,
                                 &position, &direction,
                        &cur_avatar_status.camera_rotation);
         break;
-    case KF_EFFECT_KIND_ACTOR_TURRET:
+    case EFFECT_KIND_ACTOR_TURRET:
         rotation_scale = 300;
         goto probe_rotation_effect;
-    case KF_EFFECT_KIND_HOLDING_TRAIL:
+    case EFFECT_KIND_HOLDING_TRAIL:
         rotation_scale = 250;
         goto probe_rotation_effect;
-    case KF_EFFECT_KIND_RELAY_SEEKER: {
+    case EFFECT_KIND_RELAY_SEEKER: {
         s16 old_yaw = cur_avatar_status.camera_rotation.angles[1];
         cur_avatar_status.camera_rotation.angles[1] -=
             (u16)cur_avatar_status.magic_origin_offset.vx * 2;
         player_probe_view_target_and_vectors(150, &position, &direction, &distance);
         cur_avatar_status.magic_origin_offset.vx += 100;
         cur_avatar_status.camera_rotation.angles[1] = old_yaw;
-        effect_construct_record(10, KF_EFFECT_USE_PLAYER_MAGIC | KF_EFFECT_TARGET_ACTORS, effect_id,
+        effect_construct_record(10, EFFECT_USE_PLAYER_MAGIC | EFFECT_TARGET_ACTORS, effect_id,
                                 &position, &direction,
                        &cur_avatar_status.camera_rotation, 600, 60, 128, 140, 160);
         break;
     }
-    case KF_EFFECT_KIND_BOUNCE_FADE:
+    case EFFECT_KIND_BOUNCE_FADE:
         simple_scale = 500;
         goto simple_probe;
-    case KF_EFFECT_KIND_TRIPLE_BURST_SEEKER_SEQUENCE:
-        effect_id = KF_EFFECT_KIND_TRIPLE_BURST_SEEKER;
+    case EFFECT_KIND_TRIPLE_BURST_SEEKER_SEQUENCE:
+        effect_id = EFFECT_KIND_TRIPLE_BURST_SEEKER;
         goto sequence_effect;
-    case KF_EFFECT_KIND_DELAYED_BURST:
-        effect_id = KF_EFFECT_KIND_TRIPLE_BURST_LINEAR;
+    case EFFECT_KIND_DELAYED_BURST:
+        effect_id = EFFECT_KIND_TRIPLE_BURST_LINEAR;
 sequence_effect: {
-        const KfPlayerMagicSpawnRecord *record = player_magic_spawn_records;
+        const PlayerMagicSpawnRecord *record = player_magic_spawn_records;
         cur_avatar_status.magic_origin_offset = record->offset;
         player_probe_view_target_and_vectors(600, &position, &direction, &distance);
-        effect = effect_construct_record(10, KF_EFFECT_USE_PLAYER_MAGIC | KF_EFFECT_TARGET_ACTORS, effect_id,
+        effect = effect_construct_record(10, EFFECT_USE_PLAYER_MAGIC | EFFECT_TARGET_ACTORS, effect_id,
                                &position, &direction, &cur_avatar_status.camera_rotation);
         if (effect != NULL) {
             s32 index = effect - effect_status.records;
@@ -1400,7 +1400,7 @@ sequence_effect: {
             for (i = 3; i != -1; i--) {
                 cur_avatar_status.magic_origin_offset = record->offset;
                 player_probe_view_target_and_vectors(600, &position, &direction, &distance);
-                effect_construct_record(10, KF_EFFECT_USE_PLAYER_MAGIC | KF_EFFECT_TARGET_ACTORS,
+                effect_construct_record(10, EFFECT_USE_PLAYER_MAGIC | EFFECT_TARGET_ACTORS,
                                         record->fields.effect_kind,
                                         &position, &direction, index);
                 record++;
@@ -1408,23 +1408,23 @@ sequence_effect: {
         }
         break;
     }
-    case KF_EFFECT_KIND_ACTOR_SEEK_GROWTH_CAST:
+    case EFFECT_KIND_ACTOR_SEEK_GROWTH_CAST:
         player_probe_view_target_and_vectors(1000, &position, &direction, &distance);
-        effect_id = KF_EFFECT_KIND_ACTOR_SEEK_GROWTH;
+        effect_id = EFFECT_KIND_ACTOR_SEEK_GROWTH;
         goto emit_rotation_effect;
-    case KF_EFFECT_KIND_RADIAL_GROWTH:
+    case EFFECT_KIND_RADIAL_GROWTH:
         player_probe_view_target_and_vectors(1000, &position, &direction, &distance);
-        effect_id = KF_EFFECT_KIND_HIDDEN_GROWTH_TRAIL;
+        effect_id = EFFECT_KIND_HIDDEN_GROWTH_TRAIL;
         goto emit_simple_effect;
-    case KF_EFFECT_KIND_FLAT_SHOT:
+    case EFFECT_KIND_FLAT_SHOT:
         rotation_scale = 1000;
         goto probe_rotation_effect;
-    case KF_EFFECT_KIND_SPRAY_SEEKER:
+    case EFFECT_KIND_SPRAY_SEEKER:
         player_probe_view_target_and_vectors(50, NULL, &direction, &distance);
         override_position = *(const VECTOR **)(arguments += 4);
         position = *override_position;
         goto emit_rotation_effect;
-    case KF_EFFECT_KIND_GROUND_GROWTH_SCATTER_WEAPON: {
+    case EFFECT_KIND_GROUND_GROWTH_SCATTER_WEAPON: {
         const VECTOR *override_position;
         /* Cases 49 and 50 omit the rotation argument. */
         player_probe_view_target_and_vectors(550, NULL, &direction, &distance);
@@ -1432,46 +1432,46 @@ sequence_effect: {
         position = *override_position;
         goto emit_simple_effect;
     }
-    case KF_EFFECT_KIND_CHARGED_BURST: {
+    case EFFECT_KIND_CHARGED_BURST: {
         const VECTOR *override_position;
         override_position = *(const VECTOR **)(arguments += 4);
         position = *override_position;
         goto emit_simple_effect;
     }
-    case KF_EFFECT_KIND_SPINNING_LEVEL:
-    case KF_EFFECT_KIND_SPINNING_LEVEL_ALT_MODEL:
-    case KF_EFFECT_KIND_SPRAY_BURST:
+    case EFFECT_KIND_SPINNING_LEVEL:
+    case EFFECT_KIND_SPINNING_LEVEL_ALT_MODEL:
+    case EFFECT_KIND_SPRAY_BURST:
         player_probe_view_target_and_vectors(900, &position, &direction, &distance);
-        effect_construct_record(10, KF_EFFECT_USE_PLAYER_MAGIC | KF_EFFECT_TARGET_ACTORS, effect_id,
+        effect_construct_record(10, EFFECT_USE_PLAYER_MAGIC | EFFECT_TARGET_ACTORS, effect_id,
                                 &position, &direction,
                        &cur_avatar_status.camera_rotation);
         break;
-    case KF_EFFECT_KIND_DEFENSE_BOOST:
-        effect_construct_record(10, KF_EFFECT_USE_PLAYER_MAGIC, KF_EFFECT_KIND_DEFENSE_BOOST,
+    case EFFECT_KIND_DEFENSE_BOOST:
+        effect_construct_record(10, EFFECT_USE_PLAYER_MAGIC, EFFECT_KIND_DEFENSE_BOOST,
                                 &cur_avatar_status.camera_position,
                        &direction);
         cur_avatar_status.defense_boost_timer = 900;
         player_recalculate_combat_stats();
         break;
-    case KF_EFFECT_KIND_ATTACK_BOOST:
-        effect_construct_record(10, KF_EFFECT_USE_PLAYER_MAGIC, KF_EFFECT_KIND_ATTACK_BOOST,
+    case EFFECT_KIND_ATTACK_BOOST:
+        effect_construct_record(10, EFFECT_USE_PLAYER_MAGIC, EFFECT_KIND_ATTACK_BOOST,
                                 &cur_avatar_status.camera_position,
                        &direction);
         cur_avatar_status.attack_boost_timer = 900;
         player_recalculate_combat_stats();
         break;
-    case KF_EFFECT_KIND_CURE_POISON:
-        effect_construct_record(10, KF_EFFECT_USE_PLAYER_MAGIC, KF_EFFECT_KIND_CURE_POISON,
+    case EFFECT_KIND_CURE_POISON:
+        effect_construct_record(10, EFFECT_USE_PLAYER_MAGIC, EFFECT_KIND_CURE_POISON,
                                 &cur_avatar_status.camera_position,
                        &direction);
         break;
-    case KF_EFFECT_KIND_HEAL:
-        effect_construct_record(10, KF_EFFECT_USE_PLAYER_MAGIC, KF_EFFECT_KIND_HEAL,
+    case EFFECT_KIND_HEAL:
+        effect_construct_record(10, EFFECT_USE_PLAYER_MAGIC, EFFECT_KIND_HEAL,
                                 &cur_avatar_status.camera_position,
                        &direction);
         break;
-    case KF_EFFECT_KIND_HEAL_AND_CURE:
-        effect_construct_record(10, KF_EFFECT_USE_PLAYER_MAGIC, KF_EFFECT_KIND_HEAL_AND_CURE,
+    case EFFECT_KIND_HEAL_AND_CURE:
+        effect_construct_record(10, EFFECT_USE_PLAYER_MAGIC, EFFECT_KIND_HEAL_AND_CURE,
                                 &cur_avatar_status.camera_position,
                        &direction);
         break;
@@ -1486,7 +1486,7 @@ sequence_effect: {
 void player_sample_weapon_world_vertex(s32 vertex_index, VECTOR *output)
 {
     SVECTOR offset;
-    struct KfEulerAngles angles;
+    struct EulerAngles angles;
 
     angles.x = cur_avatar_status.camera_rotation.angles[0]
              - cur_avatar_status.equipped_weapon_record->rotation_offset_x;
@@ -1494,7 +1494,7 @@ void player_sample_weapon_world_vertex(s32 vertex_index, VECTOR *output)
              - cur_avatar_status.equipped_weapon_record->rotation_offset_y;
     angles.z = cur_avatar_status.camera_rotation.angles[2]
              + cur_avatar_status.equipped_weapon_record->rotation_offset_z;
-    animation_sample_vertex(KF_PLAYER_WEAPON_ASSET_INDEX, cur_avatar_status.weapon_attack_mode,
+    animation_sample_vertex(PLAYER_WEAPON_ASSET_INDEX, cur_avatar_status.weapon_attack_mode,
                   cur_avatar_status.weapon_attack_phase, vertex_index, &offset);
     offset.vx -= cur_avatar_status.equipped_weapon_record->position_offset_x;
     offset.vy += cur_avatar_status.equipped_weapon_record->position_offset_y;
@@ -1503,7 +1503,7 @@ void player_sample_weapon_world_vertex(s32 vertex_index, VECTOR *output)
     output->vx += cur_avatar_status.camera_position.vx;
     output->vz += cur_avatar_status.camera_position.vz;
     {
-        s32 y = output->vy - KF_PLAYER_CAMERA_EYE_OFFSET;
+        s32 y = output->vy - PLAYER_CAMERA_EYE_OFFSET;
         s32 camera_y = cur_avatar_status.camera_vertical_offset + cur_avatar_status.camera_position.vy
                      + cur_avatar_status.landing_vertical_offset;
         output->vy = y + camera_y;
@@ -1527,10 +1527,10 @@ enum {
     WEAPON_EFFECT_LAUNCHED_PHASE = 0
 };
 
-void player_dispatch_weapon_magic(KF_ENUM_PARAM(KfEffectKind, s32) magic_id, b32 consume_mp,
+void player_dispatch_weapon_magic(KF_ENUM_PARAM(EffectKind, s32) magic_id, b32 consume_mp,
                                   s32 effect_parameter)
 {
-    KfMagicRecord *record = &effect_status.magic_records[KF_ENUM_ENCODE(s32, magic_id)];
+    MagicRecord *record = &effect_status.magic_records[KF_ENUM_ENCODE(s32, magic_id)];
     VECTOR position;
 
     if (cur_avatar_status.vitals.current_mp < record->mp_cost) {
@@ -1543,24 +1543,24 @@ void player_dispatch_weapon_magic(KF_ENUM_PARAM(KfEffectKind, s32) magic_id, b32
     }
 
     switch (magic_id) {
-    case KF_EFFECT_KIND_SPRAY_SEEKER:
+    case EFFECT_KIND_SPRAY_SEEKER:
         player_sample_weapon_world_vertex(player_magic_id_sequence.effect_ids[effect_parameter], &position);
         player_dispatch_magic_effect(magic_id, &position);
         break;
-    case KF_EFFECT_KIND_GROUND_GROWTH_SCATTER_WEAPON:
-    case KF_EFFECT_KIND_CHARGED_BURST:
+    case EFFECT_KIND_GROUND_GROWTH_SCATTER_WEAPON:
+    case EFFECT_KIND_CHARGED_BURST:
         player_sample_weapon_world_vertex(0, &position);
         player_dispatch_magic_effect(magic_id, &position);
         break;
-    case KF_EFFECT_KIND_FLAT_SHOT:
+    case EFFECT_KIND_FLAT_SHOT:
         effect_parameter <<= 9;
         cur_avatar_status.magic_origin_offset.vx = rcos(effect_parameter) >> 3;
         cur_avatar_status.magic_origin_offset.vy = rsin(effect_parameter) >> 3;
         cur_avatar_status.magic_origin_offset.vz = 600;
         player_dispatch_magic_effect(magic_id);
         break;
-    case KF_EFFECT_KIND_SPRAY_BURST:
-        for (effect_parameter = 0; effect_parameter < KF_ANGLE_WRAP_MASK; effect_parameter += 684) {
+    case EFFECT_KIND_SPRAY_BURST:
+        for (effect_parameter = 0; effect_parameter < ANGLE_WRAP_MASK; effect_parameter += 684) {
             cur_avatar_status.magic_origin_offset.vx = rcos(effect_parameter) >> 3;
             cur_avatar_status.magic_origin_offset.vy = rsin(effect_parameter) >> 3;
             cur_avatar_status.magic_origin_offset.vz = 400;
@@ -1578,8 +1578,8 @@ void player_dispatch_weapon_magic(KF_ENUM_PARAM(KfEffectKind, s32) magic_id, b32
 
 void player_update_weapon_attack(void)
 {
-    KF_ENUM_PROMOTED(KfObjectId) weapon_id = cur_avatar_status.equipped_weapon_id;
-    KfWeaponRecordGame *weapon = cur_avatar_status.equipped_weapon_record;
+    KF_ENUM_PROMOTED(ObjectId) weapon_id = cur_avatar_status.equipped_weapon_id;
+    WeaponRecordGame *weapon = cur_avatar_status.equipped_weapon_record;
     s16 phase;
     s32 phase_step;
     s32 phase_end;
@@ -1587,51 +1587,51 @@ void player_update_weapon_attack(void)
     s32 sound_step;
     s32 hit_step;
     SVECTOR initial_vertex;
-    struct KfEulerAngles rotation;
+    struct EulerAngles rotation;
     VECTOR world_position;
     VECTOR step;
     VECTOR damage_position;
     VECTOR last_world;
-    KfEffectRecord *effect;
+    EffectRecord *effect;
     const VECTOR *damage_origin;
     s32 damage_amount;
     s32 index;
     s32 i;
 
     switch (weapon_id) {
-    case KF_ITEM_BOW:
-    case KF_ITEM_ARBALEST:
+    case ITEM_BOW:
+    case ITEM_ARBALEST:
         phase = cur_avatar_status.weapon_attack_phase;
-        if (phase != KF_WEAPON_ATTACK_INACTIVE) {
+        if (phase != WEAPON_ATTACK_INACTIVE) {
             switch (cur_avatar_status.weapon_attack_mode) {
-            case KF_ANIMATION_CLIP_FIRST:
+            case ANIMATION_CLIP_FIRST:
                 if (phase == 0) {
-                    KF_ENUM_PROMOTED(KfEffectKind) effect_kind;
-                    KF_ENUM_PROMOTED(KfObjectId) counter;
+                    KF_ENUM_PROMOTED(EffectKind) effect_kind;
+                    KF_ENUM_PROMOTED(ObjectId) counter;
 
                     switch (weapon_id) {
-                    case KF_ITEM_BOW:
-                        effect_kind = KF_EFFECT_KIND_ARROW;
-                        counter = KF_ITEM_ARROW_FOR_THE_BOW;
+                    case ITEM_BOW:
+                        effect_kind = EFFECT_KIND_ARROW;
+                        counter = ITEM_ARROW_FOR_THE_BOW;
                         break;
-                    case KF_ITEM_ARBALEST:
-                        effect_kind = KF_EFFECT_KIND_BOLT;
-                        counter = KF_ITEM_ELFS_BOLT;
+                    case ITEM_ARBALEST:
+                        effect_kind = EFFECT_KIND_BOLT;
+                        counter = ITEM_ELFS_BOLT;
                         break;
                     default:
                         break;
                     }
 
-                    if (cur_avatar_status.equipped_accessory_id == KF_ITEM_BALLISTIC_VARIANT_ACCESSORY
-                        || cur_avatar_status.equipped_extra_id == KF_ITEM_BALLISTIC_VARIANT_ACCESSORY) {
+                    if (cur_avatar_status.equipped_accessory_id == ITEM_BALLISTIC_VARIANT_ACCESSORY
+                        || cur_avatar_status.equipped_extra_id == ITEM_BALLISTIC_VARIANT_ACCESSORY) {
                         /* Selects the paired ballistic kind 47 or 48. */
-                        effect_kind = KF_ENUM_DECODE(KF_ENUM_PROMOTED(KfEffectKind),
+                        effect_kind = KF_ENUM_DECODE(KF_ENUM_PROMOTED(EffectKind),
                                                      KF_ENUM_ENCODE(s32, effect_kind) + 17);
                     }
                     if (event_item_counters_table[KF_ENUM_ENCODE(s32, counter)] != 0) {
                         event_item_counters_table[KF_ENUM_ENCODE(s32, counter)]--;
                         cur_avatar_status.weapon_effect = effect_construct_record(
-                            10, KF_EFFECT_USE_PLAYER_MAGIC | KF_EFFECT_TARGET_ACTORS, effect_kind, &cur_avatar_status.camera_position,
+                            10, EFFECT_USE_PLAYER_MAGIC | EFFECT_TARGET_ACTORS, effect_kind, &cur_avatar_status.camera_position,
                             NULL, &cur_avatar_status.camera_rotation);
                         effect = cur_avatar_status.weapon_effect;
                         if (effect != NULL) {
@@ -1643,17 +1643,17 @@ void player_update_weapon_attack(void)
                 }
 
                 cur_avatar_status.weapon_attack_phase += weapon->attack_phase_step;
-                if (cur_avatar_status.weapon_attack_phase >= KF_ANGLE_WRAP_MASK) {
-                    cur_avatar_status.weapon_attack_phase = KF_ANGLE_WRAP_MASK;
+                if (cur_avatar_status.weapon_attack_phase >= ANGLE_WRAP_MASK) {
+                    cur_avatar_status.weapon_attack_phase = ANGLE_WRAP_MASK;
                 }
                 if (cur_avatar_status.weapon_attack_phase >= weapon->normal_attack_end_phase) {
                     if (cur_avatar_status.attack_charge_current == 0
-                        && cur_avatar_status.equipped_weapon_id == KF_ITEM_BOW) {
+                        && cur_avatar_status.equipped_weapon_id == ITEM_BOW) {
                         audio_play_sound(3, 110);
                     }
                     cur_avatar_status.attack_charge_current =
-                        ((cur_avatar_status.weapon_attack_phase - weapon->normal_attack_end_phase) * KF_PLAYER_CHARGE_FULL)
-                        / (KF_ANGLE_WRAP_MASK - weapon->normal_attack_end_phase);
+                        ((cur_avatar_status.weapon_attack_phase - weapon->normal_attack_end_phase) * PLAYER_CHARGE_FULL)
+                        / (ANGLE_WRAP_MASK - weapon->normal_attack_end_phase);
                 } else {
                     cur_avatar_status.attack_charge_current = 0;
                 }
@@ -1674,7 +1674,7 @@ void player_update_weapon_attack(void)
                     effect->position.vz = cur_avatar_status.camera_position.vz + world_position.vz;
                     effect->position.vy = cur_avatar_status.camera_position.vy + world_position.vy
                                         + cur_avatar_status.camera_vertical_offset + cur_avatar_status.landing_vertical_offset
-                                        - KF_PLAYER_CAMERA_EYE_OFFSET;
+                                        - PLAYER_CAMERA_EYE_OFFSET;
 
                     animation_sample_vertex(32, cur_avatar_status.weapon_attack_mode,
                                    cur_avatar_status.weapon_attack_phase,
@@ -1686,7 +1686,7 @@ void player_update_weapon_attack(void)
                     vector_displacement_to_pitch_yaw(world_position.vx - last_world.vx,
                                   world_position.vy - last_world.vy,
                                   world_position.vz - last_world.vz,
-                                  (struct KfEulerAngles *)&effect->rotation);
+                                  (struct EulerAngles *)&effect->rotation);
                 }
                 if ((cur_avatar_status.pad_buttons.current & pad_square_mask) != 0) {
                     return;
@@ -1694,20 +1694,20 @@ void player_update_weapon_attack(void)
                 if (effect != NULL) {
                     effect->phase = WEAPON_EFFECT_LAUNCHED_PHASE;
                     pitch_yaw_to_forward_vector(
-                        (const struct KfEulerAngles *)&effect->rotation,
+                        (const struct EulerAngles *)&effect->rotation,
                         &effect->direction);
-                    vector3s_scale_shift12((cur_avatar_status.attack_charge_current * 900) / KF_PLAYER_CHARGE_FULL,
+                    vector3s_scale_shift12((cur_avatar_status.attack_charge_current * 900) / PLAYER_CHARGE_FULL,
                                            &effect->direction);
                     effect->updates_remaining = 50;
                     effect->cache_tail.payload.ballistic.origin_y = effect->position.vy;
                 }
-                cur_avatar_status.weapon_attack_mode = KF_ANIMATION_CLIP_SECOND;
-                cur_avatar_status.weapon_attack_phase = KF_WEAPON_ATTACK_START;
+                cur_avatar_status.weapon_attack_mode = ANIMATION_CLIP_SECOND;
+                cur_avatar_status.weapon_attack_phase = WEAPON_ATTACK_START;
                 return;
-            case KF_ANIMATION_CLIP_SECOND:
+            case ANIMATION_CLIP_SECOND:
                 cur_avatar_status.weapon_attack_phase = phase + 400;
-                if (cur_avatar_status.weapon_attack_phase >= KF_ANGLE_WRAP_MASK) {
-                    cur_avatar_status.weapon_attack_phase = KF_WEAPON_ATTACK_INACTIVE;
+                if (cur_avatar_status.weapon_attack_phase >= ANGLE_WRAP_MASK) {
+                    cur_avatar_status.weapon_attack_phase = WEAPON_ATTACK_INACTIVE;
                     cur_avatar_status.attack_charge_current = 0;
                 }
                 break;
@@ -1717,12 +1717,12 @@ void player_update_weapon_attack(void)
         cur_avatar_status.attack_charge_current = 0;
         cur_avatar_status.weapon_charge_delay = 0;
         return;
-    case KF_OBJECT_NONE:
+    case OBJECT_NONE:
         return;
     }
 
-    if (cur_avatar_status.weapon_attack_phase != KF_WEAPON_ATTACK_INACTIVE) {
-        if (cur_avatar_status.weapon_attack_mode == KF_ANIMATION_CLIP_FIRST) {
+    if (cur_avatar_status.weapon_attack_phase != WEAPON_ATTACK_INACTIVE) {
+        if (cur_avatar_status.weapon_attack_mode == ANIMATION_CLIP_FIRST) {
             phase_step = weapon->attack_phase_step;
             phase_end = weapon->normal_attack_end_phase;
             sound_end = weapon->normal_attack_sound_phase;
@@ -1737,8 +1737,8 @@ void player_update_weapon_attack(void)
         }
         cur_avatar_status.weapon_attack_phase += phase_step;
 
-        if (cur_avatar_status.weapon_attack_mode == KF_ANIMATION_CLIP_FIRST
-            && weapon->initial_effect_id != KF_MAGIC_NONE
+        if (cur_avatar_status.weapon_attack_mode == ANIMATION_CLIP_FIRST
+            && weapon->initial_effect_id != MAGIC_NONE
             && cur_avatar_status.weapon_attack_fully_charged != 0
             && player_meets_weapon_magic_power_requirement()
             && (cur_avatar_status.pad_buttons.current & pad_primary_magic_mask) != 0) {
@@ -1769,15 +1769,15 @@ void player_update_weapon_attack(void)
         if (cur_avatar_status.weapon_attack_phase >= cur_avatar_status.weapon_attack_window
             && cur_avatar_status.weapon_attack_phase
                  < cur_avatar_status.weapon_attack_window + phase_step) {
-            cur_avatar_status.weapon_guard_active = KF_FALSE;
-            if (cur_avatar_status.weapon_attack_mode == KF_ANIMATION_CLIP_SECOND) {
-                if (cur_avatar_status.equipped_weapon_id == KF_ITEM_GUARDING_WEAPON
+            cur_avatar_status.weapon_guard_active = FALSE;
+            if (cur_avatar_status.weapon_attack_mode == ANIMATION_CLIP_SECOND) {
+                if (cur_avatar_status.equipped_weapon_id == ITEM_GUARDING_WEAPON
                     && (cur_avatar_status.pad_buttons.current & pad_primary_magic_mask) != 0) {
                     cur_avatar_status.weapon_attack_phase -= phase_step;
-                    cur_avatar_status.weapon_guard_active = KF_TRUE;
+                    cur_avatar_status.weapon_guard_active = TRUE;
                     return;
                 }
-                if (weapon->release_effect_id != KF_MAGIC_NONE) {
+                if (weapon->release_effect_id != MAGIC_NONE) {
                     player_dispatch_weapon_magic(weapon->release_effect_id,
                                    cur_avatar_status.weapon_attack_phase >= phase_end,
                                    (cur_avatar_status.weapon_attack_phase - weapon->alternate_attack_window_start)
@@ -1824,15 +1824,15 @@ void player_update_weapon_attack(void)
                 world_position.vz += step.vz;
                 index = actor_find_overlap_excluding_target_type3(world_position.vx, world_position.vy,
                                        world_position.vz, 400, 600);
-                if (index != KF_ACTOR_INDEX_NONE) {
-                    KfActor *actor = &actor_status.actors[index];
-                    KfTargetGroup *group = &actor_status.target_groups[actor->group_index];
+                if (index != ACTOR_INDEX_NONE) {
+                    Actor *actor = &actor_status.actors[index];
+                    TargetGroup *group = &actor_status.target_groups[actor->group_index];
                     s32 bearing = vector_xz_to_angle(actor->position.vx - cur_avatar_status.camera_position.vx,
                                                       actor->position.vz - cur_avatar_status.camera_position.vz);
                     if (angle_within_tolerance(cur_avatar_status.camera_rotation.angles[1],
                                                bearing, group->player_facing_tolerance)
                         && angle_within_tolerance(actor->rotation.y,
-                                                  bearing + KF_ANGLE_HALF_TURN, group->actor_facing_tolerance)) {
+                                                  bearing + ANGLE_HALF_TURN, group->actor_facing_tolerance)) {
                         actor_apply_magic_to_actor(index, cur_avatar_status.physical_power,
                                        cur_avatar_status.attack_components[0],
                                        cur_avatar_status.attack_components[1],
@@ -1843,15 +1843,15 @@ void player_update_weapon_attack(void)
                                        cur_avatar_status.attack_components[6],
                                        cur_avatar_status.attack_components[7],
                                        damage_amount,
-                                       KF_ACTOR_DAMAGE_FROM_PLAYER | KF_ACTOR_DAMAGE_PHYSICAL, damage_origin);
+                                       ACTOR_DAMAGE_FROM_PLAYER | ACTOR_DAMAGE_PHYSICAL, damage_origin);
                         break;
                     }
                 }
             }
         }
 
-        if (cur_avatar_status.weapon_attack_phase > KF_ANGLE_WRAP_MASK) {
-            cur_avatar_status.weapon_attack_phase = KF_WEAPON_ATTACK_INACTIVE;
+        if (cur_avatar_status.weapon_attack_phase > ANGLE_WRAP_MASK) {
+            cur_avatar_status.weapon_attack_phase = WEAPON_ATTACK_INACTIVE;
             cur_avatar_status.weapon_magic_shots_configured = 0;
         }
         return;
@@ -1860,17 +1860,17 @@ void player_update_weapon_attack(void)
         if (cur_avatar_status.weapon_charge_delay == 0) {
             s32 gain = player_charge_gain_for_rank(cur_avatar_status.physical_power,
                                       weapon->charge_rank) * 2;
-            if (cur_avatar_status.equipped_leg_id == KF_ITEM_HALF_WEAPON_CHARGE_LEG) {
+            if (cur_avatar_status.equipped_leg_id == ITEM_HALF_WEAPON_CHARGE_LEG) {
                 gain >>= 1;
             }
-            if ((cur_avatar_status.equipped_accessory_id == KF_ITEM_PHYSICAL_POWER_BONUS_ACCESSORY
-                 || cur_avatar_status.equipped_extra_id == KF_ITEM_PHYSICAL_POWER_BONUS_ACCESSORY)
-                && cur_avatar_status.equipped_weapon_id == KF_ITEM_GUARDING_WEAPON) {
+            if ((cur_avatar_status.equipped_accessory_id == ITEM_PHYSICAL_POWER_BONUS_ACCESSORY
+                 || cur_avatar_status.equipped_extra_id == ITEM_PHYSICAL_POWER_BONUS_ACCESSORY)
+                && cur_avatar_status.equipped_weapon_id == ITEM_GUARDING_WEAPON) {
                 gain *= 2;
             }
             cur_avatar_status.attack_charge_current += gain;
-            if (cur_avatar_status.attack_charge_current > KF_PLAYER_CHARGE_FULL) {
-                cur_avatar_status.attack_charge_current = KF_PLAYER_CHARGE_FULL;
+            if (cur_avatar_status.attack_charge_current > PLAYER_CHARGE_FULL) {
+                cur_avatar_status.attack_charge_current = PLAYER_CHARGE_FULL;
             }
         } else {
             cur_avatar_status.weapon_charge_delay--;
@@ -1881,15 +1881,15 @@ void player_update_weapon_attack(void)
 
 
 
-void player_select_magic_action(KF_ENUM_PARAM(KfEffectKind, s32) magic_id)
+void player_select_magic_action(KF_ENUM_PARAM(EffectKind, s32) magic_id)
 {
-    KfMagicRecord *record;
+    MagicRecord *record;
     u16 mp_cost;
     /* Retail reserves an unreferenced 8-byte frame slot. */
     s16 frame_reserve[4];
 
-    if (cur_avatar_status.queued_magic_action.magic_id != KF_MAGIC_NONE ||
-        magic_id == KF_MAGIC_NONE) {
+    if (cur_avatar_status.queued_magic_action.magic_id != MAGIC_NONE ||
+        magic_id == MAGIC_NONE) {
         return;
     }
 
@@ -1898,38 +1898,38 @@ void player_select_magic_action(KF_ENUM_PARAM(KfEffectKind, s32) magic_id)
         return;
     }
 
-    if (cur_avatar_status.equipped_weapon_id == KF_ITEM_ICE_BLADE && magic_id < KF_EFFECT_KIND_GROWING_SHOCK) {
-        if (magic_id >= KF_EFFECT_KIND_GROUND_GROWTH_SCATTER) {
+    if (cur_avatar_status.equipped_weapon_id == ITEM_ICE_BLADE && magic_id < EFFECT_KIND_GROWING_SHOCK) {
+        if (magic_id >= EFFECT_KIND_GROUND_GROWTH_SCATTER) {
             return;
         }
     }
-    if (cur_avatar_status.equipped_body_id == KF_ITEM_MAGIC_LIMITING_BODY && magic_id >= KF_EFFECT_KIND_GROWING_SHOCK) {
-        if (magic_id < KF_EFFECT_KIND_GROUND_GROWTH) {
+    if (cur_avatar_status.equipped_body_id == ITEM_MAGIC_LIMITING_BODY && magic_id >= EFFECT_KIND_GROWING_SHOCK) {
+        if (magic_id < EFFECT_KIND_GROUND_GROWTH) {
             return;
         }
-        if (magic_id < KF_EFFECT_KIND_SPINNING_SCALE_BURST) {
-            if (magic_id >= KF_EFFECT_KIND_SCREEN_TINT) {
+        if (magic_id < EFFECT_KIND_SPINNING_SCALE_BURST) {
+            if (magic_id >= EFFECT_KIND_SCREEN_TINT) {
                 return;
             }
         }
     }
 
     switch (magic_id) {
-    case KF_EFFECT_KIND_CURE_POISON:
-    case KF_EFFECT_KIND_HEAL:
-    case KF_EFFECT_KIND_HEAL_AND_CURE:
+    case EFFECT_KIND_CURE_POISON:
+    case EFFECT_KIND_HEAL:
+    case EFFECT_KIND_HEAL_AND_CURE:
         break;
-    case KF_EFFECT_KIND_DEFENSE_BOOST:
+    case EFFECT_KIND_DEFENSE_BOOST:
         if (cur_avatar_status.defense_boost_timer != 0) {
             return;
         }
         break;
-    case KF_EFFECT_KIND_ATTACK_BOOST:
+    case EFFECT_KIND_ATTACK_BOOST:
         if (cur_avatar_status.attack_boost_timer != 0) {
             return;
         }
         break;
-    case KF_EFFECT_KIND_SCREEN_TINT:
+    case EFFECT_KIND_SCREEN_TINT:
         cur_avatar_status.magic_tint_phase_limit = 900;
         cur_avatar_status.vitals.current_mp -= record->mp_cost;
         return;
@@ -1940,7 +1940,7 @@ void player_select_magic_action(KF_ENUM_PARAM(KfEffectKind, s32) magic_id)
     cur_avatar_status.queued_magic_action.repeat_interval = 1;
 
 charge_gate:
-    if (cur_avatar_status.magic_charge < KF_PLAYER_CHARGE_FULL) {
+    if (cur_avatar_status.magic_charge < PLAYER_CHARGE_FULL) {
         return;
     }
     cur_avatar_status.magic_charge = 0;
@@ -1953,44 +1953,44 @@ charge_gate:
     cur_avatar_status.vitals.current_mp -= mp_cost;
 
     switch (magic_id) {
-    case KF_EFFECT_KIND_ACTOR_TURRET:
+    case EFFECT_KIND_ACTOR_TURRET:
         cur_avatar_status.magic_origin_offset.vx = 0;
         cur_avatar_status.magic_origin_offset.vy = -512;
         cur_avatar_status.magic_origin_offset.vz = 2000;
         /* Retail falls through to the shared action-byte stores. */
-    case KF_EFFECT_KIND_BOUNCE_FADE:
-    case KF_EFFECT_KIND_SPINNING_PROJECTILE:
-    case KF_EFFECT_KIND_VERTEX_SWARM:
-    case KF_EFFECT_KIND_HOLDING_TRAIL:
-    case KF_EFFECT_KIND_GROUND_GROWTH_SCATTER:
-    case KF_EFFECT_KIND_RING_WAVE:
-    case KF_EFFECT_KIND_GROWING_SHOCK:
-    case KF_EFFECT_KIND_SCREEN_TINT:
+    case EFFECT_KIND_BOUNCE_FADE:
+    case EFFECT_KIND_SPINNING_PROJECTILE:
+    case EFFECT_KIND_VERTEX_SWARM:
+    case EFFECT_KIND_HOLDING_TRAIL:
+    case EFFECT_KIND_GROUND_GROWTH_SCATTER:
+    case EFFECT_KIND_RING_WAVE:
+    case EFFECT_KIND_GROWING_SHOCK:
+    case EFFECT_KIND_SCREEN_TINT:
         cur_avatar_status.queued_magic_action.casts_remaining = 1;
         cur_avatar_status.queued_magic_action.repeat_interval = 1;
         break;
-    case KF_EFFECT_KIND_RELAY_SEEKER:
+    case EFFECT_KIND_RELAY_SEEKER:
         cur_avatar_status.magic_origin_offset.vx = -200;
         cur_avatar_status.queued_magic_action.casts_remaining = 5;
         cur_avatar_status.queued_magic_action.repeat_interval = 2;
         break;
-    case KF_EFFECT_KIND_HOMING:
+    case EFFECT_KIND_HOMING:
         cur_avatar_status.queued_magic_action.casts_remaining = 6;
         cur_avatar_status.queued_magic_action.repeat_interval = 1;
         break;
-    case KF_EFFECT_KIND_FALLING_DROP:
-    case KF_EFFECT_KIND_EXPANDING_RING:
+    case EFFECT_KIND_FALLING_DROP:
+    case EFFECT_KIND_EXPANDING_RING:
         cur_avatar_status.queued_magic_action.casts_remaining = 1;
         cur_avatar_status.queued_magic_action.repeat_interval = 1;
         cur_avatar_status.magic_origin_offset.vz = 0;
         cur_avatar_status.magic_origin_offset.vy = 0;
         cur_avatar_status.magic_origin_offset.vx = 0;
         break;
-    case KF_EFFECT_KIND_GROUND_GROWTH:
+    case EFFECT_KIND_GROUND_GROWTH:
         cur_avatar_status.queued_magic_action.casts_remaining = 7;
         cur_avatar_status.queued_magic_action.repeat_interval = 1;
         break;
-    case KF_EFFECT_KIND_DROP_FROM_ABOVE_BURST:
+    case EFFECT_KIND_DROP_FROM_ABOVE_BURST:
         cur_avatar_status.queued_magic_action.casts_remaining = 6;
         cur_avatar_status.queued_magic_action.repeat_interval = 2;
         break;
@@ -2002,7 +2002,7 @@ charge_gate:
 }
 
 #define PLAYER_MOVE_COLLISION_MODE \
-    (KF_COLLISION_QUERY_SHAPES | KF_COLLISION_QUERY_ACTORS | KF_COLLISION_QUERY_MAP_OBJECTS)
+    (COLLISION_QUERY_SHAPES | COLLISION_QUERY_ACTORS | COLLISION_QUERY_MAP_OBJECTS)
 
 enum {
     PLAYER_MOVE_SLIDE_RADIUS = 880,
@@ -2014,12 +2014,12 @@ enum {
 
 b32 player_move_horizontal(s32 heading, s32 distance)
 {
-    s32 dx = (-rsin(heading) * distance) >> KF_FIXED12_BITS;
-    s32 dz = (rcos(heading) * distance) >> KF_FIXED12_BITS;
+    s32 dx = (-rsin(heading) * distance) >> FIXED12_BITS;
+    s32 dz = (rcos(heading) * distance) >> FIXED12_BITS;
     s32 initial_dx = dx;
     s32 initial_dz = dz;
     VECTOR next;
-    KF_ENUM_PARAM(KfCollisionHitFlags, s32) flags;
+    KF_ENUM_PARAM(CollisionHitFlags, s32) flags;
     s32 angle;
     s32 radius;
     s32 slide_distance;
@@ -2029,62 +2029,62 @@ b32 player_move_horizontal(s32 heading, s32 distance)
     b32 diagonal_retry;
     b32 high_collision;
     SVECTOR delta;
-    KF_ENUM_STORAGE(KfQuarterTurn, s32) diagonal_kind;
+    KF_ENUM_STORAGE(QuarterTurn, s32) diagonal_kind;
 
-    result = KF_FALSE;
+    result = FALSE;
     collision_retry = 0;
-    slide_attempted = KF_FALSE;
-    diagonal_retry = KF_FALSE;
+    slide_attempted = FALSE;
+    diagonal_retry = FALSE;
 
 retry: {
         next.vx = cur_avatar_status.camera_position.vx + dx;
         next.vz = cur_avatar_status.camera_position.vz + dz;
         flags = collision_query_world(next.vx, cur_avatar_status.camera_position.vy, next.vz,
-                              KF_PLAYER_COLLISION_RADIUS, KF_PLAYER_HEIGHT,
+                              PLAYER_COLLISION_RADIUS, PLAYER_HEIGHT,
                               PLAYER_MOVE_COLLISION_MODE);
-        if (flags == KF_COLLISION_HIT_NONE) {
+        if (flags == COLLISION_HIT_NONE) {
         accept_position:
             cur_avatar_status.camera_position.vx = next.vx;
             cur_avatar_status.camera_position.vz = next.vz;
-            cur_avatar_status.map_layer_index = KF_COLLISION_CACHE_LAYER;
-            result = KF_TRUE;
+            cur_avatar_status.map_layer_index = COLLISION_CACHE_LAYER;
+            result = TRUE;
             goto done;
         }
 
-        high_collision = KF_FALSE;
+        high_collision = FALSE;
         do {
-            if ((flags & ~(KF_COLLISION_HIT_AXIS | KF_COLLISION_HIT_FLOOR)) == KF_COLLISION_HIT_NONE) {
-                s32 collision_height = KF_COLLISION_CACHE_RESULT;
-                high_collision = KF_TRUE;
+            if ((flags & ~(COLLISION_HIT_AXIS | COLLISION_HIT_FLOOR)) == COLLISION_HIT_NONE) {
+                s32 collision_height = COLLISION_CACHE_RESULT;
+                high_collision = TRUE;
                 if (collision_height + PLAYER_MOVE_STEP_UP_TOLERANCE >= cur_avatar_status.camera_position.vy
-                    && cur_avatar_status.death_state == KF_PLAYER_REACTION_NORMAL
-                    && (KF_COLLISION_CACHE_HEIGHT_LIMIT - collision_height)
-                           < -KF_PLAYER_HEIGHT) {
+                    && cur_avatar_status.death_state == PLAYER_REACTION_NORMAL
+                    && (COLLISION_CACHE_HEIGHT_LIMIT - collision_height)
+                           < -PLAYER_HEIGHT) {
                     goto accept_position;
                 }
             }
         } while (0);
 
-        if ((flags & (KF_COLLISION_HIT_ACTOR | KF_COLLISION_HIT_MAP_OBJECT)) != KF_COLLISION_HIT_NONE) {
+        if ((flags & (COLLISION_HIT_ACTOR | COLLISION_HIT_MAP_OBJECT)) != COLLISION_HIT_NONE) {
             collision_retry++;
             if (collision_retry == PLAYER_MOVE_COLLISION_RETRY_LIMIT) {
                 goto done;
             }
             collision_cache_load_hit_bounds();
-            delta.vx = (u16)KF_COLLISION_CACHE_POSITION.vx
+            delta.vx = (u16)COLLISION_CACHE_POSITION.vx
                      - (u16)cur_avatar_status.camera_position.vx;
-            delta.vz = (u16)KF_COLLISION_CACHE_POSITION.vz
+            delta.vz = (u16)COLLISION_CACHE_POSITION.vz
                      - (u16)cur_avatar_status.camera_position.vz;
             angle = vector_xz_to_angle(delta.vx, delta.vz);
             angle = angle_mod_delta_le_half_turn(heading, angle)
-                ? angle + (KF_ANGLE_HALF_TURN - PLAYER_MOVE_DEFLECTION_ANGLE)
-                : angle + (KF_ANGLE_HALF_TURN + PLAYER_MOVE_DEFLECTION_ANGLE);
-            angle &= KF_ANGLE_WRAP_MASK;
-            radius = KF_COLLISION_CACHE_RADIUS + PLAYER_MOVE_SLIDE_RADIUS;
-            delta.vx = (-rsin(angle) * radius) >> KF_FIXED12_BITS;
-            delta.vz = (rcos(angle) * radius) >> KF_FIXED12_BITS;
-            next.vx = KF_COLLISION_CACHE_POSITION.vx + delta.vx;
-            next.vz = KF_COLLISION_CACHE_POSITION.vz + delta.vz;
+                ? angle + (ANGLE_HALF_TURN - PLAYER_MOVE_DEFLECTION_ANGLE)
+                : angle + (ANGLE_HALF_TURN + PLAYER_MOVE_DEFLECTION_ANGLE);
+            angle &= ANGLE_WRAP_MASK;
+            radius = COLLISION_CACHE_RADIUS + PLAYER_MOVE_SLIDE_RADIUS;
+            delta.vx = (-rsin(angle) * radius) >> FIXED12_BITS;
+            delta.vz = (rcos(angle) * radius) >> FIXED12_BITS;
+            next.vx = COLLISION_CACHE_POSITION.vx + delta.vx;
+            next.vz = COLLISION_CACHE_POSITION.vz + delta.vz;
             dx = next.vx - cur_avatar_status.camera_position.vx;
             dz = next.vz - cur_avatar_status.camera_position.vz;
             goto retry;
@@ -2094,23 +2094,23 @@ retry: {
             slide_distance = distance - PLAYER_MOVE_STEP;
             while (slide_distance >= 0) {
                 next.vx = cur_avatar_status.camera_position.vx
-                       + ((-rsin(heading) * slide_distance) >> KF_FIXED12_BITS);
+                       + ((-rsin(heading) * slide_distance) >> FIXED12_BITS);
                 next.vz = cur_avatar_status.camera_position.vz
-                       + ((rcos(heading) * slide_distance) >> KF_FIXED12_BITS);
+                       + ((rcos(heading) * slide_distance) >> FIXED12_BITS);
                 if (collision_query_world(next.vx, cur_avatar_status.camera_position.vy,
-                                   next.vz, KF_PLAYER_COLLISION_RADIUS,
-                                   KF_PLAYER_HEIGHT,
-                                   PLAYER_MOVE_COLLISION_MODE) == KF_COLLISION_HIT_NONE) {
+                                   next.vz, PLAYER_COLLISION_RADIUS,
+                                   PLAYER_HEIGHT,
+                                   PLAYER_MOVE_COLLISION_MODE) == COLLISION_HIT_NONE) {
                     cur_avatar_status.camera_position.vx = next.vx;
                     cur_avatar_status.camera_position.vz = next.vz;
                     break;
                 }
                 slide_distance -= PLAYER_MOVE_STEP;
             }
-            slide_attempted = KF_TRUE;
+            slide_attempted = TRUE;
         }
 
-        if (high_collision || (flags & KF_COLLISION_HIT_AXIS) != KF_COLLISION_HIT_NONE) {
+        if (high_collision || (flags & COLLISION_HIT_AXIS) != COLLISION_HIT_NONE) {
         axis_retry:
             if (dx != 0) {
                 dx = 0;
@@ -2122,16 +2122,16 @@ retry: {
                 goto retry;
             }
         }
-        if ((flags & KF_COLLISION_HIT_DIAGONAL) != KF_COLLISION_HIT_NONE) {
+        if ((flags & COLLISION_HIT_DIAGONAL) != COLLISION_HIT_NONE) {
             do {
                 if (diagonal_retry) {
                     goto axis_retry;
                 }
-                diagonal_retry = KF_TRUE;
+                diagonal_retry = TRUE;
             } while (0);
-            diagonal_kind = KF_ENUM_DECODE(KfQuarterTurn,
-                KF_COLLISION_CACHE_SHAPE->quarter_turns & KF_MAP_CELL_QUARTER_TURN_MASK);
-            if (diagonal_kind == KF_QUARTER_TURN_0 || diagonal_kind == KF_QUARTER_TURN_2) {
+            diagonal_kind = KF_ENUM_DECODE(QuarterTurn,
+                COLLISION_CACHE_SHAPE->quarter_turns & MAP_CELL_QUARTER_TURN_MASK);
+            if (diagonal_kind == QUARTER_TURN_0 || diagonal_kind == QUARTER_TURN_2) {
                 dx = (initial_dx + initial_dz) >> 1;
                 dz = dx;
             } else {
@@ -2140,7 +2140,7 @@ retry: {
             }
             goto retry;
         }
-        result = KF_FALSE;
+        result = FALSE;
     }
 done:
     cur_avatar_status.frame_displacement.vx = dx;
@@ -2149,7 +2149,7 @@ done:
 }
 
 #define PLAYER_MOTION_COLLISION_MASK \
-    (KF_COLLISION_QUERY_SHAPES | KF_COLLISION_QUERY_ACTORS | KF_COLLISION_QUERY_MAP_OBJECTS)
+    (COLLISION_QUERY_SHAPES | COLLISION_QUERY_ACTORS | COLLISION_QUERY_MAP_OBJECTS)
 
 enum {
     COLLISION_DEPTH_ARM_HEIGHT = 200,
@@ -2163,10 +2163,10 @@ enum {
 void player_check_fall_death(void)
 {
     if (cur_avatar_status.vertical_velocity >= COLLISION_DEPTH_ARM_HEIGHT
-        && (KF_COLLISION_CACHE_RESULT - cur_avatar_status.camera_position.vy)
+        && (COLLISION_CACHE_RESULT - cur_avatar_status.camera_position.vy)
                > COLLISION_DEPTH_DEATH_LIMIT) {
         player_death_begin(NULL);
-        cur_avatar_status.fatal_fall_latch = KF_TRUE;
+        cur_avatar_status.fatal_fall_latch = TRUE;
     }
 }
 
@@ -2188,7 +2188,7 @@ void player_update_vertical_motion(void)
 {
     s32 next_y;
     s32 height_difference;
-    KF_ENUM_PARAM(KfCollisionHitFlags, s32) collision_flags;
+    KF_ENUM_PARAM(CollisionHitFlags, s32) collision_flags;
     s32 impact;
     s32 bob;
     s32 movement_speed;
@@ -2196,46 +2196,46 @@ void player_update_vertical_motion(void)
 
     collision_probe_floor_height(cur_avatar_status.camera_position.vx,
                   cur_avatar_status.camera_position.vy,
-                  cur_avatar_status.camera_position.vz, KF_PLAYER_COLLISION_RADIUS, KF_PLAYER_HEIGHT);
+                  cur_avatar_status.camera_position.vz, PLAYER_COLLISION_RADIUS, PLAYER_HEIGHT);
     cur_avatar_status.frame_displacement.vy = 0;
 
     switch (cur_avatar_status.vertical_motion_state) {
-    case KF_PLAYER_VERTICAL_GROUNDED:
+    case PLAYER_VERTICAL_GROUNDED:
         break;
 
-    case KF_PLAYER_VERTICAL_FALLING:
+    case PLAYER_VERTICAL_FALLING:
         player_check_fall_death();
         cur_avatar_status.camera_position.vy += cur_avatar_status.vertical_velocity;
         cur_avatar_status.frame_displacement.vy = cur_avatar_status.vertical_velocity;
         cur_avatar_status.vertical_velocity += 40;
-        if (KF_COLLISION_CACHE_RESULT + 100 < cur_avatar_status.camera_position.vy) {
-            cur_avatar_status.camera_position.vy = KF_COLLISION_CACHE_RESULT;
-            cur_avatar_status.vertical_motion_state = KF_PLAYER_VERTICAL_GROUNDED;
+        if (COLLISION_CACHE_RESULT + 100 < cur_avatar_status.camera_position.vy) {
+            cur_avatar_status.camera_position.vy = COLLISION_CACHE_RESULT;
+            cur_avatar_status.vertical_motion_state = PLAYER_VERTICAL_GROUNDED;
         }
         goto finish;
 
-    case KF_PLAYER_VERTICAL_STEP_UP:
+    case PLAYER_VERTICAL_STEP_UP:
         player_check_fall_death();
         cur_avatar_status.camera_position.vy += cur_avatar_status.vertical_velocity;
-        if (cur_avatar_status.camera_position.vy <= KF_COLLISION_CACHE_RESULT
+        if (cur_avatar_status.camera_position.vy <= COLLISION_CACHE_RESULT
             || cur_avatar_status.vertical_velocity >= 0) {
-            if (KF_COLLISION_CACHE_RESULT
+            if (COLLISION_CACHE_RESULT
                 < cur_avatar_status.camera_position.vy - cur_avatar_status.vertical_velocity) {
-                cur_avatar_status.camera_position.vy = KF_COLLISION_CACHE_RESULT;
+                cur_avatar_status.camera_position.vy = COLLISION_CACHE_RESULT;
             }
-            cur_avatar_status.vertical_motion_state = KF_PLAYER_VERTICAL_GROUNDED;
+            cur_avatar_status.vertical_motion_state = PLAYER_VERTICAL_GROUNDED;
         }
         cur_avatar_status.frame_displacement.vy = cur_avatar_status.vertical_velocity;
         cur_avatar_status.vertical_velocity += 5;
         goto finish;
 
-    case KF_PLAYER_VERTICAL_DEEP_FALL:
+    case PLAYER_VERTICAL_DEEP_FALL:
         player_check_fall_death();
         next_y = cur_avatar_status.camera_position.vy + cur_avatar_status.vertical_velocity;
         collision_flags = collision_query_world(cur_avatar_status.camera_position.vx, next_y,
-                                         cur_avatar_status.camera_position.vz, KF_PLAYER_COLLISION_RADIUS,
-                                         KF_PLAYER_HEIGHT, PLAYER_MOTION_COLLISION_MASK);
-        if (collision_flags == KF_COLLISION_HIT_NONE) {
+                                         cur_avatar_status.camera_position.vz, PLAYER_COLLISION_RADIUS,
+                                         PLAYER_HEIGHT, PLAYER_MOTION_COLLISION_MASK);
+        if (collision_flags == COLLISION_HIT_NONE) {
             cur_avatar_status.frame_displacement.vy = cur_avatar_status.vertical_velocity;
             cur_avatar_status.vertical_velocity += 40;
             cur_avatar_status.vertical_motion_pitch_offset = cur_avatar_status.vertical_velocity >> 1;
@@ -2251,23 +2251,23 @@ void player_update_vertical_motion(void)
             impact = (cur_avatar_status.vertical_velocity * cur_avatar_status.vertical_velocity) >> 12;
             player_apply_damage_reaction(NULL, (impact * impact * impact) / PLAYER_VERTICAL_IMPACT_DIVISOR, 0);
         }
-        if ((collision_flags & KF_COLLISION_HIT_FLOOR) != KF_COLLISION_HIT_NONE) {
-            cur_avatar_status.camera_position.vy = KF_COLLISION_CACHE_RESULT;
+        if ((collision_flags & COLLISION_HIT_FLOOR) != COLLISION_HIT_NONE) {
+            cur_avatar_status.camera_position.vy = COLLISION_CACHE_RESULT;
         } else {
             collision_cache_load_hit_bounds();
-            next_y = KF_COLLISION_CACHE_POSITION.vy
-                   - KF_COLLISION_CACHE_INTERACTION_HEIGHT - 1;
+            next_y = COLLISION_CACHE_POSITION.vy
+                   - COLLISION_CACHE_INTERACTION_HEIGHT - 1;
             collision_flags = collision_query_world(cur_avatar_status.camera_position.vx, next_y,
-                               cur_avatar_status.camera_position.vz, KF_PLAYER_COLLISION_RADIUS,
-                               KF_PLAYER_HEIGHT, PLAYER_MOTION_COLLISION_MASK);
-            if (collision_flags == KF_COLLISION_HIT_NONE) {
+                               cur_avatar_status.camera_position.vz, PLAYER_COLLISION_RADIUS,
+                               PLAYER_HEIGHT, PLAYER_MOTION_COLLISION_MASK);
+            if (collision_flags == COLLISION_HIT_NONE) {
                 cur_avatar_status.camera_position.vy = next_y;
             }
         }
         cur_avatar_status.landing_vertical_offset = 1;
-        cur_avatar_status.vertical_motion_state = KF_PLAYER_VERTICAL_LANDING;
+        cur_avatar_status.vertical_motion_state = PLAYER_VERTICAL_LANDING;
         /* Fall through: the landing response starts this frame. */
-    case KF_PLAYER_VERTICAL_LANDING:
+    case PLAYER_VERTICAL_LANDING:
         if (cur_avatar_status.landing_vertical_offset > 0) {
             cur_avatar_status.landing_vertical_offset += cur_avatar_status.vertical_velocity >> 2;
         }
@@ -2281,7 +2281,7 @@ void player_update_vertical_motion(void)
         }
         if (cur_avatar_status.landing_vertical_offset <= 0
             && cur_avatar_status.vertical_motion_pitch_offset <= 0) {
-            cur_avatar_status.vertical_motion_state = KF_PLAYER_VERTICAL_GROUNDED;
+            cur_avatar_status.vertical_motion_state = PLAYER_VERTICAL_GROUNDED;
             cur_avatar_status.vertical_velocity = 0;
             cur_avatar_status.landing_vertical_offset = 0;
             cur_avatar_status.vertical_motion_pitch_offset = 0;
@@ -2292,7 +2292,7 @@ void player_update_vertical_motion(void)
         goto finish;
     }
 
-    floor_result = &KF_COLLISION_CACHE_RESULT;
+    floor_result = &COLLISION_CACHE_RESULT;
     height_difference = *floor_result - cur_avatar_status.camera_position.vy;
     if (height_difference < 0) {
         if (height_difference >= -256) {
@@ -2305,7 +2305,7 @@ void player_update_vertical_motion(void)
             cur_avatar_status.camera_position.vy -= 256;
         } else {
             movement_speed = cur_avatar_status.movement_speed.signed_value;
-            cur_avatar_status.vertical_motion_state = KF_PLAYER_VERTICAL_STEP_UP;
+            cur_avatar_status.vertical_motion_state = PLAYER_VERTICAL_STEP_UP;
             cur_avatar_status.vertical_velocity = movement_speed > 200 ? -300 : -150;
             cur_avatar_status.landing_vertical_offset = 0;
             cur_avatar_status.vertical_motion_pitch_offset = 0;
@@ -2313,9 +2313,9 @@ void player_update_vertical_motion(void)
     } else if (height_difference > 0) {
         collision_flags = collision_query_world(cur_avatar_status.camera_position.vx,
                            cur_avatar_status.camera_position.vy + 1,
-                           cur_avatar_status.camera_position.vz, KF_PLAYER_COLLISION_RADIUS,
-                           KF_PLAYER_HEIGHT, PLAYER_MOTION_COLLISION_MASK);
-        if (collision_flags == KF_COLLISION_HIT_NONE) {
+                           cur_avatar_status.camera_position.vz, PLAYER_COLLISION_RADIUS,
+                           PLAYER_HEIGHT, PLAYER_MOTION_COLLISION_MASK);
+        if (collision_flags == COLLISION_HIT_NONE) {
             if (height_difference <= 256) {
                 if (height_difference >= 129) {
                     cur_avatar_status.camera_position.vy += 128;
@@ -2326,7 +2326,7 @@ void player_update_vertical_motion(void)
                 cur_avatar_status.camera_position.vy += 256;
             } else {
                 cur_avatar_status.vertical_motion_state = height_difference > 1024
-                    ? KF_PLAYER_VERTICAL_DEEP_FALL : KF_PLAYER_VERTICAL_FALLING;
+                    ? PLAYER_VERTICAL_DEEP_FALL : PLAYER_VERTICAL_FALLING;
                 cur_avatar_status.vertical_velocity = 40;
                 cur_avatar_status.landing_vertical_offset = 0;
                 cur_avatar_status.vertical_motion_pitch_offset = 0;
@@ -2335,11 +2335,11 @@ void player_update_vertical_motion(void)
     }
 
 finish:
-    if (cur_avatar_status.vertical_motion_state == KF_PLAYER_VERTICAL_GROUNDED) {
-        if (cur_avatar_status.walking_bob_enabled != KF_PLAYER_OPTION_OFF) {
+    if (cur_avatar_status.vertical_motion_state == PLAYER_VERTICAL_GROUNDED) {
+        if (cur_avatar_status.walking_bob_enabled != PLAYER_OPTION_OFF) {
             cur_avatar_status.walking_bob_phase =
                 (cur_avatar_status.walking_bob_phase + cur_avatar_status.movement_speed.unsigned_value)
-                & KF_ANGLE_WRAP_MASK;
+                & ANGLE_WRAP_MASK;
             bob = rsin(cur_avatar_status.walking_bob_phase) >> 5;
             if (bob < 0) {
                 bob = -bob;
@@ -2355,7 +2355,7 @@ finish:
 b32 player_move_reaction_with_collision(void)
 {
     VECTOR next;
-    KF_ENUM_PARAM(KfCollisionHitFlags, s32) flags;
+    KF_ENUM_PARAM(CollisionHitFlags, s32) flags;
     s32 length;
     s32 remaining;
     s32 minimum_length;
@@ -2365,15 +2365,15 @@ b32 player_move_reaction_with_collision(void)
     next.vz = cur_avatar_status.camera_position.vz + cur_avatar_status.reaction.damage.rotation.vz;
 
     flags = collision_query_world(next.vx, next.vy, next.vz,
-                                  KF_PLAYER_COLLISION_RADIUS, KF_PLAYER_HEIGHT,
+                                  PLAYER_COLLISION_RADIUS, PLAYER_HEIGHT,
                                   PLAYER_MOTION_COLLISION_MASK);
-    if (flags == KF_COLLISION_HIT_NONE) {
+    if (flags == COLLISION_HIT_NONE) {
     accept:
         if (cur_avatar_status.reaction.damage.rotation.vy >= 160
-            && KF_COLLISION_CACHE_RESULT - cur_avatar_status.camera_position.vy
+            && COLLISION_CACHE_RESULT - cur_avatar_status.camera_position.vy
                    > COLLISION_DEPTH_DEATH_LIMIT) {
             player_death_begin(NULL);
-            cur_avatar_status.fatal_fall_latch = KF_TRUE;
+            cur_avatar_status.fatal_fall_latch = TRUE;
         }
         cur_avatar_status.camera_position.vx = next.vx;
         cur_avatar_status.camera_position.vy = next.vy;
@@ -2384,14 +2384,14 @@ b32 player_move_reaction_with_collision(void)
 
     next.vy = cur_avatar_status.camera_position.vy;
     flags = collision_query_world(next.vx, next.vy, next.vz,
-                                  KF_PLAYER_COLLISION_RADIUS, KF_PLAYER_HEIGHT,
+                                  PLAYER_COLLISION_RADIUS, PLAYER_HEIGHT,
                                   PLAYER_MOTION_COLLISION_MASK);
-    if (flags == KF_COLLISION_HIT_NONE) {
+    if (flags == COLLISION_HIT_NONE) {
         cur_avatar_status.reaction.damage.rotation.vy = 1;
         flags = collision_query_world(next.vx, next.vy, next.vz,
-                                      KF_PLAYER_COLLISION_RADIUS, KF_PLAYER_HEIGHT,
+                                      PLAYER_COLLISION_RADIUS, PLAYER_HEIGHT,
                                       PLAYER_MOTION_COLLISION_MASK);
-        if (flags == KF_COLLISION_HIT_NONE) {
+        if (flags == COLLISION_HIT_NONE) {
             minimum_length = 32;
         scale_motion:
             length = fixed_vector2_length(cur_avatar_status.reaction.damage.rotation.vx,
@@ -2410,22 +2410,22 @@ b32 player_move_reaction_with_collision(void)
         }
     }
 
-    if ((flags & ~(KF_COLLISION_HIT_AXIS | KF_COLLISION_HIT_FLOOR)) != KF_COLLISION_HIT_NONE) {
-        return KF_TRUE;
+    if ((flags & ~(COLLISION_HIT_AXIS | COLLISION_HIT_FLOOR)) != COLLISION_HIT_NONE) {
+        return TRUE;
     }
-    if (KF_COLLISION_CACHE_RESULT + 256 < cur_avatar_status.camera_position.vy) {
-        return KF_TRUE;
+    if (COLLISION_CACHE_RESULT + 256 < cur_avatar_status.camera_position.vy) {
+        return TRUE;
     }
-    next.vy = KF_COLLISION_CACHE_RESULT;
+    next.vy = COLLISION_CACHE_RESULT;
     minimum_length = 56;
     goto scale_motion;
 
 exhausted:
-    return KF_TRUE;
+    return TRUE;
 
 accepted:
     player_update_collision_bounds();
-    return KF_FALSE;
+    return FALSE;
 }
 
 enum {
@@ -2461,7 +2461,7 @@ void player_update_camera_rotation(void)
 
     cur_avatar_status.camera_rotation_target.angles[1] =
         (cur_avatar_status.camera_rotation_target.angles[1] + cur_avatar_status.yaw_step)
-        & KF_ANGLE_WRAP_MASK;
+        & ANGLE_WRAP_MASK;
 
     if (cur_avatar_status.pad_buttons.current & pad_look_up_mask) {
         cur_avatar_status.pitch_step += PLAYER_PITCH_STEP;
@@ -2489,7 +2489,7 @@ void player_update_camera_rotation(void)
         if (angle_mod_delta_le_half_turn(
                 (cur_avatar_status.camera_rotation_target.angles[0] =
                     (cur_avatar_status.camera_rotation_target.angles[0] + cur_avatar_status.pitch_step)
-                    & KF_ANGLE_WRAP_MASK),
+                    & ANGLE_WRAP_MASK),
                 PLAYER_CAMERA_PITCH_LIMIT)) {
             cur_avatar_status.camera_rotation_target.angles[0] = PLAYER_CAMERA_PITCH_LIMIT;
         }
@@ -2498,7 +2498,7 @@ void player_update_camera_rotation(void)
                 -PLAYER_CAMERA_PITCH_LIMIT,
                 (cur_avatar_status.camera_rotation_target.angles[0] =
                     (cur_avatar_status.camera_rotation_target.angles[0] + cur_avatar_status.pitch_step)
-                    & KF_ANGLE_WRAP_MASK))) {
+                    & ANGLE_WRAP_MASK))) {
             cur_avatar_status.camera_rotation_target.angles[0] = -PLAYER_CAMERA_PITCH_LIMIT;
         }
     }
@@ -2588,19 +2588,19 @@ void player_update_horizontal_motion(void)
         player_move_horizontal(cur_avatar_status.camera_rotation_target.angles[1], forward);
     } else {
         player_move_horizontal(
-            (cur_avatar_status.camera_rotation_target.angles[1] + KF_ANGLE_HALF_TURN)
-                & KF_ANGLE_WRAP_MASK,
+            (cur_avatar_status.camera_rotation_target.angles[1] + ANGLE_HALF_TURN)
+                & ANGLE_WRAP_MASK,
             -forward);
     }
     if (strafe > 0) {
         player_move_horizontal(
-            (cur_avatar_status.camera_rotation_target.angles[1] - KF_ANGLE_QUARTER_TURN)
-                & KF_ANGLE_WRAP_MASK,
+            (cur_avatar_status.camera_rotation_target.angles[1] - ANGLE_QUARTER_TURN)
+                & ANGLE_WRAP_MASK,
             strafe);
     } else if (strafe < 0) {
         player_move_horizontal(
-            (cur_avatar_status.camera_rotation_target.angles[1] + KF_ANGLE_QUARTER_TURN)
-                & KF_ANGLE_WRAP_MASK,
+            (cur_avatar_status.camera_rotation_target.angles[1] + ANGLE_QUARTER_TURN)
+                & ANGLE_WRAP_MASK,
             -strafe);
     } else {
         cur_avatar_status.frame_displacement.vz = 0;
@@ -2609,14 +2609,14 @@ void player_update_horizontal_motion(void)
 }
 
 
-b32 item_id_is_menu_effect(KF_ENUM_PARAM(KfObjectId, s32) value)
+b32 item_id_is_menu_effect(KF_ENUM_PARAM(ObjectId, s32) value)
 {
-    if (value < KF_OBJECT_MENU_EFFECT_END) {
-        if (value >= KF_ITEM_RELIEVE_AILMENTS) {
-            return KF_TRUE;
+    if (value < OBJECT_MENU_EFFECT_END) {
+        if (value >= ITEM_RELIEVE_AILMENTS) {
+            return TRUE;
         }
     }
-    return KF_FALSE;
+    return FALSE;
 }
 
 void player_update_actions_and_charge(void)
@@ -2639,10 +2639,10 @@ void player_update_actions_and_charge(void)
 
     if ((cur_avatar_status.pad_buttons.current & pad_secondary_shortcut_mask)
         && !(cur_avatar_status.pad_buttons.previous & pad_secondary_shortcut_mask)) {
-        if (cur_avatar_status.secondary_magic_shortcut_id != KF_MAGIC_NONE) {
+        if (cur_avatar_status.secondary_magic_shortcut_id != MAGIC_NONE) {
             player_select_magic_action(cur_avatar_status.secondary_magic_shortcut_id);
         }
-        if (cur_avatar_status.secondary_item_shortcut_id != KF_OBJECT_NONE) {
+        if (cur_avatar_status.secondary_item_shortcut_id != OBJECT_NONE) {
             if (event_item_counters_table[KF_ENUM_ENCODE(u8, cur_avatar_status.secondary_item_shortcut_id)] != 0) {
                 if (item_id_is_menu_effect(cur_avatar_status.secondary_item_shortcut_id) != 0) {
                     menu_apply_item_effect(cur_avatar_status.secondary_item_shortcut_id);
@@ -2652,12 +2652,12 @@ void player_update_actions_and_charge(void)
                                   cur_avatar_status.secondary_item_shortcut_id);
                 }
             } else {
-                notify_enqueue(KF_NOTIFICATION_NOTHING_HAPPENS);
+                notify_enqueue(NOTIFICATION_NOTHING_HAPPENS);
             }
         }
     }
 
-    if (cur_avatar_status.queued_magic_action.magic_id != KF_MAGIC_NONE) {
+    if (cur_avatar_status.queued_magic_action.magic_id != MAGIC_NONE) {
         timer = cur_avatar_status.queued_magic_action.countdown - 1;
         cur_avatar_status.queued_magic_action.countdown = timer;
         if (timer == 0) {
@@ -2665,7 +2665,7 @@ void player_update_actions_and_charge(void)
             timer = cur_avatar_status.queued_magic_action.casts_remaining - 1;
             cur_avatar_status.queued_magic_action.casts_remaining = timer;
             if (timer == 0) {
-                cur_avatar_status.queued_magic_action.magic_id = KF_MAGIC_NONE;
+                cur_avatar_status.queued_magic_action.magic_id = MAGIC_NONE;
             } else {
                 cur_avatar_status.queued_magic_action.countdown = cur_avatar_status.queued_magic_action.repeat_interval;
             }
@@ -2674,7 +2674,7 @@ void player_update_actions_and_charge(void)
 
     if ((cur_avatar_status.pad_buttons.current & pad_action_mask)
         && (cur_avatar_status.pad_buttons.previous & pad_action_mask)
-        && cur_avatar_status.equipped_shield_id != KF_ITEM_CHARGE_KEEPING_SHIELD) {
+        && cur_avatar_status.equipped_shield_id != ITEM_CHARGE_KEEPING_SHIELD) {
         if (cur_avatar_status.movement_speed_adjustment_decay_latch != 0) {
             cur_avatar_status.movement_speed_adjustment_decay_latch--;
         }
@@ -2700,13 +2700,13 @@ void player_update_actions_and_charge(void)
     } else {
         charge_gain = player_charge_gain_for_rank(cur_avatar_status.magic,
                                     cur_avatar_status.selected_magic_record->charge_rate);
-        if (cur_avatar_status.equipped_head_id == KF_ITEM_HALF_MAGIC_CHARGE_HEAD) {
+        if (cur_avatar_status.equipped_head_id == ITEM_HALF_MAGIC_CHARGE_HEAD) {
             charge_gain >>= 1;
         }
         cur_avatar_status.magic_charge += charge_gain;
     }
-    if (cur_avatar_status.magic_charge > KF_PLAYER_CHARGE_FULL) {
-        cur_avatar_status.magic_charge = KF_PLAYER_CHARGE_FULL;
+    if (cur_avatar_status.magic_charge > PLAYER_CHARGE_FULL) {
+        cur_avatar_status.magic_charge = PLAYER_CHARGE_FULL;
     }
     cur_avatar_status.damage_scale += 128;
     if (cur_avatar_status.damage_scale > 4096) {
@@ -2727,11 +2727,11 @@ void player_update_actions_and_charge(void)
             attack_mask = cur_avatar_status.magic_attack_mask_cursor;
             if ((cur_avatar_status.pad_buttons.current & attack_mask[0]) != 0
                 && !(attack_mask == &player_magic_attack_masks[0]
-                     && (cur_avatar_status.attack_charge_current != KF_PLAYER_CHARGE_FULL
-                         || cur_avatar_status.magic_charge != KF_PLAYER_CHARGE_FULL))) {
+                     && (cur_avatar_status.attack_charge_current != PLAYER_CHARGE_FULL
+                         || cur_avatar_status.magic_charge != PLAYER_CHARGE_FULL))) {
                 cur_avatar_status.magic_attack_mask_cursor = attack_mask + 1;
                 if (attack_mask[1] == PLAYER_MAGIC_ATTACK_MASK_FULL) {
-                    player_begin_weapon_attack(KF_ANIMATION_CLIP_SECOND);
+                    player_begin_weapon_attack(ANIMATION_CLIP_SECOND);
                     return;
                 }
                 cur_avatar_status.weapon_magic_shots_remaining = 20;
@@ -2747,7 +2747,7 @@ void player_update_actions_and_charge(void)
         && cur_avatar_status.weapon_magic_shots_remaining == 0
         && (cur_avatar_status.pad_buttons.current & pad_square_mask)
         && !(cur_avatar_status.pad_buttons.previous & pad_square_mask)) {
-        player_begin_weapon_attack(KF_ANIMATION_CLIP_FIRST);
+        player_begin_weapon_attack(ANIMATION_CLIP_FIRST);
     }
 }
 
@@ -2767,11 +2767,11 @@ void player_update_reaction_rotation_offsets(void)
 
 void player_render_frame_and_release_pool(void)
 {
-    KfPlayerOption saved_hud_gauges = cur_avatar_status.hud_gauges_enabled;
-    KfPlayerOption saved_compass = cur_avatar_status.compass_enabled;
+    PlayerOption saved_hud_gauges = cur_avatar_status.hud_gauges_enabled;
+    PlayerOption saved_compass = cur_avatar_status.compass_enabled;
 
-    cur_avatar_status.hud_gauges_enabled = KF_PLAYER_OPTION_OFF;
-    cur_avatar_status.compass_enabled = KF_PLAYER_OPTION_OFF;
+    cur_avatar_status.hud_gauges_enabled = PLAYER_OPTION_OFF;
+    cur_avatar_status.compass_enabled = PLAYER_OPTION_OFF;
     render_game_frame(NULL, NULL);
     cur_avatar_status.hud_gauges_enabled = saved_hud_gauges;
     cur_avatar_status.compass_enabled = saved_compass;
@@ -2784,7 +2784,7 @@ void player_handle_interaction_and_menu(void)
 
     if ((cur_avatar_status.pad_buttons.current & pad_action_mask)
         && !(cur_avatar_status.pad_buttons.previous & pad_action_mask)) {
-        if (cur_avatar_status.death_state == KF_PLAYER_REACTION_MAP_OBJECT_FOLLOW) {
+        if (cur_avatar_status.death_state == PLAYER_REACTION_MAP_OBJECT_FOLLOW) {
             player_apply_map_object_reaction(
                 &map_objects_slots.objects[cur_avatar_status.reaction.view.map_object_index]);
         } else {
@@ -2794,34 +2794,34 @@ void player_handle_interaction_and_menu(void)
     }
     if (!((cur_avatar_status.pad_buttons.current & pad_menu_mask)
           && !(cur_avatar_status.pad_buttons.previous & pad_menu_mask))
-        || cur_avatar_status.weapon_attack_phase != KF_WEAPON_ATTACK_INACTIVE) {
+        || cur_avatar_status.weapon_attack_phase != WEAPON_ATTACK_INACTIVE) {
         return;
     }
 
     player_render_frame_and_release_pool();
     value = menu_run_root_controller();
     if (value >= 0) {
-        if (item_id_is_menu_effect(KF_ENUM_DECODE(KF_ENUM_PROMOTED(KfObjectId), value)) == 0) {
+        if (item_id_is_menu_effect(KF_ENUM_DECODE(KF_ENUM_PROMOTED(ObjectId), value)) == 0) {
             render_game_frame(NULL, NULL);
             event_scene_command_dispatch(&cur_avatar_status.camera_position,
                                          &cur_avatar_status.camera_rotation_target,
-                                         KF_ENUM_DECODE(KF_ENUM_PROMOTED(KfObjectId), value));
+                                         KF_ENUM_DECODE(KF_ENUM_PROMOTED(ObjectId), value));
         }
-    } else if (value == KF_MENU_RESULT_QUIT_GAME) {
+    } else if (value == MENU_RESULT_QUIT_GAME) {
         main_end_flag = GAME_MAIN_EXIT_ALTERNATE;
-    } else if (value == KF_MENU_RESULT_GAME_LOADED) {
+    } else if (value == MENU_RESULT_GAME_LOADED) {
         s32 resource;
         player_restore_equipment_effects();
         resource = asset_status.active_resource_ids[0];
         player_reload_map_resources(resource, resource, resource, resource, resource,
-                                    KF_RESOURCE_REQUEST_KEEP);
+                                    RESOURCE_REQUEST_KEEP);
     }
     player_clear_motion();
 }
 
 void player_reset_reaction_state(void)
 {
-    cur_avatar_status.death_state = KF_PLAYER_REACTION_NORMAL;
+    cur_avatar_status.death_state = PLAYER_REACTION_NORMAL;
     cur_avatar_status.forward_velocity = 0;
     cur_avatar_status.strafe_velocity = 0;
     cur_avatar_status.reaction_rotation_offset[2] = 0;
@@ -2837,15 +2837,15 @@ void player_reset_reaction_state(void)
 
 void player_begin_map_object_view_follow(u8 map_object_index)
 {
-    cur_avatar_status.death_state = KF_PLAYER_REACTION_MAP_OBJECT_FOLLOW;
+    cur_avatar_status.death_state = PLAYER_REACTION_MAP_OBJECT_FOLLOW;
     cur_avatar_status.reaction.view.map_object_index = map_object_index;
 }
 
-void player_apply_map_object_reaction(KfMapObject *object)
+void player_apply_map_object_reaction(MapObject *object)
 {
-    KfMapObjectRecord40 *record;
+    MapObjectRecord40 *record;
 
-    if (cur_avatar_status.death_state != KF_PLAYER_REACTION_MAP_OBJECT_FOLLOW) {
+    if (cur_avatar_status.death_state != PLAYER_REACTION_MAP_OBJECT_FOLLOW) {
         return;
     }
     if (cur_avatar_status.reaction.view.map_object_index != object - map_objects_slots.objects) {
@@ -2860,17 +2860,17 @@ void player_apply_map_object_reaction(KfMapObject *object)
     cur_avatar_status.view_rotation_offset.components[1] = 0;
     cur_avatar_status.view_rotation_offset.components[2] = 0;
 
-    if (record->reaction_mode == KF_MAP_OBJECT_REACTION_ROTATE) {
+    if (record->reaction_mode == MAP_OBJECT_REACTION_ROTATE) {
         SVECTOR rotation;
         rotation.vx = (record->reaction_rotation_vector.vx * record->reaction_rotation_scale_q15) >> 15;
         rotation.vy = ((record->reaction_rotation_vector.vy * record->reaction_rotation_scale_q15) >> 15) + 512;
         rotation.vz = (record->reaction_rotation_vector.vz * record->reaction_rotation_scale_q15) >> 15;
         player_begin_rotation_reaction(&rotation);
     } else {
-        struct KfVecXZi offset;
-        angle_to_forward_xz(object->rotation.vy + KF_ANGLE_QUARTER_TURN, &offset);
+        struct VecXZi offset;
+        angle_to_forward_xz(object->rotation.vy + ANGLE_QUARTER_TURN, &offset);
         vector2i_scale_shift11(900, &offset);
-        cur_avatar_status.death_state = KF_PLAYER_REACTION_POSITION_RECOVERY;
+        cur_avatar_status.death_state = PLAYER_REACTION_POSITION_RECOVERY;
         cur_avatar_status.reaction.position.recovery_step = 0;
         cur_avatar_status.reaction.position.position.vx = object->position.vx + offset.x;
         cur_avatar_status.reaction.position.position.vz = object->position.vz + offset.z;
@@ -2880,7 +2880,7 @@ void player_apply_map_object_reaction(KfMapObject *object)
 
 void player_begin_view_reaction(u8 map_object_index)
 {
-    cur_avatar_status.death_state = KF_PLAYER_REACTION_MAP_OBJECT_APPROACH;
+    cur_avatar_status.death_state = PLAYER_REACTION_MAP_OBJECT_APPROACH;
     cur_avatar_status.reaction.view.map_object_index = map_object_index;
     cur_avatar_status.reaction.view.approach_step = 0;
     cur_avatar_status.reaction.view.rotation = cur_avatar_status.camera_rotation_target;
@@ -2888,24 +2888,24 @@ void player_begin_view_reaction(u8 map_object_index)
 
 void player_begin_rotation_reaction(const SVECTOR *rotation)
 {
-    cur_avatar_status.death_state = KF_PLAYER_REACTION_ROTATION;
+    cur_avatar_status.death_state = PLAYER_REACTION_ROTATION;
     cur_avatar_status.reaction.damage.rotation = *rotation;
 }
 
 void player_begin_moving_damage_reaction(const SVECTOR *rotation, const SVECTOR *motion, s16 duration)
 {
-    cur_avatar_status.death_state = KF_PLAYER_REACTION_MOVING_DAMAGE;
+    cur_avatar_status.death_state = PLAYER_REACTION_MOVING_DAMAGE;
     cur_avatar_status.reaction.damage.rotation = *rotation;
     cur_avatar_status.reaction.damage.motion = *motion;
     cur_avatar_status.damage_red_overlay_scale = 3500;
     cur_avatar_status.damage_red_overlay_decay = duration;
-    cur_avatar_status.vertical_motion_state = KF_PLAYER_VERTICAL_DEEP_FALL;
+    cur_avatar_status.vertical_motion_state = PLAYER_VERTICAL_DEEP_FALL;
     cur_avatar_status.vertical_velocity = cur_avatar_status.reaction.damage.rotation.vy;
 }
 
 void player_begin_rotation_only_damage_reaction(const SVECTOR *rotation, const SVECTOR *motion, s16 duration)
 {
-    cur_avatar_status.death_state = KF_PLAYER_REACTION_ROTATION_DAMAGE;
+    cur_avatar_status.death_state = PLAYER_REACTION_ROTATION_DAMAGE;
     cur_avatar_status.reaction.damage.rotation = *rotation;
     cur_avatar_status.reaction.damage.motion = *motion;
     cur_avatar_status.damage_red_overlay_scale = 3500;
@@ -2913,15 +2913,15 @@ void player_begin_rotation_only_damage_reaction(const SVECTOR *rotation, const S
 }
 
 enum {
-    KF_PLAYER_DEATH_SOUND = 0xb,
-    KF_PLAYER_DEATH_VOLUME = 110
+    PLAYER_DEATH_SOUND = 0xb,
+    PLAYER_DEATH_VOLUME = 110
 };
 
 void player_death_begin(const SVECTOR *rotation)
 {
-    if (cur_avatar_status.death_state != KF_PLAYER_REACTION_DEATH) {
-        cur_avatar_status.death_state = KF_PLAYER_REACTION_DEATH;
-        audio_play_sound(KF_PLAYER_DEATH_SOUND, KF_PLAYER_DEATH_VOLUME);
+    if (cur_avatar_status.death_state != PLAYER_REACTION_DEATH) {
+        cur_avatar_status.death_state = PLAYER_REACTION_DEATH;
+        audio_play_sound(PLAYER_DEATH_SOUND, PLAYER_DEATH_VOLUME);
         if (rotation != NULL) {
             cur_avatar_status.reaction.damage.rotation = *rotation;
         }
@@ -2932,8 +2932,8 @@ void player_death_begin(const SVECTOR *rotation)
 
 void player_begin_actor_overlap_bob(void)
 {
-    if (cur_avatar_status.death_state == KF_PLAYER_REACTION_NORMAL) {
-        cur_avatar_status.death_state = KF_PLAYER_REACTION_OVERLAP_BOB;
+    if (cur_avatar_status.death_state == PLAYER_REACTION_NORMAL) {
+        cur_avatar_status.death_state = PLAYER_REACTION_OVERLAP_BOB;
         cur_avatar_status.reaction.damage.rotation.vx = 0;
     }
 }
@@ -3003,7 +3003,7 @@ void player_adjust_mp(s32 delta)
     }
 }
 
-void player_apply_equipment_hp_tick(const KfEquipmentRecord *equipment)
+void player_apply_equipment_hp_tick(const EquipmentRecord *equipment)
 {
     if (equipment->hp_regen_interval != 0
         && cur_avatar_status.equipment_effect_ticks % equipment->hp_regen_interval == 0) {
@@ -3022,9 +3022,9 @@ void player_update_frame(void)
     u8 object_index;
     u8 step;
 
-    actor_status.actor_overlap_exclusion_flags = KF_ACTOR_FLAG_STATIC_COLLISION_ONLY;
+    actor_status.actor_overlap_exclusion_flags = ACTOR_FLAG_STATIC_COLLISION_ONLY;
     map_cell_add_layer_occupancy(cur_avatar_status.camera_position.vx,
-                   cur_avatar_status.camera_position.vz, KF_PLAYER_COLLISION_RADIUS, -1);
+                   cur_avatar_status.camera_position.vz, PLAYER_COLLISION_RADIUS, -1);
     value = status_phase_step_scaled(&cur_avatar_status.darkness_phase,
                            &cur_avatar_status.darkness_phase_limit, 64, PLAYER_DARKNESS_PHASE_SCALE);
     if (value != -1) {
@@ -3056,7 +3056,7 @@ void player_update_frame(void)
 
     cur_avatar_status.pad_buttons.current = PadRead(1);
     if (cur_avatar_status.pad_buttons.current & pad_secondary_shortcut_mask) {
-        cd_report_error(KF_CD_ERROR_PAD_BUTTON);
+        cd_report_error(CD_ERROR_PAD_BUTTON);
     }
     if (cur_avatar_status.pad_buttons.current & pad_start_mask) {
         cur_avatar_status.pad_buttons.current = pad_menu_mask;
@@ -3095,7 +3095,7 @@ void player_update_frame(void)
         }
     }
     cur_avatar_status.movement_step_limit +=
-        (cur_avatar_status.movement_speed_adjustment_q12 * cur_avatar_status.movement_step_limit) >> KF_FIXED12_BITS;
+        (cur_avatar_status.movement_speed_adjustment_q12 * cur_avatar_status.movement_step_limit) >> FIXED12_BITS;
     if (cur_avatar_status.paralysis_timer != 0) {
         cur_avatar_status.movement_step_limit = 0;
         cur_avatar_status.turn_step_limit = 0;
@@ -3110,15 +3110,15 @@ void player_update_frame(void)
     }
 
     switch (cur_avatar_status.death_state) {
-    case KF_PLAYER_REACTION_NORMAL:
+    case PLAYER_REACTION_NORMAL:
         player_update_actions_and_charge();
         player_update_camera_rotation();
         player_update_horizontal_motion();
         player_update_vertical_motion();
         player_handle_interaction_and_menu();
         break;
-    case KF_PLAYER_REACTION_MAP_OBJECT_FOLLOW: {
-        KfMapObject *object;
+    case PLAYER_REACTION_MAP_OBJECT_FOLLOW: {
+        MapObject *object;
 
         object_index = cur_avatar_status.reaction.view.map_object_index;
         object = &map_objects_slots.objects[object_index];
@@ -3135,8 +3135,8 @@ void player_update_frame(void)
         player_handle_interaction_and_menu();
         break;
     }
-    case KF_PLAYER_REACTION_MAP_OBJECT_APPROACH: {
-        KfMapObject *object;
+    case PLAYER_REACTION_MAP_OBJECT_APPROACH: {
+        MapObject *object;
         s32 fraction;
 
         object_index = cur_avatar_status.reaction.view.map_object_index;
@@ -3164,7 +3164,7 @@ void player_update_frame(void)
         }
         break;
     }
-    case KF_PLAYER_REACTION_POSITION_RECOVERY: {
+    case PLAYER_REACTION_POSITION_RECOVERY: {
         s32 fraction;
 
         ++cur_avatar_status.reaction.position.recovery_step;
@@ -3183,13 +3183,13 @@ void player_update_frame(void)
         }
         break;
     }
-    case KF_PLAYER_REACTION_ROTATION:
+    case PLAYER_REACTION_ROTATION:
         if (player_move_reaction_with_collision()) {
             player_reset_reaction_state();
         }
         player_handle_interaction_and_menu();
         break;
-    case KF_PLAYER_REACTION_OVERLAP_BOB: {
+    case PLAYER_REACTION_OVERLAP_BOB: {
         u16 angle_phase;
 
         player_update_actions_and_charge();
@@ -3200,7 +3200,7 @@ void player_update_frame(void)
         cur_avatar_status.camera_vertical_offset += -256
                                    + (s16)(rcos((s16)cur_avatar_status.reaction.angle_phase) >> 4);
         cur_avatar_status.view_rotation_offset.components[2] = rsin((s16)cur_avatar_status.reaction.angle_phase) >> 6;
-        angle_phase = (cur_avatar_status.reaction.angle_phase + 128) & KF_ANGLE_WRAP_MASK;
+        angle_phase = (cur_avatar_status.reaction.angle_phase + 128) & ANGLE_WRAP_MASK;
         cur_avatar_status.reaction.angle_phase = angle_phase;
         if (angle_phase == 0) {
             cur_avatar_status.view_rotation_offset.components[2] = 0;
@@ -3209,7 +3209,7 @@ void player_update_frame(void)
         player_handle_interaction_and_menu();
         break;
     }
-    case KF_PLAYER_REACTION_MOVING_DAMAGE:
+    case PLAYER_REACTION_MOVING_DAMAGE:
         player_update_actions_and_charge();
         player_update_camera_rotation();
         player_update_horizontal_motion();
@@ -3224,7 +3224,7 @@ void player_update_frame(void)
         player_update_vertical_motion();
         player_handle_interaction_and_menu();
         break;
-    case KF_PLAYER_REACTION_ROTATION_DAMAGE:
+    case PLAYER_REACTION_ROTATION_DAMAGE:
         player_update_reaction_rotation_offsets();
         if (cur_avatar_status.reaction_rotation_offset[0] == 0
             && cur_avatar_status.reaction_rotation_offset[1] == 0
@@ -3233,9 +3233,9 @@ void player_update_frame(void)
         }
         player_handle_interaction_and_menu();
         break;
-    case KF_PLAYER_REACTION_DEATH:
+    case PLAYER_REACTION_DEATH:
         cur_avatar_status.vitals.current_hp = 0;
-        value = angle_velocity_step(-KF_ANGLE_QUARTER_TURN, cur_avatar_status.reaction_rotation_offset[0],
+        value = angle_velocity_step(-ANGLE_QUARTER_TURN, cur_avatar_status.reaction_rotation_offset[0],
                                     cur_avatar_status.reaction.damage.motion.vx, 8, 4);
         cur_avatar_status.reaction.damage.motion.vx = value;
         cur_avatar_status.reaction_rotation_offset[0] += (value * 3) >> 1;
@@ -3249,46 +3249,46 @@ void player_update_frame(void)
             && cur_avatar_status.collision_lower_clearance > -1001
             && cur_avatar_status.collision_upper_clearance >= 0
             && cur_avatar_status.fatal_fall_latch == 0
-            && (cur_avatar_status.equipped_accessory_id == KF_ITEM_STATUS_GUARD_ACCESSORY
-                || cur_avatar_status.equipped_extra_id == KF_ITEM_STATUS_GUARD_ACCESSORY)
-            && event_item_counters_table[KF_ENUM_ENCODE(u8, KF_ITEM_FALL_SURVIVAL_CONSUMABLE)] != 0) {
-            event_item_counters_table[KF_ENUM_ENCODE(u8, KF_ITEM_FALL_SURVIVAL_CONSUMABLE)]--;
-            render_frames_with_color_overlay(KF_COLOR_OVERLAY_ADD, 0, KF_FIXED12_ONE, 512);
+            && (cur_avatar_status.equipped_accessory_id == ITEM_STATUS_GUARD_ACCESSORY
+                || cur_avatar_status.equipped_extra_id == ITEM_STATUS_GUARD_ACCESSORY)
+            && event_item_counters_table[KF_ENUM_ENCODE(u8, ITEM_FALL_SURVIVAL_CONSUMABLE)] != 0) {
+            event_item_counters_table[KF_ENUM_ENCODE(u8, ITEM_FALL_SURVIVAL_CONSUMABLE)]--;
+            render_frames_with_color_overlay(COLOR_OVERLAY_ADD, 0, FIXED12_ONE, 512);
             player_reset_status();
-            render_frames_with_color_overlay(KF_COLOR_OVERLAY_ADD, KF_FIXED12_ONE, 0, -512);
+            render_frames_with_color_overlay(COLOR_OVERLAY_ADD, FIXED12_ONE, 0, -512);
         }
         if (cur_avatar_status.death_transition_frame > 31) {
             if (cur_avatar_status.death_transition_frame < 65) {
                 s32 shade = fixed_lerp_q12(0, 255,
                                             (cur_avatar_status.death_transition_frame - 32) * 128);
-                render_set_color_overlay(KF_COLOR_OVERLAY_SUBTRACT | KF_COLOR_OVERLAY_FRONT, shade, shade, shade);
+                render_set_color_overlay(COLOR_OVERLAY_SUBTRACT | COLOR_OVERLAY_FRONT, shade, shade, shade);
             } else {
-                KfEffectRecord *effect = effect_status.records;
+                EffectRecord *effect = effect_status.records;
                 s32 count;
 
-                for (count = KF_EFFECT_CAPACITY; count != 0; count--) {
-                    effect->type = KF_EFFECT_SLOT_FREE;
+                for (count = EFFECT_CAPACITY; count != 0; count--) {
+                    effect->type = EFFECT_SLOT_FREE;
                     effect++;
                 }
-                if (event_item_counters_table[KF_ENUM_ENCODE(u8, KF_ITEM_FULL_RESTORE)] != 0
+                if (event_item_counters_table[KF_ENUM_ENCODE(u8, ITEM_FULL_RESTORE)] != 0
                     && (cur_evt_state.control.fields.post_death_reload_flags &
-                        KF_EVENT_POST_DEATH_RELOAD_ENABLED) != 0) {
+                        EVENT_POST_DEATH_RELOAD_ENABLED) != 0) {
                     actor_disable_type3_transition_actors();
                     cur_avatar_status.camera_rotation_target.angles[0] = 0;
-                    cur_avatar_status.camera_rotation_target.angles[1] = KF_ANGLE_THREE_QUARTER_TURN;
+                    cur_avatar_status.camera_rotation_target.angles[1] = ANGLE_THREE_QUARTER_TURN;
                     cur_avatar_status.camera_rotation_target.angles[2] = 0;
                     cur_avatar_status.camera_position.vy = -PLAYER_RESET_CAMERA_HEIGHT;
                     cur_avatar_status.camera_position.vx = PLAYER_RESET_CAMERA_X;
                     cur_avatar_status.camera_position.vz = PLAYER_RESET_CAMERA_Z;
                     cur_avatar_status.map_layer_index = 5;
-                    event_item_counters_table[KF_ENUM_ENCODE(u8, KF_ITEM_FULL_RESTORE)]--;
+                    event_item_counters_table[KF_ENUM_ENCODE(u8, ITEM_FULL_RESTORE)]--;
                     event_world_state_save_slot(asset_status.active_resource_ids[0]);
                     player_reset_status();
                     player_reload_map_resources(1, 1, 1, 1, 1, PLAYER_RELOAD_OPTIONAL_RESOURCE);
                 } else {
                     player_initialize_state();
                     event_state_initialize();
-                    player_reload_map_resources(0, 0, 0, 0, 0, KF_RESOURCE_REQUEST_KEEP);
+                    player_reload_map_resources(0, 0, 0, 0, 0, RESOURCE_REQUEST_KEEP);
                 }
             }
         }
@@ -3316,20 +3316,20 @@ void player_update_frame(void)
         cur_avatar_status.full_mp_timer--;
         cur_avatar_status.vitals.current_mp = cur_avatar_status.vitals.maximum_mp;
         if (cur_avatar_status.full_mp_timer == 0) {
-            notify_enqueue(KF_NOTIFICATION_EFFECT_EXPIRED);
+            notify_enqueue(NOTIFICATION_EFFECT_EXPIRED);
         }
     }
     if (cur_avatar_status.magic_boost_timer != 0 && --cur_avatar_status.magic_boost_timer == 0) {
         player_recalculate_combat_stats();
-        notify_enqueue(KF_NOTIFICATION_EFFECT_EXPIRED);
+        notify_enqueue(NOTIFICATION_EFFECT_EXPIRED);
     }
     if (cur_avatar_status.map_marker_visual_effect_timer != 0) {
         if (cur_avatar_status.map_marker_visual_effect_timer == 1) {
             MoveImage(&player_status_texture_row_0, PLAYER_STATUS_TEXTURE_X, PLAYER_STATUS_TEXTURE_UPPER_Y);
             MoveImage(&player_status_texture_row_2, PLAYER_STATUS_TEXTURE_X, PLAYER_STATUS_TEXTURE_LOWER_Y);
-            notify_enqueue(KF_NOTIFICATION_EFFECT_EXPIRED);
+            notify_enqueue(NOTIFICATION_EFFECT_EXPIRED);
             cur_avatar_status.map_marker_visual_effect_timer = 0;
-            map_object_refresh_cell_markers(KF_MAP_CELL_MARKER_PLACE);
+            map_object_refresh_cell_markers(MAP_CELL_MARKER_PLACE);
         } else {
             if ((cur_avatar_status.map_marker_visual_effect_timer & 7) == 0) {
                 MoveImage(&player_status_texture_row_1, PLAYER_STATUS_TEXTURE_X, PLAYER_STATUS_TEXTURE_UPPER_Y);
@@ -3338,7 +3338,7 @@ void player_update_frame(void)
                 MoveImage(&player_status_texture_row_3, PLAYER_STATUS_TEXTURE_X, PLAYER_STATUS_TEXTURE_LOWER_Y);
             }
             if ((cur_avatar_status.map_marker_visual_effect_timer & 7) == 1) {
-                map_object_refresh_cell_markers(KF_MAP_CELL_MARKER_CLEAR);
+                map_object_refresh_cell_markers(MAP_CELL_MARKER_CLEAR);
             }
             cur_avatar_status.map_marker_visual_effect_timer--;
         }
@@ -3365,18 +3365,18 @@ void player_update_frame(void)
         + cur_avatar_status.reaction_rotation_offset[2] + cur_avatar_status.view_rotation_offset.components[2]
         + cur_avatar_status.camera_yaw_roll_offsets[1];
     map_cell_add_layer_occupancy(cur_avatar_status.camera_position.vx,
-                   cur_avatar_status.camera_position.vz, KF_PLAYER_COLLISION_RADIUS, 1);
-    actor_status.actor_overlap_exclusion_flags = KF_ACTOR_FLAGS_NONE;
+                   cur_avatar_status.camera_position.vz, PLAYER_COLLISION_RADIUS, 1);
+    actor_status.actor_overlap_exclusion_flags = ACTOR_FLAGS_NONE;
     index = actor_find_overlap_excluding_target_type3(cur_avatar_status.camera_position.vx,
                            cur_avatar_status.camera_position.vy,
-                           cur_avatar_status.camera_position.vz, 1, KF_PLAYER_HEIGHT);
-    if (index != KF_ACTOR_INDEX_NONE &&
-        (actor_status.actors[index].flags & KF_ACTOR_FLAG_PLAYER_OVERLAP_BOB) != KF_ACTOR_FLAGS_NONE) {
+                           cur_avatar_status.camera_position.vz, 1, PLAYER_HEIGHT);
+    if (index != ACTOR_INDEX_NONE &&
+        (actor_status.actors[index].flags & ACTOR_FLAG_PLAYER_OVERLAP_BOB) != ACTOR_FLAGS_NONE) {
         player_begin_actor_overlap_bob();
     }
     player_update_weapon_attack();
-    if (cur_avatar_status.equipped_weapon_id != KF_OBJECT_NONE) {
-        KfWeaponRecordGame *weapon = cur_avatar_status.equipped_weapon_record;
+    if (cur_avatar_status.equipped_weapon_id != OBJECT_NONE) {
+        WeaponRecordGame *weapon = cur_avatar_status.equipped_weapon_record;
         if (weapon->hp_regen_interval != 0
             && cur_avatar_status.equipment_effect_ticks % weapon->hp_regen_interval == 0) {
             player_adjust_hp(1);
@@ -3387,34 +3387,34 @@ void player_update_frame(void)
             player_adjust_mp(1);
         }
     }
-    if (cur_avatar_status.equipped_head_id != KF_OBJECT_NONE) {
+    if (cur_avatar_status.equipped_head_id != OBJECT_NONE) {
         player_apply_equipment_hp_tick(cur_avatar_status.equipped_head_record);
     }
-    if (cur_avatar_status.equipped_body_id != KF_OBJECT_NONE) {
+    if (cur_avatar_status.equipped_body_id != OBJECT_NONE) {
         player_apply_equipment_hp_tick(cur_avatar_status.equipped_body_record);
     }
-    if (cur_avatar_status.equipped_arm_id != KF_OBJECT_NONE) {
+    if (cur_avatar_status.equipped_arm_id != OBJECT_NONE) {
         player_apply_equipment_hp_tick(cur_avatar_status.equipped_arm_record);
     }
-    if (cur_avatar_status.equipped_leg_id != KF_OBJECT_NONE) {
+    if (cur_avatar_status.equipped_leg_id != OBJECT_NONE) {
         player_apply_equipment_hp_tick(cur_avatar_status.equipped_leg_record);
     }
-    if (cur_avatar_status.equipped_shield_id != KF_OBJECT_NONE) {
+    if (cur_avatar_status.equipped_shield_id != OBJECT_NONE) {
         player_apply_equipment_hp_tick(cur_avatar_status.equipped_shield_record);
     }
-    if (cur_avatar_status.equipped_accessory_id != KF_OBJECT_NONE) {
+    if (cur_avatar_status.equipped_accessory_id != OBJECT_NONE) {
         player_apply_equipment_hp_tick(cur_avatar_status.equipped_accessory_record);
     }
-    if (cur_avatar_status.equipped_extra_id != KF_OBJECT_NONE) {
+    if (cur_avatar_status.equipped_extra_id != OBJECT_NONE) {
         player_apply_equipment_hp_tick(cur_avatar_status.equipped_extra_record);
     }
-    if (cur_avatar_status.equipped_head_id == KF_ITEM_RANDOM_CAST_HEAD && rand() < 36) {
+    if (cur_avatar_status.equipped_head_id == ITEM_RANDOM_CAST_HEAD && rand() < 36) {
         cur_avatar_status.magic_origin_offset.vx = 0;
         cur_avatar_status.magic_origin_offset.vy = -300;
         cur_avatar_status.magic_origin_offset.vz = 400;
-        player_dispatch_magic_effect(KF_EFFECT_KIND_GROWING_SHOCK);
+        player_dispatch_magic_effect(EFFECT_KIND_GROWING_SHOCK);
     }
-    if (cur_avatar_status.equipped_body_id == KF_ITEM_MAGIC_LIMITING_BODY) {
+    if (cur_avatar_status.equipped_body_id == ITEM_MAGIC_LIMITING_BODY) {
         interpolate_collision_filter_rows(20, 20, 20, 5000, PLAYER_MAGIC_LIMITING_BODY_FILTER_AMOUNT);
     }
     cur_avatar_status.equipment_effect_ticks++;

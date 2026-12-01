@@ -28,7 +28,7 @@ enum {
 };
 
 
-u8 *overlay_next_request = KF_OVERLAY_MAILBOX;
+u8 *overlay_next_request = OVERLAY_MAILBOX;
 
 u8 *op_file;
 u8 open_screen_shade;
@@ -36,22 +36,22 @@ u8 open_screen_shade;
 void main(void)
 {
     RECT rect;
-    KfTitleMode prompt_mode = KF_TITLE_ANIMATE;
+    TitleMode prompt_mode = TITLE_ANIMATE;
     s32 idle_frames = 0;
-    KfOpeningState state = KF_OPENING_STATE_TITLE_FADE_IN;
-    KfOpeningChoice choice;
+    OpeningState state = OPENING_STATE_TITLE_FADE_IN;
+    OpeningChoice choice;
     s32 frame;
     s32 data_loaded = 0;
-    u8 *mailbox = KF_OVERLAY_MAILBOX_FLAG;
+    u8 *mailbox = OVERLAY_MAILBOX_FLAG;
 
     ResetCallback();
     InitHeap((void *)OPENING_HEAP_BASE, OPENING_HEAP_BYTES);
     CdInit();
     PadInit(0);
     ExitCriticalSection();
-    audio_vab_header = (u8 *)malloc(KF_OPENING_VAB_HEADER_BYTES);
-    title_music_buf = (u_long *)malloc(KF_OPENING_TITLE_SEQUENCE_BYTES);
-    movie_snd_score = (u_long *)malloc(KF_OPENING_MOVIE_SEQUENCE_BYTES);
+    audio_vab_header = (u8 *)malloc(OPENING_VAB_HEADER_BYTES);
+    title_music_buf = (u_long *)malloc(OPENING_TITLE_SEQUENCE_BYTES);
+    movie_snd_score = (u_long *)malloc(OPENING_MOVIE_SEQUENCE_BYTES);
     audio_initialize();
     display_initialize();
     display_current = &display_buffers[0];
@@ -74,18 +74,18 @@ void main(void)
         opening_open_audio();
     }
     SsSetMVol(OPENING_MASTER_VOLUME, OPENING_MASTER_VOLUME);
-    SsSeqSetVol(title_music, KF_OPENING_SEQUENCE_VOLUME, KF_OPENING_SEQUENCE_VOLUME);
+    SsSeqSetVol(title_music, OPENING_SEQUENCE_VOLUME, OPENING_SEQUENCE_VOLUME);
     SsSeqPlay(title_music, SSPLAY_PLAY, 1);
     for (;;) {
         display_begin_frame();
-        if (state == KF_OPENING_STATE_TITLE_FADE_IN) {
-            if (opening_draw_title(KF_TITLE_ANIMATE) == KF_TRUE) {
-                state = KF_OPENING_STATE_BANNER_FADE_IN;
+        if (state == OPENING_STATE_TITLE_FADE_IN) {
+            if (opening_draw_title(TITLE_ANIMATE) == TRUE) {
+                state = OPENING_STATE_BANNER_FADE_IN;
             }
         } else {
-            opening_draw_title(KF_TITLE_SHOW);
+            opening_draw_title(TITLE_SHOW);
         }
-        if (state == KF_OPENING_STATE_BANNER_FADE_IN && opening_draw_banner(KF_TITLE_ANIMATE) == KF_TRUE) {
+        if (state == OPENING_STATE_BANNER_FADE_IN && opening_draw_banner(TITLE_ANIMATE) == TRUE) {
             break;
         }
         if (PadRead(1) != 0) {
@@ -97,31 +97,31 @@ void main(void)
     }
     for (;;) {
         display_begin_frame();
-        opening_draw_title(KF_TITLE_SHOW);
-        opening_draw_banner(KF_TITLE_SHOW);
+        opening_draw_title(TITLE_SHOW);
+        opening_draw_banner(TITLE_SHOW);
         choice = opening_poll_pad(&prompt_mode, &idle_frames);
-        if (choice == KF_OPENING_START_GAME) {
-            *overlay_next_request = KF_OVERLAY_GAME;
+        if (choice == OPENING_START_GAME) {
+            *overlay_next_request = OVERLAY_GAME;
             opening_fade_out(prompt_mode);
             break;
         }
         if (idle_frames >= OPENING_IDLE_FRAMES) {
             opening_fade_out(prompt_mode);
-            state = KF_OPENING_STATE_TITLE_FADE_IN;
-            opening_title_sweep(KF_TITLE_RESET);
-            opening_draw_title(KF_TITLE_RESET);
-            opening_draw_banner(KF_TITLE_RESET);
+            state = OPENING_STATE_TITLE_FADE_IN;
+            opening_title_sweep(TITLE_RESET);
+            opening_draw_title(TITLE_RESET);
+            opening_draw_banner(TITLE_RESET);
             idle_frames = 0;
             goto play_movies;
         }
         opening_draw_prompt(prompt_mode);
         display_present_frame();
     }
-    *overlay_next_request = KF_OVERLAY_GAME;
-    SetDefDrawEnv(&display_buffers[0].draw, 0, 0, OPENING_CLOSE_DISPLAY_WIDTH, KF_DISPLAY_HEIGHT);
-    SetDefDrawEnv(&display_buffers[1].draw, 0, KF_DISPLAY_HEIGHT, OPENING_CLOSE_DISPLAY_WIDTH, KF_DISPLAY_HEIGHT);
-    SetDefDispEnv(&display_buffers[0].disp, 0, KF_DISPLAY_HEIGHT, OPENING_CLOSE_DISPLAY_WIDTH, KF_DISPLAY_HEIGHT);
-    SetDefDispEnv(&display_buffers[1].disp, 0, 0, OPENING_CLOSE_DISPLAY_WIDTH, KF_DISPLAY_HEIGHT);
+    *overlay_next_request = OVERLAY_GAME;
+    SetDefDrawEnv(&display_buffers[0].draw, 0, 0, OPENING_CLOSE_DISPLAY_WIDTH, DISPLAY_HEIGHT);
+    SetDefDrawEnv(&display_buffers[1].draw, 0, DISPLAY_HEIGHT, OPENING_CLOSE_DISPLAY_WIDTH, DISPLAY_HEIGHT);
+    SetDefDispEnv(&display_buffers[0].disp, 0, DISPLAY_HEIGHT, OPENING_CLOSE_DISPLAY_WIDTH, DISPLAY_HEIGHT);
+    SetDefDispEnv(&display_buffers[1].disp, 0, 0, OPENING_CLOSE_DISPLAY_WIDTH, DISPLAY_HEIGHT);
     display_buffers[0].draw.isbg = display_buffers[1].draw.isbg = 1;
     display_current = &display_buffers[0];
     PutDrawEnv(&display_current->draw);
@@ -144,23 +144,23 @@ void main(void)
     SsVabClose(bank_handle);
     SsEnd();
     PadStop();
-    ResetGraph(KF_GPU_RESET_KEEP_DISPLAY);
+    ResetGraph(GPU_RESET_KEEP_DISPLAY);
 }
 
 /* Darkens the title screen while fading the title music out. */
-void opening_fade_out(KfTitleMode prompt_mode)
+void opening_fade_out(TitleMode prompt_mode)
 {
     s32 level = 0;
 
     do {
         display_begin_frame();
         open_screen_shade = level;
-        opening_draw_title(KF_TITLE_SHOW);
-        opening_draw_banner(KF_TITLE_SHOW);
+        opening_draw_title(TITLE_SHOW);
+        opening_draw_banner(TITLE_SHOW);
         opening_draw_prompt(prompt_mode);
         display_present_frame();
         if (level == OPENING_PROMPT_STEADY_LEVEL) {
-            prompt_mode = KF_TITLE_RESET;
+            prompt_mode = TITLE_RESET;
         }
         if (level * 2 < OPENING_MASTER_VOLUME) {
             SsSetMVol(OPENING_MASTER_VOLUME - level * 2, OPENING_MASTER_VOLUME - level * 2);
@@ -192,7 +192,7 @@ void opening_load_data(void)
     }
     op_file = (u8 *)malloc(OPENING_DATA_BYTES);
     for (attempt = OPENING_LOAD_ATTEMPTS - 1; attempt != -1; attempt--) {
-        if (cd_file_load_into((u_long *)op_file, file_name) == KF_CD_LOADED) {
+        if (cd_file_load_into((u_long *)op_file, file_name) == CD_LOADED) {
             break;
         }
     }

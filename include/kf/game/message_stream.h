@@ -1,5 +1,5 @@
-#ifndef KF_GAME_MESSAGE_STREAM_H
-#define KF_GAME_MESSAGE_STREAM_H
+#ifndef GAME_MESSAGE_STREAM_H
+#define GAME_MESSAGE_STREAM_H
 
 #include <kf/game/actor.h>
 

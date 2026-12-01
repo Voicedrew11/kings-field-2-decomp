@@ -11,7 +11,7 @@
 
 enum {
     AUDIO_VAB_STREAM_BUFFER_BYTES = 0x1000,
-    AUDIO_VAB_STREAM_BUFFER_COUNT = KF_AUDIO_VAB_STREAM_POOL_COUNT + 1,
+    AUDIO_VAB_STREAM_BUFFER_COUNT = AUDIO_VAB_STREAM_POOL_COUNT + 1,
     AUDIO_MAIN_VAB_HEADER_BUFFER_BYTES = 0x2800,
     AUDIO_SEQUENCE_BUFFER_BYTES = 0x3000,
     AUDIO_PRIORITY_ABOVE_MAX = 1 << 16,
@@ -27,11 +27,11 @@ enum {
     AUDIO_SPATIAL_PAN_DIVISOR = 3400
 };
 
-char ss_sep_area[SS_SEQ_TABSIZ * KF_AUDIO_SEQUENCE_CAPACITY * KF_AUDIO_TRACKS_PER_SEQUENCE];
+char ss_sep_area[SS_SEQ_TABSIZ * AUDIO_SEQUENCE_CAPACITY * AUDIO_TRACKS_PER_SEQUENCE];
 
 /* Five pooled VAB headers and the dedicated stream-slot-6 header use 0x1000 bytes each. */
 u8 sound_bank_transfer_buffer[AUDIO_VAB_STREAM_BUFFER_COUNT][AUDIO_VAB_STREAM_BUFFER_BYTES];
-typedef char kf_audio_vab_stream_buffers_size[
+typedef char audio_vab_stream_buffers_size[
     sizeof(sound_bank_transfer_buffer) == 0x6000 ? 1 : -1];
 
 /* Unreferenced: retail reserves an exported COMMON slot here that no retail
@@ -41,7 +41,7 @@ u8 unused_slots_b9dc[0xb40];
 
 u8 bank_head_buf[AUDIO_MAIN_VAB_HEADER_BUFFER_BYTES];
 
-KfGameAudioState sound_status;
+GameAudioState sound_status;
 
 u8 seq_data[AUDIO_SEQUENCE_BUFFER_BYTES];
 
@@ -52,16 +52,16 @@ u8 unref_buf_c59c[8];
 
 void audio_initialize_runtime(void)
 {
-    KfAudioVabSlot *vab_slot;
-    KfAudioVoiceHandle *voice;
-    KfAudioVabStreamSlot *stream_slot;
+    AudioVabSlot *vab_slot;
+    AudioVoiceHandle *voice;
+    AudioVabStreamSlot *stream_slot;
     u8 *stream_buffer;
     s32 index;
 
     SsInit();
     SsSetMVol(0, 0);
-    SsSetTableSize(ss_sep_area, KF_AUDIO_SEQUENCE_CAPACITY,
-        KF_AUDIO_TRACKS_PER_SEQUENCE);
+    SsSetTableSize(ss_sep_area, AUDIO_SEQUENCE_CAPACITY,
+        AUDIO_TRACKS_PER_SEQUENCE);
     SsSetTickMode(SS_TICK60);
     SsStart2();
     SsUtSetReverbType(SS_REV_TYPE_STUDIO_C);
@@ -69,21 +69,21 @@ void audio_initialize_runtime(void)
     SsUtSetReverbDepth(AUDIO_REVERB_DEPTH, AUDIO_REVERB_DEPTH);
 
     sound_status.sequence_buffer = (u_long *)seq_data;
-    sound_status.sequence_active = KF_FALSE;
-    sound_status.sequence_ready = KF_FALSE;
+    sound_status.sequence_active = FALSE;
+    sound_status.sequence_ready = FALSE;
     vab_slot = sound_status.vab_slots;
-    index = KF_AUDIO_VAB_SLOT_COUNT - 1;
+    index = AUDIO_VAB_SLOT_COUNT - 1;
     do {
-        vab_slot->vab_id = KF_AUDIO_VAB_ID_NONE;
+        vab_slot->vab_id = AUDIO_VAB_ID_NONE;
         vab_slot->stream_slot = NULL;
         vab_slot++;
         index--;
     } while (index != -1);
 
     voice = sound_status.voices.handles;
-    index = KF_AUDIO_VOICE_HANDLE_COUNT - 1;
+    index = AUDIO_VOICE_HANDLE_COUNT - 1;
     do {
-        voice->voice_id = KF_AUDIO_VOICE_ID_NONE;
+        voice->voice_id = AUDIO_VOICE_ID_NONE;
         voice++;
         index--;
     } while (index != -1);
@@ -91,54 +91,54 @@ void audio_initialize_runtime(void)
     stream_slot = sound_status.vab_stream_slots;
     index = 0;
     stream_buffer = sound_bank_transfer_buffer[1];
-    for (; index < KF_AUDIO_VAB_STREAM_SLOT_COUNT; index++) {
-        stream_slot->state = KF_AUDIO_VAB_STREAM_FREE;
+    for (; index < AUDIO_VAB_STREAM_SLOT_COUNT; index++) {
+        stream_slot->state = AUDIO_VAB_STREAM_FREE;
         stream_slot->buffer = stream_buffer;
         stream_slot++;
         stream_buffer += AUDIO_VAB_STREAM_BUFFER_BYTES;
     }
-    sound_status.vab_stream_slots[KF_AUDIO_VAB_STREAM_SLOT_FOR_VAB_1].buffer =
+    sound_status.vab_stream_slots[AUDIO_VAB_STREAM_SLOT_FOR_VAB_1].buffer =
         bank_head_buf;
-    sound_status.vab_stream_slots[KF_AUDIO_VAB_STREAM_SLOT_FOR_VAB_0].buffer =
+    sound_status.vab_stream_slots[AUDIO_VAB_STREAM_SLOT_FOR_VAB_0].buffer =
         sound_bank_transfer_buffer[0];
 }
 
 void audio_start_sequence(void)
 {
-    if (cur_avatar_status.audio_music_enabled != KF_PLAYER_OPTION_OFF && sound_status.sequence_ready != 0) {
+    if (cur_avatar_status.audio_music_enabled != PLAYER_OPTION_OFF && sound_status.sequence_ready != 0) {
         sound_status.sequence_id = SsSeqOpen(
             sound_status.sequence_buffer, sound_status.vab_slots[AUDIO_SEQUENCE_VAB_SLOT].vab_id);
         SsSeqSetVol(sound_status.sequence_id, AUDIO_SEQUENCE_VOLUME, AUDIO_SEQUENCE_VOLUME);
         SsSeqPlay(sound_status.sequence_id, SSPLAY_PLAY, SSPLAY_INFINITY);
-        sound_status.sequence_active = KF_TRUE;
+        sound_status.sequence_active = TRUE;
         SsSetMVol(AUDIO_VOLUME_MAX, AUDIO_VOLUME_MAX);
     }
 }
 
 void audio_stop_sequence(void)
 {
-    if (sound_status.sequence_active == KF_TRUE) {
+    if (sound_status.sequence_active == TRUE) {
         SsSeqStop(sound_status.sequence_id);
         SsSeqClose(sound_status.sequence_id);
-        sound_status.sequence_active = KF_FALSE;
+        sound_status.sequence_active = FALSE;
     }
 }
 
 void audio_shutdown(void)
 {
-    KfAudioVabSlot *slot;
+    AudioVabSlot *slot;
     s32 index;
 
     SsSetMVol(0, 0);
-    if (sound_status.sequence_active == KF_TRUE) {
+    if (sound_status.sequence_active == TRUE) {
         SsSeqSetVol(sound_status.sequence_id, 0, 0);
         SsSeqStop(sound_status.sequence_id);
         SsSeqClose(sound_status.sequence_id);
     }
     slot = sound_status.vab_slots;
-    index = KF_AUDIO_VAB_SLOT_COUNT - 1;
+    index = AUDIO_VAB_SLOT_COUNT - 1;
     do {
-        if (slot->vab_id != KF_AUDIO_VAB_ID_NONE) {
+        if (slot->vab_id != AUDIO_VAB_ID_NONE) {
             SsVabClose(slot->vab_id);
         }
         slot++;
@@ -147,7 +147,7 @@ void audio_shutdown(void)
     SsEnd();
 }
 
-KfAudioPlaybackResult audio_play_spatial(
+AudioPlaybackResult audio_play_spatial(
     s32 sound, const VECTOR *position, s32 volume, s32 max_distance,
     s32 attenuation_distance, s32 note_offset)
 {
@@ -161,22 +161,22 @@ KfAudioPlaybackResult audio_play_spatial(
     s32 listener_angle;
     s32 left;
     s32 right;
-    s32 alternate_pan = sound & KF_AUDIO_ALTERNATE_PAN_FLAG;
-    sound &= KF_AUDIO_SOUND_INDEX_MASK;
+    s32 alternate_pan = sound & AUDIO_ALTERNATE_PAN_FLAG;
+    sound &= AUDIO_SOUND_INDEX_MASK;
 
     if (attenuation >= max_distance) {
-        return KF_AUDIO_NOT_PLAYED;
+        return AUDIO_NOT_PLAYED;
     }
 
     attenuation = ((attenuation_distance - attenuation) << 7) /
                   attenuation_distance;
     level = (attenuation * volume) >> 7;
     collision_sample_map_cell_layer(position->vx, position->vy, position->vz);
-    if (KF_COLLISION_CACHE_LAYER != sound_status.listener_layer) {
+    if (COLLISION_CACHE_LAYER != sound_status.listener_layer) {
         level = (attenuation * volume) >> 8;
     }
     if (level < AUDIO_SPATIAL_MIN_LEVEL) {
-        return KF_AUDIO_NOT_PLAYED;
+        return AUDIO_NOT_PLAYED;
     }
     if (level > AUDIO_VOLUME_MAX) {
         level = AUDIO_VOLUME_MAX;
@@ -185,10 +185,10 @@ KfAudioPlaybackResult audio_play_spatial(
     angle = vector_xz_to_angle(
         position->vx - sound_status.listener_position.vx,
         position->vz - sound_status.listener_position.vz);
-    listener_angle = sound_status.listener_rotation.vy - KF_ANGLE_QUARTER_TURN;
-    angle = (angle - listener_angle) & KF_ANGLE_WRAP_MASK;
-    if (angle >= KF_ANGLE_HALF_TURN) {
-        angle = KF_ANGLE_FULL_TURN - angle;
+    listener_angle = sound_status.listener_rotation.vy - ANGLE_QUARTER_TURN;
+    angle = (angle - listener_angle) & ANGLE_WRAP_MASK;
+    if (angle >= ANGLE_HALF_TURN) {
+        angle = ANGLE_FULL_TURN - angle;
     }
     angle >>= 1;
     if (attenuation >= AUDIO_SPATIAL_PAN_ATTENUATION_THRESHOLD && !alternate_pan) {
@@ -204,17 +204,17 @@ KfAudioPlaybackResult audio_play_spatial(
         right = AUDIO_VOLUME_MAX;
     }
     audio_key_on(sound, left, right, note_offset);
-    return KF_AUDIO_PLAYED;
+    return AUDIO_PLAYED;
 }
 
-KfAudioPlaybackResult audio_play_spatial_default_range(
+AudioPlaybackResult audio_play_spatial_default_range(
     s32 sound, const VECTOR *position, s16 volume, s32 note_offset)
 {
-    return audio_play_spatial(sound, position, volume, KF_AUDIO_DEFAULT_MAX_DISTANCE,
-        KF_AUDIO_DEFAULT_ATTENUATION_DISTANCE, note_offset);
+    return audio_play_spatial(sound, position, volume, AUDIO_DEFAULT_MAX_DISTANCE,
+        AUDIO_DEFAULT_ATTENUATION_DISTANCE, note_offset);
 }
 
-KfAudioPlaybackResult audio_play_spatial_range(
+AudioPlaybackResult audio_play_spatial_range(
     s32 sound, const VECTOR *position, s16 volume, s32 max_distance,
     s32 attenuation_distance, s32 note_offset)
 {
@@ -222,12 +222,12 @@ KfAudioPlaybackResult audio_play_spatial_range(
         sound, position, volume, max_distance, attenuation_distance, note_offset);
 }
 
-void audio_key_off_handle(KfAudioVoiceHandle *handle)
+void audio_key_off_handle(AudioVoiceHandle *handle)
 {
-    KfAudioVoiceParams *voice = &sound_status.voices.params[(u8)handle->sound_id];
-    KfAudioVabSlot *vab = &sound_status.vab_slots[voice->vab_slot_index];
+    AudioVoiceParams *voice = &sound_status.voices.params[(u8)handle->sound_id];
+    AudioVabSlot *vab = &sound_status.vab_slots[voice->vab_slot_index];
 
-    if (vab->vab_id != KF_AUDIO_VAB_ID_NONE && vab->vab_id != KF_AUDIO_VAB_ID_STREAM_PENDING) {
+    if (vab->vab_id != AUDIO_VAB_ID_NONE && vab->vab_id != AUDIO_VAB_ID_STREAM_PENDING) {
         SsUtKeyOff(handle->voice_id, vab->vab_id, voice->program, voice->tone, voice->note);
     }
 }
@@ -237,7 +237,7 @@ void audio_update_listener(const VECTOR *position, const SVECTOR *rotation)
     if (position != NULL) {
         sound_status.listener_position = *position;
         collision_sample_map_cell_layer(position->vx, position->vy, position->vz);
-        sound_status.listener_layer = KF_COLLISION_CACHE_LAYER;
+        sound_status.listener_layer = COLLISION_CACHE_LAYER;
     }
     if (rotation != NULL) {
         sound_status.listener_rotation = *rotation;
@@ -251,36 +251,36 @@ void audio_play_sound(s32 sound, s32 volume)
 
 void audio_refresh_voice_handles(void)
 {
-    u8 status[KF_AUDIO_SPU_VOICE_COUNT];
-    KfAudioVoiceHandle *handle;
+    u8 status[AUDIO_SPU_VOICE_COUNT];
+    AudioVoiceHandle *handle;
     s32 index;
 
     SpuGetAllKeysStatus((char *)status);
     handle = sound_status.voices.handles;
-    index = KF_AUDIO_VOICE_HANDLE_COUNT - 1;
+    index = AUDIO_VOICE_HANDLE_COUNT - 1;
     do {
-        if (handle->voice_id != KF_AUDIO_VOICE_ID_NONE && status[handle->voice_id] == 0) {
-            handle->voice_id = KF_AUDIO_VOICE_ID_NONE;
+        if (handle->voice_id != AUDIO_VOICE_ID_NONE && status[handle->voice_id] == 0) {
+            handle->voice_id = AUDIO_VOICE_ID_NONE;
         }
         handle++;
         index--;
     } while (index != -1);
 }
 
-KfAudioVoiceHandle *audio_allocate_voice_handle(s32 sound_id)
+AudioVoiceHandle *audio_allocate_voice_handle(s32 sound_id)
 {
-    KfAudioVoiceHandle *handle;
-    KfAudioVoiceHandle *lowest_priority_handle;
-    KfAudioVoiceState *voices;
-    KfAudioVoiceParams *params;
+    AudioVoiceHandle *handle;
+    AudioVoiceHandle *lowest_priority_handle;
+    AudioVoiceState *voices;
+    AudioVoiceParams *params;
     s32 lowest_priority;
     s32 index;
 
     audio_refresh_voice_handles();
     handle = sound_status.voices.handles;
-    index = KF_AUDIO_VOICE_HANDLE_COUNT - 1;
+    index = AUDIO_VOICE_HANDLE_COUNT - 1;
     do {
-        if (handle->voice_id == KF_AUDIO_VOICE_ID_NONE) {
+        if (handle->voice_id == AUDIO_VOICE_ID_NONE) {
             return handle;
         }
         handle++;
@@ -288,11 +288,11 @@ KfAudioVoiceHandle *audio_allocate_voice_handle(s32 sound_id)
     } while (index != -1);
 
     handle = sound_status.voices.handles;
-    index = KF_AUDIO_VOICE_HANDLE_COUNT - 1;
+    index = AUDIO_VOICE_HANDLE_COUNT - 1;
     do {
         if (handle->sound_id == sound_id) {
             audio_key_off_handle(handle);
-            handle->voice_id = KF_AUDIO_VOICE_ID_NONE;
+            handle->voice_id = AUDIO_VOICE_ID_NONE;
             return handle;
         }
         handle++;
@@ -302,7 +302,7 @@ KfAudioVoiceHandle *audio_allocate_voice_handle(s32 sound_id)
     lowest_priority = AUDIO_PRIORITY_ABOVE_MAX;
     voices = &sound_status.voices;
     handle = voices->handles;
-    index = KF_AUDIO_VOICE_HANDLE_COUNT - 1;
+    index = AUDIO_VOICE_HANDLE_COUNT - 1;
     params = voices->params;
     do {
         u16 priority = params[(u8)handle->sound_id].priority;
@@ -315,25 +315,25 @@ KfAudioVoiceHandle *audio_allocate_voice_handle(s32 sound_id)
         index--;
     } while (index != -1);
     audio_key_off_handle(lowest_priority_handle);
-    lowest_priority_handle->voice_id = KF_AUDIO_VOICE_ID_NONE;
+    lowest_priority_handle->voice_id = AUDIO_VOICE_ID_NONE;
     return lowest_priority_handle;
 }
 
 void audio_key_on(s32 sound, s32 left_volume, s32 right_volume, s32 note_offset)
 {
-    KfAudioVoiceParams *voice;
-    KfAudioVabSlot *vab;
-    KfAudioVoiceHandle *handle;
+    AudioVoiceParams *voice;
+    AudioVabSlot *vab;
+    AudioVoiceHandle *handle;
 
-    if (sound == KF_AUDIO_SOUND_NONE || cur_avatar_status.audio_effects_enabled == KF_PLAYER_OPTION_OFF) {
+    if (sound == AUDIO_SOUND_NONE || cur_avatar_status.audio_effects_enabled == PLAYER_OPTION_OFF) {
         return;
     }
     voice = &sound_status.voices.params[(u8)sound];
-    if (voice->vab_slot_index == KF_AUDIO_VAB_SLOT_NONE) {
+    if (voice->vab_slot_index == AUDIO_VAB_SLOT_NONE) {
         return;
     }
     vab = &sound_status.vab_slots[voice->vab_slot_index];
-    if (vab->vab_id == KF_AUDIO_VAB_ID_NONE || vab->vab_id == KF_AUDIO_VAB_ID_STREAM_PENDING) {
+    if (vab->vab_id == AUDIO_VAB_ID_NONE || vab->vab_id == AUDIO_VAB_ID_STREAM_PENDING) {
         return;
     }
     handle = audio_allocate_voice_handle(sound);
@@ -348,38 +348,38 @@ void audio_key_on(s32 sound, s32 left_volume, s32 right_volume, s32 note_offset)
     handle->sound_id = sound;
 }
 
-void audio_vab_stream_callback(KfCdRequest *request)
+void audio_vab_stream_callback(CdRequest *request)
 {
-    KfAudioVabSlot *vab_slot;
+    AudioVabSlot *vab_slot;
 
     switch (request->payload.vab.phase) {
-    case KF_CD_VAB_PHASE_HEAD:
+    case CD_VAB_PHASE_HEAD:
         vab_slot = &sound_status.vab_slots[request->payload.vab.slot_index];
         if (cd_sectors_corrupt(
                 (u32 *)request->payload.vab.stream_slot->buffer,
                 request->sector_count)) {
-            request->phase = KF_CD_REQUEST_PHASE_SEEK;
+            request->phase = CD_REQUEST_PHASE_SEEK;
             CdSeekP(&request->initial_location);
             return;
         }
-        if (vab_slot->vab_id != KF_AUDIO_VAB_ID_NONE) {
+        if (vab_slot->vab_id != AUDIO_VAB_ID_NONE) {
             SsVabClose(vab_slot->vab_id);
         }
         vab_slot->vab_id = SsVabOpenHead(
             request->payload.vab.stream_slot->buffer, -1);
-        if (vab_slot->vab_id == KF_AUDIO_VAB_ID_NONE) {
+        if (vab_slot->vab_id == AUDIO_VAB_ID_NONE) {
             cd_request_advance(request);
             return;
         }
         cd_location_add(&request->location, request->sector_count, &request->location);
-        request->payload.vab.phase = KF_CD_VAB_PHASE_BODY_READ;
-        request->phase = KF_CD_REQUEST_PHASE_SEEK;
+        request->payload.vab.phase = CD_VAB_PHASE_BODY_READ;
+        request->phase = CD_REQUEST_PHASE_SEEK;
         request->destination = (u_long *)cdrom_ctl.stream_work_buffer;
-        request->sector_count = KF_CD_VAB_BODY_CHUNK_SECTORS;
+        request->sector_count = CD_VAB_BODY_CHUNK_SECTORS;
         CdSeekP(&request->location);
         break;
-    case KF_CD_VAB_PHASE_BODY_READ:
-        request->payload.vab.phase = KF_CD_VAB_PHASE_BODY_READY;
+    case CD_VAB_PHASE_BODY_READ:
+        request->payload.vab.phase = CD_VAB_PHASE_BODY_READY;
         break;
     default:
         break;
@@ -388,29 +388,29 @@ void audio_vab_stream_callback(KfCdRequest *request)
 
 void cd_request_service_vab(void)
 {
-    KfCdRequest *request;
-    KfAudioVabSlot *vab_slot;
+    CdRequest *request;
+    AudioVabSlot *vab_slot;
     CdlLOC *location;
     s16 transfer_result;
 
     EnterCriticalSection();
     request = cdrom_ctl.state.current;
-    if (request->kind == KF_CD_REQUEST_VAB_READ &&
-        request->payload.vab.phase == KF_CD_VAB_PHASE_BODY_READY) {
+    if (request->kind == CD_REQUEST_VAB_READ &&
+        request->payload.vab.phase == CD_VAB_PHASE_BODY_READY) {
         ExitCriticalSection();
         location = &request->location;
         vab_slot = &sound_status.vab_slots[request->payload.vab.slot_index];
         for (;;) {
             transfer_result = SsVabTransBodyPartly((u8 *)request->destination,
-                KF_CD_VAB_BODY_CHUNK_BYTES, vab_slot->vab_id);
+                CD_VAB_BODY_CHUNK_BYTES, vab_slot->vab_id);
             if (transfer_result == -1) {
                 SsVabClose(vab_slot->vab_id);
                 cd_request_advance(request);
                 continue;
             }
             if (transfer_result == AUDIO_VAB_TRANSFER_MORE_DATA) {
-                request->phase = KF_CD_REQUEST_PHASE_SEEK;
-                request->payload.vab.phase = KF_CD_VAB_PHASE_BODY_READ;
+                request->phase = CD_REQUEST_PHASE_SEEK;
+                request->payload.vab.phase = CD_VAB_PHASE_BODY_READ;
                 cd_location_add(location, request->sector_count, location);
                 CdSeekP(location);
                 SsVabTransCompleted(SS_WAIT_COMPLETED);
@@ -419,7 +419,7 @@ void cd_request_service_vab(void)
                 cd_request_advance(request);
                 SsVabTransCompleted(SS_WAIT_COMPLETED);
                 request->payload.vab.stream_slot->state =
-                    KF_AUDIO_VAB_STREAM_IN_USE;
+                    AUDIO_VAB_STREAM_IN_USE;
                 request->sector_count = 0;
             }
             return;
@@ -429,16 +429,16 @@ void cd_request_service_vab(void)
     }
 }
 
-KfAudioVabStreamSlot *audio_acquire_vab_stream_slot(void)
+AudioVabStreamSlot *audio_acquire_vab_stream_slot(void)
 {
-    KfAudioVabStreamSlot *stream_slot;
-    KfAudioVabSlot *vab_slot;
+    AudioVabStreamSlot *stream_slot;
+    AudioVabSlot *vab_slot;
     s32 index;
 
     stream_slot = sound_status.vab_stream_slots;
-    index = KF_AUDIO_VAB_STREAM_POOL_COUNT - 1;
+    index = AUDIO_VAB_STREAM_POOL_COUNT - 1;
     do {
-        if (stream_slot->state == KF_AUDIO_VAB_STREAM_FREE) {
+        if (stream_slot->state == AUDIO_VAB_STREAM_FREE) {
             return stream_slot;
         }
         index--;
@@ -446,22 +446,22 @@ KfAudioVabStreamSlot *audio_acquire_vab_stream_slot(void)
     } while (index != -1);
 
     stream_slot = sound_status.vab_stream_slots;
-    index = KF_AUDIO_VAB_STREAM_POOL_COUNT - 1;
+    index = AUDIO_VAB_STREAM_POOL_COUNT - 1;
     do {
-        if (stream_slot->state == KF_AUDIO_VAB_STREAM_RECLAIMABLE) {
+        if (stream_slot->state == AUDIO_VAB_STREAM_RECLAIMABLE) {
             vab_slot = sound_status.vab_slots;
-            index = KF_AUDIO_VAB_SLOT_COUNT - 1;
+            index = AUDIO_VAB_SLOT_COUNT - 1;
             do {
-                if (vab_slot->vab_id != KF_AUDIO_VAB_ID_NONE && vab_slot->stream_slot == stream_slot) {
+                if (vab_slot->vab_id != AUDIO_VAB_ID_NONE && vab_slot->stream_slot == stream_slot) {
                     SsVabClose(vab_slot->vab_id);
-                    vab_slot->vab_id = KF_AUDIO_VAB_ID_NONE;
+                    vab_slot->vab_id = AUDIO_VAB_ID_NONE;
                     vab_slot->stream_slot = NULL;
                     break;
                 }
                 index--;
                 vab_slot++;
             } while (index != -1);
-            stream_slot->state = KF_AUDIO_VAB_STREAM_FREE;
+            stream_slot->state = AUDIO_VAB_STREAM_FREE;
             return stream_slot;
         }
         index--;
@@ -472,31 +472,31 @@ KfAudioVabStreamSlot *audio_acquire_vab_stream_slot(void)
 
 void audio_queue_vab_stream(s32 archive_slot, s32 archive_entry, s32 vab_slot_index)
 {
-    KfAudioVabSlot *vab_slot;
-    KfAudioVabStreamSlot *stream_slot;
-    KfCdRequest *request;
+    AudioVabSlot *vab_slot;
+    AudioVabStreamSlot *stream_slot;
+    CdRequest *request;
 
     vab_slot = &sound_status.vab_slots[vab_slot_index];
     switch (vab_slot_index) {
     case AUDIO_MAIN_VAB_SLOT:
-        stream_slot = &sound_status.vab_stream_slots[KF_AUDIO_VAB_STREAM_SLOT_FOR_VAB_0];
+        stream_slot = &sound_status.vab_stream_slots[AUDIO_VAB_STREAM_SLOT_FOR_VAB_0];
         break;
     case AUDIO_SEQUENCE_VAB_SLOT:
-        stream_slot = &sound_status.vab_stream_slots[KF_AUDIO_VAB_STREAM_SLOT_FOR_VAB_1];
+        stream_slot = &sound_status.vab_stream_slots[AUDIO_VAB_STREAM_SLOT_FOR_VAB_1];
         break;
     default:
         stream_slot = audio_acquire_vab_stream_slot();
         if (stream_slot == NULL) {
             return;
         }
-        vab_slot->vab_id = KF_AUDIO_VAB_ID_STREAM_PENDING;
+        vab_slot->vab_id = AUDIO_VAB_ID_STREAM_PENDING;
         break;
     }
     vab_slot->stream_slot = stream_slot;
-    stream_slot->state = KF_AUDIO_VAB_STREAM_LOADING;
+    stream_slot->state = AUDIO_VAB_STREAM_LOADING;
     request = cdrom_ctl.state.tail;
     cd_request_wait_done(request);
-    request->payload.vab.phase = KF_CD_VAB_PHASE_HEAD;
+    request->payload.vab.phase = CD_VAB_PHASE_HEAD;
     request->payload.vab.stream_slot = stream_slot;
     request->payload.vab.slot_index = vab_slot_index;
     cd_archive_queue_stream_read(

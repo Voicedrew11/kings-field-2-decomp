@@ -6,7 +6,7 @@
 /* GAME .data opens with these two objects, ahead of every later unit's
    contribution; the renderer passes the matrix as its world transform. */
 MATRIX render_world_identity_matrix = {
-    {{KF_FIXED12_ONE, 0, 0}, {0, KF_FIXED12_ONE, 0}, {0, 0, KF_FIXED12_ONE}},
+    {{FIXED12_ONE, 0, 0}, {0, FIXED12_ONE, 0}, {0, 0, FIXED12_ONE}},
     {0, 0, 0}
 };
 
@@ -29,32 +29,32 @@ s16 angle_approach(s16 current, s16 target, s32 step)
 {
     s16 next_angle;
 
-    current &= KF_ANGLE_WRAP_MASK;
-    target &= KF_ANGLE_WRAP_MASK;
+    current &= ANGLE_WRAP_MASK;
+    target &= ANGLE_WRAP_MASK;
     if (target == current) {
         return target;
     }
     if (current < target) {
-        if (target - current <= KF_ANGLE_HALF_TURN) {
+        if (target - current <= ANGLE_HALF_TURN) {
             next_angle = current + step;
             if (target < next_angle) {
                 return target;
             }
         } else {
-            next_angle = (current - step) & KF_ANGLE_WRAP_MASK;
-            if (next_angle >= KF_ANGLE_HALF_TURN && next_angle <= target) {
+            next_angle = (current - step) & ANGLE_WRAP_MASK;
+            if (next_angle >= ANGLE_HALF_TURN && next_angle <= target) {
                 return target;
             }
         }
     } else {
-        if (current - target <= KF_ANGLE_HALF_TURN) {
+        if (current - target <= ANGLE_HALF_TURN) {
             next_angle = current - step;
             if (next_angle < target) {
                 return target;
             }
         } else {
-            next_angle = (current + step) & KF_ANGLE_WRAP_MASK;
-            if (next_angle <= KF_ANGLE_HALF_TURN && next_angle >= target) {
+            next_angle = (current + step) & ANGLE_WRAP_MASK;
+            if (next_angle <= ANGLE_HALF_TURN && next_angle >= target) {
                 return target;
             }
         }
@@ -128,7 +128,7 @@ s32 angle_velocity_step(s32 current, s32 target, s32 velocity, s32 acceleration,
     return velocity;
 }
 
-void angle_to_forward_xz(s16 angle, struct KfVecXZi *direction)
+void angle_to_forward_xz(s16 angle, struct VecXZi *direction)
 {
     direction->x = -rsin(angle);
     direction->z = rcos(angle);
@@ -136,10 +136,10 @@ void angle_to_forward_xz(s16 angle, struct KfVecXZi *direction)
 
 /* DESTINATION = SOURCE turned by TURNS quarter turns about Y. */
 void matrix_rotate_quarter_turns(MATRIX *source, MATRIX *destination,
-    KF_ENUM_PARAM(KfQuarterTurn, s32) turns)
+    KF_ENUM_PARAM(QuarterTurn, s32) turns)
 {
     switch (turns) {
-    case KF_QUARTER_TURN_0:
+    case QUARTER_TURN_0:
         destination->m[0][0] = source->m[0][0];
         destination->m[0][1] = source->m[0][1];
         destination->m[0][2] = source->m[0][2];
@@ -150,7 +150,7 @@ void matrix_rotate_quarter_turns(MATRIX *source, MATRIX *destination,
         destination->m[2][1] = source->m[2][1];
         destination->m[2][2] = source->m[2][2];
         break;
-    case KF_QUARTER_TURN_1:
+    case QUARTER_TURN_1:
         destination->m[0][0] = -source->m[0][2];
         destination->m[0][1] = source->m[0][1];
         destination->m[0][2] = source->m[0][0];
@@ -161,7 +161,7 @@ void matrix_rotate_quarter_turns(MATRIX *source, MATRIX *destination,
         destination->m[2][1] = source->m[2][1];
         destination->m[2][2] = source->m[2][0];
         break;
-    case KF_QUARTER_TURN_2:
+    case QUARTER_TURN_2:
         destination->m[0][0] = -source->m[0][0];
         destination->m[0][1] = source->m[0][1];
         destination->m[0][2] = -source->m[0][2];
@@ -172,7 +172,7 @@ void matrix_rotate_quarter_turns(MATRIX *source, MATRIX *destination,
         destination->m[2][1] = source->m[2][1];
         destination->m[2][2] = -source->m[2][2];
         break;
-    case KF_QUARTER_TURN_3:
+    case QUARTER_TURN_3:
         destination->m[0][0] = source->m[0][2];
         destination->m[0][1] = source->m[0][1];
         destination->m[0][2] = -source->m[0][0];
@@ -187,23 +187,23 @@ void matrix_rotate_quarter_turns(MATRIX *source, MATRIX *destination,
 }
 
 void svector_rotate_quarter_turns(SVECTOR *source, SVECTOR *destination,
-    KF_ENUM_PARAM(KfQuarterTurn, s32) turns)
+    KF_ENUM_PARAM(QuarterTurn, s32) turns)
 {
     switch (turns) {
-    case KF_QUARTER_TURN_0:
+    case QUARTER_TURN_0:
         copyVector(destination, source);
         break;
-    case KF_QUARTER_TURN_1:
+    case QUARTER_TURN_1:
         destination->vx = -source->vz;
         destination->vy = source->vy;
         destination->vz = source->vx;
         break;
-    case KF_QUARTER_TURN_2:
+    case QUARTER_TURN_2:
         destination->vx = -source->vx;
         destination->vy = source->vy;
         destination->vz = -source->vz;
         break;
-    case KF_QUARTER_TURN_3:
+    case QUARTER_TURN_3:
         destination->vx = source->vz;
         destination->vy = source->vy;
         destination->vz = -source->vx;
@@ -216,7 +216,7 @@ void matrix_set_rotation_x(s16 angle, MATRIX *matrix)
     s32 sine = rsin(angle);
     s32 cosine = rcos(angle);
 
-    matrix->m[0][0] = KF_FIXED12_ONE;
+    matrix->m[0][0] = FIXED12_ONE;
     matrix->m[0][1] = 0;
     matrix->m[0][2] = 0;
     matrix->m[1][0] = 0;
@@ -236,7 +236,7 @@ void matrix_set_rotation_y(s16 angle, MATRIX *matrix)
     matrix->m[0][1] = 0;
     matrix->m[0][2] = -sine;
     matrix->m[1][0] = 0;
-    matrix->m[1][1] = KF_FIXED12_ONE;
+    matrix->m[1][1] = FIXED12_ONE;
     matrix->m[1][2] = 0;
     matrix->m[2][0] = sine;
     matrix->m[2][1] = 0;
@@ -256,11 +256,11 @@ void matrix_set_rotation_z(s16 angle, MATRIX *matrix)
     matrix->m[1][2] = 0;
     matrix->m[2][0] = 0;
     matrix->m[2][1] = 0;
-    matrix->m[2][2] = KF_FIXED12_ONE;
+    matrix->m[2][2] = FIXED12_ONE;
 }
 
 /* MATRIX = Ry * Rx * Rz. */
-void matrix_set_rotation_yxz(const struct KfEulerAngles *angles, MATRIX *matrix)
+void matrix_set_rotation_yxz(const struct EulerAngles *angles, MATRIX *matrix)
 {
     MATRIX scratch_matrix;
 
@@ -272,7 +272,7 @@ void matrix_set_rotation_yxz(const struct KfEulerAngles *angles, MATRIX *matrix)
 }
 
 /* MATRIX = Rx * Rz * Ry. */
-void matrix_set_rotation_xzy(const struct KfEulerAngles *angles, MATRIX *matrix)
+void matrix_set_rotation_xzy(const struct EulerAngles *angles, MATRIX *matrix)
 {
     MATRIX scratch_matrix;
 
@@ -283,14 +283,14 @@ void matrix_set_rotation_xzy(const struct KfEulerAngles *angles, MATRIX *matrix)
     MulMatrix2(&scratch_matrix, matrix);
 }
 
-void pitch_yaw_to_forward_vector(const struct KfEulerAngles *angles, SVECTOR *direction)
+void pitch_yaw_to_forward_vector(const struct EulerAngles *angles, SVECTOR *direction)
 {
     MATRIX pitch_matrix;
     MATRIX yaw_matrix;
     SVECTOR source;
     VECTOR rotated;
 
-    setVector(&source, 0, 0, KF_FIXED12_ONE);
+    setVector(&source, 0, 0, FIXED12_ONE);
     matrix_set_rotation_x(-angles->x, &pitch_matrix);
     ApplyMatrix(&pitch_matrix, &source, &rotated);
     copyVector(&source, &rotated);
@@ -299,7 +299,7 @@ void pitch_yaw_to_forward_vector(const struct KfEulerAngles *angles, SVECTOR *di
     copyVector(direction, &rotated);
 }
 
-void vector_rotate_yxz(const struct KfEulerAngles *angles, SVECTOR *vector, VECTOR *rotated)
+void vector_rotate_yxz(const struct EulerAngles *angles, SVECTOR *vector, VECTOR *rotated)
 {
     MATRIX rotation;
 
@@ -307,13 +307,13 @@ void vector_rotate_yxz(const struct KfEulerAngles *angles, SVECTOR *vector, VECT
     ApplyMatrix(&rotation, vector, rotated);
 }
 
-void vector2i_scale_shift11(s16 scale, struct KfVecXZi *vector)
+void vector2i_scale_shift11(s16 scale, struct VecXZi *vector)
 {
     s32 x = scale * vector->x;
     s32 z = scale * vector->z;
 
-    vector->x = x >> KF_FIXED11_BITS;
-    vector->z = z >> KF_FIXED11_BITS;
+    vector->x = x >> FIXED11_BITS;
+    vector->z = z >> FIXED11_BITS;
 }
 
 void vector3s_scale_shift12(s16 scale, SVECTOR *vector)
@@ -322,7 +322,7 @@ void vector3s_scale_shift12(s16 scale, SVECTOR *vector)
     s32 y = vector->vy * scale;
     s32 z = vector->vz * scale;
 
-    setVector(vector, x >> KF_FIXED12_BITS, y >> KF_FIXED12_BITS, z >> KF_FIXED12_BITS);
+    setVector(vector, x >> FIXED12_BITS, y >> FIXED12_BITS, z >> FIXED12_BITS);
 }
 
 void vector2i_scale_shift12(s16 scale, s32 *vector)
@@ -330,8 +330,8 @@ void vector2i_scale_shift12(s16 scale, s32 *vector)
     s32 x = scale * vector[0];
     s32 y = scale * vector[1];
 
-    vector[0] = x >> KF_FIXED12_BITS;
-    vector[1] = y >> KF_FIXED12_BITS;
+    vector[0] = x >> FIXED12_BITS;
+    vector[1] = y >> FIXED12_BITS;
 }
 
 void vector3s_scale_shift12_alt(s16 scale, s16 *vector)
@@ -340,36 +340,36 @@ void vector3s_scale_shift12_alt(s16 scale, s16 *vector)
     s32 y = vector[1] * scale;
     s32 z = vector[2] * scale;
 
-    vector[0] = x >> KF_FIXED12_BITS;
-    vector[1] = y >> KF_FIXED12_BITS;
-    vector[2] = z >> KF_FIXED12_BITS;
+    vector[0] = x >> FIXED12_BITS;
+    vector[1] = y >> FIXED12_BITS;
+    vector[2] = z >> FIXED12_BITS;
 }
 
-void vector3i_add_xz(VECTOR *destination, const struct KfVecXZi *delta)
+void vector3i_add_xz(VECTOR *destination, const struct VecXZi *delta)
 {
     destination->vx += delta->x;
     destination->vz += delta->z;
 }
 
-KfBool angle_within_tolerance(int lhs, int rhs, s16 range)
+Bool angle_within_tolerance(int lhs, int rhs, s16 range)
 {
-    int delta = (lhs - rhs) & KF_ANGLE_WRAP_MASK;
+    int delta = (lhs - rhs) & ANGLE_WRAP_MASK;
 
-    return delta <= range || KF_ANGLE_FULL_TURN - range <= delta;
+    return delta <= range || ANGLE_FULL_TURN - range <= delta;
 }
 
-KfBool angle_mod_delta_le_half_turn(int lhs, int rhs)
+Bool angle_mod_delta_le_half_turn(int lhs, int rhs)
 {
-    return ((lhs - rhs) & KF_ANGLE_WRAP_MASK) <= KF_ANGLE_HALF_TURN;
+    return ((lhs - rhs) & ANGLE_WRAP_MASK) <= ANGLE_HALF_TURN;
 }
 
 /* Signed turn from FROM to TO in -0x7ff..0x800. */
 s32 angle_shortest_delta(s32 from, s32 to)
 {
-    s32 difference = (to - from) & KF_ANGLE_WRAP_MASK;
+    s32 difference = (to - from) & ANGLE_WRAP_MASK;
 
-    if (difference > KF_ANGLE_HALF_TURN) {
-        return difference - KF_ANGLE_FULL_TURN;
+    if (difference > ANGLE_HALF_TURN) {
+        return difference - ANGLE_FULL_TURN;
     }
     return difference;
 }
@@ -380,53 +380,53 @@ s32 vector_xz_to_angle(s32 x, s32 z)
 {
     if (abs(x) <= abs(z)) {
         if (z > 0) {
-            return -catan((x << KF_FIXED12_BITS) / z) & KF_ANGLE_WRAP_MASK;
+            return -catan((x << FIXED12_BITS) / z) & ANGLE_WRAP_MASK;
         }
         if (z < 0) {
-            return KF_ANGLE_HALF_TURN - catan((x << KF_FIXED12_BITS) / z);
+            return ANGLE_HALF_TURN - catan((x << FIXED12_BITS) / z);
         }
         return 0;
     }
     if (x >= 0) {
-        return catan((z << KF_FIXED12_BITS) / x) + KF_ANGLE_THREE_QUARTER_TURN;
+        return catan((z << FIXED12_BITS) / x) + ANGLE_THREE_QUARTER_TURN;
     }
-    return catan((z << KF_FIXED12_BITS) / x) + KF_ANGLE_QUARTER_TURN;
+    return catan((z << FIXED12_BITS) / x) + ANGLE_QUARTER_TURN;
 }
 
 s32 fixed_vector2_length(s32 x, s32 y)
 {
-    x >>= KF_LENGTH_SQUARE_DOWNSHIFT;
-    y >>= KF_LENGTH_SQUARE_DOWNSHIFT;
-    return SquareRoot0(x * x + y * y) << KF_LENGTH_SQUARE_DOWNSHIFT;
+    x >>= LENGTH_SQUARE_DOWNSHIFT;
+    y >>= LENGTH_SQUARE_DOWNSHIFT;
+    return SquareRoot0(x * x + y * y) << LENGTH_SQUARE_DOWNSHIFT;
 }
 
 s32 fixed_vector3_length(s32 x, s32 y, s32 z)
 {
-    x >>= KF_LENGTH_SQUARE_DOWNSHIFT;
-    y >>= KF_LENGTH_SQUARE_DOWNSHIFT;
-    z >>= KF_LENGTH_SQUARE_DOWNSHIFT;
-    return SquareRoot0(x * x + y * y + z * z) << KF_LENGTH_SQUARE_DOWNSHIFT;
+    x >>= LENGTH_SQUARE_DOWNSHIFT;
+    y >>= LENGTH_SQUARE_DOWNSHIFT;
+    z >>= LENGTH_SQUARE_DOWNSHIFT;
+    return SquareRoot0(x * x + y * y + z * z) << LENGTH_SQUARE_DOWNSHIFT;
 }
 
-void vector_displacement_to_pitch_yaw(s32 x, s32 y, s32 z, struct KfEulerAngles *angles)
+void vector_displacement_to_pitch_yaw(s32 x, s32 y, s32 z, struct EulerAngles *angles)
 {
     angles->y = vector_xz_to_angle(x, z);
-    angles->x = -vector_xz_to_angle(y, fixed_vector2_length(x, z)) & KF_ANGLE_WRAP_MASK;
+    angles->x = -vector_xz_to_angle(y, fixed_vector2_length(x, z)) & ANGLE_WRAP_MASK;
     angles->z = 0;
 }
 
-KfBool directed_intervals_overlap(s32 first, s32 first_width, s32 second, s32 second_width)
+Bool directed_intervals_overlap(s32 first, s32 first_width, s32 second, s32 second_width)
 {
     if (second < first) {
         if (second < first - first_width) {
-            return KF_FALSE;
+            return FALSE;
         }
     } else {
         if (first < second - second_width) {
-            return KF_FALSE;
+            return FALSE;
         }
     }
-    return KF_TRUE;
+    return TRUE;
 }
 
 s32 vector_distance_to_point(
@@ -439,30 +439,30 @@ s32 vector_distance_to_point(
 
     dx = position->vx - point_x;
     if (dx < -max_distance || max_distance < dx) {
-        return KF_DISTANCE_NONE;
+        return DISTANCE_NONE;
     }
     dz = position->vz - point_z;
     if (dz < -max_distance || max_distance < dz) {
-        return KF_DISTANCE_NONE;
+        return DISTANCE_NONE;
     }
-    if (point_y != KF_DISTANCE_IGNORE_HEIGHT) {
+    if (point_y != DISTANCE_IGNORE_HEIGHT) {
         if (position->vy < point_y) {
             if (position->vy < point_y - point_height) {
-                return KF_DISTANCE_NONE;
+                return DISTANCE_NONE;
             }
         } else if (point_y < position->vy - height) {
             goto reject;
         }
     }
-    dx >>= KF_LENGTH_SQUARE_DOWNSHIFT;
-    dz >>= KF_LENGTH_SQUARE_DOWNSHIFT;
-    distance = SquareRoot0(dx * dx + dz * dz) << KF_LENGTH_SQUARE_DOWNSHIFT;
+    dx >>= LENGTH_SQUARE_DOWNSHIFT;
+    dz >>= LENGTH_SQUARE_DOWNSHIFT;
+    distance = SquareRoot0(dx * dx + dz * dz) << LENGTH_SQUARE_DOWNSHIFT;
     if (max_distance < distance) {
         goto reject;
     }
     return distance;
 reject:
-    return KF_DISTANCE_NONE;
+    return DISTANCE_NONE;
 }
 
 s32 vector_distance_between_with_reach(const VECTOR *first, s32 reach, const VECTOR *second,
@@ -475,28 +475,28 @@ s32 vector_distance_between_with_reach(const VECTOR *first, s32 reach, const VEC
     s32 distance;
 
     if (x < -limit || limit < x) {
-        return KF_DISTANCE_OUTSIDE_REACH;
+        return DISTANCE_OUTSIDE_REACH;
     }
     z = second->vz - first->vz;
     if (z < -limit || limit < z) {
-        return KF_DISTANCE_OUTSIDE_REACH;
+        return DISTANCE_OUTSIDE_REACH;
     }
     y = second->vy - first->vy - (height >> 1);
     if (y < -limit || limit < y) {
-        return KF_DISTANCE_OUTSIDE_REACH;
+        return DISTANCE_OUTSIDE_REACH;
     }
-    x >>= KF_LENGTH_SQUARE_DOWNSHIFT;
-    z >>= KF_LENGTH_SQUARE_DOWNSHIFT;
-    y >>= KF_LENGTH_SQUARE_DOWNSHIFT;
+    x >>= LENGTH_SQUARE_DOWNSHIFT;
+    z >>= LENGTH_SQUARE_DOWNSHIFT;
+    y >>= LENGTH_SQUARE_DOWNSHIFT;
     distance = SquareRoot0(x * x + z * z + y * y)
-             << KF_LENGTH_SQUARE_DOWNSHIFT;
+             << LENGTH_SQUARE_DOWNSHIFT;
     if (limit >= distance) {
         if (distance > offset) {
             return distance - offset;
         }
         return 0;
     }
-    return KF_DISTANCE_OUTSIDE_REACH;
+    return DISTANCE_OUTSIDE_REACH;
 }
 
 s32 random_triangular_scaled(s32 amplitude)
@@ -517,17 +517,17 @@ s32 random_centered_triangular_scaled(s32 amplitude)
 
 s32 fixed_lerp_q12(s32 start, s32 end, s32 fraction)
 {
-    return (((end - start) * fraction) >> KF_FIXED12_BITS) + start;
+    return (((end - start) * fraction) >> FIXED12_BITS) + start;
 }
 
 s32 angle_lerp_shortest_q12(s32 start, s32 end, s32 fraction)
 {
-    s32 delta = ((s16)end - (s16)start) & KF_ANGLE_WRAP_MASK;
+    s32 delta = ((s16)end - (s16)start) & ANGLE_WRAP_MASK;
 
-    if (delta > KF_ANGLE_HALF_TURN) {
-        delta -= KF_ANGLE_FULL_TURN;
+    if (delta > ANGLE_HALF_TURN) {
+        delta -= ANGLE_FULL_TURN;
     }
-    return (start + ((delta * fraction) >> KF_FIXED12_BITS)) & KF_ANGLE_WRAP_MASK;
+    return (start + ((delta * fraction) >> FIXED12_BITS)) & ANGLE_WRAP_MASK;
 }
 
 void fixed_lerp_nine_halfwords_q12(const s16 *start, const s16 *end, s16 *output, s16 fraction)
@@ -542,11 +542,11 @@ void fixed_lerp_nine_halfwords_q12(const s16 *start, const s16 *end, s16 *output
         s16 target_value = *target++;
         s32 delta = target_value - source_value;
 
-        *destination++ = source_value + ((delta * fraction) >> KF_FIXED12_BITS);
+        *destination++ = source_value + ((delta * fraction) >> FIXED12_BITS);
     }
 }
 
-KF_ENUM_PARAM(KfTrajectoryResult, s32) trajectory_solve_time_angle(KF_ENUM_PARAM(KfTrajectoryMode, s32) mode, s32 horizontal_distance,
+KF_ENUM_PARAM(TrajectoryResult, s32) trajectory_solve_time_angle(KF_ENUM_PARAM(TrajectoryMode, s32) mode, s32 horizontal_distance,
     s32 vertical_distance, s32 speed, s32 amplitude,
     s32 *travel_time, s32 *angle)
 {
@@ -566,16 +566,16 @@ KF_ENUM_PARAM(KfTrajectoryResult, s32) trajectory_solve_time_angle(KF_ENUM_PARAM
     s32 vertical_component;
 
     if (discriminant < 0) {
-        return KF_TRAJECTORY_UNREACHABLE;
+        return TRAJECTORY_UNREACHABLE;
     }
     discriminant = SquareRoot0(discriminant << 4) << 2;
     midpoint = (amplitude_squared >> 2) - ((vertical_distance * speed) >> 2);
     longer_time = ((midpoint + discriminant) << 1) / speed_squared;
     shorter_time = ((midpoint - discriminant) << 1) / speed_squared;
     if (longer_time <= 0 && shorter_time <= 0) {
-        return KF_TRAJECTORY_UNREACHABLE;
+        return TRAJECTORY_UNREACHABLE;
     }
-    if (mode == KF_TRAJECTORY_SHORTER_TIME) {
+    if (mode == TRAJECTORY_SHORTER_TIME) {
         chosen_time = shorter_time;
         if (longer_time > 0 && longer_time <= shorter_time) {
             chosen_time = longer_time;
@@ -592,25 +592,25 @@ KF_ENUM_PARAM(KfTrajectoryResult, s32) trajectory_solve_time_angle(KF_ENUM_PARAM
         / (amplitude >> 1)) / (result_time >> 1);
     *travel_time = result_time;
     *angle = vector_xz_to_angle(vertical_component, horizontal_component);
-    return KF_TRAJECTORY_SOLVED;
+    return TRAJECTORY_SOLVED;
 }
 
-KF_ENUM_PARAM(KfTrajectoryResult, s32) trajectory_solve_motion_between_points(
-    KF_ENUM_PARAM(KfTrajectoryMode, s32) mode,
+KF_ENUM_PARAM(TrajectoryResult, s32) trajectory_solve_motion_between_points(
+    KF_ENUM_PARAM(TrajectoryMode, s32) mode,
     s32 source_x, s32 source_y, s32 source_z, s32 target_x, s32 target_y, s32 target_z,
     s32 speed, s32 amplitude, s16 *travel_time_out, s16 *motion_x, s16 *motion_z)
 {
     s32 travel_time;
     s32 angle;
-    KF_ENUM_PARAM(KfTrajectoryResult, s32) status;
+    KF_ENUM_PARAM(TrajectoryResult, s32) status;
     s32 distance = fixed_vector2_length(target_x - source_x,
                                        target_z - source_z);
 
     status = trajectory_solve_time_angle(mode, distance, source_y - target_y,
                            speed, amplitude, &travel_time, &angle);
-    if (status == KF_TRAJECTORY_SOLVED) {
-        *motion_x = (amplitude * rcos(angle)) >> KF_FIXED12_BITS;
-        *motion_z = (amplitude * -rsin(angle)) >> KF_FIXED12_BITS;
+    if (status == TRAJECTORY_SOLVED) {
+        *motion_x = (amplitude * rcos(angle)) >> FIXED12_BITS;
+        *motion_z = (amplitude * -rsin(angle)) >> FIXED12_BITS;
         *travel_time_out = travel_time;
     }
     return status;

@@ -1,5 +1,5 @@
-#ifndef KF_OFFSETOF_H
-#define KF_OFFSETOF_H
+#ifndef OFFSETOF_H
+#define OFFSETOF_H
 
 #include <kf/lib/null.h>
 #include <kf/lib/types.h>

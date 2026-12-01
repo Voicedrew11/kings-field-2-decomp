@@ -12,7 +12,7 @@ void player_update_collision_bounds(void)
     s32 lower;
     s32 upper;
 
-    lower = KF_COLLISION_CACHE_LOWER_BOUND + KF_PLAYER_CAMERA_EYE_OFFSET;
+    lower = COLLISION_CACHE_LOWER_BOUND + PLAYER_CAMERA_EYE_OFFSET;
     lower -= cur_avatar_status.camera_vertical_offset + cur_avatar_status.camera_position.vy
            + cur_avatar_status.landing_vertical_offset;
     cur_avatar_status.collision_lower_clearance = lower;
@@ -20,7 +20,7 @@ void player_update_collision_bounds(void)
         player_death_begin(NULL);
     }
 
-    upper = KF_COLLISION_CACHE_UPPER_BOUND + KF_PLAYER_CAMERA_EYE_OFFSET;
+    upper = COLLISION_CACHE_UPPER_BOUND + PLAYER_CAMERA_EYE_OFFSET;
     upper -= cur_avatar_status.camera_vertical_offset + cur_avatar_status.camera_position.vy
            + cur_avatar_status.landing_vertical_offset;
     cur_avatar_status.collision_upper_clearance = upper;
@@ -35,7 +35,7 @@ s32 player_distance_to_point_with_margin(
 {
     return vector_distance_to_point(
         &cur_avatar_status.camera_position, point_x, point_y, point_z,
-        max_distance + KF_PLAYER_COLLISION_RADIUS, KF_PLAYER_HEIGHT,
+        max_distance + PLAYER_COLLISION_RADIUS, PLAYER_HEIGHT,
         point_height);
 }
 
@@ -48,9 +48,9 @@ void player_reset_view(void)
     cur_avatar_status.camera_vertical_offset = 0;
     cur_avatar_status.walking_bob_phase = 0;
     cur_avatar_status.landing_vertical_offset = 0;
-    cur_avatar_status.vertical_motion_state = KF_PLAYER_VERTICAL_GROUNDED;
+    cur_avatar_status.vertical_motion_state = PLAYER_VERTICAL_GROUNDED;
     cur_avatar_status.vertical_velocity = 0;
-    cur_avatar_status.death_state = KF_PLAYER_REACTION_NORMAL;
+    cur_avatar_status.death_state = PLAYER_REACTION_NORMAL;
     cur_avatar_status.camera_yaw_roll_offsets[1] = 0;
     cur_avatar_status.camera_yaw_roll_offsets[0] = 0;
     cur_avatar_status.vertical_motion_pitch_offset = 0;
@@ -63,8 +63,8 @@ void player_reset_view(void)
     cur_avatar_status.camera_rotation = cur_avatar_status.camera_rotation_target;
     cur_avatar_status.movement_speed_adjustment_q12 = 0;
     cur_avatar_status.movement_speed_adjustment_decay_latch = 0;
-    cur_avatar_status.damage_scale = KF_FIXED12_ONE;
-    cur_avatar_status.queued_magic_action.magic_id = KF_MAGIC_NONE;
+    cur_avatar_status.damage_scale = FIXED12_ONE;
+    cur_avatar_status.queued_magic_action.magic_id = MAGIC_NONE;
     cur_avatar_status.collision_lower_clearance = PLAYER_COLLISION_CLEARANCE_INITIAL;
     cur_avatar_status.collision_upper_clearance = PLAYER_COLLISION_CLEARANCE_INITIAL;
 }

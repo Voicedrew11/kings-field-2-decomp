@@ -20,8 +20,8 @@ unit defines.
 - Relocations rescanned inside changed functions are byte-validated and
   accepted (`us-port:scan;byte-validated` in `relocs.tsv`).
 - Menu text is u8 glyph codes (A=0x00..Z=0x19, space 0x7f, 0xff end) in
-  24-byte rows: `KfMenuGlyphRow`, `KfMenuLabelSuffix` are `u8[24]`,
-  `KfCardSlotGlyphRow` is `u8[20]`. The label, item-name and window tables in
+  24-byte rows: `MenuGlyphRow`, `MenuLabelSuffix` are `u8[24]`,
+  `CardSlotGlyphRow` is `u8[20]`. The label, item-name and window tables in
   `menu_root.c` hold the US bytes.
 - Pad-button masks are 14 separate u32 `.sdata` words at 0x8006e568..0x8006e59c
   (`include/kf/game/game.h`), followed by four state words read by

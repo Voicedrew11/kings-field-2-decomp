@@ -1,13 +1,13 @@
-#ifndef KF_CD_FILE_H
-#define KF_CD_FILE_H
+#ifndef CD_FILE_H
+#define CD_FILE_H
 #include <kf/lib/types.h>
 #include <sys/types.h>
 
 /* Result codes returned by cd_file_load_into. */
 enum {
-    KF_CD_LOADED = 0,
-    KF_CD_NOT_FOUND = 1,
-    KF_CD_READ_FAILED = 3
+    CD_LOADED = 0,
+    CD_NOT_FOUND = 1,
+    CD_READ_FAILED = 3
 };
 
 extern char cd_path_prefix[5];

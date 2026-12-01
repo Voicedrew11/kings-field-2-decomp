@@ -10,7 +10,7 @@
 #define ENDING_HEAP_BASE ((u_long *)0x80100000)
 #define ENDING_HEAP_BYTES 0xf8000
 
-u8 *overlay_next_request = KF_OVERLAY_MAILBOX;
+u8 *overlay_next_request = OVERLAY_MAILBOX;
 
 /* US END: plays ED0.S, then ED1.S, then waits forever. */
 void main(void)

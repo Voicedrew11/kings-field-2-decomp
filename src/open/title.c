@@ -30,41 +30,41 @@ enum {
 };
 
 s32 title_level = 0;
-KfTitlePhase title_phase = KF_TITLE_PHASE_FADE_IN;
+TitlePhase title_phase = TITLE_PHASE_FADE_IN;
 s32 banner_level = 0;
-KfTitlePhase banner_phase = KF_TITLE_PHASE_FADE_IN;
+TitlePhase banner_phase = TITLE_PHASE_FADE_IN;
 s32 prompt_level = PROMPT_PULSE_LOW;
-KfPromptPhase prompt_phase = KF_PROMPT_PHASE_BRIGHTEN;
+PromptPhase prompt_phase = PROMPT_PHASE_BRIGHTEN;
 u32 pad_previous_buttons = 0;
 
 /* Draws the backdrop and the four title tiles; returns true once settled. */
-b32 opening_draw_title(KfTitleMode mode)
+b32 opening_draw_title(TitleMode mode)
 {
-    b32 settled = KF_FALSE;
+    b32 settled = FALSE;
 
-    if (mode == KF_TITLE_SHOW) {
-        title_phase = KF_TITLE_PHASE_SETTLE;
+    if (mode == TITLE_SHOW) {
+        title_phase = TITLE_PHASE_SETTLE;
         title_level = TITLE_REST_LEVEL;
-    } else if (mode == KF_TITLE_RESET) {
+    } else if (mode == TITLE_RESET) {
         title_level = 0;
-        title_phase = KF_TITLE_PHASE_FADE_IN;
-        return KF_FALSE;
+        title_phase = TITLE_PHASE_FADE_IN;
+        return FALSE;
     }
     primitive_buffer_begin_poly_ft4();
     setRGB0(current_poly_ft4, TITLE_BACKDROP_LEVEL, TITLE_BACKDROP_LEVEL, TITLE_BACKDROP_LEVEL);
     setTPage(current_poly_ft4, 2, 0, 640, 0);
-    setXYWH(current_poly_ft4, 0, 0, TITLE_BACKDROP_WIDTH, KF_DISPLAY_HEIGHT);
+    setXYWH(current_poly_ft4, 0, 0, TITLE_BACKDROP_WIDTH, DISPLAY_HEIGHT);
     setUVWH(current_poly_ft4, 0, 0, 242, 239);
     primitive_buffer_commit_poly_ft4(TITLE_BACKDROP_OT_DEPTH);
-    if (title_phase == KF_TITLE_PHASE_FADE_IN) {
+    if (title_phase == TITLE_PHASE_FADE_IN) {
         title_level += TITLE_FADE_STEP;
         if (title_level >= TITLE_PEAK_LEVEL) {
-            title_phase = KF_TITLE_PHASE_SETTLE;
+            title_phase = TITLE_PHASE_SETTLE;
         }
     } else if (title_level > TITLE_REST_LEVEL) {
         title_level -= TITLE_FADE_STEP;
     } else {
-        settled = KF_TRUE;
+        settled = TRUE;
     }
     primitive_buffer_begin_poly_ft4();
     setTPage(current_poly_ft4, 2, 1, 640, 256);
@@ -94,27 +94,27 @@ b32 opening_draw_title(KfTitleMode mode)
 }
 
 /* Draws the banner under the title; returns true once settled. */
-b32 opening_draw_banner(KfTitleMode mode)
+b32 opening_draw_banner(TitleMode mode)
 {
-    b32 settled = KF_FALSE;
+    b32 settled = FALSE;
 
-    if (mode == KF_TITLE_SHOW) {
-        banner_phase = KF_TITLE_PHASE_SETTLE;
+    if (mode == TITLE_SHOW) {
+        banner_phase = TITLE_PHASE_SETTLE;
         banner_level = TITLE_REST_LEVEL;
-    } else if (mode == KF_TITLE_RESET) {
+    } else if (mode == TITLE_RESET) {
         banner_level = 0;
-        banner_phase = KF_TITLE_PHASE_FADE_IN;
-        return KF_FALSE;
+        banner_phase = TITLE_PHASE_FADE_IN;
+        return FALSE;
     }
-    if (banner_phase == KF_TITLE_PHASE_FADE_IN) {
+    if (banner_phase == TITLE_PHASE_FADE_IN) {
         banner_level += TITLE_FADE_STEP;
         if (banner_level >= TITLE_PEAK_LEVEL) {
-            banner_phase = KF_TITLE_PHASE_SETTLE;
+            banner_phase = TITLE_PHASE_SETTLE;
         }
     } else if (banner_level > TITLE_REST_LEVEL) {
         banner_level -= TITLE_FADE_STEP;
     } else {
-        settled = KF_TRUE;
+        settled = TRUE;
     }
     primitive_buffer_begin_poly_ft4();
     setTPage(current_poly_ft4, 0, 1, 896, 0);
@@ -135,25 +135,25 @@ b32 opening_draw_banner(KfTitleMode mode)
     return settled;
 }
 
-/* Draws the prompt; KF_TITLE_ANIMATE makes it pulse. */
-void opening_draw_prompt(KfTitleMode mode)
+/* Draws the prompt; TITLE_ANIMATE makes it pulse. */
+void opening_draw_prompt(TitleMode mode)
 {
-    if (prompt_phase == KF_PROMPT_PHASE_BRIGHTEN) {
+    if (prompt_phase == PROMPT_PHASE_BRIGHTEN) {
         prompt_level += PROMPT_PULSE_STEP;
         if (prompt_level >= PROMPT_PULSE_HIGH) {
-            prompt_phase = KF_PROMPT_PHASE_DIM;
+            prompt_phase = PROMPT_PHASE_DIM;
         }
     } else {
         prompt_level -= PROMPT_PULSE_STEP;
         if (prompt_level < PROMPT_PULSE_LOW) {
-            prompt_phase = KF_PROMPT_PHASE_BRIGHTEN;
+            prompt_phase = PROMPT_PHASE_BRIGHTEN;
         }
     }
     primitive_buffer_begin_poly_ft4();
     setTPage(current_poly_ft4, 0, 1, 896, 0);
     current_poly_ft4->clut = getClut(0, 501);
     SetSemiTrans((void *)current_poly_ft4, 1);
-    if (mode == KF_TITLE_ANIMATE) {
+    if (mode == TITLE_ANIMATE) {
         setRGB0(current_poly_ft4, prompt_level, prompt_level, prompt_level);
     }
     setXYWH(current_poly_ft4, 287, 204, 64, 12);
@@ -163,9 +163,9 @@ void opening_draw_prompt(KfTitleMode mode)
 
 /* A newly pressed D-pad direction, START or SELECT starts the game. Counts
  * every polled frame in IDLE_FRAMES. */
-KfOpeningChoice opening_poll_pad(const KfTitleMode *prompt_mode, s32 *idle_frames)
+OpeningChoice opening_poll_pad(const TitleMode *prompt_mode, s32 *idle_frames)
 {
-    KfOpeningChoice choice = KF_OPENING_NO_CHOICE;
+    OpeningChoice choice = OPENING_NO_CHOICE;
     u32 buttons = PadRead(1);
 
     if ((buttons & PADRup && !(pad_previous_buttons & PADRup))
@@ -176,7 +176,7 @@ KfOpeningChoice opening_poll_pad(const KfTitleMode *prompt_mode, s32 *idle_frame
         || (buttons & PADselect && !(pad_previous_buttons & PADselect))) {
         audio_play_voice(bank_handle, CHOICE_VOICE_PROGRAM, 0, CHOICE_VOICE_NOTE,
             CHOICE_VOICE_VOLUME, CHOICE_VOICE_VOLUME);
-        choice = KF_OPENING_START_GAME;
+        choice = OPENING_START_GAME;
     }
     pad_previous_buttons = buttons;
     (*idle_frames)++;

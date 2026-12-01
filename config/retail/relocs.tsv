@@ -9427,7 +9427,7 @@ GAME.EXE	0x8004982c	0x3902c		mips26	reachable-code	0x80049a4c	load		j		control-f
 GAME.EXE	0x80049848	0x39048		mips26	reachable-code	0x80049a4c	load		j		control-flow	reviewed	manual:0x800489ac decoded direct MIPS26
 GAME.EXE	0x80049850	0x39050		mips26	reachable-code	0x800362c8	load	map_object_reset	jal		control-flow	reviewed	manual:0x800489ac decoded direct MIPS26
 GAME.EXE	0x800498f8	0x390f8		mips26	reachable-code	0x8002b6b4	load	collision_sample_map_cell_layer	jal		control-flow	reviewed	manual:0x800489ac decoded direct MIPS26
-GAME.EXE	0x80049900	0x39100	0x80049904	mips_hi16_lo16	reachable-code	0x801d9c8e	bss	pl_ext_7540	lui+lhu	v0	paired-reviewed	reviewed	manual:retail pair and source KF_COLLISION_CACHE_LAYER;bss_801c7540+0x1180a u16
+GAME.EXE	0x80049900	0x39100	0x80049904	mips_hi16_lo16	reachable-code	0x801d9c8e	bss	pl_ext_7540	lui+lhu	v0	paired-reviewed	reviewed	manual:retail pair and source COLLISION_CACHE_LAYER;bss_801c7540+0x1180a u16
 GAME.EXE	0x8004991c	0x3911c		mips26	reachable-code	0x80049a48	load		j		control-flow	reviewed	manual:0x800489ac decoded direct MIPS26
 GAME.EXE	0x80049924	0x39124		mips26	reachable-code	0x800362c8	load	map_object_reset	jal		control-flow	reviewed	manual:0x800489ac decoded direct MIPS26
 GAME.EXE	0x80049984	0x39184		mips26	reachable-code	0x800498cc	load		j		control-flow	reviewed	manual:0x800489ac decoded direct MIPS26

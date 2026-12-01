@@ -10,7 +10,7 @@ POLY_FT4 *cur_poly;
 void display_begin_frame(void)
 {
     display_current = (display_current == &display_buffers[0]) ? &display_buffers[1] : &display_buffers[0];
-    ClearOTag(display_current->ordering_table, KF_ORDERING_TABLE_LENGTH);
+    ClearOTag(display_current->ordering_table, ORDERING_TABLE_LENGTH);
 #ifdef KF_OPEN
     open_screen_shade = 0;
 #endif

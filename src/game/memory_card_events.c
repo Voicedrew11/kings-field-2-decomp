@@ -17,8 +17,8 @@ enum {
     CARD_PATH_DEVICE_PREFIX_LENGTH = 5,
     CARD_PATH_SLOT_DIGIT_OFFSET = CARD_PATH_DEVICE_PREFIX_LENGTH + CARD_FILENAME_PREFIX_LENGTH,
     CARD_USED_BYTES_LIMIT_FOR_NEW_FILE =
-        KF_CARD_DIRECTORY_CAPACITY * (KF_CARD_BLOCK_BYTES / KF_CARD_FILE_BLOCKS) -
-        KF_CARD_BLOCK_BYTES,
+        CARD_DIRECTORY_CAPACITY * (CARD_BLOCK_BYTES / CARD_FILE_BLOCKS) -
+        CARD_BLOCK_BYTES,
     CARD_SHIFT_JIS_DIGIT_LEAD = 0x82,
     CARD_SHIFT_JIS_ZERO_TRAIL = 0x4f,
     CARD_SHIFT_JIS_SPACE_LE = 0x4081,
@@ -35,7 +35,7 @@ enum {
     CARD_ICON_VRAM_HEIGHT = 16
 };
 
-KfCardAssets memory_card_assets = {
+CardAssets memory_card_assets = {
     "\202j\202h\202m\202f\201f\202r\201@\202e"
     "\202h\202d\202k\202c\201@\202Q\201|\201@"
     "\201@\202d\202w\202o\201@\201@\201@\201@"
@@ -74,7 +74,7 @@ static long memory_card_unreferenced_word_3;
 static u8 *memory_card_buffer;
 
 /* Retail reserves 0x3f00 bytes: LIBCD's ISO9660 statics start right after
-   them, so each KF_CARD_BLOCK_BYTES transfer through
+   them, so each CARD_BLOCK_BYTES transfer through
    memory_card_buffer runs 0x100 bytes into that library scratch. */
 static u8 memory_card_buffer_storage[0x3f00];
 #define CARD_EVENT_CLASS 0xf4000001
@@ -93,7 +93,7 @@ enum {
 
 void input_wait_release(void)
 {
-    input_press_pending = KF_FALSE;
+    input_press_pending = FALSE;
     while (PadRead(1) != 0) {
     }
 }
@@ -145,17 +145,17 @@ s32 memory_card_probe_temporary_file(void)
     memory_card_clear_events();
     _card_info(0);
     status = memory_card_wait_event();
-    if (status != KF_CARD_EVENT_NEW_DEVICE && status != KF_CARD_EVENT_IO_END) {
+    if (status != CARD_EVENT_NEW_DEVICE && status != CARD_EVENT_IO_END) {
         return status;
     }
     handle = open(path, FCREAT);
     close(handle);
     bios_delete(path);
-    return handle == -1 ? KF_CARD_PROBE_CREATE_FAILED : KF_CARD_PROBE_OK;
+    return handle == -1 ? CARD_PROBE_CREATE_FAILED : CARD_PROBE_OK;
 }
 b32 memory_card_scan_save_entries(struct DIRENTRY *entries, s32 *matching_count)
 {
-    struct DIRENTRY ordered[KF_CARD_DIRECTORY_CAPACITY];
+    struct DIRENTRY ordered[CARD_DIRECTORY_CAPACITY];
     struct DIRENTRY *first_entry;
     s32 total_size = 0;
     char slot_digit[2] = " ";
@@ -177,7 +177,7 @@ b32 memory_card_scan_save_entries(struct DIRENTRY *entries, s32 *matching_count)
 
     entries = first_entry;
     memset((void *)ordered, 0, sizeof(ordered));
-    for (i = 0; i < KF_CARD_DIRECTORY_CAPACITY; ++i) {
+    for (i = 0; i < CARD_DIRECTORY_CAPACITY; ++i) {
         if (strncmp(entries->name, memory_card_file_prefix, CARD_FILENAME_PREFIX_LENGTH) == 0) {
             slot_digit[0] = entries->name[CARD_FILENAME_PREFIX_LENGTH];
             slot = atoi(slot_digit) - 1;
@@ -192,7 +192,7 @@ b32 memory_card_scan_save_entries(struct DIRENTRY *entries, s32 *matching_count)
 b32 memory_card_read_slot_summary(const char *filename, s32 *experience, s32 *level,
     s32 *slot)
 {
-    KfCardHeader header;
+    CardHeader header;
     char path[40] = "bu00:";
     char slot_digit[2] = " ";
     s16 encoded;
@@ -201,12 +201,12 @@ b32 memory_card_read_slot_summary(const char *filename, s32 *experience, s32 *le
     s32 i;
 
     if (strncmp(filename, memory_card_file_prefix, CARD_FILENAME_PREFIX_LENGTH) != 0) {
-        return KF_TRUE;
+        return TRUE;
     }
     strcat(path, filename);
     handle = open(path, FREAD);
     if (handle == -1 || read(handle, (void *)&header, sizeof(header)) != sizeof(header)) {
-        return KF_TRUE;
+        return TRUE;
     }
     close(handle);
 
@@ -234,7 +234,7 @@ b32 memory_card_read_slot_summary(const char *filename, s32 *experience, s32 *le
 
     slot_digit[0] = filename[CARD_FILENAME_PREFIX_LENGTH];
     *slot = atoi(slot_digit);
-    return KF_FALSE;
+    return FALSE;
 }
 
 b32 memory_card_format(void)
@@ -257,19 +257,19 @@ retry:
     path[CARD_PATH_SLOT_DIGIT_OFFSET] = slot + '0';
     path[CARD_PATH_SLOT_DIGIT_OFFSET + 1] = '\0';
     handle = open(path, FREAD);
-    if (handle == -1 || read(handle, (void *)memory_card_buffer, KF_CARD_BLOCK_BYTES)
-            != KF_CARD_BLOCK_BYTES) {
-        status = KF_CARD_READ_IO_FAILURE;
+    if (handle == -1 || read(handle, (void *)memory_card_buffer, CARD_BLOCK_BYTES)
+            != CARD_BLOCK_BYTES) {
+        status = CARD_READ_IO_FAILURE;
     } else {
         close(handle);
         buffer = memory_card_buffer;
-        checksum = memory_card_payload_byte_sum(buffer + KF_CARD_HEADER_BYTES);
-        if (((KfCardHeader *)buffer)->payload_checksum == checksum) {
-            card_payload_restore_game_state(memory_card_buffer + KF_CARD_HEADER_BYTES);
+        checksum = memory_card_payload_byte_sum(buffer + CARD_HEADER_BYTES);
+        if (((CardHeader *)buffer)->payload_checksum == checksum) {
+            card_payload_restore_game_state(memory_card_buffer + CARD_HEADER_BYTES);
             memory_card_loaded_slot = slot;
-            return KF_CARD_READ_OK;
+            return CARD_READ_OK;
         }
-        status = KF_CARD_READ_CHECKSUM_FAILURE;
+        status = CARD_READ_CHECKSUM_FAILURE;
     }
     if (attempt < CARD_READ_MAX_RETRIES) {
         attempt++;
@@ -280,10 +280,10 @@ retry:
 
 s32 memory_card_write_slot(s32 slot)
 {
-    struct DIRENTRY entries[KF_CARD_DIRECTORY_CAPACITY];
-    KfCardHeader header;
+    struct DIRENTRY entries[CARD_DIRECTORY_CAPACITY];
+    CardHeader header;
     char path[40] = "bu00:";
-    b32 occupied[KF_CARD_DIRECTORY_CAPACITY];
+    b32 occupied[CARD_DIRECTORY_CAPACITY];
     RECT icon_rect;
     char slot_digit[10] = " ";
     s32 matching_count;
@@ -299,27 +299,27 @@ s32 memory_card_write_slot(s32 slot)
     memset((void *)occupied, 0, sizeof(occupied));
     memset((void *)entries, 0, sizeof(entries));
     card_full = memory_card_scan_save_entries(entries, &matching_count);
-    present = KF_FALSE;
+    present = FALSE;
 
-    for (index = 0; index < KF_CARD_DIRECTORY_CAPACITY; index++) {
+    for (index = 0; index < CARD_DIRECTORY_CAPACITY; index++) {
         if (strncmp(entries[index].name, memory_card_file_prefix, CARD_FILENAME_PREFIX_LENGTH) == 0) {
             slot_digit[0] = entries[index].name[CARD_FILENAME_PREFIX_LENGTH];
             entry_slot = atoi(slot_digit);
-            occupied[entry_slot - 1] = KF_TRUE;
+            occupied[entry_slot - 1] = TRUE;
             if (entry_slot == slot) {
-                present = KF_TRUE;
+                present = TRUE;
             }
         }
     }
 
     if (!present) {
-        if (card_full == KF_TRUE) {
-            return KF_CARD_WRITE_NO_SPACE;
+        if (card_full == TRUE) {
+            return CARD_WRITE_NO_SPACE;
         }
-        for (index = 0; index < KF_CARD_DIRECTORY_CAPACITY; index++) {
-            if (occupied[index] == KF_FALSE) {
+        for (index = 0; index < CARD_DIRECTORY_CAPACITY; index++) {
+            if (occupied[index] == FALSE) {
                 slot = index + 1;
-                index = KF_CARD_DIRECTORY_CAPACITY;
+                index = CARD_DIRECTORY_CAPACITY;
             }
         }
     }
@@ -330,8 +330,8 @@ retry:
     path[CARD_PATH_SLOT_DIGIT_OFFSET + 1] = '\0';
     header.magic[0] = 'S';
     header.magic[1] = 'C';
-    header.icon_type = KF_CARD_ICON_TYPE_THREE_FRAMES;
-    header.block_count = KF_CARD_FILE_BLOCKS;
+    header.icon_type = CARD_ICON_TYPE_THREE_FRAMES;
+    header.block_count = CARD_FILE_BLOCKS;
     strcpy(header.title, memory_card_assets.title);
     memory_card_write_title_stats(&header, slot);
     /* Retail indexes the seven stored palettes directly with the one-based slot. */
@@ -347,35 +347,35 @@ retry:
     icon_rect.x = CARD_ICON_VRAM_X + CARD_ICON_VRAM_WIDTH * 2;
     StoreImage(&icon_rect, (u_long *)header.icon_frames[2]);
 
-    memset((void *)memory_card_buffer, 0, KF_CARD_BLOCK_BYTES);
-    card_payload_capture_game_state(memory_card_buffer + KF_CARD_HEADER_BYTES);
+    memset((void *)memory_card_buffer, 0, CARD_BLOCK_BYTES);
+    card_payload_capture_game_state(memory_card_buffer + CARD_HEADER_BYTES);
     header.payload_checksum = memory_card_payload_byte_sum(
-        memory_card_buffer + KF_CARD_HEADER_BYTES);
+        memory_card_buffer + CARD_HEADER_BYTES);
     checksum = header.payload_checksum;
     memcpy((void *)memory_card_buffer, (const void *)&header, sizeof(header));
 
     if (!present) {
-        handle = open(path, FCREAT | (KF_CARD_FILE_BLOCKS << 16));
+        handle = open(path, FCREAT | (CARD_FILE_BLOCKS << 16));
         if (handle == -1) {
-            return KF_CARD_WRITE_IO_FAILURE;
+            return CARD_WRITE_IO_FAILURE;
         }
         close(handle);
-        present = KF_TRUE;
+        present = TRUE;
     }
     handle = open(path, FWRITE);
     if (handle != -1) {
-        transferred = write(handle, (const void *)memory_card_buffer, KF_CARD_BLOCK_BYTES);
-        if (transferred == KF_CARD_BLOCK_BYTES) {
+        transferred = write(handle, (const void *)memory_card_buffer, CARD_BLOCK_BYTES);
+        if (transferred == CARD_BLOCK_BYTES) {
             close(handle);
             handle = open(path, FREAD);
             if (handle != -1) {
-                transferred = read(handle, (void *)memory_card_buffer, KF_CARD_BLOCK_BYTES);
-                if (transferred == KF_CARD_BLOCK_BYTES) {
+                transferred = read(handle, (void *)memory_card_buffer, CARD_BLOCK_BYTES);
+                if (transferred == CARD_BLOCK_BYTES) {
                     close(handle);
                     if (checksum == memory_card_payload_byte_sum(
-                            memory_card_buffer + KF_CARD_HEADER_BYTES)) {
+                            memory_card_buffer + CARD_HEADER_BYTES)) {
                         memory_card_loaded_slot = slot;
-                        return KF_CARD_WRITE_OK;
+                        return CARD_WRITE_OK;
                     }
                 }
             }
@@ -385,10 +385,10 @@ retry:
         attempt++;
         goto retry;
     }
-    return KF_CARD_WRITE_IO_FAILURE;
+    return CARD_WRITE_IO_FAILURE;
 }
 
-void memory_card_write_title_stats(KfCardHeader *header, s32 slot_glyph)
+void memory_card_write_title_stats(CardHeader *header, s32 slot_glyph)
 {
     s32 experience = cur_avatar_status.experience;
     s32 level = cur_avatar_status.level;
@@ -424,7 +424,7 @@ u32 memory_card_payload_byte_sum(const u8 *payload)
     u32 sum = 0;
     s32 index;
 
-    for (index = KF_CARD_PAYLOAD_BYTES - 1; index >= 0; index--, payload++) {
+    for (index = CARD_PAYLOAD_BYTES - 1; index >= 0; index--, payload++) {
         sum += *payload;
     }
     return sum;
@@ -434,16 +434,16 @@ s32 memory_card_wait_event(void)
 {
     for (;;) {
         if (TestEvent(memory_card_io_end_event) == 1) {
-            return KF_CARD_EVENT_IO_END;
+            return CARD_EVENT_IO_END;
         }
         if (TestEvent(memory_card_timeout_event) == 1) {
-            return KF_CARD_EVENT_TIMEOUT;
+            return CARD_EVENT_TIMEOUT;
         }
         if (TestEvent(memory_card_new_device_event) == 1) {
-            return KF_CARD_EVENT_NEW_DEVICE;
+            return CARD_EVENT_NEW_DEVICE;
         }
         if (TestEvent(memory_card_error_event) == 1) {
-            return KF_CARD_EVENT_ERROR;
+            return CARD_EVENT_ERROR;
         }
     }
 }
