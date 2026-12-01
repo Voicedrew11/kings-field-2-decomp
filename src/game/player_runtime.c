@@ -999,7 +999,7 @@ void player_clear_motion(void)
     cur_avatar_status.movement_speed.unsigned_value = 0;
     cur_avatar_status.forward_velocity = 0;
     cur_avatar_status.strafe_velocity = 0;
-    cur_avatar_status.pad_buttons.current &= DAT_8006e568 | DAT_8006e570 | DAT_8006e574 | DAT_8006e578;
+    cur_avatar_status.pad_buttons.current &= pad_action_mask | pad_square_mask | pad_primary_magic_mask | pad_secondary_shortcut_mask;
 }
 
 ADDRESS(0x80025da8, 0xb0)
@@ -1739,7 +1739,7 @@ void player_update_weapon_attack(void)
                                   world_position.vz - last_world.vz,
                                   (struct KfEulerAngles *)&effect->rotation);
                 }
-                if ((cur_avatar_status.pad_buttons.current & DAT_8006e570) != 0) {
+                if ((cur_avatar_status.pad_buttons.current & pad_square_mask) != 0) {
                     return;
                 }
                 if (effect != NULL) {
@@ -1792,7 +1792,7 @@ void player_update_weapon_attack(void)
             && weapon->initial_effect_id != KF_MAGIC_NONE
             && cur_avatar_status.weapon_attack_fully_charged != 0
             && player_meets_weapon_magic_power_requirement()
-            && (cur_avatar_status.pad_buttons.current & DAT_8006e574) != 0) {
+            && (cur_avatar_status.pad_buttons.current & pad_primary_magic_mask) != 0) {
             if (cur_avatar_status.weapon_attack_phase >= weapon->magic_window_start
                 && cur_avatar_status.weapon_attack_phase <= weapon->magic_window_end) {
                 if (cur_avatar_status.weapon_magic_shots_configured != 0) {
@@ -1823,7 +1823,7 @@ void player_update_weapon_attack(void)
             cur_avatar_status.weapon_guard_active = KF_FALSE;
             if (cur_avatar_status.weapon_attack_mode == KF_ANIMATION_CLIP_SECOND) {
                 if (cur_avatar_status.equipped_weapon_id == KF_ITEM_GUARDING_WEAPON
-                    && (cur_avatar_status.pad_buttons.current & DAT_8006e574) != 0) {
+                    && (cur_avatar_status.pad_buttons.current & pad_primary_magic_mask) != 0) {
                     cur_avatar_status.weapon_attack_phase -= phase_step;
                     cur_avatar_status.weapon_guard_active = KF_TRUE;
                     return;
@@ -1907,7 +1907,7 @@ void player_update_weapon_attack(void)
         }
         return;
     }
-    if ((cur_avatar_status.pad_buttons.current & DAT_8006e570) == 0) {
+    if ((cur_avatar_status.pad_buttons.current & pad_square_mask) == 0) {
         if (cur_avatar_status.weapon_charge_delay == 0) {
             s32 gain = player_charge_gain_for_rank(cur_avatar_status.physical_power,
                                       weapon->charge_rank) * 2;
@@ -2495,12 +2495,12 @@ enum {
 ADDRESS(0x80028db8, 0x31c)
 void player_update_camera_rotation(void)
 {
-    if (cur_avatar_status.pad_buttons.current & DAT_8006e59c) {
+    if (cur_avatar_status.pad_buttons.current & pad_turn_left_mask) {
         cur_avatar_status.yaw_step += cur_avatar_status.turn_step_limit >> PLAYER_YAW_ACCEL_SHIFT;
         if (cur_avatar_status.yaw_step > cur_avatar_status.turn_step_limit) {
             cur_avatar_status.yaw_step = cur_avatar_status.turn_step_limit;
         }
-    } else if (cur_avatar_status.pad_buttons.current & DAT_8006e598) {
+    } else if (cur_avatar_status.pad_buttons.current & pad_turn_right_mask) {
         cur_avatar_status.yaw_step -= cur_avatar_status.turn_step_limit >> PLAYER_YAW_ACCEL_SHIFT;
         if (cur_avatar_status.yaw_step < -cur_avatar_status.turn_step_limit) {
             cur_avatar_status.yaw_step = -cur_avatar_status.turn_step_limit;
@@ -2521,12 +2521,12 @@ void player_update_camera_rotation(void)
         (cur_avatar_status.camera_rotation_target.angles[1] + cur_avatar_status.yaw_step)
         & KF_ANGLE_WRAP_MASK;
 
-    if (cur_avatar_status.pad_buttons.current & DAT_8006e584) {
+    if (cur_avatar_status.pad_buttons.current & pad_look_up_mask) {
         cur_avatar_status.pitch_step += PLAYER_PITCH_STEP;
         if (cur_avatar_status.pitch_step > PLAYER_PITCH_STEP_LIMIT) {
             cur_avatar_status.pitch_step = PLAYER_PITCH_STEP_LIMIT;
         }
-    } else if (cur_avatar_status.pad_buttons.current & DAT_8006e58c) {
+    } else if (cur_avatar_status.pad_buttons.current & pad_look_down_mask) {
         cur_avatar_status.pitch_step -= PLAYER_PITCH_STEP;
         if (cur_avatar_status.pitch_step < -PLAYER_PITCH_STEP_LIMIT) {
             cur_avatar_status.pitch_step = -PLAYER_PITCH_STEP_LIMIT;
@@ -2571,14 +2571,14 @@ void player_update_horizontal_motion(void)
     s32 strafe_square;
     s16 magnitude;
 
-    if (cur_avatar_status.pad_buttons.current & DAT_8006e590) {
+    if (cur_avatar_status.pad_buttons.current & pad_move_forward_mask) {
         forward = cur_avatar_status.forward_velocity + (cur_avatar_status.movement_step_limit >> 2);
         if (forward > cur_avatar_status.movement_step_limit) {
             cur_avatar_status.forward_velocity = cur_avatar_status.movement_step_limit;
         } else {
             cur_avatar_status.forward_velocity = forward;
         }
-    } else if (cur_avatar_status.pad_buttons.current & DAT_8006e594) {
+    } else if (cur_avatar_status.pad_buttons.current & pad_move_back_mask) {
         forward = cur_avatar_status.forward_velocity - (cur_avatar_status.movement_step_limit >> 2);
         if (forward >= -cur_avatar_status.movement_step_limit) {
             cur_avatar_status.forward_velocity = forward;
@@ -2597,14 +2597,14 @@ void player_update_horizontal_motion(void)
         }
     }
 
-    if (cur_avatar_status.pad_buttons.current & DAT_8006e580) {
+    if (cur_avatar_status.pad_buttons.current & pad_strafe_right_mask) {
         strafe = cur_avatar_status.strafe_velocity + (cur_avatar_status.movement_step_limit >> 2);
         if (strafe > cur_avatar_status.movement_step_limit) {
             cur_avatar_status.strafe_velocity = cur_avatar_status.movement_step_limit;
         } else {
             cur_avatar_status.strafe_velocity = strafe;
         }
-    } else if (cur_avatar_status.pad_buttons.current & DAT_8006e588) {
+    } else if (cur_avatar_status.pad_buttons.current & pad_strafe_left_mask) {
         strafe = cur_avatar_status.strafe_velocity - (cur_avatar_status.movement_step_limit >> 2);
         if (strafe >= -cur_avatar_status.movement_step_limit) {
             cur_avatar_status.strafe_velocity = strafe;
@@ -2687,19 +2687,19 @@ void player_update_actions_and_charge(void)
     u8 timer;
 
     player_magic_attack_masks[3] = PLAYER_MAGIC_ATTACK_MASK_FULL;
-    player_magic_attack_masks[0] = DAT_8006e568;
-    player_magic_attack_masks[1] = DAT_8006e570;
-    player_magic_attack_masks[2] = DAT_8006e574;
+    player_magic_attack_masks[0] = pad_action_mask;
+    player_magic_attack_masks[1] = pad_square_mask;
+    player_magic_attack_masks[2] = pad_primary_magic_mask;
 
     if (cur_avatar_status.weapon_magic_shots_configured == 0
-        && (cur_avatar_status.pad_buttons.current & DAT_8006e574)
-        && !(cur_avatar_status.pad_buttons.previous & DAT_8006e574)
+        && (cur_avatar_status.pad_buttons.current & pad_primary_magic_mask)
+        && !(cur_avatar_status.pad_buttons.previous & pad_primary_magic_mask)
         && cur_avatar_status.weapon_magic_shots_remaining == 0) {
         player_select_magic_action(cur_avatar_status.primary_magic_shortcut_id);
     }
 
-    if ((cur_avatar_status.pad_buttons.current & DAT_8006e578)
-        && !(cur_avatar_status.pad_buttons.previous & DAT_8006e578)) {
+    if ((cur_avatar_status.pad_buttons.current & pad_secondary_shortcut_mask)
+        && !(cur_avatar_status.pad_buttons.previous & pad_secondary_shortcut_mask)) {
         if (cur_avatar_status.secondary_magic_shortcut_id != KF_MAGIC_NONE) {
             player_select_magic_action(cur_avatar_status.secondary_magic_shortcut_id);
         }
@@ -2733,8 +2733,8 @@ void player_update_actions_and_charge(void)
         }
     }
 
-    if ((cur_avatar_status.pad_buttons.current & DAT_8006e568)
-        && (cur_avatar_status.pad_buttons.previous & DAT_8006e568)
+    if ((cur_avatar_status.pad_buttons.current & pad_action_mask)
+        && (cur_avatar_status.pad_buttons.previous & pad_action_mask)
         && cur_avatar_status.equipped_shield_id != KF_ITEM_CHARGE_KEEPING_SHIELD) {
         if (cur_avatar_status.movement_speed_adjustment_decay_latch != 0) {
             cur_avatar_status.movement_speed_adjustment_decay_latch--;
@@ -2781,8 +2781,8 @@ void player_update_actions_and_charge(void)
         cur_avatar_status.magic_attack_mask_cursor = &player_magic_attack_masks[0];
     }
 
-    if ((cur_avatar_status.pad_buttons.current & (DAT_8006e568 | DAT_8006e570 | DAT_8006e574)) != 0
-        && (cur_avatar_status.pad_buttons.previous & (DAT_8006e568 | DAT_8006e570 | DAT_8006e574)) == 0
+    if ((cur_avatar_status.pad_buttons.current & (pad_action_mask | pad_square_mask | pad_primary_magic_mask)) != 0
+        && (cur_avatar_status.pad_buttons.previous & (pad_action_mask | pad_square_mask | pad_primary_magic_mask)) == 0
         && cur_avatar_status.equipped_weapon_record->alternate_attack_phase_step != 0) {
         if (player_meets_weapon_magic_power_requirement()) {
             attack_mask = cur_avatar_status.magic_attack_mask_cursor;
@@ -2806,8 +2806,8 @@ void player_update_actions_and_charge(void)
 
     if (cur_avatar_status.weapon_charge_delay == 0
         && cur_avatar_status.weapon_magic_shots_remaining == 0
-        && (cur_avatar_status.pad_buttons.current & DAT_8006e570)
-        && !(cur_avatar_status.pad_buttons.previous & DAT_8006e570)) {
+        && (cur_avatar_status.pad_buttons.current & pad_square_mask)
+        && !(cur_avatar_status.pad_buttons.previous & pad_square_mask)) {
         player_begin_weapon_attack(KF_ANIMATION_CLIP_FIRST);
     }
 }
@@ -2846,8 +2846,8 @@ void player_handle_interaction_and_menu(void)
 {
     s32 value;
 
-    if ((cur_avatar_status.pad_buttons.current & DAT_8006e568)
-        && !(cur_avatar_status.pad_buttons.previous & DAT_8006e568)) {
+    if ((cur_avatar_status.pad_buttons.current & pad_action_mask)
+        && !(cur_avatar_status.pad_buttons.previous & pad_action_mask)) {
         if (cur_avatar_status.death_state == KF_PLAYER_REACTION_MAP_OBJECT_FOLLOW) {
             player_apply_map_object_reaction(
                 &map_objects_slots.objects[cur_avatar_status.reaction.view.map_object_index]);
@@ -2856,8 +2856,8 @@ void player_handle_interaction_and_menu(void)
                                              &cur_avatar_status.camera_rotation_target);
         }
     }
-    if (!((cur_avatar_status.pad_buttons.current & DAT_8006e56c)
-          && !(cur_avatar_status.pad_buttons.previous & DAT_8006e56c))
+    if (!((cur_avatar_status.pad_buttons.current & pad_menu_mask)
+          && !(cur_avatar_status.pad_buttons.previous & pad_menu_mask))
         || cur_avatar_status.weapon_attack_phase != KF_WEAPON_ATTACK_INACTIVE) {
         return;
     }
@@ -3133,16 +3133,16 @@ void player_update_frame(void)
     }
 
     cur_avatar_status.pad_buttons.current = PadRead(1);
-    if (cur_avatar_status.pad_buttons.current & DAT_8006e578) {
+    if (cur_avatar_status.pad_buttons.current & pad_secondary_shortcut_mask) {
         cd_report_error(KF_CD_ERROR_PAD_BUTTON);
     }
-    if (cur_avatar_status.pad_buttons.current & DAT_8006e57c) {
-        cur_avatar_status.pad_buttons.current = DAT_8006e56c;
+    if (cur_avatar_status.pad_buttons.current & pad_start_mask) {
+        cur_avatar_status.pad_buttons.current = pad_menu_mask;
     }
 
     cur_avatar_status.movement_step_limit = 200;
     cur_avatar_status.turn_step_limit = 28;
-    if ((cur_avatar_status.pad_buttons.current & (DAT_8006e590 | DAT_8006e594)) == 0) {
+    if ((cur_avatar_status.pad_buttons.current & (pad_move_forward_mask | pad_move_back_mask)) == 0) {
         cur_avatar_status.turn_step_limit = 35;
     }
     if (cur_avatar_status.slow_timer != 0) {

@@ -562,25 +562,25 @@ GAME.EXE	0x8006e4e8	0x5dce8	0x60	defined	manual:exact Psy-Q 3.0 LIBGPU OTAG .dat
 GAME.EXE	0x8006e548	0x5dd48	0x18	defined	manual:exact Psy-Q 3.0 LIBGPU OTAG.OBJ .data tail		u8[0x18]	archive .data+0x60 24 Code bytes match retail;get_p_size references section+0x60	vendor size table; original C declaration and linkage unresolved
 GAME.EXE	0x8006e560	0x5dd60	0x4	defined	manual:main-unreferenced-sdata	main_unreferenced_sdata_word	u32	retail zero word at the gp anchor that opens the game .sdata;no reference in JP, US or EU GAME;OPEN and END main units own the same first 12 bytes	unreferenced initialized small-data word; type unresolved
 GAME.EXE	0x8006e564	0x5dd64	0x4	defined	manual:main-unreferenced-sdata	main_unreferenced_sdata_bytes	u8[4]	retail zero bytes before cd_path_prefix;no reference in JP, US or EU GAME	unreferenced initialized small data; extent and type unresolved
-GAME.EXE	0x8006e568	0x5dd68	0x4	defined	manual:us pad mask table	DAT_8006e568	u32	retail word 0x40;US HI/LO xrefs	US-only pad-button mask word
-GAME.EXE	0x8006e56c	0x5dd6c	0x4	defined	manual:us pad mask table	DAT_8006e56c	u32	retail word 0x20;US HI/LO xrefs	US-only pad-button mask word
-GAME.EXE	0x8006e570	0x5dd70	0x4	defined	manual:us pad mask table	DAT_8006e570	u32	retail word 0x80;US HI/LO xrefs	US-only pad-button mask word
-GAME.EXE	0x8006e574	0x5dd74	0x4	defined	manual:us pad mask table	DAT_8006e574	u32	retail word 0x10;US HI/LO xrefs	US-only pad-button mask word
-GAME.EXE	0x8006e578	0x5dd78	0x4	defined	manual:us pad mask table	DAT_8006e578	u32	retail word 0x100;US HI/LO xrefs	US-only pad-button mask word
-GAME.EXE	0x8006e57c	0x5dd7c	0x4	defined	manual:us pad mask table	DAT_8006e57c	u32	retail word 0x800;US HI/LO xrefs	US-only pad-button mask word
-GAME.EXE	0x8006e580	0x5dd80	0x4	defined	manual:us pad mask table	DAT_8006e580	u32	retail word 0x8;US HI/LO xrefs	US-only pad-button mask word
-GAME.EXE	0x8006e584	0x5dd84	0x4	defined	manual:us pad mask table	DAT_8006e584	u32	retail word 0x2;US HI/LO xrefs	US-only pad-button mask word
-GAME.EXE	0x8006e588	0x5dd88	0x4	defined	manual:us pad mask table	DAT_8006e588	u32	retail word 0x4;US HI/LO xrefs	US-only pad-button mask word
-GAME.EXE	0x8006e58c	0x5dd8c	0x4	defined	manual:us pad mask table	DAT_8006e58c	u32	retail word 0x1;US HI/LO xrefs	US-only pad-button mask word
-GAME.EXE	0x8006e590	0x5dd90	0x4	defined	manual:us pad mask table	DAT_8006e590	u32	retail word 0x1000;US HI/LO xrefs	US-only pad-button mask word
-GAME.EXE	0x8006e594	0x5dd94	0x4	defined	manual:us pad mask table	DAT_8006e594	u32	retail word 0x4000;US HI/LO xrefs	US-only pad-button mask word
-GAME.EXE	0x8006e598	0x5dd98	0x4	defined	manual:us pad mask table	DAT_8006e598	u32	retail word 0x2000;US HI/LO xrefs	US-only pad-button mask word
-GAME.EXE	0x8006e59c	0x5dd9c	0x4	defined	manual:us pad mask table	DAT_8006e59c	u32	retail word 0x8000;US HI/LO xrefs	US-only pad-button mask word
-GAME.EXE	0x8006e5a0	0x5dda0	0x4	defined	manual:us pad mask table	DAT_8006e5a0	u32	retail word 0x0;US HI/LO xrefs	US-only state word read by func_8001883c
-GAME.EXE	0x8006e5a4	0x5dda4	0x4	defined	manual:us pad mask table	cd_wait_frame	s32	retail word 0x0;US HI/LO xrefs	US-only state word read by func_8001883c; name from its body (candidate)
-GAME.EXE	0x8006e5a8	0x5dda8	0x4	defined	manual:us pad mask table	cd_wait_step	s32	retail word 0x0;US HI/LO xrefs	US-only state word read by func_8001883c; name from its body (candidate)
-GAME.EXE	0x8006e5ac	0x5ddac	0x4	defined	manual:us pad mask table	cd_wait_tile_x	s32	retail word 0x0;US HI/LO xrefs	US-only state word read by func_8001883c; name from its body (candidate)
-GAME.EXE	0x8006e5b0	0x5ddb0	0x4	defined	manual:us pad mask table	cd_wait_tile_y	s32	retail word 0x158;US HI/LO xrefs	US-only state word read by func_8001883c; name from its body (candidate)
+GAME.EXE	0x8006e568	0x5dd68	0x4	defined	candidate	pad_action_mask	u32	retail word 0x40;US HI/LO xrefs	cross 0x40: held charges the weapon attack, pressed interacts (player_handle_interaction_and_menu), confirms in menus; direction of use is clear, single action is not
+GAME.EXE	0x8006e56c	0x5dd6c	0x4	defined	candidate	pad_menu_mask	u32	retail word 0x20;US HI/LO xrefs	circle 0x20: pressed opens the root menu in game and cancels in menus
+GAME.EXE	0x8006e570	0x5dd70	0x4	defined	candidate	pad_square_mask	u32	retail word 0x80;US HI/LO xrefs	square 0x80: several roles (weapon attack press, magic sequence step, charge pause); default button named
+GAME.EXE	0x8006e574	0x5dd74	0x4	defined	candidate	pad_primary_magic_mask	u32	retail word 0x10;US HI/LO xrefs	triangle 0x10: pressed selects the primary magic shortcut
+GAME.EXE	0x8006e578	0x5dd78	0x4	defined	candidate	pad_secondary_shortcut_mask	u32	retail word 0x100;US HI/LO xrefs	select 0x100: pressed uses the secondary magic or item shortcut
+GAME.EXE	0x8006e57c	0x5dd7c	0x4	defined	candidate	pad_start_mask	u32	retail word 0x800;US HI/LO xrefs	start 0x800: player_update_frame maps it to the circle mask; held with pad keys it tweaks the item preview in menu_root
+GAME.EXE	0x8006e580	0x5dd80	0x4	defined	candidate	pad_strafe_right_mask	u32	retail word 0x8;US HI/LO xrefs	R1 0x8: raises strafe_velocity (direction inferred)
+GAME.EXE	0x8006e584	0x5dd84	0x4	defined	candidate	pad_look_up_mask	u32	retail word 0x2;US HI/LO xrefs	R2 0x2: raises camera pitch_step (direction inferred)
+GAME.EXE	0x8006e588	0x5dd88	0x4	defined	candidate	pad_strafe_left_mask	u32	retail word 0x4;US HI/LO xrefs	L1 0x4: lowers strafe_velocity (direction inferred)
+GAME.EXE	0x8006e58c	0x5dd8c	0x4	defined	candidate	pad_look_down_mask	u32	retail word 0x1;US HI/LO xrefs	L2 0x1: lowers camera pitch_step (direction inferred)
+GAME.EXE	0x8006e590	0x5dd90	0x4	defined	candidate	pad_move_forward_mask	u32	retail word 0x1000;US HI/LO xrefs	d-pad up 0x1000: raises forward_velocity; cursor up in menus
+GAME.EXE	0x8006e594	0x5dd94	0x4	defined	candidate	pad_move_back_mask	u32	retail word 0x4000;US HI/LO xrefs	d-pad down 0x4000: lowers forward_velocity; cursor down in menus
+GAME.EXE	0x8006e598	0x5dd98	0x4	defined	candidate	pad_turn_right_mask	u32	retail word 0x2000;US HI/LO xrefs	d-pad right 0x2000: camera yaw step negative (direction inferred); menu right
+GAME.EXE	0x8006e59c	0x5dd9c	0x4	defined	candidate	pad_turn_left_mask	u32	retail word 0x8000;US HI/LO xrefs	d-pad left 0x8000: camera yaw step positive (direction inferred); menu left
+GAME.EXE	0x8006e5a0	0x5dda0	0x4	defined	manual:us pad mask table	DAT_8006e5a0	u32	retail word 0x0;no HI/LO xrefs	US-only word; no code reads it in the matched sources
+GAME.EXE	0x8006e5a4	0x5dda4	0x4	defined	manual:us pad mask table	cd_wait_frame	s32	retail word 0x0;US HI/LO xrefs	US-only state word read by cd_wait_animate_loading_tiles; name from its body (candidate)
+GAME.EXE	0x8006e5a8	0x5dda8	0x4	defined	manual:us pad mask table	cd_wait_step	s32	retail word 0x0;US HI/LO xrefs	US-only state word read by cd_wait_animate_loading_tiles; name from its body (candidate)
+GAME.EXE	0x8006e5ac	0x5ddac	0x4	defined	manual:us pad mask table	cd_wait_tile_x	s32	retail word 0x0;US HI/LO xrefs	US-only state word read by cd_wait_animate_loading_tiles; name from its body (candidate)
+GAME.EXE	0x8006e5b0	0x5ddb0	0x4	defined	manual:us pad mask table	cd_wait_tile_y	s32	retail word 0x158;US HI/LO xrefs	US-only state word read by cd_wait_animate_loading_tiles; name from its body (candidate)
 GAME.EXE	0x8006e5b4	0x5ddb4	0x5	string	byte-pattern		ascii	investigation:string-census	escaped text: \\CD\\
 GAME.EXE	0x8006e5b9	0x5ddb9	0x3	unclassified	coverage-gap			payload-complement	may contain missed code, tables, constants, padding, or writable data
 GAME.EXE	0x8006e5bc	0x5ddbc	0x3	string	reviewed		ascii	manual:cd_memory;retail bytes;three validated xrefs	escaped text: ;1 (cd_version_suffix); original SDK ownership unresolved

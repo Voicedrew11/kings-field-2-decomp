@@ -117,7 +117,7 @@ void menu_unused_stub(void)
 {
 }
 
-/* func_8001883c's frame phase (cd_wait_frame % 32) picks one 32x32 tile of
+/* cd_wait_animate_loading_tiles's frame phase (cd_wait_frame % 32) picks one 32x32 tile of
  * the 2x2 block at x 960..992, y 256..288 to move each step. */
 enum {
     MENU_CD_WAIT_TILE_LEFT_TOP = 0,
@@ -128,7 +128,7 @@ enum {
 
 /* US-only; the CD wait loops call it. */
 ADDRESS(0x8001883c, 0x644)
-void func_8001883c(void)
+void cd_wait_animate_loading_tiles(void)
 {
     RECT rect;
     s32 index;
@@ -359,7 +359,7 @@ s32 menu_run_root_controller(void)
         buttons = PadRead(1);
         for (frame = 0; frame < 2; frame++) {
             menu_frame_begin();
-            if ((buttons & DAT_8006e580) != 0 && (buttons & DAT_8006e588) != 0) {
+            if ((buttons & pad_strafe_right_mask) != 0 && (buttons & pad_strafe_left_mask) != 0) {
                 menu_draw_location_number();
             }
             menu_draw_player_status();
@@ -1634,7 +1634,7 @@ void menu_options_controller(void)
         input_wait_brief_release();
         buttons = input_read_mark_active();
         confirmed = KF_FALSE;
-        if (buttons & DAT_8006e590) {
+        if (buttons & pad_move_forward_mask) {
             menu_cursor_animation_direction = KF_MENU_CURSOR_ANIMATION_FORWARD;
             menu_play_sound_cue(KF_MENU_SOUND_CURSOR);
             if (choice != 0) {
@@ -1642,7 +1642,7 @@ void menu_options_controller(void)
             } else {
                 choice = last_row;
             }
-        } else if (buttons & DAT_8006e594) {
+        } else if (buttons & pad_move_back_mask) {
             menu_cursor_animation_direction = KF_MENU_CURSOR_ANIMATION_FORWARD;
             menu_play_sound_cue(KF_MENU_SOUND_CURSOR);
             if (choice != last_row) {
@@ -1650,18 +1650,18 @@ void menu_options_controller(void)
             } else {
                 choice = 0;
             }
-        } else if ((buttons & DAT_8006e568) || (buttons & DAT_8006e598)
-            || (buttons & DAT_8006e59c)) {
+        } else if ((buttons & pad_action_mask) || (buttons & pad_turn_right_mask)
+            || (buttons & pad_turn_left_mask)) {
             if (choice < last_row) {
                 menu_play_sound_cue(KF_MENU_SOUND_CONFIRM);
                 confirmed = KF_TRUE;
                 selected[choice] = KF_ENUM_DECODE(KfPlayerOption, selected[choice] == KF_PLAYER_OPTION_OFF);
-            } else if (buttons & DAT_8006e568) {
+            } else if (buttons & pad_action_mask) {
                 menu_play_sound_cue(KF_MENU_SOUND_CONFIRM);
                 result = KF_MENU_RESULT_CANCELLED;
                 confirmed = KF_TRUE;
             }
-        } else if ((buttons & DAT_8006e56c) || (buttons & DAT_8006e57c)) {
+        } else if ((buttons & pad_menu_mask) || (buttons & pad_start_mask)) {
             menu_play_sound_cue(KF_MENU_SOUND_CANCEL);
             result = KF_MENU_RESULT_CANCELLED;
         }
@@ -1751,7 +1751,7 @@ s32 menu_card_browser(void)
 
         input_wait_brief_release();
         buttons = input_read_mark_active();
-        if ((buttons & DAT_8006e590) || (buttons & DAT_8006e594)) {
+        if ((buttons & pad_move_forward_mask) || (buttons & pad_move_back_mask)) {
             menu_cursor_animation_direction = KF_MENU_CURSOR_ANIMATION_FORWARD;
             menu_play_sound_cue(KF_MENU_SOUND_CURSOR);
             if (cursor == KF_MENU_CARD_BROWSER_START_ROW) {
@@ -1759,7 +1759,7 @@ s32 menu_card_browser(void)
             } else {
                 cursor = KF_MENU_CARD_BROWSER_START_ROW;
             }
-        } else if (buttons & DAT_8006e568) {
+        } else if (buttons & pad_action_mask) {
             menu_play_sound_cue(KF_MENU_SOUND_CONFIRM);
             confirmed = KF_TRUE;
             selection = cursor;
@@ -3344,7 +3344,7 @@ s32 menu_poll_choice_input(s32 index, s32 last, s32 *selection, b32 *confirmed,
     *confirmed = KF_FALSE;
     input_wait_brief_release();
     buttons = input_read_mark_active();
-    if (buttons & DAT_8006e590) {
+    if (buttons & pad_move_forward_mask) {
         menu_cursor_animation_direction = KF_MENU_CURSOR_ANIMATION_FORWARD;
         menu_play_sound_cue(KF_MENU_SOUND_CURSOR);
         if (index != 0) {
@@ -3352,7 +3352,7 @@ s32 menu_poll_choice_input(s32 index, s32 last, s32 *selection, b32 *confirmed,
         } else {
             index = last;
         }
-    } else if (buttons & DAT_8006e594) {
+    } else if (buttons & pad_move_back_mask) {
         menu_cursor_animation_direction = KF_MENU_CURSOR_ANIMATION_FORWARD;
         menu_play_sound_cue(KF_MENU_SOUND_CURSOR);
         if (index != last) {
@@ -3360,7 +3360,7 @@ s32 menu_poll_choice_input(s32 index, s32 last, s32 *selection, b32 *confirmed,
         } else {
             index = 0;
         }
-    } else if (buttons & DAT_8006e568) {
+    } else if (buttons & pad_action_mask) {
         menu_play_sound_cue(KF_MENU_SOUND_CONFIRM);
         *confirmed = KF_TRUE;
         if (index < last) {
@@ -3368,7 +3368,7 @@ s32 menu_poll_choice_input(s32 index, s32 last, s32 *selection, b32 *confirmed,
         } else {
             *cancelled = KF_MENU_RESULT_CANCELLED;
         }
-    } else if ((buttons & DAT_8006e56c) || (buttons & DAT_8006e57c)) {
+    } else if ((buttons & pad_menu_mask) || (buttons & pad_start_mask)) {
         menu_play_sound_cue(KF_MENU_SOUND_CANCEL);
         *cancelled = KF_MENU_RESULT_CANCELLED;
     }
@@ -3390,7 +3390,7 @@ u32 menu_update_list_input(KfMenuList *list, const u8 *item_ids,
             menu_play_sound_cue(KF_MENU_SOUND_CANCEL);
             *result = KF_MENU_RESULT_CANCELLED;
         }
-    } else if (buttons & DAT_8006e590) {
+    } else if (buttons & pad_move_forward_mask) {
         menu_play_sound_cue(KF_MENU_SOUND_CURSOR);
         if (list->selected_index != 0) {
             list->selected_index--;
@@ -3412,7 +3412,7 @@ u32 menu_update_list_input(KfMenuList *list, const u8 *item_ids,
         if (item_ids != NULL && menu_load_item_model(item_ids[list->selected_index]) != 0) {
             *result = KF_MENU_RESULT_CANCELLED;
         }
-    } else if (buttons & DAT_8006e594) {
+    } else if (buttons & pad_move_back_mask) {
         menu_play_sound_cue(KF_MENU_SOUND_CURSOR);
         if (list->selected_index < list->entry_count - 1) {
             list->selected_index++;
@@ -3429,69 +3429,69 @@ u32 menu_update_list_input(KfMenuList *list, const u8 *item_ids,
         if (item_ids != NULL && menu_load_item_model(item_ids[list->selected_index]) != 0) {
             *result = KF_MENU_RESULT_CANCELLED;
         }
-    } else if (buttons & DAT_8006e598) {
+    } else if (buttons & pad_turn_right_mask) {
         if (menu_item_quantity < 99) {
             menu_play_sound_cue(KF_MENU_SOUND_CURSOR);
             menu_item_quantity++;
         }
-    } else if (buttons & DAT_8006e59c) {
+    } else if (buttons & pad_turn_left_mask) {
         if (menu_item_quantity > 1) {
             menu_play_sound_cue(KF_MENU_SOUND_CURSOR);
             menu_item_quantity--;
         }
-    } else if (buttons & DAT_8006e568) {
+    } else if (buttons & pad_action_mask) {
         *confirmed = KF_TRUE;
-    } else if ((buttons & DAT_8006e56c) || (buttons & DAT_8006e57c)) {
+    } else if ((buttons & pad_menu_mask) || (buttons & pad_start_mask)) {
         menu_play_sound_cue(KF_MENU_SOUND_CANCEL);
         *result = KF_MENU_RESULT_CANCELLED;
     }
 
-    if ((buttons & DAT_8006e57c) && (buttons & DAT_8006e580)) {
+    if ((buttons & pad_start_mask) && (buttons & pad_strafe_right_mask)) {
         input_press_pending = KF_FALSE;
         menu_item_preview_rotation.vx += 16;
     }
-    if ((buttons & DAT_8006e57c) && (buttons & DAT_8006e584)) {
+    if ((buttons & pad_start_mask) && (buttons & pad_look_up_mask)) {
         input_press_pending = KF_FALSE;
         menu_item_preview_rotation.vx -= 16;
     }
-    if ((buttons & DAT_8006e57c) && (buttons & DAT_8006e588)) {
+    if ((buttons & pad_start_mask) && (buttons & pad_strafe_left_mask)) {
         input_press_pending = KF_FALSE;
         menu_item_preview_rotation.vz += 16;
     }
-    if ((buttons & DAT_8006e57c) && (buttons & DAT_8006e58c)) {
+    if ((buttons & pad_start_mask) && (buttons & pad_look_down_mask)) {
         input_press_pending = KF_FALSE;
         menu_item_preview_rotation.vz -= 16;
     }
-    if ((buttons & DAT_8006e57c) && (buttons & DAT_8006e570)) {
+    if ((buttons & pad_start_mask) && (buttons & pad_square_mask)) {
         input_press_pending = KF_FALSE;
         menu_item_preview_rotation_step++;
     }
-    if ((buttons & DAT_8006e57c) && (buttons & DAT_8006e574)) {
+    if ((buttons & pad_start_mask) && (buttons & pad_primary_magic_mask)) {
         input_press_pending = KF_FALSE;
         menu_item_preview_rotation_step--;
     }
 
-    if ((buttons & DAT_8006e578) && (buttons & DAT_8006e580)) {
+    if ((buttons & pad_secondary_shortcut_mask) && (buttons & pad_strafe_right_mask)) {
         input_press_pending = KF_FALSE;
         menu_item_preview_translation.vx += 16;
     }
-    if ((buttons & DAT_8006e578) && (buttons & DAT_8006e584)) {
+    if ((buttons & pad_secondary_shortcut_mask) && (buttons & pad_look_up_mask)) {
         input_press_pending = KF_FALSE;
         menu_item_preview_translation.vx -= 16;
     }
-    if ((buttons & DAT_8006e578) && (buttons & DAT_8006e588)) {
+    if ((buttons & pad_secondary_shortcut_mask) && (buttons & pad_strafe_left_mask)) {
         input_press_pending = KF_FALSE;
         menu_item_preview_translation.vy += 16;
     }
-    if ((buttons & DAT_8006e578) && (buttons & DAT_8006e58c)) {
+    if ((buttons & pad_secondary_shortcut_mask) && (buttons & pad_look_down_mask)) {
         input_press_pending = KF_FALSE;
         menu_item_preview_translation.vy -= 16;
     }
-    if ((buttons & DAT_8006e578) && (buttons & DAT_8006e570)) {
+    if ((buttons & pad_secondary_shortcut_mask) && (buttons & pad_square_mask)) {
         input_press_pending = KF_FALSE;
         menu_item_preview_translation.vz += 16;
     }
-    if ((buttons & DAT_8006e578) && (buttons & DAT_8006e574)) {
+    if ((buttons & pad_secondary_shortcut_mask) && (buttons & pad_primary_magic_mask)) {
         if (menu_item_preview_translation.vz > 500) {
             menu_item_preview_translation.vz -= 16;
         }
@@ -3982,7 +3982,7 @@ s32 menu_preview_choice(const KfMenuList *list, KfMenuConfirmKind label_kind,
         input_wait_brief_release();
         buttons = input_read_mark_active();
         confirmed = KF_FALSE;
-        if ((buttons & DAT_8006e590) || (buttons & DAT_8006e594)) {
+        if ((buttons & pad_move_forward_mask) || (buttons & pad_move_back_mask)) {
             menu_cursor_animation_direction = KF_MENU_CURSOR_ANIMATION_FORWARD;
             menu_play_sound_cue(KF_MENU_SOUND_CURSOR);
             if (choice != KF_MENU_CHOICE_ACCEPT) {
@@ -3990,11 +3990,11 @@ s32 menu_preview_choice(const KfMenuList *list, KfMenuConfirmKind label_kind,
             } else {
                 choice = KF_MENU_CHOICE_DECLINE;
             }
-        } else if (buttons & DAT_8006e568) {
+        } else if (buttons & pad_action_mask) {
             menu_play_sound_cue(KF_MENU_SOUND_CONFIRM);
             confirmed = KF_TRUE;
             result = -choice;
-        } else if ((buttons & DAT_8006e56c) || (buttons & DAT_8006e57c)) {
+        } else if ((buttons & pad_menu_mask) || (buttons & pad_start_mask)) {
             menu_play_sound_cue(KF_MENU_SOUND_CANCEL);
             result = KF_MENU_RESULT_CANCELLED;
         }

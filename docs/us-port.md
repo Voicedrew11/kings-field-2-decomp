@@ -25,10 +25,10 @@ unit defines.
   `menu_root.c` hold the US bytes.
 - Pad-button masks are 14 separate u32 `.sdata` words at 0x8006e568..0x8006e59c
   (`include/kf/game/game.h`), followed by four state words read by
-  `func_8001883c`. They are separate scalars: retail reloads `lui`+`lw` for every
+  `cd_wait_animate_loading_tiles`. They are separate scalars: retail reloads `lui`+`lw` for every
   access, which an array or struct does not reproduce.
 - The JP `menu_run_root_controller` body is at 0x80018e80. 0x8001883c is the
-  US-only `func_8001883c`, a frame-timed state machine the CD wait loops call.
+  US-only `cd_wait_animate_loading_tiles`, a frame-timed state machine the CD wait loops call.
 - The attack masks moved out of `player_magic_id_sequence` (now 12 bytes) into
   `.sbss` `player_magic_attack_masks` at 0x8006e994.
 
