@@ -59,13 +59,13 @@ u32 DAT_8006e59c = 0x8000;
 DATA(0x8006e5a0, 0x4, ".sdata")
 u32 DAT_8006e5a0 = 0x0;
 DATA(0x8006e5a4, 0x4, ".sdata")
-s32 DAT_8006e5a4 = 0x0;
+s32 cd_wait_frame = 0x0;
 DATA(0x8006e5a8, 0x4, ".sdata")
-s32 DAT_8006e5a8 = 0x0;
+s32 cd_wait_step = 0x0;
 DATA(0x8006e5ac, 0x4, ".sdata")
-s32 DAT_8006e5ac = 0x0;
+s32 cd_wait_tile_x = 0x0;
 DATA(0x8006e5b0, 0x4, ".sdata")
-s32 DAT_8006e5b0 = 0x158;
+s32 cd_wait_tile_y = 0x158;
 
 DATA(0x80199574, 0x4, ".bss")
 KfGameMainState main_end_flag;

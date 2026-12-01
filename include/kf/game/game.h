@@ -35,9 +35,9 @@ extern u32 DAT_8006e594;
 extern u32 DAT_8006e598;
 extern u32 DAT_8006e59c;
 extern u32 DAT_8006e5a0;
-extern s32 DAT_8006e5a4;
-extern s32 DAT_8006e5a8;
-extern s32 DAT_8006e5ac;
-extern s32 DAT_8006e5b0;
+extern s32 cd_wait_frame;
+extern s32 cd_wait_step;
+extern s32 cd_wait_tile_x;
+extern s32 cd_wait_tile_y;
 
 #endif

@@ -577,10 +577,10 @@ GAME.EXE	0x8006e594	0x5dd94	0x4	defined	manual:us pad mask table	DAT_8006e594	u3
 GAME.EXE	0x8006e598	0x5dd98	0x4	defined	manual:us pad mask table	DAT_8006e598	u32	retail word 0x2000;US HI/LO xrefs	US-only pad-button mask word
 GAME.EXE	0x8006e59c	0x5dd9c	0x4	defined	manual:us pad mask table	DAT_8006e59c	u32	retail word 0x8000;US HI/LO xrefs	US-only pad-button mask word
 GAME.EXE	0x8006e5a0	0x5dda0	0x4	defined	manual:us pad mask table	DAT_8006e5a0	u32	retail word 0x0;US HI/LO xrefs	US-only state word read by func_8001883c
-GAME.EXE	0x8006e5a4	0x5dda4	0x4	defined	manual:us pad mask table	DAT_8006e5a4	s32	retail word 0x0;US HI/LO xrefs	US-only state word read by func_8001883c
-GAME.EXE	0x8006e5a8	0x5dda8	0x4	defined	manual:us pad mask table	DAT_8006e5a8	s32	retail word 0x0;US HI/LO xrefs	US-only state word read by func_8001883c
-GAME.EXE	0x8006e5ac	0x5ddac	0x4	defined	manual:us pad mask table	DAT_8006e5ac	s32	retail word 0x0;US HI/LO xrefs	US-only state word read by func_8001883c
-GAME.EXE	0x8006e5b0	0x5ddb0	0x4	defined	manual:us pad mask table	DAT_8006e5b0	s32	retail word 0x158;US HI/LO xrefs	US-only state word read by func_8001883c
+GAME.EXE	0x8006e5a4	0x5dda4	0x4	defined	manual:us pad mask table	cd_wait_frame	s32	retail word 0x0;US HI/LO xrefs	US-only state word read by func_8001883c; name from its body (candidate)
+GAME.EXE	0x8006e5a8	0x5dda8	0x4	defined	manual:us pad mask table	cd_wait_step	s32	retail word 0x0;US HI/LO xrefs	US-only state word read by func_8001883c; name from its body (candidate)
+GAME.EXE	0x8006e5ac	0x5ddac	0x4	defined	manual:us pad mask table	cd_wait_tile_x	s32	retail word 0x0;US HI/LO xrefs	US-only state word read by func_8001883c; name from its body (candidate)
+GAME.EXE	0x8006e5b0	0x5ddb0	0x4	defined	manual:us pad mask table	cd_wait_tile_y	s32	retail word 0x158;US HI/LO xrefs	US-only state word read by func_8001883c; name from its body (candidate)
 GAME.EXE	0x8006e5b4	0x5ddb4	0x5	string	byte-pattern		ascii	investigation:string-census	escaped text: \\CD\\
 GAME.EXE	0x8006e5b9	0x5ddb9	0x3	unclassified	coverage-gap			payload-complement	may contain missed code, tables, constants, padding, or writable data
 GAME.EXE	0x8006e5bc	0x5ddbc	0x3	string	reviewed		ascii	manual:cd_memory;retail bytes;three validated xrefs	escaped text: ;1 (cd_version_suffix); original SDK ownership unresolved

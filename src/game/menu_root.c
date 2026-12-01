@@ -117,7 +117,7 @@ void menu_unused_stub(void)
 {
 }
 
-/* func_8001883c's frame phase (DAT_8006e5a4 % 32) picks one 32x32 tile of
+/* func_8001883c's frame phase (cd_wait_frame % 32) picks one 32x32 tile of
  * the 2x2 block at x 960..992, y 256..288 to move each step. */
 enum {
     MENU_CD_WAIT_TILE_LEFT_TOP = 0,
@@ -134,105 +134,105 @@ void func_8001883c(void)
     s32 index;
     s32 x;
 
-    if ((u32)(DAT_8006e5a8 - 5) >= 22) {
-        switch (DAT_8006e5a4 % 32) {
+    if ((u32)(cd_wait_step - 5) >= 22) {
+        switch (cd_wait_frame % 32) {
         case MENU_CD_WAIT_TILE_LEFT_TOP:
-            rect.x = DAT_8006e5ac;
-            rect.y = DAT_8006e5b0;
+            rect.x = cd_wait_tile_x;
+            rect.y = cd_wait_tile_y;
             rect.w = 32;
             rect.h = 32;
             ClearImage(&rect, 0, 0, 0);
-            if (DAT_8006e5ac < 288) {
-                if (DAT_8006e5a8 < 5) {
-                    DAT_8006e5ac = DAT_8006e5ac + 3;
+            if (cd_wait_tile_x < 288) {
+                if (cd_wait_step < 5) {
+                    cd_wait_tile_x = cd_wait_tile_x + 3;
                 } else {
-                    DAT_8006e5ac = DAT_8006e5ac + 5;
+                    cd_wait_tile_x = cd_wait_tile_x + 5;
                 }
             }
             rect.x = 960;
             rect.y = 256;
             rect.w = 32;
             rect.h = 32;
-            MoveImage(&rect, DAT_8006e5ac, DAT_8006e5b0);
+            MoveImage(&rect, cd_wait_tile_x, cd_wait_tile_y);
             break;
         case MENU_CD_WAIT_TILE_RIGHT_TOP:
-            rect.x = DAT_8006e5ac;
-            rect.y = DAT_8006e5b0;
+            rect.x = cd_wait_tile_x;
+            rect.y = cd_wait_tile_y;
             rect.w = 32;
             rect.h = 32;
             ClearImage(&rect, 0, 0, 0);
-            if (DAT_8006e5ac < 288) {
-                if (DAT_8006e5a8 < 5) {
-                    DAT_8006e5ac = DAT_8006e5ac + 3;
+            if (cd_wait_tile_x < 288) {
+                if (cd_wait_step < 5) {
+                    cd_wait_tile_x = cd_wait_tile_x + 3;
                 } else {
-                    DAT_8006e5ac = DAT_8006e5ac + 5;
+                    cd_wait_tile_x = cd_wait_tile_x + 5;
                 }
             }
             rect.x = 992;
             rect.y = 256;
             rect.w = 32;
             rect.h = 32;
-            MoveImage(&rect, DAT_8006e5ac, DAT_8006e5b0);
+            MoveImage(&rect, cd_wait_tile_x, cd_wait_tile_y);
             break;
         case MENU_CD_WAIT_TILE_LEFT_BOTTOM:
-            rect.x = DAT_8006e5ac;
-            rect.y = DAT_8006e5b0;
+            rect.x = cd_wait_tile_x;
+            rect.y = cd_wait_tile_y;
             rect.w = 32;
             rect.h = 32;
             ClearImage(&rect, 0, 0, 0);
-            if (DAT_8006e5ac < 288) {
-                if (DAT_8006e5a8 < 5) {
-                    DAT_8006e5ac = DAT_8006e5ac + 3;
+            if (cd_wait_tile_x < 288) {
+                if (cd_wait_step < 5) {
+                    cd_wait_tile_x = cd_wait_tile_x + 3;
                 } else {
-                    DAT_8006e5ac = DAT_8006e5ac + 5;
+                    cd_wait_tile_x = cd_wait_tile_x + 5;
                 }
             }
             rect.x = 960;
             rect.y = 288;
             rect.w = 32;
             rect.h = 32;
-            MoveImage(&rect, DAT_8006e5ac, DAT_8006e5b0);
+            MoveImage(&rect, cd_wait_tile_x, cd_wait_tile_y);
             break;
         case MENU_CD_WAIT_TILE_RIGHT_BOTTOM:
-            rect.x = DAT_8006e5ac;
-            rect.y = DAT_8006e5b0;
+            rect.x = cd_wait_tile_x;
+            rect.y = cd_wait_tile_y;
             rect.w = 32;
             rect.h = 32;
             ClearImage(&rect, 0, 0, 0);
-            if (DAT_8006e5ac < 288) {
-                if (DAT_8006e5a8 < 5) {
-                    DAT_8006e5ac = DAT_8006e5ac + 3;
+            if (cd_wait_tile_x < 288) {
+                if (cd_wait_step < 5) {
+                    cd_wait_tile_x = cd_wait_tile_x + 3;
                 } else {
-                    DAT_8006e5ac = DAT_8006e5ac + 5;
+                    cd_wait_tile_x = cd_wait_tile_x + 5;
                 }
             }
             rect.x = 992;
             rect.y = 288;
             rect.w = 32;
             rect.h = 32;
-            MoveImage(&rect, DAT_8006e5ac, DAT_8006e5b0);
-            DAT_8006e5a8++;
+            MoveImage(&rect, cd_wait_tile_x, cd_wait_tile_y);
+            cd_wait_step++;
             break;
         }
     }
 
-    index = DAT_8006e5a8 - 5;
+    index = cd_wait_step - 5;
     if ((u32)index < 10) {
-        if ((DAT_8006e5a4 & 7) == 0) {
+        if ((cd_wait_frame & 7) == 0) {
             rect.x = 960 + (index % 2) * 32;
             rect.y = 320 + (index / 2) * 32;
             rect.w = 32;
             rect.h = 32;
-            MoveImage(&rect, DAT_8006e5ac, DAT_8006e5b0);
-            DAT_8006e5a8++;
+            MoveImage(&rect, cd_wait_tile_x, cd_wait_tile_y);
+            cd_wait_step++;
         }
     }
 
-    if ((u32)(DAT_8006e5a8 - 14) < 10) {
-        if ((DAT_8006e5a4 & 3) == 0) {
-            if (DAT_8006e5a8 != 14) {
-                rect.x = DAT_8006e5ac + (DAT_8006e5a8 - 14) * 20;
-                rect.y = DAT_8006e5b0 - 10;
+    if ((u32)(cd_wait_step - 14) < 10) {
+        if ((cd_wait_frame & 3) == 0) {
+            if (cd_wait_step != 14) {
+                rect.x = cd_wait_tile_x + (cd_wait_step - 14) * 20;
+                rect.y = cd_wait_tile_y - 10;
                 rect.w = 64;
                 rect.h = 52;
                 ClearImage(&rect, 0, 0, 0);
@@ -241,51 +241,51 @@ void func_8001883c(void)
             rect.y = 480;
             rect.w = 32;
             rect.h = 32;
-            x = (DAT_8006e5a8 - 14) * 20 + 32;
-            MoveImage(&rect, x + DAT_8006e5ac, DAT_8006e5b0);
-            DAT_8006e5a8++;
+            x = (cd_wait_step - 14) * 20 + 32;
+            MoveImage(&rect, x + cd_wait_tile_x, cd_wait_tile_y);
+            cd_wait_step++;
         }
     }
 
-    if (DAT_8006e5a8 == 24) {
-        if ((DAT_8006e5a4 & 3) == 0) {
-            DAT_8006e5a8 = 25;
-            DAT_8006e5a4 = 1;
+    if (cd_wait_step == 24) {
+        if ((cd_wait_frame & 3) == 0) {
+            cd_wait_step = 25;
+            cd_wait_frame = 1;
             rect.x = 256;
-            rect.y = DAT_8006e5b0;
+            rect.y = cd_wait_tile_y;
             rect.w = 64;
             rect.h = 32;
             ClearImage(&rect, 0, 0, 0);
         }
     }
 
-    if (DAT_8006e5a8 == 25) {
-        if ((DAT_8006e5a4 & 7) == 0) {
+    if (cd_wait_step == 25) {
+        if ((cd_wait_frame & 7) == 0) {
             rect.x = 992;
             rect.y = 448;
             rect.w = 32;
             rect.h = 32;
-            MoveImage(&rect, DAT_8006e5ac, DAT_8006e5b0);
-            DAT_8006e5a8++;
-            DAT_8006e5a4++;
+            MoveImage(&rect, cd_wait_tile_x, cd_wait_tile_y);
+            cd_wait_step++;
+            cd_wait_frame++;
         }
     }
 
-    if (DAT_8006e5a8 == 26) {
-        if ((DAT_8006e5a4 & 7) == 0) {
+    if (cd_wait_step == 26) {
+        if ((cd_wait_frame & 7) == 0) {
             rect.x = 960;
             rect.y = 480;
             rect.w = 32;
             rect.h = 32;
-            MoveImage(&rect, DAT_8006e5ac, DAT_8006e5b0);
-            DAT_8006e5a8++;
-            DAT_8006e5a4++;
+            MoveImage(&rect, cd_wait_tile_x, cd_wait_tile_y);
+            cd_wait_step++;
+            cd_wait_frame++;
         }
     }
 
     DrawSync(0);
     VSync(0);
-    DAT_8006e5a4++;
+    cd_wait_frame++;
 }
 
 ADDRESS(0x80018e80, 0x2ac)
