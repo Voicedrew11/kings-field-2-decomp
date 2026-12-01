@@ -1023,18 +1023,18 @@ void map_object_update_actions(void)
                                                  object->position.vz, object_template->collision_radius,
                                                  object_template->interaction_height);
                     object->layer_mask = KF_COLLISION_CACHE_LAYER == 0 ? KF_MAP_LAYER_FIRST : KF_MAP_LAYER_SECOND;
-                    object->position.vy += object->tail.params.motion.motion_velocity.signed_value;
-                    object->tail.params.motion.motion_velocity.value += 20;
+                    object->position.vy += object->tail.params.fields.motion_velocity.signed_value;
+                    object->tail.params.fields.motion_velocity.value += 20;
                     if (object->position.vy >= floor_y) {
                         object->position.vy = floor_y;
-                        object->tail.params.motion.motion_velocity.value = 16;
+                        object->tail.params.fields.motion_velocity.value = 16;
                         object->action_timer = MAP_OBJECT_FALL_AND_TIP_TIPPING;
                     }
                     break;
                 }
                 case MAP_OBJECT_FALL_AND_TIP_TIPPING:
-                    object->rotation.vz += object->tail.params.motion.motion_velocity.value;
-                    object->tail.params.motion.motion_velocity.value += 16;
+                    object->rotation.vz += object->tail.params.fields.motion_velocity.value;
+                    object->tail.params.fields.motion_velocity.value += 16;
                     if (object->rotation.vz >= KF_ANGLE_QUARTER_TURN) {
                         object->rotation.vz = KF_ANGLE_QUARTER_TURN;
                         object->action_timer = MAP_OBJECT_FALL_AND_TIP_DONE;
@@ -1065,18 +1065,18 @@ void map_object_update_actions(void)
                                                  object_template->interaction_height);
                     s16 velocity;
                     object->layer_mask = KF_COLLISION_CACHE_LAYER == 0 ? KF_MAP_LAYER_FIRST : KF_MAP_LAYER_SECOND;
-                    object->position.vy += object->tail.params.motion.motion_velocity.signed_value;
+                    object->position.vy += object->tail.params.fields.motion_velocity.signed_value;
                     effect_spawn_at_lower_bound(&object->position, KF_FIXED12_ONE, 6000, 300);
                     object->rotation.vx = (object->rotation.vx +
                         (object->action_timer == 0 ? MAP_OBJECT_BOUNCE_SPIN_STEP : -MAP_OBJECT_BOUNCE_SPIN_STEP)) & KF_ANGLE_WRAP_MASK;
-                    object->tail.params.motion.motion_velocity.value += 30;
-                    velocity = object->tail.params.motion.motion_velocity.signed_value;
+                    object->tail.params.fields.motion_velocity.value += 30;
+                    velocity = object->tail.params.fields.motion_velocity.signed_value;
                     if (velocity >= 0 && object->position.vy >= floor_y) {
                         if (velocity < 80) {
                             object->position.vy = floor_y;
                             object->action_timer = 2;
                         } else {
-                            object->tail.params.motion.motion_velocity.value = -(velocity >> 1);
+                            object->tail.params.fields.motion_velocity.value = -(velocity >> 1);
                             object->action_timer = object->action_timer == 0 ? 1 : 0;
                         }
                     }

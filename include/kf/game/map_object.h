@@ -401,6 +401,7 @@ typedef union KfMapObjectTailHalfword {
     KfMapObjectTailHalfwordBytes bytes;
 } KfMapObjectTailHalfword;
 
+/* Actions 0x60 and 0x62 reuse motion_velocity for vertical and angular motion. */
 typedef struct KfMapObjectTailFields {
     u8 event_mask;
     u8 unused_39;
@@ -408,17 +409,6 @@ typedef struct KfMapObjectTailFields {
     u16 spawn_sequence;
     KfMapObjectTailHalfword motion_velocity;
 } KfMapObjectTailFields;
-
-/* Actions 0x60 and 0x62 reuse this halfword for vertical and angular motion. */
-typedef struct KfMapObjectTailMotionView {
-    u8 event_mask;
-    u8 unused_39;
-    KfMapObjectTailHalfword linked_object;
-    u16 unused_3c;
-    KfMapObjectTailHalfword motion_velocity;
-} KfMapObjectTailMotionView;
-typedef char kf_map_object_tail_motion_velocity_offset[
-    offsetof(KfMapObjectTailMotionView, motion_velocity) == 6 ? 1 : -1];
 
 typedef struct KfMapObjectTailNotificationView {
     u8 marker_id;
@@ -744,17 +734,10 @@ typedef char kf_map_object_tail_scattered_effect_size[
 typedef char kf_map_object_tail_scattered_effect_id_offset[
     offsetof(KfMapObjectTailScatteredEffectView, effect_id) == 2 ? 1 : -1];
 
-typedef struct KfMapObjectTailPlacement {
-    KfMapObjectTailCopyWords copy_words;
-} KfMapObjectTailPlacement;
-typedef char kf_map_object_tail_placement_size[
-    sizeof(KfMapObjectTailPlacement) == 8 ? 1 : -1];
-
 /* Per-operation bytes 0x38-0x3f; the view is selected by the object action. */
 typedef union KfMapObjectTailParams {
     KfMapObjectTailFields fields;
-    KfMapObjectTailMotionView motion;
-    KfMapObjectTailNotificationView notification;
+        KfMapObjectTailNotificationView notification;
     KfMapObjectTailTransitionView transition;
     KfMapObjectTailResourceTriggerView resource_trigger;
     KfMapObjectTailRegionActionView region_action;
@@ -776,7 +759,7 @@ typedef union KfMapObjectTailParams {
     KfMapObjectTailEventEffectView event_effect;
     KfMapObjectTailScatteredEffectView scattered_effect;
     u32 reset_words[2];
-    KfMapObjectTailPlacement placement;
+    KfMapObjectTailCopyWords placement;
 } KfMapObjectTailParams;
 typedef char kf_map_object_tail_params_size[sizeof(KfMapObjectTailParams) == 8 ? 1 : -1];
 

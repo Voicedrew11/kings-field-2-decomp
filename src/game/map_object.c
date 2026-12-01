@@ -210,7 +210,7 @@ void map_object_initialize_from_placements(const KfMapObjectPlacement *placement
             layer++;
         }
         object->position.vy = placements->height - ((s32)layer->elevation << KF_MAP_CELL_ELEVATION_SHIFT);
-        object->tail.params.placement.copy_words = placements->tail_words;
+        object->tail.params.placement = placements->tail_words;
         memset((void *)&object->extra_40, KF_MAP_OBJECT_EXTRA_FILL_BYTE, sizeof object->extra_40);
 
         if (object_template->collision_radius != 0) {
@@ -622,7 +622,7 @@ void map_object_spawn_effect(KfMapObjectDropSource source, KF_ENUM_PARAM(KfObjec
         }
         break;
     }
-    object->tail.params.motion.motion_velocity.value = 0;
+    object->tail.params.fields.motion_velocity.value = 0;
     object->tail.params.fields.event_mask = KF_MAP_OBJECT_EVENT_ARMED;
 }
 
@@ -653,7 +653,7 @@ void map_object_spawn_scattered_effect(u16 effect_id, const VECTOR *origin,
     object->rotation.vy = rand() >> KF_RANDOM_ANGLE_SHIFT;
     object->tail.params.fields.event_mask = KF_MAP_OBJECT_EVENT_ARMED;
     map_object_start_action_if_idle(object, KF_MAP_OBJECT_OP_BOUNCE);
-    object->tail.params.motion.motion_velocity.signed_value = -120;
+    object->tail.params.fields.motion_velocity.signed_value = -120;
 }
 
 ADDRESS(0x80037434, 0x1b8)
