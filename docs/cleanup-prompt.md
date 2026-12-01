@@ -71,7 +71,7 @@ See `docs/us-port.md`.
     to ~20/30 (`.bss unresolved-common-placement`). Before splitting at scale,
     work out PSYLINK's COMMON allocation order (`kf common-order`,
     `scripts/kf/data_match.py`) and which unit must define each `.bss` global so
-    the retail order holds. A failed `effect_runtime.c` split is the test case.
+    the retail order holds. Test cases: splitting `display.c` at the pool/menu-fade functions (0x8003537c..0x80035cc8) passed; splitting `effect_runtime.c` at `effect_update_dispatch` failed twice, even with the new unit defining no `.bss` at all, so it is not only about where `.bss` is defined (the original unit's COMMON requests, or object order, may matter).
 
 ## Subagents
 
