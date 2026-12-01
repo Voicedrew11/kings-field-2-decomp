@@ -59,12 +59,19 @@ See `docs/us-port.md`.
   name collides with the stripped names; resolve the few clashes inside the repo
   (`Actor`, `DISPLAY_WIDTH`, `END`, `OPEN`) by renaming. Pure renames don't
   change code, but the structure tables under `config/retail/` name types too.
-- **File structure like a regular C program:** no source file should run to
-  thousands of lines. Split large units into topic files at function
-  boundaries. Each piece is its own unit in `config/units.toml`, owns a
-  contiguous address run, and gets its share of the `RODATA` range. Shared
-  statics block a cut, so pick another boundary. Shared types go to the
-  module header. Aim for files under about 1,500 lines.
+- **File structure like a regular C program:** code is split the way a person
+  would organise it: one topic or subsystem per file (actor targeting, actor
+  movement, effect spawning, menu items, card saves, ...), so most files land
+  around a few hundred lines (~300) rather than thousands. There is no hard cap;
+  the split should follow the code's natural seams. Each piece is its own unit in
+  `config/units.toml` and owns a contiguous address run with its share of the
+  `RODATA` range; shared types go to the module header.
+  - Known blocker: adding a unit moves where PSYLINK places other units'
+    uninitialized (COMMON) globals. Functions stay 564/564 but data-match drops
+    to ~20/30 (`.bss unresolved-common-placement`). Before splitting at scale,
+    work out PSYLINK's COMMON allocation order (`kf common-order`,
+    `scripts/kf/data_match.py`) and which unit must define each `.bss` global so
+    the retail order holds. A failed `effect_runtime.c` split is the test case.
 
 ## Subagents
 
