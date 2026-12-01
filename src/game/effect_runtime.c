@@ -459,7 +459,7 @@ KfEffectRecord *effect_construct_record(u8 damage_multiplier_tenths, KfEffectTyp
         record->animation_clip = KF_ANIMATION_CLIP_STATIC_OBJECT_FIRST;
         record->base_render_id = KF_EFFECT_MODEL_BOUNCE_FADE;
         record->render_id = KF_EFFECT_MODEL_BOUNCE_FADE;
-        record->cache_tail.payload.kind1.collision_stage = KF_EFFECT_STAGE_TRAVEL;
+        record->cache_tail.payload.bounce_fade.collision_stage = KF_EFFECT_STAGE_TRAVEL;
         record->updates_remaining = 70;
         effect_play_spatial_sound(record, EFFECT_SOUND_KIND_1);
         break;
@@ -468,19 +468,19 @@ KfEffectRecord *effect_construct_record(u8 damage_multiplier_tenths, KfEffectTyp
         record->animation_clip = KF_ANIMATION_CLIP_STATIC_OBJECT_FIRST;
         record->base_render_id = KF_EFFECT_MODEL_RADIAL_HAZARD;
         record->render_id = KF_EFFECT_MODEL_RADIAL_HAZARD;
-        record->cache_tail.payload.kind1.collision_stage = KF_EFFECT_STAGE_TRAVEL;
+        record->cache_tail.payload.bounce_fade.collision_stage = KF_EFFECT_STAGE_TRAVEL;
         record->updates_remaining = 70;
         record->scale_z = 600;
         record->scale_y = 600;
         record->scale_x = 600;
-        record->cache_tail.payload.kind26.stage = KF_EFFECT_STAGE_TRAVEL;
+        record->cache_tail.payload.radial_hazard.stage = KF_EFFECT_STAGE_TRAVEL;
         break;
     case KF_EFFECT_KIND_RADIAL_HAZARD_ZERO_SCALE:
         record->render_flags = KF_EFFECT_RENDER_VISIBLE;
         record->animation_clip = KF_ANIMATION_CLIP_STATIC_OBJECT_FIRST;
         record->base_render_id = KF_EFFECT_MODEL_RADIAL_PULSE;
         record->render_id = KF_EFFECT_MODEL_RADIAL_PULSE;
-        record->cache_tail.payload.kind26.stage = KF_EFFECT_STAGE_TRAVEL;
+        record->cache_tail.payload.radial_hazard.stage = KF_EFFECT_STAGE_TRAVEL;
         record->updates_remaining = 70;
         record->scale_z = 0;
         record->scale_y = 0;
@@ -490,7 +490,7 @@ KfEffectRecord *effect_construct_record(u8 damage_multiplier_tenths, KfEffectTyp
         u16 value = va[1];
         record->render_flags = KF_EFFECT_RENDER_HIDDEN;
         record->updates_remaining = 50;
-        record->cache_tail.payload.kind111.actor_index = value;
+        record->cache_tail.payload.falling_drop_emitter.actor_index = value;
         effect_play_spatial_sound(record, EFFECT_SOUND_KIND_111);
         break;
     }
@@ -522,7 +522,7 @@ KfEffectRecord *effect_construct_record(u8 damage_multiplier_tenths, KfEffectTyp
         break;
     }
     case KF_EFFECT_KIND_VERTEX_SWARM: {
-        KfEffectKind5Fanout *fanout = &record->cache_tail.payload.kind5;
+        KfEffectVertexSwarmFanout *fanout = &record->cache_tail.payload.vertex_swarm;
         u8 parameter;
 
         record->render_flags = KF_EFFECT_RENDER_HIDDEN;
@@ -533,8 +533,8 @@ KfEffectRecord *effect_construct_record(u8 damage_multiplier_tenths, KfEffectTyp
         break;
     }
     case KF_EFFECT_KIND_VERTEX_SWARM_PARTICLE: {
-        KfEffectKind105Attachment *attachment =
-            &record->cache_tail.payload.kind105;
+        KfEffectVertexSwarmParticleAttachment *attachment =
+            &record->cache_tail.payload.vertex_swarm_particle;
 
         effect_pool_initialize_scaled(record, KF_EFFECT_MODEL_PARTICLE, KF_FIXED12_ONE);
         record->rotation.vz = rand();
@@ -548,7 +548,7 @@ KfEffectRecord *effect_construct_record(u8 damage_multiplier_tenths, KfEffectTyp
         break;
     }
     case KF_EFFECT_KIND_HOMING: {
-        KfEffectKind9Target *target = &record->cache_tail.payload.kind9;
+        KfEffectHomingTarget *target = &record->cache_tail.payload.homing;
 
         effect_pool_initialize_scaled(record, KF_EFFECT_MODEL_PROJECTILE, KF_FIXED12_ONE);
         record->direction.vx += (rand() >> 8) - 64;
@@ -593,8 +593,8 @@ KfEffectRecord *effect_construct_record(u8 damage_multiplier_tenths, KfEffectTyp
         record->updates_remaining = 100;
         break;
     case KF_EFFECT_KIND_RING_WAVE: {
-        KfEffectKind8State *kind8 =
-            &record->cache_tail.payload.kind8;
+        KfEffectRingWaveState *kind8 =
+            &record->cache_tail.payload.ring_wave;
 
         effect_pool_initialize_scaled(record, KF_EFFECT_MODEL_PROJECTILE, KF_FIXED12_ONE);
         kind8->parent_index = va[1];
@@ -603,8 +603,8 @@ KfEffectRecord *effect_construct_record(u8 damage_multiplier_tenths, KfEffectTyp
         break;
     }
     case KF_EFFECT_KIND_ACTOR_TURRET: {
-        KfEffectKind10Targeting *targeting =
-            &record->cache_tail.payload.kind10;
+        KfEffectActorTurretTargeting *targeting =
+            &record->cache_tail.payload.actor_turret;
         const SVECTOR *angles;
 
         record->render_flags = KF_EFFECT_RENDER_VISIBLE;
@@ -675,13 +675,13 @@ KfEffectRecord *effect_construct_record(u8 damage_multiplier_tenths, KfEffectTyp
     case KF_EFFECT_KIND_DROP_THEN_SHRINK_ALT_MODEL:
         effect_pool_initialize_scaled(record, KF_EFFECT_MODEL_DROP_THEN_SHRINK_ALT, KF_FIXED12_ONE);
         record->updates_remaining = 100;
-        record->cache_tail.payload.kind103.remaining = va[1];
+        record->cache_tail.payload.drop_then_shrink.remaining = va[1];
         effect_play_spatial_sound(record, EFFECT_SOUND_KIND_121);
         break;
     case KF_EFFECT_KIND_DROP_THEN_SHRINK:
         effect_pool_initialize_scaled(record, KF_EFFECT_MODEL_DROP_THEN_SHRINK, KF_FIXED12_ONE);
         record->updates_remaining = 100;
-        record->cache_tail.payload.kind103.remaining = va[1];
+        record->cache_tail.payload.drop_then_shrink.remaining = va[1];
         effect_play_spatial_sound(record, EFFECT_SOUND_KIND_103);
         break;
     case KF_EFFECT_KIND_PULSE_COLUMN_ALT_MODEL:
@@ -766,10 +766,10 @@ KfEffectRecord *effect_construct_record(u8 damage_multiplier_tenths, KfEffectTyp
         record->lighting_blend_q12 = KF_FIXED12_ONE;
         record->scale_z = 0;
         record->scale_x = 0;
-        record->cache_tail.payload.kind2.max_scale = va[1];
-        record->cache_tail.payload.kind2.scale_step = va[2];
+        record->cache_tail.payload.expanding_ring.max_scale = va[1];
+        record->cache_tail.payload.expanding_ring.scale_step = va[2];
         third_parameter = va[3];
-        record->cache_tail.payload.kind2.radial_damage_parameter = third_parameter;
+        record->cache_tail.payload.expanding_ring.radial_damage_parameter = third_parameter;
         effect_play_spatial_sound(record, EFFECT_SOUND_KIND_2);
         break;
     }
@@ -786,8 +786,8 @@ KfEffectRecord *effect_construct_record(u8 damage_multiplier_tenths, KfEffectTyp
         record->scale_x = 0;
         break;
     case KF_EFFECT_KIND_RELAY_SEEKER: {
-        KfEffectKind12Aim *aim =
-            &record->cache_tail.payload.kind12;
+        KfEffectRelaySeekerAim *aim =
+            &record->cache_tail.payload.relay_seeker;
         const SVECTOR *angles;
 
         record->render_flags = KF_EFFECT_RENDER_VISIBLE;
@@ -837,7 +837,7 @@ KfEffectRecord *effect_construct_record(u8 damage_multiplier_tenths, KfEffectTyp
         record->scale_z = 0;
         record->scale_y = 0;
         record->scale_x = 0;
-        record->cache_tail.payload.kind42.ticks_remaining = va[1];
+        record->cache_tail.payload.delayed_burst.ticks_remaining = va[1];
         break;
     }
     case KF_EFFECT_KIND_TRIPLE_BURST_LINEAR:
@@ -861,7 +861,7 @@ KfEffectRecord *effect_construct_record(u8 damage_multiplier_tenths, KfEffectTyp
         break;
     }
     case KF_EFFECT_KIND_LINKED_COLUMN: {
-        KfEffectKind46State *kind46 = &record->cache_tail.payload.kind46;
+        KfEffectLinkedColumnState *kind46 = &record->cache_tail.payload.linked_column;
         u8 parameter;
 
         effect_pool_initialize_scaled(record, KF_EFFECT_MODEL_COLUMN, KF_FIXED12_ONE);
@@ -997,12 +997,12 @@ KfEffectRecord *effect_construct_record(u8 damage_multiplier_tenths, KfEffectTyp
         record->scale_z = 0;
         record->scale_y = 0;
         record->scale_x = 0;
-        record->cache_tail.payload.kind50.stage = KF_EFFECT_STAGE_CHARGE;
+        record->cache_tail.payload.charged_burst.stage = KF_EFFECT_STAGE_CHARGE;
         effect_play_spatial_sound(record, EFFECT_SOUND_KIND_50);
         break;
     case KF_EFFECT_KIND_PARTICLE: {
-        KfEffectKind101Motion *motion =
-            &record->cache_tail.payload.kind101;
+        KfEffectParticleMotion *motion =
+            &record->cache_tail.payload.particle;
         s32 scale = va[1];
         KF_ENUM_PROMOTED(KfEffectRenderId) render_id =
             KF_ENUM_DECODE(KF_ENUM_PROMOTED(KfEffectRenderId), va[4]);
@@ -1026,12 +1026,12 @@ KfEffectRecord *effect_construct_record(u8 damage_multiplier_tenths, KfEffectTyp
         scale = va[1];
         record->scale_z = scale;
         record->scale_x = scale;
-        record->cache_tail.payload.kind102.amplitude = va[2];
+        record->cache_tail.payload.lower_bound_ripple.amplitude = va[2];
         if ((s32)(effect_k102_sound_cooldown_time - cdrom_ctl.state.frame_count) >= 0) {
             break;
         }
         effect_k102_sound_cooldown_time = cdrom_ctl.state.frame_count + 30;
-        volume = record->cache_tail.payload.kind102.amplitude / 90;
+        volume = record->cache_tail.payload.lower_bound_ripple.amplitude / 90;
         if (volume >= 128) {
             volume = 127;
         }
@@ -1096,7 +1096,7 @@ KfEffectRecord *effect_construct_record(u8 damage_multiplier_tenths, KfEffectTyp
         record->base_render_id = KF_EFFECT_MODEL_DROP_FROM_ABOVE;
         record->render_id = KF_EFFECT_MODEL_DROP_FROM_ABOVE;
         record->updates_remaining = 45;
-        record->cache_tail.payload.kind114.origin_y = record->position.vy;
+        record->cache_tail.payload.drop_from_above.origin_y = record->position.vy;
         candidate_position.vx = record->position.vx + (rand() >> 5) - 512;
         candidate_position.vz = record->position.vz + (rand() >> 5) - 512;
         if (collision_query_shapes_with_layer_sample(candidate_position.vx, record->position.vy,
@@ -1186,10 +1186,10 @@ KfEffectRecord *effect_construct_record(u8 damage_multiplier_tenths, KfEffectTyp
         record->direction.vy = 0;
         record->direction.vx = 0;
         record->phase = EFFECT_KIND23_PHASE_ATTACHED;
-        record->cache_tail.payload.kind23.actor_index = va[1];
-        record->cache_tail.payload.kind23.vertex_index = va[2];
+        record->cache_tail.payload.attached_release.actor_index = va[1];
+        record->cache_tail.payload.attached_release.vertex_index = va[2];
         third_parameter = va[3];
-        record->cache_tail.payload.kind23.release_animation_phase = third_parameter;
+        record->cache_tail.payload.attached_release.release_animation_phase = third_parameter;
         effect_play_spatial_sound(record, EFFECT_SOUND_KIND_23);
         break;
     }
@@ -1198,7 +1198,7 @@ KfEffectRecord *effect_construct_record(u8 damage_multiplier_tenths, KfEffectTyp
         record->updates_remaining = 70;
         break;
     case KF_EFFECT_KIND_RECORD_FOLLOWER: {
-        KfEffectKind109Target *target = &record->cache_tail.payload.kind109;
+        KfEffectRecordFollowerTarget *target = &record->cache_tail.payload.record_follower;
 
         effect_pool_initialize_scaled(record, KF_EFFECT_MODEL_PARTICLE, EFFECT_SCALE_ONE_QUARTER);
         record->updates_remaining = 20;
@@ -1860,7 +1860,7 @@ void effect_update_dispatch(void)
     }
     case KF_EFFECT_KIND_ATTACHED_RELEASE:
         if (initial_phase == 9) {
-            const KfEffectKind23Attachment *attachment = &record->cache_tail.payload.kind23;
+            const KfEffectAttachedReleaseAttachment *attachment = &record->cache_tail.payload.attached_release;
             KfActor *actor = &actor_status.actors[attachment->actor_index];
             VECTOR vertex_offset;
             VECTOR actor_position;
@@ -1942,10 +1942,10 @@ void effect_update_dispatch(void)
         break;
     }
     case KF_EFFECT_KIND_DELAYED_BURST:
-        if (record->cache_tail.payload.kind42.ticks_remaining == 0) {
+        if (record->cache_tail.payload.delayed_burst.ticks_remaining == 0) {
             effect_scale_step(EFFECT_KIND_42_MULTIPLIER, EFFECT_KIND_42_LIMIT, EFFECT_KIND_42_INCREMENT, EFFECT_KIND_42_FALLOFF, KF_RADIAL_MODE_REACH);
         } else {
-            record->cache_tail.payload.kind42.ticks_remaining--;
+            record->cache_tail.payload.delayed_burst.ticks_remaining--;
         }
         break;
     case KF_EFFECT_KIND_TRIPLE_BURST_SEEKER:
@@ -1982,13 +1982,13 @@ void effect_update_dispatch(void)
         break;
     case KF_EFFECT_KIND_LINKED_COLUMN: {
         KfEffectRecord *selected =
-            &effect_status.records[record->cache_tail.payload.kind46.linked_effect_index];
+            &effect_status.records[record->cache_tail.payload.linked_column.linked_effect_index];
         s32 height;
         s32 age;
 
         record->position.vx += record->direction.vx;
         record->position.vz += record->direction.vz;
-        switch (record->cache_tail.payload.kind46.phase) {
+        switch (record->cache_tail.payload.linked_column.phase) {
         case KF_EFFECT_STAGE_TRACK: {
             collision = collision_query_world(record->position.vx, record->position.vy,
                                       record->position.vz, 10,
@@ -2006,8 +2006,8 @@ void effect_update_dispatch(void)
                 record->scale_y = 32767;
             }
             if (selected->type == KF_EFFECT_SLOT_FREE) {
-                record->cache_tail.payload.kind46.phase = KF_EFFECT_STAGE_COLLAPSE;
-                record->cache_tail.payload.kind46.age_q12 = 0;
+                record->cache_tail.payload.linked_column.phase = KF_EFFECT_STAGE_COLLAPSE;
+                record->cache_tail.payload.linked_column.age_q12 = 0;
                 record->scale_threshold.interpolation_start_y = record->scale_y;
             }
             break;
@@ -2015,9 +2015,9 @@ void effect_update_dispatch(void)
         case KF_EFFECT_STAGE_COLLAPSE: {
             record->scale_y = fixed_lerp_q12(
                 record->scale_threshold.interpolation_start_y, 0,
-                (s16)record->cache_tail.payload.kind46.age_q12);
-            age = record->cache_tail.payload.kind46.age_q12 + 512;
-            record->cache_tail.payload.kind46.age_q12 = age;
+                (s16)record->cache_tail.payload.linked_column.age_q12);
+            age = record->cache_tail.payload.linked_column.age_q12 + 512;
+            record->cache_tail.payload.linked_column.age_q12 = age;
             if ((s16)age >= KF_FIXED12_ONE) {
                 record->type = KF_EFFECT_SLOT_FREE;
             }
@@ -2123,19 +2123,19 @@ void effect_update_dispatch(void)
     case KF_EFFECT_KIND_CHARGED_BURST: {
         s32 distance;
 
-        switch (record->cache_tail.payload.kind50.stage) {
+        switch (record->cache_tail.payload.charged_burst.stage) {
         case KF_EFFECT_STAGE_CHARGE:
             record->scale_x = record->scale_y = record->scale_z = record->scale_z + 64;
             player_sample_weapon_world_vertex(0, &record->position);
             if (record->scale_x >= 256) {
-                record->cache_tail.payload.kind50.stage = KF_EFFECT_STAGE_FLIGHT;
+                record->cache_tail.payload.charged_burst.stage = KF_EFFECT_STAGE_FLIGHT;
                 player_probe_view_target_and_vectors(1000, NULL, &record->direction, &distance);
             }
             break;
         case KF_EFFECT_STAGE_FLIGHT:
             if (effect_collision_step(512, KF_COLLISION_HEIGHT_CHECK_FLOOR | EFFECT_KIND_50_FLIGHT_HEIGHT_FLAG,
                                       0) != KF_COLLISION_HIT_NONE) {
-                record->cache_tail.payload.kind50.stage = KF_EFFECT_STAGE_BURST;
+                record->cache_tail.payload.charged_burst.stage = KF_EFFECT_STAGE_BURST;
                 effect_apply_radial_magic_damage(&record->position, 0, EFFECT_KIND_50_BURST_END,
                                KF_RADIAL_MODE_REACH, EFFECT_KIND_50_BURST_FALLOFF, EFFECT_RADIAL_DAMAGE_UNIT_SCALE);
             }
@@ -2158,7 +2158,7 @@ void effect_update_dispatch(void)
     case KF_EFFECT_KIND_BOUNCE_FADE:
         radius = 500;
     kind_one_update:
-        stage = record->cache_tail.payload.kind1.collision_stage;
+        stage = record->cache_tail.payload.bounce_fade.collision_stage;
         if (stage == KF_EFFECT_STAGE_FADE) {
             record->lighting_blend_q12 += 256;
             if (record->lighting_blend_q12 >= KF_FIXED12_ONE) {
@@ -2173,15 +2173,15 @@ void effect_update_dispatch(void)
         collision = effect_collision_step(radius, radius * 2, 250);
         if (collision != KF_COLLISION_HIT_NONE) {
             effect_apply_current_magic_backstep(collision);
-            if (record->cache_tail.payload.kind1.collision_stage == KF_EFFECT_STAGE_BOUNCED) {
-                record->cache_tail.payload.kind1.collision_stage = KF_EFFECT_STAGE_FADE;
+            if (record->cache_tail.payload.bounce_fade.collision_stage == KF_EFFECT_STAGE_BOUNCED) {
+                record->cache_tail.payload.bounce_fade.collision_stage = KF_EFFECT_STAGE_FADE;
                 record->render_queue_mode = KF_RENDER_QUEUE_BLEND_ADD;
                 record->lighting_override_index = KF_LIGHTING_UNLIT_ADDITIVE;
                 record->lighting_blend_q12 = EFFECT_KIND_1_FADE_BLEND;
                 break;
             }
             effect_collision_backtrack();
-            record->cache_tail.payload.kind1.collision_stage = KF_EFFECT_STAGE_BOUNCED;
+            record->cache_tail.payload.bounce_fade.collision_stage = KF_EFFECT_STAGE_BOUNCED;
             record->direction.vz = 0;
             record->direction.vx = 0;
             record->direction.vy = -100;
@@ -2196,7 +2196,7 @@ void effect_update_dispatch(void)
         effect_apply_radial_magic_damage(&record->position, 0, record->scale_x,
                        KF_RADIAL_MODE_REACH, EFFECT_KIND_26_FALLOFF, EFFECT_RADIAL_DAMAGE_UNIT_SCALE);
         record->type = KF_EFFECT_SOURCE_HAZARD | KF_EFFECT_TARGET_SHAPES_ONLY;
-        switch (record->cache_tail.payload.kind26.stage) {
+        switch (record->cache_tail.payload.radial_hazard.stage) {
         case KF_EFFECT_STAGE_TRAVEL:
             if (effect_collision_step(100, 200, 0) != KF_COLLISION_HIT_NONE) {
                 record->direction.vz = 0;
@@ -2218,7 +2218,7 @@ void effect_update_dispatch(void)
         SVECTOR spawn_direction;
         s32 spread;
 
-        if (record->cache_tail.payload.kind111.actor_index == KF_EFFECT_TARGET_ACTOR_NONE) {
+        if (record->cache_tail.payload.falling_drop_emitter.actor_index == KF_EFFECT_TARGET_ACTOR_NONE) {
             work_position.vx = record->position.vx;
             work_position.vy = record->position.vy;
             work_position.vz = record->position.vz;
@@ -2228,7 +2228,7 @@ void effect_update_dispatch(void)
             spread = 1000;
         } else {
             const KfActor *actor =
-                &actor_status.actors[record->cache_tail.payload.kind111.actor_index];
+                &actor_status.actors[record->cache_tail.payload.falling_drop_emitter.actor_index];
 
             spread = actor->collision_radius;
             work_position.vx = actor->position.vx;
@@ -2338,7 +2338,7 @@ void effect_update_dispatch(void)
                 effect_play_spatial_sound(record, EFFECT_SOUND_KIND_103_SPAWN);
             }
         } else if (initial_phase == 0) {
-            if ((s16)record->cache_tail.payload.kind103.remaining-- <= 0) {
+            if ((s16)record->cache_tail.payload.drop_then_shrink.remaining-- <= 0) {
                 record->phase = EFFECT_KIND103_PHASE_FALL;
             }
         }
@@ -2425,7 +2425,7 @@ void effect_update_dispatch(void)
         break;
     }
     case KF_EFFECT_KIND_EXPANDING_RING:
-        record->scale_z = record->scale_x = record->scale_x + record->cache_tail.payload.kind2.scale_step;
+        record->scale_z = record->scale_x = record->scale_x + record->cache_tail.payload.expanding_ring.scale_step;
         if (record->scale_x >= EFFECT_KIND_2_RADIAL_START_SCALE) {
             VECTOR elevated;
 
@@ -2434,12 +2434,12 @@ void effect_update_dispatch(void)
             elevated.vz = record->position.vz;
             effect_apply_radial_magic_damage(&elevated,
                            (record->scale_x -
-                            record->cache_tail.payload.kind2.scale_step) * 4,
+                            record->cache_tail.payload.expanding_ring.scale_step) * 4,
                            record->scale_x * 4 - 1,
                            2000, EFFECT_KIND_2_FALLOFF,
-                           record->cache_tail.payload.kind2.radial_damage_parameter);
+                           record->cache_tail.payload.expanding_ring.radial_damage_parameter);
         }
-        if (record->scale_x > record->cache_tail.payload.kind2.max_scale) {
+        if (record->scale_x > record->cache_tail.payload.expanding_ring.max_scale) {
             record->type = KF_EFFECT_SLOT_FREE;
         }
         break;
@@ -2473,11 +2473,11 @@ void effect_update_dispatch(void)
             }
             record->phase++;
             motion = effect_aim_and_move(
-                record->cache_tail.payload.kind12.max_length,
-                record->cache_tail.payload.kind12.scale,
-                record->cache_tail.payload.kind12.turn_step,
+                record->cache_tail.payload.relay_seeker.max_length,
+                record->cache_tail.payload.relay_seeker.scale,
+                record->cache_tail.payload.relay_seeker.turn_step,
                 EFFECT_KIND_12_AIM_PROBE_RADIUS,
-                0, 6000, record->cache_tail.payload.kind12.close_scale, EFFECT_AIM_TARGET_FILTER);
+                0, 6000, record->cache_tail.payload.relay_seeker.close_scale, EFFECT_AIM_TARGET_FILTER);
             if (motion != KF_EFFECT_MOTION_BLOCKED) {
                 goto kind12_collision;
             }
@@ -2553,7 +2553,7 @@ void effect_update_dispatch(void)
         switch (initial_phase) {
         case EFFECT_KIND5_PHASE_SPAWN_CHILDREN: {
             progress = 0;
-            if (record->cache_tail.payload.kind5.actor_index != KF_EFFECT_TARGET_ACTOR_NONE) {
+            if (record->cache_tail.payload.vertex_swarm.actor_index != KF_EFFECT_TARGET_ACTOR_NONE) {
                 goto kind5_actor_count;
             }
         kind5_default_count:
@@ -2562,7 +2562,7 @@ void effect_update_dispatch(void)
             record->updates_remaining = 1;
             goto kind5_count_ready;
         kind5_actor_count:
-            actor = &actor_status.actors[record->cache_tail.payload.kind5.actor_index];
+            actor = &actor_status.actors[record->cache_tail.payload.vertex_swarm.actor_index];
             count = asset_vertex_count(actor->definition_id + 128,
                                        actor->animation_id);
             if (count == 0) {
@@ -2575,13 +2575,13 @@ void effect_update_dispatch(void)
             step_size = (count << 12) / 32;
             count = 32;
         kind5_count_ready:
-            record->cache_tail.payload.kind5.initial_child_count =
-                record->cache_tail.payload.kind5.children_remaining = count;
+            record->cache_tail.payload.vertex_swarm.initial_child_count =
+                record->cache_tail.payload.vertex_swarm.children_remaining = count;
             for (count--; count != -1; count--) {
                 effect_construct_record(10, record->type, KF_EFFECT_KIND_VERTEX_SWARM_PARTICLE,
                                &record->position, &record->direction,
                                effect_status.current_index,
-                               record->cache_tail.payload.kind5.actor_index, progress >> 12);
+                               record->cache_tail.payload.vertex_swarm.actor_index, progress >> 12);
                 progress += step_size;
             }
             record->phase = EFFECT_KIND5_PHASE_AWAIT_CHILDREN;
@@ -2592,15 +2592,15 @@ void effect_update_dispatch(void)
             s32 index;
 
             if (record->updates_remaining >= 2 &&
-                record->cache_tail.payload.kind5.children_remaining != 0) {
+                record->cache_tail.payload.vertex_swarm.children_remaining != 0) {
                 break;
             }
             matches = 0;
             child = effect_status.records;
             for (index = KF_EFFECT_CAPACITY - 1; index != -1;
                  child++, index--) {
-                const KfEffectKind105Attachment *attachment =
-                    &child->cache_tail.payload.kind105;
+                const KfEffectVertexSwarmParticleAttachment *attachment =
+                    &child->cache_tail.payload.vertex_swarm_particle;
 
                 if (child->type == KF_EFFECT_SLOT_FREE ||
                     child->kind != KF_EFFECT_KIND_VERTEX_SWARM_PARTICLE ||
@@ -2614,16 +2614,16 @@ void effect_update_dispatch(void)
                     child->phase = EFFECT_KIND105_PHASE_RELEASED;
                 }
             }
-            if (record->cache_tail.payload.kind5.actor_index != KF_EFFECT_TARGET_ACTOR_NONE) {
-                actor = &actor_status.actors[record->cache_tail.payload.kind5.actor_index];
-                if (record->cache_tail.payload.kind5.initial_child_count != 0) {
-                    actor_apply_magic_to_actor(record->cache_tail.payload.kind5.actor_index,
+            if (record->cache_tail.payload.vertex_swarm.actor_index != KF_EFFECT_TARGET_ACTOR_NONE) {
+                actor = &actor_status.actors[record->cache_tail.payload.vertex_swarm.actor_index];
+                if (record->cache_tail.payload.vertex_swarm.initial_child_count != 0) {
+                    actor_apply_magic_to_actor(record->cache_tail.payload.vertex_swarm.actor_index,
                                   (u16)effect_magic_power(record),
                                   magic->damage_components[0], magic->damage_components[1],
                                   magic->damage_components[2], magic->damage_components[3],
                                   magic->damage_components[4], magic->damage_components[5],
                                   magic->damage_components[6], magic->damage_components[7],
-                                  (matches << 12) / record->cache_tail.payload.kind5.initial_child_count,
+                                  (matches << 12) / record->cache_tail.payload.vertex_swarm.initial_child_count,
                                   KF_ENUM_DECODE(KF_ENUM_PROMOTED(KfActorDamageFlags),
                               KF_ENUM_ENCODE(u8, record->type & KF_EFFECT_SOURCE_MASK)) | KF_ACTOR_DAMAGE_MAGIC,
                                   &actor->position);
@@ -2644,13 +2644,13 @@ void effect_update_dispatch(void)
 
         record->rotation.vz += 800;
         if (initial_phase != 2) {
-            if (record->cache_tail.payload.kind105.actor_index == KF_EFFECT_TARGET_ACTOR_NONE) {
+            if (record->cache_tail.payload.vertex_swarm_particle.actor_index == KF_EFFECT_TARGET_ACTOR_NONE) {
                 goto kind105_collision;
             }
-            actor = &actor_status.actors[record->cache_tail.payload.kind105.actor_index];
+            actor = &actor_status.actors[record->cache_tail.payload.vertex_swarm_particle.actor_index];
 
             actor_sample_rotated_animation_vertex(actor,
-                          record->cache_tail.payload.kind105.vertex_index,
+                          record->cache_tail.payload.vertex_swarm_particle.vertex_index,
                           &vertex_offset);
             position = actor_resolve_group_position(actor, &actor_position);
             next_position.vx = vertex_offset.vx + position->vx;
@@ -2678,8 +2678,8 @@ void effect_update_dispatch(void)
                                    500, 150, 10, 0);
         if (motion == KF_EFFECT_MOTION_ARRIVED) {
             KfEffectRecord *linked =
-                &effect_status.records[record->cache_tail.payload.kind105.parent_index];
-            KfEffectKind5Fanout *linked_fanout = &linked->cache_tail.payload.kind5;
+                &effect_status.records[record->cache_tail.payload.vertex_swarm_particle.parent_index];
+            KfEffectVertexSwarmFanout *linked_fanout = &linked->cache_tail.payload.vertex_swarm;
             if (linked_fanout->children_remaining != 0) {
                 --linked_fanout->children_remaining;
             }
@@ -2688,8 +2688,8 @@ void effect_update_dispatch(void)
             if (motion == KF_EFFECT_MOTION_BLOCKED &&
                 (pl_ext_7540.collision_cache.flags & KF_COLLISION_HIT_SHAPE_MASK) != KF_COLLISION_HIT_NONE) {
                 KfEffectRecord *linked =
-                    &effect_status.records[record->cache_tail.payload.kind105.parent_index];
-                KfEffectKind5Fanout *linked_fanout = &linked->cache_tail.payload.kind5;
+                    &effect_status.records[record->cache_tail.payload.vertex_swarm_particle.parent_index];
+                KfEffectVertexSwarmFanout *linked_fanout = &linked->cache_tail.payload.vertex_swarm;
                 if (linked_fanout->children_remaining != 0) {
                     --linked_fanout->children_remaining;
                 }
@@ -2711,8 +2711,8 @@ void effect_update_dispatch(void)
         break;
     }
     case KF_EFFECT_KIND_HOMING: {
-        const KfEffectKind9Target *target =
-            &record->cache_tail.payload.kind9;
+        const KfEffectHomingTarget *target =
+            &record->cache_tail.payload.homing;
         u8 actor_index = target->actor_index;
 
         if (actor_index == KF_EFFECT_TARGET_ACTOR_PLAYER) {
@@ -2803,7 +2803,7 @@ void effect_update_dispatch(void)
                 effect_spawn_radial_ring(6, 60, -330, 56);
                 effect_spawn_radial_ring(8, 140, -170, 40);
                 effect_play_spatial_sound(record, EFFECT_SOUND_KIND_106_HIT);
-                record->cache_tail.payload.kind106.children_remaining = 15;
+                record->cache_tail.payload.ring_wave_burst.children_remaining = 15;
                 record->phase = EFFECT_KIND106_PHASE_AWAIT_CHILDREN;
                 record->render_flags = KF_EFFECT_RENDER_HIDDEN;
             } else {
@@ -2812,7 +2812,7 @@ void effect_update_dispatch(void)
             }
             break;
         case EFFECT_KIND106_PHASE_AWAIT_CHILDREN:
-            if (record->cache_tail.payload.kind106.children_remaining == 0) {
+            if (record->cache_tail.payload.ring_wave_burst.children_remaining == 0) {
                 record->type = KF_EFFECT_SLOT_FREE;
             }
             break;
@@ -2823,8 +2823,8 @@ void effect_update_dispatch(void)
 
         switch (initial_phase) {
         case EFFECT_KIND8_PHASE_TRAVEL: {
-            const KfEffectKind8State *kind8 =
-                &record->cache_tail.payload.kind8;
+            const KfEffectRingWaveState *kind8 =
+                &record->cache_tail.payload.ring_wave;
             VECTOR next;
 
             record->direction.vy +=
@@ -2869,8 +2869,8 @@ void effect_update_dispatch(void)
                         record->updates_remaining = 100;
                         break;
                     }
-                    if (parent->cache_tail.payload.kind106.children_remaining != 0) {
-                        parent->cache_tail.payload.kind106.children_remaining--;
+                    if (parent->cache_tail.payload.ring_wave_burst.children_remaining != 0) {
+                        parent->cache_tail.payload.ring_wave_burst.children_remaining--;
                     }
                     record->type = KF_EFFECT_SLOT_FREE;
                     break;
@@ -2891,8 +2891,8 @@ void effect_update_dispatch(void)
             break;
         }
         case EFFECT_KIND8_PHASE_SPREAD: {
-            const KfEffectKind8State *kind8 =
-                &record->cache_tail.payload.kind8;
+            const KfEffectRingWaveState *kind8 =
+                &record->cache_tail.payload.ring_wave;
             struct KfVecXZi forward;
 
             parent = &effect_status.records[kind8->parent_index];
@@ -2917,8 +2917,8 @@ void effect_update_dispatch(void)
             }
             if (record->scale_z >= KF_FIXED12_ONE) {
                 record->type = KF_EFFECT_SLOT_FREE;
-                if (parent->cache_tail.payload.kind106.children_remaining != 0) {
-                    parent->cache_tail.payload.kind106.children_remaining--;
+                if (parent->cache_tail.payload.ring_wave_burst.children_remaining != 0) {
+                    parent->cache_tail.payload.ring_wave_burst.children_remaining--;
                 }
                 break;
             }
@@ -2933,8 +2933,8 @@ void effect_update_dispatch(void)
         break;
     }
     case KF_EFFECT_KIND_ACTOR_TURRET: {
-        KfEffectKind10Targeting *targeting =
-            &record->cache_tail.payload.kind10;
+        KfEffectActorTurretTargeting *targeting =
+            &record->cache_tail.payload.actor_turret;
         s32 distance;
         KfActor *actor;
 
@@ -3205,8 +3205,8 @@ void effect_update_dispatch(void)
         break;
     }
     case KF_EFFECT_KIND_PARTICLE: {
-        const KfEffectKind101Motion *motion =
-            &record->cache_tail.payload.kind101;
+        const KfEffectParticleMotion *motion =
+            &record->cache_tail.payload.particle;
 
         record->direction.vy +=
                                motion->vertical_step;
@@ -3220,7 +3220,7 @@ void effect_update_dispatch(void)
     case KF_EFFECT_KIND_LOWER_BOUND_RIPPLE: {
         record->phase++;
         record->scale_y = (rsin(record->phase << 8) *
-                           record->cache_tail.payload.kind102.amplitude) >> 12;
+                           record->cache_tail.payload.lower_bound_ripple.amplitude) >> 12;
         if (record->phase >= 8) {
             record->type = KF_EFFECT_SLOT_FREE;
         }
@@ -3327,7 +3327,7 @@ void effect_update_dispatch(void)
                                       KF_COLLISION_QUERY_PLAYER);
         if (collision == KF_COLLISION_HIT_NONE) {
             collision_probe_floor_height(record->position.vx,
-                          record->cache_tail.payload.kind114.origin_y,
+                          record->cache_tail.payload.drop_from_above.origin_y,
                           record->position.vz, 0, 0);
             if (record->position.vy < pl_ext_7540.collision_cache.heights.result) {
                 goto kind114_particles;
@@ -3368,8 +3368,8 @@ void effect_update_dispatch(void)
         break;
     }
     case KF_EFFECT_KIND_RECORD_FOLLOWER: {
-        const KfEffectKind109Target *target =
-            &record->cache_tail.payload.kind109;
+        const KfEffectRecordFollowerTarget *target =
+            &record->cache_tail.payload.record_follower;
 
         effect_target_motion(
             &effect_status.records[target->effect_index].position,

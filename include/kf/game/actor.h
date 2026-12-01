@@ -632,16 +632,16 @@ typedef char kf_target_group_initial_model_scale_offset[
 typedef char kf_target_group_initial_actor_flags_offset[
     offsetof(KfTargetGroup, initial_actor_flags) == 0x34 ? 1 : -1];
 
-typedef struct KfActorModelScaleYBytes {
+typedef struct KfActorModelScaleYParts {
     u8 low;
     s8 high;
-} KfActorModelScaleYBytes;
+} KfActorModelScaleYParts;
 typedef char kf_actor_model_scale_y_bytes_size[
-    sizeof(KfActorModelScaleYBytes) == 2 ? 1 : -1];
+    sizeof(KfActorModelScaleYParts) == 2 ? 1 : -1];
 
 typedef union KfActorModelScaleY {
     s16 value;
-    KfActorModelScaleYBytes bytes;
+    KfActorModelScaleYParts parts;
 } KfActorModelScaleY;
 typedef char kf_actor_model_scale_y_size[sizeof(KfActorModelScaleY) == 2 ? 1 : -1];
 
@@ -651,14 +651,14 @@ typedef struct KfActorKeepRangeState {
     u8 retreating;
     u8 ledge_drop;
 } KfActorKeepRangeState;
-typedef char kf_actor_state_70_bytes_size[
+typedef char kf_actor_keep_range_state_size[
     sizeof(KfActorKeepRangeState) == 2 ? 1 : -1];
 
-typedef union KfActorState70 {
+typedef union KfActorActionState {
     s16 signed_state;
     KfActorKeepRangeState keep_range;
-} KfActorState70;
-typedef char kf_actor_state_70_size[sizeof(KfActorState70) == 2 ? 1 : -1];
+} KfActorActionState;
+typedef char kf_actor_action_state_size[sizeof(KfActorActionState) == 2 ? 1 : -1];
 
 typedef struct KfActorOrientation {
     struct KfEulerAngles rotation;
@@ -666,45 +666,45 @@ typedef struct KfActorOrientation {
 } KfActorOrientation;
 typedef char kf_actor_orientation_size[sizeof(KfActorOrientation) == 8 ? 1 : -1];
 
-typedef struct KfActorTail72Motion {
+typedef struct KfActorHoverMotion {
     struct KfEulerAngles angles;
     s16 baseline;
-} KfActorTail72Motion;
-typedef char kf_actor_tail_72_motion_size[
-    sizeof(KfActorTail72Motion) == 8 ? 1 : -1];
+} KfActorHoverMotion;
+typedef char kf_actor_hover_motion_size[
+    sizeof(KfActorHoverMotion) == 8 ? 1 : -1];
 
-typedef struct KfActorTail72Script {
+typedef struct KfActorScriptCursor {
     u16 word_index;
     u16 effect_cycle_index;
-} KfActorTail72Script;
-typedef char kf_actor_tail_72_script_size[
-    sizeof(KfActorTail72Script) == 4 ? 1 : -1];
+} KfActorScriptCursor;
+typedef char kf_actor_script_cursor_size[
+    sizeof(KfActorScriptCursor) == 4 ? 1 : -1];
 
 /* Action-specific tail storage overlaps a vector, signed state, and script words. */
-typedef union KfActorTail72 {
+typedef union KfActorActionTail {
     s16 signed_state;
     u16 unsigned_state;
     struct KfEulerAngles angles;
     SVECTOR direction;
-    KfActorTail72Motion motion;
-    KfActorTail72Script script;
-} KfActorTail72;
-typedef char kf_actor_tail_72_size[sizeof(KfActorTail72) == 8 ? 1 : -1];
-typedef char kf_actor_tail_72_baseline_offset[
-    offsetof(KfActorTail72, motion.baseline) == 6 ? 1 : -1];
+    KfActorHoverMotion hover;
+    KfActorScriptCursor script;
+} KfActorActionTail;
+typedef char kf_actor_action_tail_size[sizeof(KfActorActionTail) == 8 ? 1 : -1];
+typedef char kf_actor_action_tail_baseline_offset[
+    offsetof(KfActorActionTail, hover.baseline) == 6 ? 1 : -1];
 
-typedef struct KfActorBallisticPhaseView {
+typedef struct KfActorBallisticMotion {
     s16 motion_x;
     s16 phase;
     s16 motion_z;
     s16 pad;
-} KfActorBallisticPhaseView;
+} KfActorBallisticMotion;
 typedef char kf_actor_ballistic_phase_view_size[
-    sizeof(KfActorBallisticPhaseView) == 8 ? 1 : -1];
+    sizeof(KfActorBallisticMotion) == 8 ? 1 : -1];
 
 typedef union KfActorMotion {
     SVECTOR vector;
-    KfActorBallisticPhaseView ballistic;
+    KfActorBallisticMotion ballistic;
 } KfActorMotion;
 typedef char kf_actor_motion_size[sizeof(KfActorMotion) == 8 ? 1 : -1];
 typedef char kf_actor_ballistic_phase_offset[
@@ -791,8 +791,8 @@ typedef struct KfActor {
     s16 ballistic_launch_speed_y;
     s16 ballistic_acceleration;
     u8 unused_6e[2];
-    KfActorState70 state_70;
-    KfActorTail72 tail_72;
+    KfActorActionState action_state;
+    KfActorActionTail action_tail;
 } KfActor;
 
 typedef char kf_actor_size[sizeof(KfActor) == 0x7c ? 1 : -1];
@@ -865,15 +865,15 @@ typedef char kf_actor_ballistic_launch_speed_y_offset[
     offsetof(KfActor, ballistic_launch_speed_y) == 0x6a ? 1 : -1];
 typedef char kf_actor_ballistic_acceleration_offset[
     offsetof(KfActor, ballistic_acceleration) == 0x6c ? 1 : -1];
-typedef char kf_actor_state_70_offset[offsetof(KfActor, state_70) == 0x70 ? 1 : -1];
-typedef char kf_actor_state_71_offset[offsetof(KfActor, state_70.keep_range.ledge_drop) == 0x71 ? 1 : -1];
-typedef char kf_actor_tail_72_offset[offsetof(KfActor, tail_72) == 0x72 ? 1 : -1];
-typedef char kf_actor_tail_72_signed_offset[offsetof(KfActor, tail_72.signed_state) == 0x72 ? 1 : -1];
-typedef char kf_actor_tail_72_unsigned_offset[offsetof(KfActor, tail_72.unsigned_state) == 0x72 ? 1 : -1];
-typedef char kf_actor_tail_72_angles_offset[offsetof(KfActor, tail_72.angles) == 0x72 ? 1 : -1];
-typedef char kf_actor_tail_72_script_index_offset[offsetof(KfActor, tail_72.script.word_index) == 0x72 ? 1 : -1];
-typedef char kf_actor_tail_72_script_effect_cycle_index_offset[offsetof(KfActor, tail_72.script.effect_cycle_index) == 0x74 ? 1 : -1];
-typedef char kf_actor_motion_baseline_offset[offsetof(KfActor, tail_72.motion.baseline) == 0x78 ? 1 : -1];
+typedef char kf_actor_action_state_offset[offsetof(KfActor, action_state) == 0x70 ? 1 : -1];
+typedef char kf_actor_keep_range_ledge_drop_offset[offsetof(KfActor, action_state.keep_range.ledge_drop) == 0x71 ? 1 : -1];
+typedef char kf_actor_action_tail_offset[offsetof(KfActor, action_tail) == 0x72 ? 1 : -1];
+typedef char kf_actor_action_tail_signed_offset[offsetof(KfActor, action_tail.signed_state) == 0x72 ? 1 : -1];
+typedef char kf_actor_action_tail_unsigned_offset[offsetof(KfActor, action_tail.unsigned_state) == 0x72 ? 1 : -1];
+typedef char kf_actor_action_tail_angles_offset[offsetof(KfActor, action_tail.angles) == 0x72 ? 1 : -1];
+typedef char kf_actor_action_tail_script_index_offset[offsetof(KfActor, action_tail.script.word_index) == 0x72 ? 1 : -1];
+typedef char kf_actor_action_tail_script_effect_cycle_index_offset[offsetof(KfActor, action_tail.script.effect_cycle_index) == 0x74 ? 1 : -1];
+typedef char kf_actor_hover_baseline_offset[offsetof(KfActor, action_tail.hover.baseline) == 0x78 ? 1 : -1];
 
 /* The startup clear bounds this runtime; the two trailer writes and actor
  * array are fixed by actor_pool_clear. */
