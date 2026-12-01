@@ -88,7 +88,7 @@ DATA(0x80199414, 0x160, ".bss")
 KfPlayerState cur_avatar_status;
 
 DATA(0x801c7fbc, 0x4c8, ".bss")
-KfWeaponRecordGame weapon_table[18];
+KfWeaponRecordGame g_weapon_table[18];
 
 DATA(0x801c8484, 0x11844, ".bss")
 KfBss801c7540 pl_ext_7540;
@@ -272,7 +272,7 @@ void player_recalculate_combat_stats(void)
     }
 
     if (cur_avatar_status.equipped_weapon_id != KF_OBJECT_NONE) {
-        weapon = &weapon_table[KF_ENUM_ENCODE(u8, cur_avatar_status.equipped_weapon_id)];
+        weapon = &g_weapon_table[KF_ENUM_ENCODE(u8, cur_avatar_status.equipped_weapon_id)];
         cur_avatar_status.attack_components[0] += weapon->attack_components[0];
         cur_avatar_status.attack_components[1] += weapon->attack_components[1];
         cur_avatar_status.attack_components[2] += weapon->attack_components[2];
@@ -1169,7 +1169,7 @@ void player_equip_weapon(KF_ENUM_PARAM(KfObjectId, u8) weapon_id)
     cur_avatar_status.weapon_charge_delay = PLAYER_WEAPON_CHARGE_DELAY_UPDATES;
     cur_avatar_status.equipped_weapon_id = weapon_id;
     if (weapon_id != KF_OBJECT_NONE) {
-        cur_avatar_status.equipped_weapon_record = &weapon_table[KF_ENUM_ENCODE(u8, weapon_id)];
+        cur_avatar_status.equipped_weapon_record = &g_weapon_table[KF_ENUM_ENCODE(u8, weapon_id)];
         cd_archive_read(KF_RESOURCE_ARCHIVE_FDAT,
                         KF_ENUM_ENCODE(u8, weapon_id) + PLAYER_WEAPON_ARCHIVE_FIRST_ENTRY,
                         (u_long *)cur_avatar_status.weapon_asset_buffer);

@@ -565,7 +565,7 @@ extern KfPlayerLevelGrowth player_lv_grow_list[KF_PLAYER_LEVEL_GROWTH_COUNT];
 extern KfPlayerState cur_avatar_status;
 extern KfPlayerMagicIdSequence player_magic_id_sequence;
 extern KfBss801c7540 pl_ext_7540;
-extern KfWeaponRecordGame weapon_table[18];
+extern KfWeaponRecordGame g_weapon_table[18];
 extern KfEquipmentRecord item_gear_recs[KF_EQUIPMENT_RECORD_COUNT];
 
 b32 player_move_horizontal(s32 heading, s32 distance);
