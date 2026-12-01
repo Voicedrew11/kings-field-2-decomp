@@ -118,6 +118,10 @@ void SsUtSetReverbDepth(short left, short right) {
 
 void SsSetMVol(short left, short right) { sound_master_volume(left, right); }
 
+// The port has no CD-DA path, so serial (CD) audio settings are recorded only.
+void SsSetSerialAttr(short, short, short) { kf_psx_note_unported("serial (CD) audio attributes"); }
+void SsSetSerialVol(short, short, short) { kf_psx_note_unported("serial (CD) audio volume"); }
+
 short SsVabOpenHead(unsigned char *addr, short vab_id) {
     if (std::memcmp(addr, "pBAV", 4) != 0)
         return -1;

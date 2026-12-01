@@ -214,6 +214,9 @@ using namespace kf::psx;
 extern "C" {
 void kf_psx_note_unported(const char *what) { warn_once(what); }
 
+// The port never installs a VSync callback, so there is none to stop.
+void StopCallback(void) {}
+
 // ------------------------------------------------------------ program loading
 long Load(const char *name, struct EXEC *header) {
     const char *base = std::strchr(name, ':');
@@ -483,7 +486,10 @@ struct DIRENTRY *kf_psx_firstfile(const char *pattern, struct DIRENTRY *entry) {
     if (DIR *directory = opendir(saves_directory.c_str())) {
         while (const dirent *item = readdir(directory)) {
             const std::string name = item->d_name;
-            if (name.size() >= sizeof entry->name || name.rfind("BISLPS", 0) != 0)
+            // Card files carry the product code of the release that wrote them:
+            // BISLPS-00069 (JP) or BASLUS-00158 (US).
+            const bool own_card_file = name.rfind("BISLPS", 0) == 0 || name.rfind("BASLUS", 0) == 0;
+            if (name.size() >= sizeof entry->name || !own_card_file)
                 continue;
             struct stat status {};
             if (stat((saves_directory + "/" + name).c_str(), &status) == 0 && S_ISREG(status.st_mode))

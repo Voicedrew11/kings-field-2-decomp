@@ -13,8 +13,6 @@ extern u8 *overlay_next_request;
 
 /* Port: the mailbox bytes at retail 0x800102f0 and 0x800102f8 are runtime
  * variables (src/runtime/kernel.cpp); retail addresses are not host pointers. */
-extern u8 kf_psx_overlay_request;
-extern u8 kf_psx_overlay_mailbox_flag;
 #define OVERLAY_MAILBOX (&kf_psx_overlay_request)
 #define OVERLAY_MAILBOX_FLAG (&kf_psx_overlay_mailbox_flag)
 

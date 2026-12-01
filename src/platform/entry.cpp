@@ -20,9 +20,15 @@
 static void watchdog_expired(int signal) {
     void *frames[64];
     const int count = backtrace(frames, 64);
-    const char message[] = "kf2: watchdog expired or fatal signal\n";
-    (void)signal;
-    (void)!write(2, message, sizeof message - 1);
+    const char *message = "kf2: fatal signal\n";
+    switch (signal) {
+    case SIGALRM: message = "kf2: watchdog expired\n"; break;
+    case SIGILL: message = "kf2: illegal instruction\n"; break;
+    case SIGFPE: message = "kf2: arithmetic exception\n"; break;
+    case SIGBUS: message = "kf2: bus error\n"; break;
+    default: break;
+    }
+    (void)!write(2, message, std::strlen(message));
     backtrace_symbols_fd(frames, count, 2);
     _exit(3);
 }
@@ -87,14 +93,14 @@ int main(int argc, char **argv) {
         }
     }
     if (!disc) {
-        std::fprintf(stderr, "Supply your King's Field II (SLPS-00069) disc with --disc or KF_DISC.\n");
+        std::fprintf(stderr, "Supply your King's Field II disc (SLUS-00158 or SLPS-00069) with --disc or KF_DISC.\n");
         return 1;
     }
     if (!kf::psx::disc_open(disc))
         return 1;
     if (!saves) {
         // The default card directory follows the platform's per-user data location.
-        if (char *preference = SDL_GetPrefPath("KingsField2", "SLPS00069")) {
+        if (char *preference = SDL_GetPrefPath("KingsField2", "SLUS00158")) {
             static std::string directory;
             directory = std::string(preference) + "card";
             SDL_free(preference);

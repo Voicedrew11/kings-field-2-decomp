@@ -321,6 +321,12 @@ short SsUtSetReverbType(short type);
 void SsUtReverbOn(void);
 void SsUtSetReverbDepth(short left, short right);
 void SsSetMVol(short left, short right);
+/* Serial (CD) audio. Values read from retail OPEN.EXE, where SsSetSerialAttr(SS_SERIAL_A, SS_MIX, SS_SON) loads 0, 0, 1. */
+#define SS_SERIAL_A 0
+#define SS_MIX 0
+#define SS_SON 1
+void SsSetSerialAttr(short serial, short attr, short on);
+void SsSetSerialVol(short serial, short voll, short volr);
 short SsSeqOpen(unsigned long *addr, short vab_id);
 void SsSeqPlay(short seq_access_num, char play_mode, short l_count);
 void SsSeqStop(short seq_access_num);
@@ -387,8 +393,12 @@ void SetMem(long megabytes);
 // Reports, once, that the port skipped retail behavior it cannot run yet.
 void kf_psx_note_unported(const char *what);
 
+void StopCallback(void);
+
 // PSX.EXE's overlay request byte (retail 0x800102f0), shared by every program.
 extern u_char kf_psx_overlay_request;
+// PSX.EXE's flag byte (retail 0x800102f8): OPEN skips its movies when it is 1.
+extern u_char kf_psx_overlay_mailbox_flag;
 
 u_long PadInit(long identifier);
 #ifdef __cplusplus

@@ -97,9 +97,12 @@ bool disc_open(const char *path) {
         std::fprintf(stderr, "The disc image has no ISO9660 volume.\n");
         return false;
     }
+    // Both retail releases run on this port: JP (SLPS-00069) and US (SLUS-00158).
     if (std::memcmp(descriptor.data() + 40, "SLPS_00069", 10) != 0 &&
-        std::memcmp(descriptor.data() + 40, "SLPS-00069", 10) != 0)
-        std::fprintf(stderr, "Warning: volume identifier is not SLPS-00069.\n");
+        std::memcmp(descriptor.data() + 40, "SLPS-00069", 10) != 0 &&
+        std::memcmp(descriptor.data() + 40, "SLUS_001.58", 11) != 0 &&
+        std::memcmp(descriptor.data() + 40, "SLUS-00158", 10) != 0)
+        std::fprintf(stderr, "Warning: volume identifier is not a King's Field II release.\n");
     disc.root_lba = le32(descriptor.data() + 156 + 2);
     disc.root_size = le32(descriptor.data() + 156 + 10);
     return true;
