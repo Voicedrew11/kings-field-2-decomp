@@ -185,6 +185,12 @@ source = "src/game/display.c"
 profile = "probe-gcc257-o2-g8"
 
 [[unit]]
+unit = "game.animation_sparse"
+image = "GAME.EXE"
+source = "src/game/animation_sparse.c"
+profile = "probe-gcc257-o2-g8"
+
+[[unit]]
 unit = "game.display_pool_fade"
 image = "GAME.EXE"
 source = "src/game/display_pool_fade.c"
