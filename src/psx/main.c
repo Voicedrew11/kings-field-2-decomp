@@ -17,7 +17,7 @@ DATA(0x80010268, 0x4, ".sdata")
 long overlay_index = KF_OVERLAY_OPEN;
 
 DATA(0x8001026c, 0x4, ".sdata")
-u8 *overlay_next_request = (u8 *)0x800102f0;
+u8 *overlay_next_request = KF_OVERLAY_MAILBOX;
 
 DATA(0x80010274, 0x3c, ".bss")
 struct EXEC overlay_header;

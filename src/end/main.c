@@ -12,7 +12,7 @@
 #define ENDING_HEAP_BYTES 0xf8000
 
 DATA(0x8003975c, 0x4, ".sdata")
-u8 *overlay_next_request = (u8 *)0x800102f0;
+u8 *overlay_next_request = KF_OVERLAY_MAILBOX;
 
 /* US END: plays ED0.S, then ED1.S, then waits forever. */
 ADDRESS(0x800119a4, 0xc4)
