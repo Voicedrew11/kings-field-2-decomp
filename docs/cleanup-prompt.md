@@ -54,6 +54,18 @@ See `docs/us-port.md`.
   commit freely and squash into logical commits at the end. Don't spam commits.
   Never put a Claude session URL in a commit message.
 
+- **No project prefix:** names don't need a `Kf`/`KF_`/`kf_` prefix; everything
+  here is King's Field. Drop it from types, constants and macros. No Psy-Q SDK
+  name collides with the stripped names; resolve the few clashes inside the repo
+  (`Actor`, `DISPLAY_WIDTH`, `END`, `OPEN`) by renaming. Pure renames don't
+  change code, but the structure tables under `config/retail/` name types too.
+- **File structure like a regular C program:** no source file should run to
+  thousands of lines. Split large units into topic files at function
+  boundaries. Each piece is its own unit in `config/units.toml`, owns a
+  contiguous address run, and gets its share of the `RODATA` range. Shared
+  statics block a cut, so pick another boundary. Shared types go to the
+  module header. Aim for files under about 1,500 lines.
+
 ## Subagents
 
 Use three subagents. Give each one a lane, and give each its own git worktree so
