@@ -534,18 +534,18 @@ void map_object_update_actions(void)
                 switch (object->action_timer) {
                 case KF_MAP_OBJECT_SWITCH_START:
                     map_object_play_spatial_sound(object, object_template->params.marker.sound_id);
-                    switch (object->tail.params.action_83.transition_mode) {
+                    switch (object->tail.params.switch_state.transition_mode) {
                     case KF_MAP_OBJECT_TRANSITION_ONCE:
                     case KF_MAP_OBJECT_TRANSITION_ONCE_AND_RETURN:
                         object->action_timer = KF_MAP_OBJECT_SWITCH_FORWARD;
                         break;
                     case KF_MAP_OBJECT_TRANSITION_TOGGLE_CLOSED:
                         object->action_timer = KF_MAP_OBJECT_SWITCH_FORWARD;
-                        object->tail.params.action_83.transition_mode = KF_MAP_OBJECT_TRANSITION_TOGGLE_OPEN;
+                        object->tail.params.switch_state.transition_mode = KF_MAP_OBJECT_TRANSITION_TOGGLE_OPEN;
                         break;
                     case KF_MAP_OBJECT_TRANSITION_TOGGLE_OPEN:
                         object->action_timer = KF_MAP_OBJECT_SWITCH_REVERSE;
-                        object->tail.params.action_83.transition_mode = KF_MAP_OBJECT_TRANSITION_TOGGLE_CLOSED;
+                        object->tail.params.switch_state.transition_mode = KF_MAP_OBJECT_TRANSITION_TOGGLE_CLOSED;
                         break;
                     default:
                         break;
@@ -558,8 +558,8 @@ void map_object_update_actions(void)
                     }
                     object->phase_q12 = KF_MAP_OBJECT_PHASE_FULL;
                 action83_complete:
-                    map_object_apply_marker_signal(object->tail.params.action_83.completion_marker);
-                    switch (object->tail.params.action_83.transition_mode) {
+                    map_object_apply_marker_signal(object->tail.params.switch_state.completion_marker);
+                    switch (object->tail.params.switch_state.transition_mode) {
                     case KF_MAP_OBJECT_TRANSITION_ONCE:
                         object->action_timer = KF_MAP_OBJECT_SWITCH_DONE;
                         break;
@@ -587,7 +587,7 @@ void map_object_update_actions(void)
                     }
                     break;
                 case KF_MAP_OBJECT_SWITCH_INIT:
-                    if (object->tail.params.action_83.transition_mode == KF_MAP_OBJECT_TRANSITION_TOGGLE_OPEN) {
+                    if (object->tail.params.switch_state.transition_mode == KF_MAP_OBJECT_TRANSITION_TOGGLE_OPEN) {
                         object->phase_q12 = KF_MAP_OBJECT_PHASE_FULL;
                     }
                     object->action_timer = KF_MAP_OBJECT_SWITCH_IDLE;
@@ -600,7 +600,7 @@ void map_object_update_actions(void)
             case KF_MAP_OBJECT_OP_CELL_COPY_TOGGLE:
                 switch (object->action_timer) {
                 case MAP_OBJECT_CELL_COPY_TOGGLE_START:
-                    switch (object->tail.params.action_88_cell_copy.transition_mode) {
+                    switch (object->tail.params.cell_copy_toggle.transition_mode) {
                     case KF_MAP_OBJECT_CELL_COPY_REVERT:
                         object->action_timer = MAP_OBJECT_CELL_COPY_TOGGLE_FADE_BACK;
                         map_object_play_spatial_sound(object, MAP_OBJECT_CELL_COPY_SOUND);
@@ -613,13 +613,13 @@ void map_object_update_actions(void)
                         break;
                     }
                     map_cell_copy_rotated_fields(object->layer_mask,
-                                  object->tail.params.action_88_cell_copy.source_x +
-                                      object->tail.params.action_88_cell_copy.width,
-                                  object->tail.params.action_88_cell_copy.source_z,
-                                  object->tail.params.action_88_cell_copy.destination_x,
-                                  object->tail.params.action_88_cell_copy.destination_z,
-                                  object->tail.params.action_88_cell_copy.width,
-                                  object->tail.params.action_88_cell_copy.height,
+                                  object->tail.params.cell_copy_toggle.source_x +
+                                      object->tail.params.cell_copy_toggle.width,
+                                  object->tail.params.cell_copy_toggle.source_z,
+                                  object->tail.params.cell_copy_toggle.destination_x,
+                                  object->tail.params.cell_copy_toggle.destination_z,
+                                  object->tail.params.cell_copy_toggle.width,
+                                  object->tail.params.cell_copy_toggle.height,
                                   object->rotation.vy, KF_MAP_CELL_COPY_OBJECT_FIELDS);
                     break;
                 case MAP_OBJECT_CELL_COPY_TOGGLE_FADE_BACK:
@@ -628,12 +628,12 @@ void map_object_update_actions(void)
                         object->phase_q12 = 0;
                         object->action_timer = MAP_OBJECT_CELL_COPY_TOGGLE_DONE;
                         map_cell_copy_rotated_fields(object->layer_mask,
-                                      object->tail.params.action_88_cell_copy.source_x,
-                                      object->tail.params.action_88_cell_copy.source_z,
-                                      object->tail.params.action_88_cell_copy.destination_x,
-                                      object->tail.params.action_88_cell_copy.destination_z,
-                                      object->tail.params.action_88_cell_copy.width,
-                                      object->tail.params.action_88_cell_copy.height,
+                                      object->tail.params.cell_copy_toggle.source_x,
+                                      object->tail.params.cell_copy_toggle.source_z,
+                                      object->tail.params.cell_copy_toggle.destination_x,
+                                      object->tail.params.cell_copy_toggle.destination_z,
+                                      object->tail.params.cell_copy_toggle.width,
+                                      object->tail.params.cell_copy_toggle.height,
                                       object->rotation.vy, KF_MAP_CELL_COPY_OBJECT_FIELDS);
                     }
                     break;
@@ -650,7 +650,7 @@ void map_object_update_actions(void)
             case KF_MAP_OBJECT_OP_LAYER_FADE:
                 switch (object->action_timer) {
                 case MAP_OBJECT_LAYER_FADE_START:
-                    object->extra_40.layer_fade.delay_frames_left = object->tail.params.action_89_layer_fade.delay_frames;
+                    object->extra_40.layer_fade.delay_frames_left = object->tail.params.layer_fade.delay_frames;
                     object->action_timer = MAP_OBJECT_LAYER_FADE_OUT_DELAY;
                     object->layer_mask = object->extra_40.layer_fade.original_layer_mask;
                     break;
@@ -716,20 +716,20 @@ void map_object_update_actions(void)
             case KF_MAP_OBJECT_OP_PATTERN_GATE:
                 switch (object->action_timer) {
                 case MAP_OBJECT_PATTERN_GATE_WAIT_CAMERA: {
-                    s32 depth = (-(s32)object->tail.params.action_84_pattern.depth_code) * 128;
-                    s32 center_x = object->tail.params.action_84_pattern.center_x;
-                    s32 width = object->tail.params.action_84_pattern.region_width;
-                    s32 center_z = object->tail.params.action_84_pattern.center_z;
-                    s32 height = object->tail.params.action_84_pattern.region_depth;
+                    s32 depth = (-(s32)object->tail.params.pattern_gate.depth_code) * 128;
+                    s32 center_x = object->tail.params.pattern_gate.center_x;
+                    s32 width = object->tail.params.pattern_gate.region_width;
+                    s32 center_z = object->tail.params.pattern_gate.center_z;
+                    s32 height = object->tail.params.pattern_gate.region_depth;
                     s32 source_x = center_x - ((width - 1) >> 1);
                     s32 source_z = center_z - ((height - 1) >> 1);
                     if (player_camera_within_map_region(source_x, source_z, width, height, depth) ||
-                        object->tail.params.action_84_pattern.marker_id == KF_MAP_OBJECT_MARKER_CLEARED) {
+                        object->tail.params.pattern_gate.marker_id == KF_MAP_OBJECT_MARKER_CLEARED) {
                         map_cell_apply_rotated_pattern(object->extra_40.saved_layer.layer_mask, object->position.vx,
                                       object->position.vz, object->rotation.vy,
                                       map_object_cell_patterns[
                                           object_template->params.pattern.pattern_pair_index * 2 +
-                                          (object->tail.params.action_84_pattern.pattern_flags & KF_MAP_OBJECT_PATTERN_VARIANT)],
+                                          (object->tail.params.pattern_gate.pattern_flags & KF_MAP_OBJECT_PATTERN_VARIANT)],
                                       KF_MAP_OBJECT_PATTERN_ON, KF_PATTERN_LIGHTING_REVEAL_OTHER_LAYER);
                         object->action_timer = MAP_OBJECT_PATTERN_GATE_RAMP_UP;
                         object->scale.vz = KF_FIXED12_ONE;
@@ -743,9 +743,9 @@ void map_object_update_actions(void)
                     if (object->phase_q12 >= KF_MAP_OBJECT_PHASE_FULL) {
                         object->asset_clip_selector = KF_ANIMATION_CLIP_SECOND;
                         object->phase_q12 = 0;
-                        if ((object->tail.params.action_84_pattern.pattern_flags & KF_MAP_OBJECT_PATTERN_ONCE) != 0) {
+                        if ((object->tail.params.pattern_gate.pattern_flags & KF_MAP_OBJECT_PATTERN_ONCE) != 0) {
                             object->action_timer = MAP_OBJECT_PATTERN_GATE_DONE;
-                            object->tail.params.action_84_pattern.marker_id = KF_MAP_OBJECT_MARKER_CLEARED;
+                            object->tail.params.pattern_gate.marker_id = KF_MAP_OBJECT_MARKER_CLEARED;
                         } else {
                             object->action_timer = MAP_OBJECT_PATTERN_GATE_HOLD;
                         }
@@ -761,7 +761,7 @@ void map_object_update_actions(void)
                                       object->position.vz, object->rotation.vy,
                                       map_object_cell_patterns[
                                           object_template->params.pattern.pattern_pair_index * 2 +
-                                          (object->tail.params.action_84_pattern.pattern_flags & KF_MAP_OBJECT_PATTERN_VARIANT)],
+                                          (object->tail.params.pattern_gate.pattern_flags & KF_MAP_OBJECT_PATTERN_VARIANT)],
                                       KF_MAP_OBJECT_PATTERN_OFF, KF_PATTERN_LIGHTING_CLEAR_FLAGS);
                         object->scale.vz = 0;
                         object->scale.vy = 0;

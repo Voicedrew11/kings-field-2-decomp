@@ -548,8 +548,9 @@ typedef char kf_map_object_tail_cell_copy_source_offset[
 typedef char kf_map_object_tail_cell_copy_link_offset[
     offsetof(KfMapObjectTailCellCopyView, linked_object_index) == 5 ? 1 : -1];
 
-/* Action 88 stores its copy coordinates and dimensions at different offsets. */
-typedef struct KfMapObjectTailAction88CellCopyView {
+/* CELL_COPY_TOGGLE: a marker flips the copy mode, and each mode copies the
+ * rotated source rectangle to its destination (the copy runs on fade). */
+typedef struct KfMapObjectTailCellCopyToggle {
     KfMapObjectCellCopyMode transition_mode;
     u8 marker_id;
     u8 destination_x;
@@ -558,35 +559,36 @@ typedef struct KfMapObjectTailAction88CellCopyView {
     u8 source_z;
     u8 width;
     u8 height;
-} KfMapObjectTailAction88CellCopyView;
-typedef char kf_map_object_tail_action88_cell_copy_size[
-    sizeof(KfMapObjectTailAction88CellCopyView) == 8 ? 1 : -1];
-typedef char kf_map_object_tail_action88_mode_offset[
-    offsetof(KfMapObjectTailAction88CellCopyView, transition_mode) == 0 ? 1 : -1];
-typedef char kf_map_object_tail_action88_marker_offset[
-    offsetof(KfMapObjectTailAction88CellCopyView, marker_id) == 1 ? 1 : -1];
-typedef char kf_map_object_tail_action88_source_offset[
-    offsetof(KfMapObjectTailAction88CellCopyView, source_x) == 4 ? 1 : -1];
-typedef char kf_map_object_tail_action88_width_offset[
-    offsetof(KfMapObjectTailAction88CellCopyView, width) == 6 ? 1 : -1];
+} KfMapObjectTailCellCopyToggle;
+typedef char kf_map_object_tail_cell_copy_toggle_cell_copy_size[
+    sizeof(KfMapObjectTailCellCopyToggle) == 8 ? 1 : -1];
+typedef char kf_map_object_tail_cell_copy_toggle_mode_offset[
+    offsetof(KfMapObjectTailCellCopyToggle, transition_mode) == 0 ? 1 : -1];
+typedef char kf_map_object_tail_cell_copy_toggle_marker_offset[
+    offsetof(KfMapObjectTailCellCopyToggle, marker_id) == 1 ? 1 : -1];
+typedef char kf_map_object_tail_cell_copy_toggle_source_offset[
+    offsetof(KfMapObjectTailCellCopyToggle, source_x) == 4 ? 1 : -1];
+typedef char kf_map_object_tail_cell_copy_toggle_width_offset[
+    offsetof(KfMapObjectTailCellCopyToggle, width) == 6 ? 1 : -1];
 
-/* Action 0x59 waits for a marker, then restores its layer for a timed fade. */
-typedef struct KfMapObjectTailAction89LayerFadeView {
+/* LAYER_FADE: waits for marker_id, then restores its layer after delay_frames. */
+typedef struct KfMapObjectTailLayerFade {
     u8 marker_id;
     u8 unused_39;
     u16 delay_frames;
     u16 spawn_sequence;
     u8 unused_3e[2];
-} KfMapObjectTailAction89LayerFadeView;
-typedef char kf_map_object_tail_action89_layer_fade_size[
-    sizeof(KfMapObjectTailAction89LayerFadeView) == 8 ? 1 : -1];
-typedef char kf_map_object_tail_action89_marker_offset[
-    offsetof(KfMapObjectTailAction89LayerFadeView, marker_id) == 0 ? 1 : -1];
-typedef char kf_map_object_tail_action89_delay_offset[
-    offsetof(KfMapObjectTailAction89LayerFadeView, delay_frames) == 2 ? 1 : -1];
+} KfMapObjectTailLayerFade;
+typedef char kf_map_object_tail_layer_fade_layer_fade_size[
+    sizeof(KfMapObjectTailLayerFade) == 8 ? 1 : -1];
+typedef char kf_map_object_tail_layer_fade_marker_offset[
+    offsetof(KfMapObjectTailLayerFade, marker_id) == 0 ? 1 : -1];
+typedef char kf_map_object_tail_layer_fade_delay_offset[
+    offsetof(KfMapObjectTailLayerFade, delay_frames) == 2 ? 1 : -1];
 
-/* Action 84 checks a camera region and alternates two pattern rows. */
-typedef struct KfMapObjectTailAction84PatternView {
+/* PATTERN_GATE: when the camera region is in view, the pattern pair applies;
+ * pattern_flags selects the row and ONCE keeps it applied. */
+typedef struct KfMapObjectTailPatternGate {
     u8 marker_id;
     u8 center_x;
     u8 center_z;
@@ -595,15 +597,15 @@ typedef struct KfMapObjectTailAction84PatternView {
     u8 depth_code;
     u8 pattern_flags;
     u8 unused_3f;
-} KfMapObjectTailAction84PatternView;
-typedef char kf_map_object_tail_action84_pattern_size[
-    sizeof(KfMapObjectTailAction84PatternView) == 8 ? 1 : -1];
-typedef char kf_map_object_tail_action84_marker_offset[
-    offsetof(KfMapObjectTailAction84PatternView, marker_id) == 0 ? 1 : -1];
-typedef char kf_map_object_tail_action84_region_width_offset[
-    offsetof(KfMapObjectTailAction84PatternView, region_width) == 3 ? 1 : -1];
-typedef char kf_map_object_tail_action84_pattern_flags_offset[
-    offsetof(KfMapObjectTailAction84PatternView, pattern_flags) == 6 ? 1 : -1];
+} KfMapObjectTailPatternGate;
+typedef char kf_map_object_tail_pattern_gate_pattern_size[
+    sizeof(KfMapObjectTailPatternGate) == 8 ? 1 : -1];
+typedef char kf_map_object_tail_pattern_gate_marker_offset[
+    offsetof(KfMapObjectTailPatternGate, marker_id) == 0 ? 1 : -1];
+typedef char kf_map_object_tail_pattern_gate_region_width_offset[
+    offsetof(KfMapObjectTailPatternGate, region_width) == 3 ? 1 : -1];
+typedef char kf_map_object_tail_pattern_gate_pattern_flags_offset[
+    offsetof(KfMapObjectTailPatternGate, pattern_flags) == 6 ? 1 : -1];
 
 /* Action 81 uses a camera gate and dispatches a magic impact on collision;
  * marker_id, the high byte of the spawn-sequence slot that effect objects
@@ -641,18 +643,18 @@ typedef char kf_map_object_tail_linked_property_size[
 typedef char kf_map_object_tail_linked_property_index_offset[
     offsetof(KfMapObjectTailLinkedPropertyView, linked_object_index) == 2 ? 1 : -1];
 
-/* Action 83 emits its marker after each opening or closing phase. */
-typedef struct KfMapObjectTailAction83View {
+/* SWITCH: each opening or closing phase emits completion_marker. */
+typedef struct KfMapObjectTailSwitch {
     KfMapObjectTransitionMode transition_mode;
     u8 completion_marker;
     u8 unused_3a[6];
-} KfMapObjectTailAction83View;
-typedef char kf_map_object_tail_action83_size[
-    sizeof(KfMapObjectTailAction83View) == 8 ? 1 : -1];
-typedef char kf_map_object_tail_action83_mode_offset[
-    offsetof(KfMapObjectTailAction83View, transition_mode) == 0 ? 1 : -1];
-typedef char kf_map_object_tail_action83_marker_offset[
-    offsetof(KfMapObjectTailAction83View, completion_marker) == 1 ? 1 : -1];
+} KfMapObjectTailSwitch;
+typedef char kf_map_object_tail_switch_size[
+    sizeof(KfMapObjectTailSwitch) == 8 ? 1 : -1];
+typedef char kf_map_object_tail_switch_mode_offset[
+    offsetof(KfMapObjectTailSwitch, transition_mode) == 0 ? 1 : -1];
+typedef char kf_map_object_tail_switch_marker_offset[
+    offsetof(KfMapObjectTailSwitch, completion_marker) == 1 ? 1 : -1];
 
 /* Action 19 grows and animates a linked map object in 1/32-scale steps. */
 typedef struct KfMapObjectTailScaleLinkView {
@@ -761,12 +763,12 @@ typedef union KfMapObjectTailParams {
     KfMapObjectTailAnimatedView animated;
     KfMapObjectTailAmbientSoundView ambient_sound;
     KfMapObjectTailCellCopyView cell_copy;
-    KfMapObjectTailAction88CellCopyView action_88_cell_copy;
-    KfMapObjectTailAction89LayerFadeView action_89_layer_fade;
-    KfMapObjectTailAction84PatternView action_84_pattern;
+    KfMapObjectTailCellCopyToggle cell_copy_toggle;
+    KfMapObjectTailLayerFade layer_fade;
+    KfMapObjectTailPatternGate pattern_gate;
     KfMapObjectTailCollisionProbeView collision_probe;
     KfMapObjectTailLinkedPropertyView linked_property;
-    KfMapObjectTailAction83View action_83;
+    KfMapObjectTailSwitch switch_state;
     KfMapObjectTailScaleLinkView scale_link;
     KfMapObjectTailPair38View pair_38;
     KfMapObjectTailMarkerView marker;

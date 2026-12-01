@@ -356,7 +356,7 @@ void map_object_initialize_from_placements(const KfMapObjectPlacement *placement
                           object->position.vz, object->rotation.vy,
                           map_object_cell_patterns[
                               object_template->params.pattern.pattern_pair_index * 2 +
-                              (object->tail.params.action_84_pattern.pattern_flags & KF_MAP_OBJECT_PATTERN_VARIANT)],
+                              (object->tail.params.pattern_gate.pattern_flags & KF_MAP_OBJECT_PATTERN_VARIANT)],
                           KF_MAP_OBJECT_PATTERN_OFF, KF_PATTERN_LIGHTING_CLEAR_FLAGS);
             object->scale.vz = 0;
             object->scale.vy = 0;
@@ -678,10 +678,10 @@ void map_object_apply_marker_signal(u8 identifier)
             }
             break;
         case KF_MAP_OBJECT_OP_CELL_COPY_TOGGLE:
-            if (object->tail.params.action_88_cell_copy.marker_id == identifier) {
+            if (object->tail.params.cell_copy_toggle.marker_id == identifier) {
                 object->action_timer = 1;
-                object->tail.params.action_88_cell_copy.transition_mode = KF_ENUM_DECODE(KfMapObjectCellCopyMode,
-                    object->tail.params.action_88_cell_copy.transition_mode == KF_MAP_OBJECT_CELL_COPY_REVERT);
+                object->tail.params.cell_copy_toggle.transition_mode = KF_ENUM_DECODE(KfMapObjectCellCopyMode,
+                    object->tail.params.cell_copy_toggle.transition_mode == KF_MAP_OBJECT_CELL_COPY_REVERT);
             }
             break;
         case KF_MAP_OBJECT_OP_ANIMATED_HAZARD:
@@ -692,7 +692,7 @@ void map_object_apply_marker_signal(u8 identifier)
             }
             break;
         case KF_MAP_OBJECT_OP_LAYER_FADE:
-            if (object->tail.params.action_89_layer_fade.marker_id == identifier) {
+            if (object->tail.params.layer_fade.marker_id == identifier) {
                 object->action_timer = 1;
             }
             break;

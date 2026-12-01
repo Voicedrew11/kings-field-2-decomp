@@ -1470,7 +1470,7 @@ void event_world_state_save_slot(s32 save_slot)
             }
             break;
         case KF_MAP_OBJECT_OP_SWITCH:
-            if (object->tail.params.action_83.transition_mode < KF_MAP_OBJECT_TRANSITION_TOGGLE_CLOSED) {
+            if (object->tail.params.switch_state.transition_mode < KF_MAP_OBJECT_TRANSITION_TOGGLE_CLOSED) {
                 break;
             }
         case KF_MAP_OBJECT_OP_SAVED_INERT:
