@@ -116,7 +116,6 @@ void actor_set_lifecycle_and_home_position(Actor *actor)
     actor_set_home_position(actor);
 }
 
-/* action_state.signed_state while the target type is ACTOR_TARGET_DEATH. */
 enum {
     ACTOR_DEATH_STATE_ANIMATE = 0,
     ACTOR_DEATH_STATE_ANIMATION_END = 15,
@@ -203,7 +202,7 @@ enum {
 s32 actor_score_target_candidate(TargetCandidate *target, s32 player_distance)
 {
     Actor *actor = actor_status.current;
-    /* Retail leaves several rejection paths returning this unassigned. */
+    /* Rejection paths return this unassigned. */
     s32 score;
     s32 angle;
 
@@ -638,14 +637,12 @@ typedef void (*MagicRecipientCallback)(Actor *actor, s32 amount,
                                        u16 damage_component_0, u16 damage_component_1, u16 damage_component_2, u16 damage_component_3,
                                        u16 damage_component_4, u16 damage_component_5, u16 damage_component_6, u16 damage_component_7);
 
-/* action_state.signed_state while the target type is ACTOR_TARGET_WEAPON_WAIT. */
 enum {
     ACTOR_WEAPON_REACT_STATE_LEAD_IN = 0,
     ACTOR_WEAPON_REACT_STATE_AWAIT_WEAPON_IDLE = 16,
     ACTOR_WEAPON_REACT_STATE_FINISH = 32,
 };
 
-/* action_state.signed_state while the target type is ACTOR_TARGET_AMBUSH. */
 enum {
     ACTOR_AMBUSH_STATE_WAIT_FOR_PLAYER = 0,
     ACTOR_AMBUSH_STATE_EMERGE = 1,
@@ -711,7 +708,6 @@ void actor_apply_magic_to_actor(s32 actor_index, u16 power, u16 damage_component
         damage = ACTOR_MAGIC_DAMAGE_CAP;
     }
     damage = ((damage * amount) / 5000 + 128) >> 4;
-    /* Slot 18's target is unresolved; its O32 arguments are observed. */
     ((MagicRecipientCallback)asset_status.active_table[18])(
         actor, damage, damage_component_0, damage_component_1, damage_component_2, damage_component_3,
         damage_component_4, damage_component_5, damage_component_6, damage_component_7);
@@ -815,8 +811,7 @@ enum {
     AREA_MAGIC_AMOUNT_MASK = 0x7fff
 };
 
-/* Strips the flag bits from a packed area-magic amount. The do-while
-   contour weights the packed word's use, so it outranks `falloff`. */
+/* Strips the flag bits from a packed area-magic amount. */
 #define AREA_MAGIC_AMOUNT(amount, amount_and_flags) do { \
             (amount) = (u32)(amount_and_flags) & AREA_MAGIC_AMOUNT_MASK; \
 } while (0)
@@ -1807,8 +1802,7 @@ enum {
     ACTOR_EFFECT_POSITION_TWO_VERTICES = -2
 };
 
-/* Type-25 effect-script words: control opcodes from 0x8000, otherwise the
- * animation vertex to emit the script effect from. */
+/* Type-25 effect-script words: control opcodes from 0x8000, else an animation vertex. */
 enum {
     ACTOR_SCRIPT_REWIND = 0x8000,
     ACTOR_SCRIPT_REPEAT = 0x8001,
@@ -1817,7 +1811,6 @@ enum {
     ACTOR_SCRIPT_TWO_VERTEX_EFFECT = 0x8004
 };
 
-/* record->phase of the EFFECT_KIND_BALLISTIC_ARC and EFFECT_KIND_ARROW records spawned here. */
 enum {
     ACTOR_AIMED_EFFECT_PHASE_INITIAL = 0,
 };
@@ -2169,7 +2162,6 @@ void actor_play_target_sound(Actor *actor)
     }
 }
 
-/* action_state.signed_state while the target type is ACTOR_TARGET_JUMP_ATTACK. */
 enum {
     ACTOR_JUMP_STATE_BACK_OFF = 0,
     ACTOR_JUMP_STATE_WINDUP = 1,
@@ -2177,7 +2169,6 @@ enum {
     ACTOR_JUMP_STATE_RECOVER = 3,
 };
 
-/* action_state.signed_state while the target type is ACTOR_TARGET_LUNGE. */
 enum {
     ACTOR_LUNGE_STATE_WINDUP = 0,
     ACTOR_LUNGE_STATE_LUNGE = 1,
@@ -2185,7 +2176,6 @@ enum {
     ACTOR_LUNGE_STATE_REWIND = 3,
 };
 
-/* action_state.signed_state while the target type is ACTOR_TARGET_PARTNER_TURN. */
 enum {
     ACTOR_PARTNER_TURN_STATE_IDLE = 0,
     ACTOR_PARTNER_TURN_STATE_POSITIVE = 1,
@@ -2193,33 +2183,28 @@ enum {
     ACTOR_PARTNER_TURN_STATE_UNWIND = 3,
 };
 
-/* action_state.signed_state while the target type is ACTOR_TARGET_RISE_FROM_OBJECT. */
 enum {
     ACTOR_RISE_STATE_AWAIT_OBJECT = 0,
     ACTOR_RISE_STATE_DESCEND = 1,
 };
 
-/* action_state.signed_state while the target type is ACTOR_TARGET_RETURN_HOME. */
 enum {
     ACTOR_RETURN_STATE_MOVE_HOME = 0,
     ACTOR_RETURN_STATE_TURN_HOME_YAW = 1,
     ACTOR_RETURN_STATE_RESIZE = 2,
 };
 
-/* action_state.signed_state while the target type is ACTOR_TARGET_FLYING_KEEP_RANGE or ACTOR_TARGET_FLYING_KEEP_RANGE_ANIMATED. */
 enum {
     ACTOR_TRACK_STATE_FACE_PLAYER = 0,
     ACTOR_TRACK_STATE_FACE_AWAY = 1,
 };
 
-/* action_state.signed_state while the target type is ACTOR_TARGET_WEAPON_RETREAT. */
 enum {
     ACTOR_PACE_STATE_DONE = 0,
     ACTOR_PACE_STATE_LAST_PASS = 1,
 };
 
-/* For ACTOR_TARGET_REPEATED_ATTACK and ACTOR_TARGET_EFFECT_SCRIPT, action_state.signed_state holds the
- * animation phase of the next cue; it restarts here after the last one. */
+/* REPEATED_ATTACK and EFFECT_SCRIPT: signed_state holds the animation phase of the next cue. */
 enum {
     ACTOR_REPEATED_ATTACK_FIRST_CUE_PHASE = 0,
     ACTOR_SCRIPT_FIRST_CUE_PHASE = 0,

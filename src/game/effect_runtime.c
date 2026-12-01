@@ -21,9 +21,7 @@ EffectState effect_status;
 
 SVECTOR effects_collision_motion_vel;
 
-/* Unreferenced: retail reserves an exported COMMON slot here that no retail
- * code reads or writes. Its type, purpose and original spelling are unknown;
- * the name fits PSYLINK's bucket order. */
+/* Unreferenced; reserves a COMMON slot that keeps the PSYLINK bucket order. */
 u8 unused_qword_801c7fb4[8];
 
 EffectTrailRow effect_trails_table[4][24];
@@ -271,8 +269,7 @@ void effect_pool_initialize_fixed(EffectRecord *record, EffectRenderId render_id
     record->position.vz = 0;
 }
 
-/* Sound ids for effect_play_spatial_sound and audio_play_sound, named by the
- * effect kind that plays them. */
+/* Sound ids, named by the effect kind that plays them. */
 enum {
     EFFECT_SOUND_KIND_1 = 0x1b,
     EFFECT_SOUND_KIND_2 = 0x1e,
@@ -314,28 +311,22 @@ enum {
     EFFECT_SOUND_KIND_121 = 0x28
 };
 
-/* updates_remaining lifetimes and the kind-4 scale set directly in the
- * constructor. */
 enum {
     EFFECT_KIND_4_UPDATES = 0x2d,
     EFFECT_KIND_4_SCALE = 0x32c8,
     EFFECT_KIND_118_UPDATES = 0x23
 };
 
-/* record->phase set for every newly constructed effect record. */
 enum {
     EFFECT_PHASE_INITIAL = 0,
 };
 
-/* record->phase of a EFFECT_KIND_ATTACHED_RELEASE record. */
 enum {
     EFFECT_KIND23_PHASE_FLIGHT = 0,
     EFFECT_KIND23_PHASE_ATTACHED = 9,
 };
 
-/* record->phase of a EFFECT_KIND_HOMING_DROP record. Spawned records start at 2
- * and skip the first two gravity ticks; the meaning of phases 0 to 3 is not
- * verified. */
+/* Spawned records start at phase 2, skipping the first two gravity ticks. */
 enum {
     EFFECT_KIND100_PHASE_PRE_HOMING_DROP = 2,
 };
@@ -1224,8 +1215,7 @@ EffectRecord *effect_construct_record(u8 damage_multiplier_tenths, EffectType ty
                 effect_play_spatial_sound(record, EFFECT_SOUND_KIND_120);
             }
             break;
-        /* The remaining kinds reach the retail table's free-slot sentinel.
-         * The table dispatch itself remains indirect. */
+        /* Remaining kinds hit the dispatch table's free-slot sentinel. */
         default:
             record->type = EFFECT_SLOT_FREE;
             break;
@@ -1268,7 +1258,6 @@ KF_ENUM_PARAM(EffectMotionResult, s32) effect_move_probe(s32 scale, s32 max_leng
     if (probe_height_flags == -1) {
         return EFFECT_MOTION_CLEAR;
     }
-    /* Any hit maps to BLOCKED (-1). */
     return KF_ENUM_DECODE(KF_ENUM_PROMOTED(EffectMotionResult),
                           -!!KF_ENUM_ENCODE(s32, effect_probe_collision_by_type(&record->position,
                               probe_radius,
@@ -1586,7 +1575,6 @@ void effect_spawn_radial_ring(s32 count, s32 radius, s32 vertical_angle, s32 ver
     }
 }
 
-/* record->phase of a EFFECT_KIND_RELAY_SEEKER record. */
 enum {
     EFFECT_KIND12_PHASE_START = 0,
     EFFECT_KIND12_PHASE_LAUNCH_CHILD = 100,
@@ -1595,25 +1583,21 @@ enum {
     EFFECT_KIND12_PHASE_SCALE = 110,
 };
 
-/* record->phase of a EFFECT_KIND_VERTEX_SWARM record. */
 enum {
     EFFECT_KIND5_PHASE_SPAWN_CHILDREN = 0,
     EFFECT_KIND5_PHASE_AWAIT_CHILDREN = 1,
 };
 
-/* record->phase of a EFFECT_KIND_RING_WAVE_BURST record. */
 enum {
     EFFECT_KIND106_PHASE_FLIGHT = 0,
     EFFECT_KIND106_PHASE_AWAIT_CHILDREN = 1,
 };
 
-/* record->phase of a EFFECT_KIND_RING_WAVE record. */
 enum {
     EFFECT_KIND8_PHASE_TRAVEL = 0,
     EFFECT_KIND8_PHASE_SPREAD = 1,
 };
 
-/* record->phase of a EFFECT_KIND_ACTOR_TURRET record. */
 enum {
     EFFECT_KIND10_PHASE_TARGETING = 0,
     EFFECT_KIND10_PHASE_EXPAND = 1,
@@ -1621,7 +1605,6 @@ enum {
     EFFECT_KIND10_PHASE_ACTIVATE = 5,
 };
 
-/* record->phase of a EFFECT_KIND_HOLDING_TRAIL record. */
 enum {
     EFFECT_KIND6_PHASE_SPAWN_TRAIL = 0,
     EFFECT_KIND6_PHASE_TRAIL_FLIGHT = 1,
@@ -1630,45 +1613,38 @@ enum {
     EFFECT_KIND6_PHASE_BURST = 4,
 };
 
-/* record->phase of a EFFECT_KIND_GROUND_GROWTH_SCATTER or EFFECT_KIND_GROUND_GROWTH_SCATTER_WEAPON record. */
 enum {
     EFFECT_KIND7_PHASE_AWAIT_IMPACT = 0,
     EFFECT_KIND7_PHASE_GROWING = 1,
 };
 
-/* record->phase of a EFFECT_KIND_GROUND_GROWTH or EFFECT_KIND_GROUND_GROWTH_LARGE record. */
 enum {
     EFFECT_KIND13_PHASE_AWAIT_IMPACT = 0,
     EFFECT_KIND13_PHASE_GROWING = 1,
 };
 
-/* record->phase of a EFFECT_KIND_FALLING_DROP record. */
 enum {
     EFFECT_KIND0_PHASE_AIRBORNE = 0,
     EFFECT_KIND0_PHASE_LANDED = 1,
 };
 
-/* record->phase of a EFFECT_KIND_DROP_THEN_SHRINK or EFFECT_KIND_DROP_THEN_SHRINK_ALT_MODEL record. */
 enum {
     EFFECT_KIND103_PHASE_COUNTDOWN = 0,
     EFFECT_KIND103_PHASE_FALL = 1,
     EFFECT_KIND103_PHASE_SHRINK = 2,
 };
 
-/* record->phase of a EFFECT_KIND_VERTEX_SWARM_PARTICLE record. */
 enum {
     EFFECT_KIND105_PHASE_HOMING = 0,
     EFFECT_KIND105_PHASE_ATTACHED = 1,
     EFFECT_KIND105_PHASE_RELEASED = 2,
 };
 
-/* record->phase of a EFFECT_KIND_HOLDING_TRAIL_SEGMENT record. */
 enum {
     EFFECT_KIND107_PHASE_AWAIT_RELEASE = 0,
     EFFECT_KIND107_PHASE_FOLLOW = 1,
 };
 
-/* Aim, scatter and scale-step arguments of effect_update_dispatch kinds. */
 enum {
     EFFECT_AIM_MAX_LENGTH = 0x258,
     EFFECT_AIM_SCALE = 0x28,
@@ -2334,7 +2310,7 @@ kind103_spawn:
                 record->phase = EFFECT_KIND103_PHASE_SHRINK;
                 spawn_position.vx = record->position.vx;
                 spawn_position.vz = record->position.vz;
-                /* Retail has no visible write to this stack direction. */
+                /* No visible write to this stack direction on this path. */
                 effect_construct_record(10, record->type | EFFECT_TARGET_ACTORS_AND_PLAYER,
                                initial_kind == EFFECT_KIND_DROP_THEN_SHRINK ? EFFECT_KIND_PULSE_COLUMN : EFFECT_KIND_PULSE_COLUMN_ALT_MODEL,
                                &spawn_position, &spawn_direction, distance);
@@ -2367,8 +2343,7 @@ kind103_spawn:
 
             size = SquareRoot12(size * ((size * size) >> 12));
             size = SquareRoot12(size) >> 3;
-            /* Retail passes this stack vector without a visible write on
-             * this kind entry. */
+            /* Passed without a visible write on this kind entry. */
             effect_construct_record(10, record->type | EFFECT_TARGET_ACTORS_AND_PLAYER,
                            initial_kind == EFFECT_KIND_PULSE_COLUMN ? EFFECT_KIND_GROWING_SHOCK : EFFECT_KIND_GROWING_SHOCK_ALT_MODEL,
                            &record->position, &local_direction, size);
@@ -2540,7 +2515,7 @@ kind12_collision:
             }
         }
 kind100_miss:
-        /* Retail passes this stack local without a visible write on this path. */
+        /* Passed without a visible write on this path. */
         effect_construct_record(10, record->type | EFFECT_TARGET_ACTORS_AND_PLAYER, EFFECT_KIND_SPINNING_SCALE_BURST,
                                 &record->position,
                       &local_direction);
@@ -2713,8 +2688,7 @@ kind105_actor_phase:
             break;
         }
 kind105_phase1:
-        /* Retail copies all four VECTOR words, including the pad;
-         * no defining pad store is visible on this path. */
+        /* Copies all four VECTOR words, pad included; the pad has no defining store. */
         record->position = next_position;
         if (record->updates_remaining < 2) {
             record->phase = EFFECT_KIND105_PHASE_RELEASED;
