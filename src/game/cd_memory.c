@@ -184,19 +184,19 @@ const u16 *resource_copy_halfwords(u16 *destination, const u16 *source, u32 half
 }
 
 ADDRESS(0x800172a4, 0x24)
-u32 *repeat_store_word(u32 *destination, u32 value, s32 count)
+u32 *repeat_store_word(u32 *destination, u32 fill_value, s32 count)
 {
     while (count-- != 0) {
-        *destination++ = value;
+        *destination++ = fill_value;
     }
     return destination;
 }
 
 ADDRESS(0x800172c8, 0x24)
-u16 *repeat_store_halfword(u16 *destination, u16 value, s32 count)
+u16 *repeat_store_halfword(u16 *destination, u16 fill_value, s32 count)
 {
     while (count-- != 0) {
-        *destination++ = value;
+        *destination++ = fill_value;
     }
     return destination;
 }

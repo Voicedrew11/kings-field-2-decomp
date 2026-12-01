@@ -279,26 +279,26 @@ void matrix_set_rotation_z(s16 angle, MATRIX *matrix)
 ADDRESS(0x80014fe0, 0x68)
 void matrix_set_rotation_yxz(const struct KfEulerAngles *angles, MATRIX *matrix)
 {
-    MATRIX temporary;
+    MATRIX scratch_matrix;
 
-    matrix_set_rotation_z(angles->z, &temporary);
+    matrix_set_rotation_z(angles->z, &scratch_matrix);
     matrix_set_rotation_x(angles->x, matrix);
-    MulMatrix(matrix, &temporary);
-    matrix_set_rotation_y(angles->y, &temporary);
-    MulMatrix2(&temporary, matrix);
+    MulMatrix(matrix, &scratch_matrix);
+    matrix_set_rotation_y(angles->y, &scratch_matrix);
+    MulMatrix2(&scratch_matrix, matrix);
 }
 
 /* MATRIX = Rx * Rz * Ry. */
 ADDRESS(0x80015048, 0x68)
 void matrix_set_rotation_xzy(const struct KfEulerAngles *angles, MATRIX *matrix)
 {
-    MATRIX temporary;
+    MATRIX scratch_matrix;
 
-    matrix_set_rotation_y(angles->y, &temporary);
+    matrix_set_rotation_y(angles->y, &scratch_matrix);
     matrix_set_rotation_z(angles->z, matrix);
-    MulMatrix(matrix, &temporary);
-    matrix_set_rotation_x(angles->x, &temporary);
-    MulMatrix2(&temporary, matrix);
+    MulMatrix(matrix, &scratch_matrix);
+    matrix_set_rotation_x(angles->x, &scratch_matrix);
+    MulMatrix2(&scratch_matrix, matrix);
 }
 
 ADDRESS(0x800150b0, 0xd0)
