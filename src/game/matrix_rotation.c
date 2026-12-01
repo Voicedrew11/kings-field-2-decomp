@@ -32,7 +32,7 @@ enum {
 ADDRESS(0x8001481c, 0xc4)
 s16 angle_approach(s16 current, s16 target, s32 step)
 {
-    s16 result;
+    s16 next_angle;
 
     current &= KF_ANGLE_WRAP_MASK;
     target &= KF_ANGLE_WRAP_MASK;
@@ -41,30 +41,30 @@ s16 angle_approach(s16 current, s16 target, s32 step)
     }
     if (current < target) {
         if (target - current <= KF_ANGLE_HALF_TURN) {
-            result = current + step;
-            if (target < result) {
+            next_angle = current + step;
+            if (target < next_angle) {
                 return target;
             }
         } else {
-            result = (current - step) & KF_ANGLE_WRAP_MASK;
-            if (result >= KF_ANGLE_HALF_TURN && result <= target) {
+            next_angle = (current - step) & KF_ANGLE_WRAP_MASK;
+            if (next_angle >= KF_ANGLE_HALF_TURN && next_angle <= target) {
                 return target;
             }
         }
     } else {
         if (current - target <= KF_ANGLE_HALF_TURN) {
-            result = current - step;
-            if (result < target) {
+            next_angle = current - step;
+            if (next_angle < target) {
                 return target;
             }
         } else {
-            result = (current + step) & KF_ANGLE_WRAP_MASK;
-            if (result <= KF_ANGLE_HALF_TURN && result >= target) {
+            next_angle = (current + step) & KF_ANGLE_WRAP_MASK;
+            if (next_angle <= KF_ANGLE_HALF_TURN && next_angle >= target) {
                 return target;
             }
         }
     }
-    return result;
+    return next_angle;
 }
 
 /* Moves CURRENT toward TARGET by |STEP| without passing it; a negative STEP
@@ -307,24 +307,24 @@ void pitch_yaw_to_forward_vector(const struct KfEulerAngles *angles, SVECTOR *di
     MATRIX pitch_matrix;
     MATRIX yaw_matrix;
     SVECTOR source;
-    VECTOR result;
+    VECTOR rotated;
 
     setVector(&source, 0, 0, KF_FIXED12_ONE);
     matrix_set_rotation_x(-angles->x, &pitch_matrix);
-    ApplyMatrix(&pitch_matrix, &source, &result);
-    copyVector(&source, &result);
+    ApplyMatrix(&pitch_matrix, &source, &rotated);
+    copyVector(&source, &rotated);
     matrix_set_rotation_y(angles->y, &yaw_matrix);
-    ApplyMatrix(&yaw_matrix, &source, &result);
-    copyVector(direction, &result);
+    ApplyMatrix(&yaw_matrix, &source, &rotated);
+    copyVector(direction, &rotated);
 }
 
 ADDRESS(0x80015180, 0x44)
-void vector_rotate_yxz(const struct KfEulerAngles *angles, SVECTOR *vector, VECTOR *result)
+void vector_rotate_yxz(const struct KfEulerAngles *angles, SVECTOR *vector, VECTOR *rotated)
 {
     MATRIX rotation;
 
     matrix_set_rotation_yxz(angles, &rotation);
-    ApplyMatrix(&rotation, vector, result);
+    ApplyMatrix(&rotation, vector, rotated);
 }
 
 ADDRESS(0x800151c4, 0x40)

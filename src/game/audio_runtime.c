@@ -415,7 +415,7 @@ void cd_request_service_vab(void)
     KfCdRequest *request;
     KfAudioVabSlot *vab_slot;
     CdlLOC *location;
-    s16 result;
+    s16 transfer_result;
 
     EnterCriticalSection();
     request = cdrom_ctl.state.current;
@@ -425,21 +425,21 @@ void cd_request_service_vab(void)
         location = &request->location;
         vab_slot = &sound_status.vab_slots[request->payload.vab.slot_index];
         for (;;) {
-            result = SsVabTransBodyPartly((u8 *)request->destination,
+            transfer_result = SsVabTransBodyPartly((u8 *)request->destination,
                 KF_CD_VAB_BODY_CHUNK_BYTES, vab_slot->vab_id);
-            if (result == -1) {
+            if (transfer_result == -1) {
                 SsVabClose(vab_slot->vab_id);
                 cd_request_advance(request);
                 continue;
             }
-            if (result == AUDIO_VAB_TRANSFER_MORE_DATA) {
+            if (transfer_result == AUDIO_VAB_TRANSFER_MORE_DATA) {
                 request->phase = KF_CD_REQUEST_PHASE_SEEK;
                 request->payload.vab.phase = KF_CD_VAB_PHASE_BODY_READ;
                 cd_location_add(location, request->sector_count, location);
                 CdSeekP(location);
                 SsVabTransCompleted(SS_WAIT_COMPLETED);
                 return;
-            } else if (result == vab_slot->vab_id) {
+            } else if (transfer_result == vab_slot->vab_id) {
                 cd_request_advance(request);
                 SsVabTransCompleted(SS_WAIT_COMPLETED);
                 request->payload.vab.stream_slot->state =
@@ -496,7 +496,7 @@ KfAudioVabStreamSlot *audio_acquire_vab_stream_slot(void)
 }
 
 ADDRESS(0x8001474c, 0xd0)
-void audio_queue_vab_stream(s32 archive_slot, s32 entry, s32 vab_slot_index)
+void audio_queue_vab_stream(s32 archive_slot, s32 archive_entry, s32 vab_slot_index)
 {
     KfAudioVabSlot *vab_slot;
     KfAudioVabStreamSlot *stream_slot;
@@ -526,6 +526,6 @@ void audio_queue_vab_stream(s32 archive_slot, s32 entry, s32 vab_slot_index)
     request->payload.vab.stream_slot = stream_slot;
     request->payload.vab.slot_index = vab_slot_index;
     cd_archive_queue_stream_read(
-        archive_slot, entry * 2, (u_long *)stream_slot->buffer,
+        archive_slot, archive_entry * 2, (u_long *)stream_slot->buffer,
         audio_vab_stream_callback);
 }
