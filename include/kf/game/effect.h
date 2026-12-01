@@ -251,19 +251,12 @@ typedef struct KfEffectBounceFadeStage {
 
 typedef char kf_effect_bounce_fade_stage_size[sizeof(KfEffectBounceFadeStage) == 1 ? 1 : -1];
 
-/* Kinds 26 and 27 travel until blocked, then shrink away. */
-typedef struct KfEffectRadialHazardStage {
+/* Kinds 26, 27 and 50 keep their stage byte in this one payload view. */
+typedef struct KfEffectStagePayload {
     KF_ENUM_STORAGE(KfEffectStage, s8) stage;
-} KfEffectRadialHazardStage;
+} KfEffectStagePayload;
 
-typedef char kf_effect_radial_hazard_stage_size[sizeof(KfEffectRadialHazardStage) == 1 ? 1 : -1];
-
-/* Kind 50 advances from growth to collision response and cleanup. */
-typedef struct KfEffectChargedBurstStage {
-    KF_ENUM_STORAGE(KfEffectStage, s8) stage;
-} KfEffectChargedBurstStage;
-
-typedef char kf_effect_charged_burst_stage_size[sizeof(KfEffectChargedBurstStage) == 1 ? 1 : -1];
+typedef char kf_effect_stage_payload_size[sizeof(KfEffectStagePayload) == 1 ? 1 : -1];
 
 /* Kind 106 waits for all fifteen spawned kind-8 children to finish. */
 typedef struct KfEffectRingWaveBurstChildren {
@@ -376,8 +369,8 @@ typedef union KfEffectKindPayload {
     KfEffectCollisionLatch collision_latch;
     KfEffectDelayedBurstCountdown delayed_burst;
     KfEffectBounceFadeStage bounce_fade;
-    KfEffectRadialHazardStage radial_hazard;
-    KfEffectChargedBurstStage charged_burst;
+    KfEffectStagePayload radial_hazard;
+    KfEffectStagePayload charged_burst;
     KfEffectRingWaveBurstChildren ring_wave_burst;
     KfEffectScaleStepArgument scale_step_argument;
     KfEffectTrailChildLink trail_child;
