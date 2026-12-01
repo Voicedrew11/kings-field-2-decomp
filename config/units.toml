@@ -233,6 +233,12 @@ source = "src/game/effect_magic_impact.c"
 profile = "probe-gcc257-o2-g8"
 
 [[unit]]
+unit = "game.effect_pool_init"
+image = "GAME.EXE"
+source = "src/game/effect_pool_init.c"
+profile = "probe-gcc257-o2-g8"
+
+[[unit]]
 unit = "game.effect_runtime"
 image = "GAME.EXE"
 source = "src/game/effect_runtime.c"
