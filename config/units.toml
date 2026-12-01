@@ -137,6 +137,12 @@ source = "src/game/menu_root.c"
 profile = "probe-gcc257-o2-g8"
 
 [[unit]]
+unit = "game.menu_input_helpers"
+image = "GAME.EXE"
+source = "src/game/menu_input_helpers.c"
+profile = "probe-gcc257-o2-g8"
+
+[[unit]]
 unit = "game.memory_card_events"
 image = "GAME.EXE"
 source = "src/game/memory_card_events.c"
