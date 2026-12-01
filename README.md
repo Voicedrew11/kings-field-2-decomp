@@ -19,6 +19,9 @@ The disc carries four linked programs: the `PSX.EXE` boot loader and the
 The tooling and matching workflow build on the King's Field
 (`SLPS-00017`) project.
 
+How sure each function and global name is, and the log of name changes:
+[docs/name-confidence.md](docs/name-confidence.md).
+
 <!-- match-score:start -->
 ## Match status
 

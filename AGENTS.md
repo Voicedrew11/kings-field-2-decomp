@@ -132,7 +132,16 @@
   object.
 - Give semantic names only when evidence supports them. Address-derived names
   remain acceptable WIP identities in the inventories and first-pass source;
-  do not replace them with invented lore.
+  do not replace them with invented lore. Each name's confidence tier lives in
+  the identity TSVs; log every tier change in `docs/name-confidence.md`.
+- Naming style: functions, globals, members and locals are `snake_case`; types
+  are `Kf` + PascalCase; constants are `UPPER_CASE`. Globals carry no `g_`
+  prefix, except where the linker forces a spelling (next rule).
+- An uninitialized global that becomes linker COMMON is placed by PSYLINK's
+  name hash (`(len + byte sum) & 511`), so its spelling moves it. Before
+  renaming one, run `kf common-order`: the new name must stay inside the retail
+  bucket interval it reports. `g_resource_space` and `g_weapon_table` keep the
+  prefix for this reason.
 - Do not create overlapping globals for interior addresses. Refine the owning
   datum/table/structure instead.
 - Preserve authentic library/API types at SDK boundaries. Do not hand-roll an
