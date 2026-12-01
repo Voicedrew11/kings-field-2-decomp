@@ -390,6 +390,7 @@ typedef char kf_map_object_placement_height_offset[
 typedef char kf_map_object_placement_tail_words_offset[
     offsetof(KfMapObjectPlacement, tail_words) == 16 ? 1 : -1];
 
+/* Actions 0x60 and 0x62 reuse motion_velocity for vertical and angular motion. */
 typedef struct KfMapObjectTailHalfwordBytes {
     u8 low;
     u8 high;
@@ -401,14 +402,15 @@ typedef union KfMapObjectTailHalfword {
     KfMapObjectTailHalfwordBytes bytes;
 } KfMapObjectTailHalfword;
 
-/* Actions 0x60 and 0x62 reuse motion_velocity for vertical and angular motion. */
 typedef struct KfMapObjectTailFields {
     u8 event_mask;
     u8 unused_39;
     KfMapObjectTailHalfword linked_object;
     u16 spawn_sequence;
-    KfMapObjectTailHalfword motion_velocity;
+    s16 motion_velocity;
 } KfMapObjectTailFields;
+typedef char kf_map_object_tail_motion_velocity_offset[
+    offsetof(KfMapObjectTailFields, motion_velocity) == 6 ? 1 : -1];
 
 typedef struct KfMapObjectTailNotificationView {
     u8 marker_id;
