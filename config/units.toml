@@ -185,6 +185,12 @@ source = "src/game/display.c"
 profile = "probe-gcc257-o2-g8"
 
 [[unit]]
+unit = "game.resource_streaming"
+image = "GAME.EXE"
+source = "src/game/resource_streaming.c"
+profile = "probe-gcc257-o2-g8"
+
+[[unit]]
 unit = "game.notifications"
 image = "GAME.EXE"
 source = "src/game/notifications.c"
