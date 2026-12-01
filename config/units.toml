@@ -221,6 +221,12 @@ source = "src/game/render_tmd_enqueue.c"
 profile = "probe-gcc257-o2-g8"
 
 [[unit]]
+unit = "game.render_tmd_textured"
+image = "GAME.EXE"
+source = "src/game/render_tmd_textured.c"
+profile = "probe-gcc257-o2-g8"
+
+[[unit]]
 unit = "game.render_tmd_fixed_depth"
 image = "GAME.EXE"
 source = "src/game/render_tmd_fixed_depth.c"
