@@ -233,15 +233,51 @@ source = "src/game/map_object_action_update.c"
 profile = "probe-gcc257-o2-g8"
 
 [[unit]]
+unit = "game.actor_pool"
+image = "GAME.EXE"
+source = "src/game/actor_pool.c"
+profile = "probe-gcc257-o2-g0"
+
+[[unit]]
 unit = "game.actor_runtime"
 image = "GAME.EXE"
 source = "src/game/actor_runtime.c"
 profile = "probe-gcc257-o2-g0"
 
 [[unit]]
+unit = "game.actor_update_frame"
+image = "GAME.EXE"
+source = "src/game/actor_update_frame.c"
+profile = "probe-gcc257-o2-g0"
+
+[[unit]]
+unit = "game.actor_load"
+image = "GAME.EXE"
+source = "src/game/actor_load.c"
+profile = "probe-gcc257-o2-g0"
+
+[[unit]]
+unit = "game.effect_magic_impact"
+image = "GAME.EXE"
+source = "src/game/effect_magic_impact.c"
+profile = "probe-gcc257-o2-g8"
+
+[[unit]]
+unit = "game.effect_pool_init"
+image = "GAME.EXE"
+source = "src/game/effect_pool_init.c"
+profile = "probe-gcc257-o2-g8"
+
+[[unit]]
 unit = "game.effect_runtime"
 image = "GAME.EXE"
 source = "src/game/effect_runtime.c"
+profile = "probe-gcc257-o2-g8"
+
+[[unit]]
+unit = "game.effect_pool_sweep"
+image = "GAME.EXE"
+source = "src/game/effect_pool_sweep.c"
 profile = "probe-gcc257-o2-g8"
 
 [[unit]]
@@ -251,9 +287,27 @@ source = "src/game/audio_sound_wrappers.c"
 profile = "probe-gcc257-o2-g0"
 
 [[unit]]
+unit = "game.scene_pose"
+image = "GAME.EXE"
+source = "src/game/scene_pose.c"
+profile = "probe-gcc257-o2-g0"
+
+[[unit]]
+unit = "game.event_target_stream"
+image = "GAME.EXE"
+source = "src/game/event_target_stream.c"
+profile = "probe-gcc257-o2-g0"
+
+[[unit]]
 unit = "game.event_pose_interpolate"
 image = "GAME.EXE"
 source = "src/game/event_pose_interpolate.c"
+profile = "probe-gcc257-o2-g0"
+
+[[unit]]
+unit = "game.card_payload_game_state"
+image = "GAME.EXE"
+source = "src/game/card_payload_game_state.c"
 profile = "probe-gcc257-o2-g0"
 
 [[unit]]

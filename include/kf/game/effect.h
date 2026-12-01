@@ -4,6 +4,7 @@
 #include <kf/lib/bool.h>
 #include <kf/lib/offsetof.h>
 #include <kf/lib/types.h>
+#include <kf/lib/math.h>
 #include <kf/game/audio.h>
 #include <kf/game/render_types.h>
 #include <kf/game/collision_flags.h>
@@ -528,5 +529,28 @@ void effect_rotate_scale_offset_y(const SVECTOR *offset, VECTOR *output, s16 ang
 void magic_load_records(const MagicRecord *records);
 void effect_pool_sweep(void);
 void effect_update_dispatch(void);
+
+/* Spatial sound parameters for sounds an effect plays at its position. */
+enum {
+    EFFECT_SPATIAL_VOLUME = 110,
+    EFFECT_SPATIAL_MAX_DISTANCE = 0x6d60,
+    EFFECT_SPATIAL_ATTENUATION_DISTANCE = 0x7148
+};
+
+/* Fixed-point scale factors in Q12 (FIXED12_ONE is 1.0). */
+enum {
+    EFFECT_SCALE_ONE_SIXTEENTH = FIXED12_ONE / 16,
+    EFFECT_SCALE_ONE_EIGHTH = FIXED12_ONE / 8,
+    EFFECT_SCALE_ONE_QUARTER = FIXED12_ONE / 4,
+    EFFECT_SCALE_ONE_HALF = FIXED12_ONE / 2,
+    EFFECT_SCALE_THREE_QUARTERS = 3 * FIXED12_ONE / 4,
+    EFFECT_SCALE_ONE_AND_HALF = 3 * FIXED12_ONE / 2,
+    EFFECT_SCALE_DOUBLE = 2 * FIXED12_ONE,
+    EFFECT_SCALE_QUADRUPLE = 4 * FIXED12_ONE,
+    EFFECT_SPAWN_AMPLITUDE_QUARTER = FIXED12_ONE / 4,
+    EFFECT_SPAWN_AMPLITUDE_DOUBLE = 2 * FIXED12_ONE,
+    EFFECT_SPAWN_AMPLITUDE_QUADRUPLE = 4 * FIXED12_ONE,
+    EFFECT_RADIAL_DAMAGE_UNIT_SCALE = FIXED12_ONE
+};
 
 #endif

@@ -887,6 +887,13 @@ typedef char actor_state_active_actor_count_offset[
 typedef char actor_state_update_frame_count_offset[
         offsetof(ActorStateGame, actor_update_frame_count) == 0x93c4 ? 1 : -1];
 
+/* action_state.signed_state steps of a dying actor. */
+enum {
+    ACTOR_DEATH_STATE_ANIMATE = 0,
+    ACTOR_DEATH_STATE_ANIMATION_END = 15,
+    ACTOR_DEATH_STATE_PARKED = 99,
+};
+
 extern ActorStateGame actor_status;
 
 /* One 16-byte actor placement record from a map archive; the loader copies
