@@ -209,6 +209,12 @@ source = "src/game/map_object_action_update.c"
 profile = "probe-gcc257-o2-g8"
 
 [[unit]]
+unit = "game.actor_pool"
+image = "GAME.EXE"
+source = "src/game/actor_pool.c"
+profile = "probe-gcc257-o2-g0"
+
+[[unit]]
 unit = "game.actor_runtime"
 image = "GAME.EXE"
 source = "src/game/actor_runtime.c"
