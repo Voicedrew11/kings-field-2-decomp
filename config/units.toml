@@ -179,6 +179,12 @@ source = "src/game/display.c"
 profile = "probe-gcc257-o2-g8"
 
 [[unit]]
+unit = "game.display_pool_fade"
+image = "GAME.EXE"
+source = "src/game/display_pool_fade.c"
+profile = "probe-gcc257-o2-g8"
+
+[[unit]]
 unit = "game.map_cell_pattern_place"
 image = "GAME.EXE"
 source = "src/game/map_cell_pattern_place.c"
