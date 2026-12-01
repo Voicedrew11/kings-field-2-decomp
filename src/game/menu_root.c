@@ -33,8 +33,6 @@ static POLY_FT4 *current_poly_ft4;
 
 
 enum {
-    /* Three glyphs and the -1 terminator of the "none" label row. */
-    MENU_NONE_OPTION_GLYPHS = 4,
     MENU_STATUS_RELIEF_CAP = 64,
     MENU_LOCATION_REGION_PLACE = 100000,
     MENU_LOCATION_LAYER_PLACE = 10000,
@@ -96,21 +94,6 @@ static inline void menu_copy_label_row(u8 *destination, const u8 *source)
     memcpy((void *)destination, (const void *)source, sizeof(KfMenuLabelSuffix));
 }
 
-/* The templates copied here use four, five, or six 16-bit glyph codes. */
-static inline void menu_copy_prefix8(s16 *destination, const s16 *source)
-{
-    memcpy((void *)destination, (const void *)source, 8);
-}
-
-static inline void menu_copy_prefix10(s16 *destination, const s16 *source)
-{
-    memcpy((void *)destination, (const void *)source, 10);
-}
-
-static inline void menu_copy_prefix12(s16 *destination, const s16 *source)
-{
-    memcpy((void *)destination, (const void *)source, 12);
-}
 /* Unreferenced empty function; its original role and TU owner are unresolved. */
 ADDRESS(0x80018834, 0x8)
 void menu_unused_stub(void)
