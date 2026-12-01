@@ -1341,12 +1341,12 @@ void event_saved_offsets_encode(u8 **pointers)
     s32 index;
 
     for (index = KF_EVENT_SAVED_SLOT_COUNT - 1; index != -1; index--) {
-        u8 *value = *pointers;
+        u8 *saved_bytes = *pointers;
         pointers++;
-        if (value == NULL) {
+        if (saved_bytes == NULL) {
             *offset = KF_EVENT_SAVED_OFFSET_NONE;
         } else {
-            *offset = (u16)(value - cur_evt_state.arena.bytes);
+            *offset = (u16)(saved_bytes - cur_evt_state.arena.bytes);
         }
         offset++;
     }
