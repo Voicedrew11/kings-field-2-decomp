@@ -210,7 +210,7 @@ src/game/render_tmd_fixed_depth.c	render_enqueue_tmd_fixed_depth	ADDRESS(0x8002f
 src/game/render_map_enqueue.c	render_enqueue_map	ADDRESS(0x8002fecc, 0x41c)
 src/game/render_tmd_clipping.c	render_enqueue_clipped_tmd_polygon	ADDRESS(0x800302e8, 0x258)
 src/game/render_tmd_clipping.c	render_enqueue_tmd_with_clipping	ADDRESS(0x80030540, 0x754)
-src/game/render_tmd_clipping.c	tmd_prepare_subdivided_object	ADDRESS(0x80030c94, 0xcbc)
+src/game/tmd_subdivide.c	tmd_prepare_subdivided_object	ADDRESS(0x80030c94, 0xcbc)
 src/game/render_map_cells.c	render_map_cell_object	ADDRESS(0x80031950, 0x1cc)
 src/game/render_map_cells.c	render_map_cell_layers	ADDRESS(0x80031b1c, 0x178)
 src/game/render_map_cells.c	render_map_cell_window	ADDRESS(0x80031c94, 0xc8)
