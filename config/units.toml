@@ -167,6 +167,12 @@ source = "src/game/player_combat_stats.c"
 profile = "probe-gcc257-o2-g8"
 
 [[unit]]
+unit = "game.player_experience"
+image = "GAME.EXE"
+source = "src/game/player_experience.c"
+profile = "probe-gcc257-o2-g8"
+
+[[unit]]
 unit = "game.player_runtime"
 image = "GAME.EXE"
 source = "src/game/player_runtime.c"
