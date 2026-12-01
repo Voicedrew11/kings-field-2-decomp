@@ -662,11 +662,11 @@ typedef char kf_map_object_tail_scale_step_offset[
 typedef char kf_map_object_tail_scale_link_index_offset[
     offsetof(KfMapObjectTailScaleLinkView, linked_object_index) == 2 ? 1 : -1];
 
-/* Event archive commands read the two state bytes at +0x38 as one halfword. */
-typedef struct KfMapObjectTailPair38View {
-    u16 value_38;
+/* Event archive commands read the two state bytes at +0x38 as one image index. */
+typedef struct KfMapObjectTailEventImage {
+    u16 image_index;
     u8 unused_3a[6];
-} KfMapObjectTailPair38View;
+} KfMapObjectTailEventImage;
 
 /* Marker-driven actions compare this byte with an incoming signal, then
  * consume or arm the action. Other actions give the byte different meanings. */
@@ -717,10 +717,10 @@ typedef char kf_map_object_tail_event_linked_mask_offset[
 typedef char kf_map_object_tail_event_linked_index_offset[
     offsetof(KfMapObjectTailEventEffectView, linked_object_index) == 3 ? 1 : -1];
 
-typedef char kf_map_object_tail_pair38_size[
-    sizeof(KfMapObjectTailPair38View) == 8 ? 1 : -1];
-typedef char kf_map_object_tail_pair38_offset[
-    offsetof(KfMapObjectTailPair38View, value_38) == 0 ? 1 : -1];
+typedef char kf_map_object_tail_event_image_size[
+    sizeof(KfMapObjectTailEventImage) == 8 ? 1 : -1];
+typedef char kf_map_object_tail_event_image_offset[
+    offsetof(KfMapObjectTailEventImage, image_index) == 0 ? 1 : -1];
 
 /* The scattered effect pool stores the selected effect ID beside its spawn
  * sequence; the preceding state bytes have action-specific uses elsewhere. */
@@ -755,7 +755,7 @@ typedef union KfMapObjectTailParams {
     KfMapObjectTailLinkedPropertyView linked_property;
     KfMapObjectTailSwitch switch_state;
     KfMapObjectTailScaleLinkView scale_link;
-    KfMapObjectTailPair38View pair_38;
+    KfMapObjectTailEventImage event_image;
     KfMapObjectTailMarkerView marker;
     KfMapObjectTailInitialRotationView initial_rotation;
     KfMapObjectTailEventEffectView event_effect;

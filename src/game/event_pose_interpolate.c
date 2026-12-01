@@ -1227,7 +1227,7 @@ void event_world_dispatch_interaction(const VECTOR *position,
             break;
         case KF_MAP_OBJECT_OP_SCREEN_IMAGE:
         case KF_MAP_OBJECT_OP_HIDDEN_SCREEN_IMAGE:
-            menu_show_transition_image(KF_RESOURCE_ARCHIVE_ITEM, object->tail.params.pair_38.value_38 + EVENT_SCREEN_IMAGE_ID_BASE);
+            menu_show_transition_image(KF_RESOURCE_ARCHIVE_ITEM, object->tail.params.event_image.image_index + EVENT_SCREEN_IMAGE_ID_BASE);
             break;
         case KF_MAP_OBJECT_OP_RESTORE_POINT:
             color_overlay_transition(KF_FIXED12_ONE / 8, 0, 0, 0, EVENT_RESTORE_FLASH_FIRST, EVENT_RESTORE_FLASH_SECOND, EVENT_FLASH_CHANNEL_MAX);
