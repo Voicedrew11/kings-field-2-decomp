@@ -275,6 +275,12 @@ source = "src/game/event_pose_interpolate.c"
 profile = "probe-gcc257-o2-g0"
 
 [[unit]]
+unit = "game.card_payload_game_state"
+image = "GAME.EXE"
+source = "src/game/card_payload_game_state.c"
+profile = "probe-gcc257-o2-g0"
+
+[[unit]]
 unit = "open.main"
 image = "OPEN.EXE"
 source = "src/open/main.c"
