@@ -897,10 +897,7 @@ b32 map_object_step_offset_motion(KfMapObject *source, KfMapObject *target,
     return KF_FALSE;
 }
 
-/* Unreferenced in every retail build. The jump tables' .align 3 offsets on
-   both sides place this word at the end of the unit's .rdata, after the
-   marker-check table; GCC 2.5.7 emits an initialized C static const at its
-   declaration even when nothing reads it. */
+/* Unreferenced in every retail build. */
 static const u32 map_object_unreferenced_rodata_word = 0;
 
 DATA(0x8006877c, 0x10e, ".data")

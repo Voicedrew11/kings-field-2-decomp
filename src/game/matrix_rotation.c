@@ -12,7 +12,6 @@ MATRIX render_world_identity_matrix = {
     {0, 0, 0}
 };
 
-/* Unreferenced in every retail build; owner and element type unresolved. */
 DATA(0x80064b50, 0x14, ".data")
 static u8 matrix_rotation_unreferenced_bytes[20] = {
     0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 2, 2, 2, 2, 0, 3, 3, 3, 3, 0
@@ -67,8 +66,7 @@ s16 angle_approach(s16 current, s16 target, s32 step)
     return result;
 }
 
-/* Moves CURRENT toward TARGET by |STEP| without passing it; a negative STEP
- * is applied with the opposite sign. */
+/* Moves CURRENT toward TARGET by |STEP| without passing it; a negative STEP is applied with the opposite sign. */
 ADDRESS(0x800148e0, 0x68)
 s32 value_approach(s32 current, s32 target, s32 step)
 {
@@ -114,8 +112,7 @@ void vector_direction_scaled(VECTOR *from, VECTOR *to, s32 scale, SVECTOR *direc
     direction->vz = dz * scale / length;
 }
 
-/* Turns VELOCITY toward TARGET by ACCELERATION and damps it. When CURRENT is
- * within the angular and velocity tolerances, return the remaining angle. */
+/* Turns VELOCITY toward TARGET by ACCELERATION and damps it. */
 ADDRESS(0x80014a84, 0xb8)
 s32 angle_velocity_step(s32 current, s32 target, s32 velocity, s32 acceleration, s32 damping)
 {

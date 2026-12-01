@@ -93,8 +93,6 @@ static u8 *memory_card_buffer;
    memory_card_buffer runs 0x100 bytes into that library scratch. */
 DATA(0x8006eb3c, 0x3f00, ".bss")
 static u8 memory_card_buffer_storage[0x3f00];
-/* LIBAPI's HwCARD, EvSpIOE, EvSpTIMOUT, EvSpNEW, EvSpERROR and EvMdNOINTR,
- * which the Psy-Q 3.0 kit's headers do not define. */
 #define CARD_EVENT_CLASS 0xf4000001
 enum {
     CARD_EVENT_SPEC_IO_END = 0x0004,

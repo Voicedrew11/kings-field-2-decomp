@@ -210,8 +210,7 @@ void translate_active_world_positions(s32 dx, s32 dy, s32 dz)
     } while (actor_remaining-- != 0);
 }
 
-/* Retail treats $v0 as live at every exit (an int-returning function whose
- * returns carry no value); callers ignore the result. */
+/* Retail treats $v0 as live at every exit (an int-returning function whose returns carry no value); callers ignore the result. */
 ADDRESS(0x800162dc, 0x55c)
 KF_VALUELESS_S32 resource_request_transition(u8 map_region_id, u8 tmd_id, u8 tim_id, u8 vab_id,
                     u8 sequence_id, s8 offset_x, s8 offset_z, s8 offset_y)

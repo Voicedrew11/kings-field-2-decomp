@@ -49,7 +49,6 @@ typedef void (*KfEventCommandCallback)(const VECTOR *position,
 
 RODATA(0x80012890, 0x3a8)
 
-/* Unreferenced return stubs; original roles and TU owner remain unresolved. */
 ADDRESS(0x80046c54, 0x8)
 void event_unused_stub_0(void)
 {
@@ -936,8 +935,7 @@ void event_map_object_interact(KfMapObject *object, ...)
                       &next_position);
         next_angles.vz = 0;
         next_angles.vx = 0;
-        /* Retail copies the unassigned button word here. hold_steps starts at 0
-           and the loop breaks only at 0x100, so this value is never observed. */
+        /* Retail copies the unassigned button word here. */
         for (fraction = 0, previous_buttons = buttons; fraction <= KF_FIXED12_ONE;
              fraction += KF_FIXED12_ONE / 8) {
             scene_pose_interpolate(object, &first_position,
@@ -1094,7 +1092,6 @@ void event_world_dispatch_interaction(const VECTOR *position,
         if (object_index == -1) {
             break;
         }
-        /* Dead read, superseded by the template kind below. */
         kind = objects[object_index].action;
         object = &objects[object_index];
         object_id = object->object_id;
