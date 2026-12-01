@@ -926,15 +926,15 @@ typedef struct KfActorLoadRecord {
     u8 spawn_chance;
     KF_ENUM_STORAGE(KfObjectId, u8) death_drop_object_id;
     KfMapLayerMask home_map_layer;
-    u16 initial_actor_word_20;
-    u16 initial_actor_word_22;
-    u16 initial_actor_word_24;
+    u16 home_yaw;
+    u16 home_local_z;
+    u16 home_local_x;
     u16 vertical_anchor_offset;
 } KfActorLoadRecord;
 
 typedef char kf_actor_load_record_size[sizeof(KfActorLoadRecord) == 16 ? 1 : -1];
 typedef char kf_actor_load_record_word_20_offset[
-    offsetof(KfActorLoadRecord, initial_actor_word_20) == 8 ? 1 : -1];
+    offsetof(KfActorLoadRecord, home_yaw) == 8 ? 1 : -1];
 
 KfActor *actor_pool_find_free(void);
 void actor_set_home_position(KfActor *actor);
@@ -965,15 +965,15 @@ KfActor *actor_find_best_in_cone(const VECTOR *position, s16 yaw, s16 pitch,
 s32 actor_find_overlap_excluding_target_type3(s32 x, s32 y, s32 z,
                                              s32 radius, s32 height);
 s32 actor_find_overlap(s32 x, s32 y, s32 z, s32 radius, s32 height);
-void actor_apply_magic_to_actor(s32 actor_index, u16 power, u16 magic_06,
-                   u16 magic_08, u16 magic_0a, u16 magic_0c,
-                   u16 magic_0e, u16 magic_10, u16 magic_12,
-                   u16 magic_14, u16 amount, KF_ENUM_PARAM(KfActorDamageFlags, s32) effect_flags,
+void actor_apply_magic_to_actor(s32 actor_index, u16 power, u16 damage_component_0,
+                   u16 damage_component_1, u16 damage_component_2, u16 damage_component_3,
+                   u16 damage_component_4, u16 damage_component_5, u16 damage_component_6,
+                   u16 damage_component_7, u16 amount, KF_ENUM_PARAM(KfActorDamageFlags, s32) effect_flags,
                    const VECTOR *position);
 void actor_apply_area_magic(VECTOR *position, s32 minimum_distance, s32 reach,
-                   s32 mode, u16 falloff, u16 power, u16 magic_06,
-                   u16 magic_08, u16 magic_0a, u16 magic_0c, u16 magic_0e,
-                   u16 magic_10, u16 magic_12, u16 magic_14,
+                   s32 mode, u16 falloff, u16 power, u16 damage_component_0,
+                   u16 damage_component_1, u16 damage_component_2, u16 damage_component_3, u16 damage_component_4,
+                   u16 damage_component_5, u16 damage_component_6, u16 damage_component_7,
                    s32 amount_and_flags, KF_ENUM_PARAM(KfActorDamageFlags, u16) effect_flags);
 VECTOR *actor_resolve_group_position(KfActor *actor, VECTOR *output);
 s32 actor_sample_rotated_animation_vertex(KfActor *actor, s32 vertex_index,

@@ -478,9 +478,9 @@ int effect_magic_power(KfEffectRecord *effect);
 void effect_dispatch_magic_impact(KF_ENUM_PARAM(KfCollisionHitFlags, s32) kind,
                                   KF_ENUM_PARAM(KfActorDamageFlags, s32) source_flags,
                    s32 radius, u16 power,
-                   u8 damage_multiplier_tenths, u16 magic_06, u16 magic_08, u16 magic_0a,
-                   u16 magic_04, u16 magic_0c, u16 magic_0e, u16 magic_10,
-                   u16 magic_12, u16 magic_14, const VECTOR *position);
+                   u8 damage_multiplier_tenths, u16 damage_component_0, u16 damage_component_1, u16 damage_component_2,
+                   u16 magic_04, u16 damage_component_3, u16 damage_component_4, u16 damage_component_5,
+                   u16 damage_component_6, u16 damage_component_7, const VECTOR *position);
 KF_ENUM_PARAM(KfCollisionHitFlags, s32) effect_probe_collision_by_type(const VECTOR *position, s32 radius,
     s32 height_flags);
 void effect_apply_current_magic(KF_ENUM_PARAM(KfCollisionHitFlags, s32) kind, s32 radius,

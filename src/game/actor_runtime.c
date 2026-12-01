@@ -663,8 +663,8 @@ s32 actor_magic_component_curve(s32 base, s32 amount, s32 divisor)
 }
 
 typedef void (*KfMagicRecipientCallback)(KfActor *actor, s32 amount,
-    u16 magic_06, u16 magic_08, u16 magic_0a, u16 magic_0c,
-    u16 magic_0e, u16 magic_10, u16 magic_12, u16 magic_14);
+    u16 damage_component_0, u16 damage_component_1, u16 damage_component_2, u16 damage_component_3,
+    u16 damage_component_4, u16 damage_component_5, u16 damage_component_6, u16 damage_component_7);
 
 /* action_state.signed_state while the target type is KF_ACTOR_TARGET_WEAPON_WAIT. */
 enum {
@@ -687,9 +687,9 @@ enum {
 };
 
 ADDRESS(0x8003a9cc, 0x684)
-void actor_apply_magic_to_actor(s32 actor_index, u16 power, u16 magic_06,
-    u16 magic_08, u16 magic_0a, u16 magic_0c, u16 magic_0e,
-    u16 magic_10, u16 magic_12, u16 magic_14, u16 amount,
+void actor_apply_magic_to_actor(s32 actor_index, u16 power, u16 damage_component_0,
+    u16 damage_component_1, u16 damage_component_2, u16 damage_component_3, u16 damage_component_4,
+    u16 damage_component_5, u16 damage_component_6, u16 damage_component_7, u16 amount,
     KF_ENUM_PARAM(KfActorDamageFlags, s32) effect_flags, const VECTOR *position)
 {
     KfActor *actor = &actor_status.actors[(u16)actor_index];
@@ -728,22 +728,22 @@ void actor_apply_magic_to_actor(s32 actor_index, u16 power, u16 magic_06,
         return;
     }
 
-    damage = actor_magic_component_curve(power, magic_06, group->magic_component_divisors[0]);
-    damage += actor_magic_component_curve(power, magic_08, group->magic_component_divisors[1]);
-    damage += actor_magic_component_curve(power, magic_0a, group->magic_component_divisors[2]);
-    damage += actor_magic_component_curve(power, magic_0c, group->magic_component_divisors[3]);
-    damage += actor_magic_component_curve(power, magic_0e, group->magic_component_divisors[4]);
-    damage += actor_magic_component_curve(power, magic_10, group->magic_component_divisors[5]);
-    damage += actor_magic_component_curve(power, magic_12, group->magic_component_divisors[6]);
-    damage += actor_magic_component_curve(power, magic_14, group->magic_component_divisors[7]);
+    damage = actor_magic_component_curve(power, damage_component_0, group->magic_component_divisors[0]);
+    damage += actor_magic_component_curve(power, damage_component_1, group->magic_component_divisors[1]);
+    damage += actor_magic_component_curve(power, damage_component_2, group->magic_component_divisors[2]);
+    damage += actor_magic_component_curve(power, damage_component_3, group->magic_component_divisors[3]);
+    damage += actor_magic_component_curve(power, damage_component_4, group->magic_component_divisors[4]);
+    damage += actor_magic_component_curve(power, damage_component_5, group->magic_component_divisors[5]);
+    damage += actor_magic_component_curve(power, damage_component_6, group->magic_component_divisors[6]);
+    damage += actor_magic_component_curve(power, damage_component_7, group->magic_component_divisors[7]);
     if (damage > ACTOR_MAGIC_DAMAGE_CAP) {
         damage = ACTOR_MAGIC_DAMAGE_CAP;
     }
     damage = ((damage * amount) / 5000 + 128) >> 4;
     /* Slot 18's target is unresolved; its O32 arguments are observed. */
     ((KfMagicRecipientCallback)asset_status.active_table[18])(
-        actor, damage, magic_06, magic_08, magic_0a, magic_0c,
-        magic_0e, magic_10, magic_12, magic_14);
+        actor, damage, damage_component_0, damage_component_1, damage_component_2, damage_component_3,
+        damage_component_4, damage_component_5, damage_component_6, damage_component_7);
     if (damage == 0) {
         return;
     }
@@ -852,9 +852,9 @@ enum {
 
 ADDRESS(0x8003b050, 0x2fc)
 void actor_apply_area_magic(VECTOR *position, s32 minimum_distance, s32 reach,
-                   s32 mode, u16 falloff, u16 power, u16 magic_06,
-                   u16 magic_08, u16 magic_0a, u16 magic_0c, u16 magic_0e,
-                   u16 magic_10, u16 magic_12, u16 magic_14,
+                   s32 mode, u16 falloff, u16 power, u16 damage_component_0,
+                   u16 damage_component_1, u16 damage_component_2, u16 damage_component_3, u16 damage_component_4,
+                   u16 damage_component_5, u16 damage_component_6, u16 damage_component_7,
                    s32 amount_and_flags, KF_ENUM_PARAM(KfActorDamageFlags, u16) effect_flags)
 {
     KfActor *actor;
@@ -904,8 +904,8 @@ void actor_apply_area_magic(VECTOR *position, s32 minimum_distance, s32 reach,
         } else {
             scaled_amount = amount;
         }
-        actor_apply_magic_to_actor(index, power, magic_06, magic_08, magic_0a,
-                      magic_0c, magic_0e, magic_10, magic_12, magic_14,
+        actor_apply_magic_to_actor(index, power, damage_component_0, damage_component_1, damage_component_2,
+                      damage_component_3, damage_component_4, damage_component_5, damage_component_6, damage_component_7,
                       (u16)scaled_amount, effect_flags,
                       damage_position);
     }
@@ -3581,9 +3581,9 @@ void actor_load_records(const KfActorLoadRecord *records)
             actor->home_cell_x = records->cell_x;
             actor->spawn_chance = records->spawn_chance;
             actor->death_drop_object_id = records->death_drop_object_id;
-            actor->anchor.home.yaw = records->initial_actor_word_20;
-            actor->anchor.home.local_z = records->initial_actor_word_22;
-            actor->anchor.home.local_x = records->initial_actor_word_24;
+            actor->anchor.home.yaw = records->home_yaw;
+            actor->anchor.home.local_z = records->home_local_z;
+            actor->anchor.home.local_x = records->home_local_x;
             actor->vertical_anchor_offset = records->vertical_anchor_offset;
             actor->lifecycle = KF_ACTOR_LIFECYCLE_DORMANT;
             actor->target_type = KF_ACTOR_TARGET_IDLE;

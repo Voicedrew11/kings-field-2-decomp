@@ -148,7 +148,7 @@ KF_ENUM_BEGIN(KfMapObjectFlags, u8)
 KF_ENUM_END(KfMapObjectFlags)
 KF_ENUM_FLAGS(KfMapObjectFlags, u8)
 
-/* extra_40.trigger_latch: one-shot latch of camera-region and trigger actions. */
+/* action_scratch.trigger_latch: one-shot latch of camera-region and trigger actions. */
 enum {
     KF_MAP_OBJECT_LATCH_CLEAR = 0,
     KF_MAP_OBJECT_LATCH_SET = 1
@@ -283,12 +283,12 @@ KF_ENUM_END(KfMapCellMarkerMode)
  * marker and map-cell actions, the scene pose path, the collision probe and
  * the pattern-pair action each read their own layout. */
 typedef struct KfMapObjectTemplateMarkerParams {
-    u8 marker_action_05;
+    u8 action_05_cell_marker;
     u8 cell_width;
     u8 cell_height;
     u8 sound_id;
     u8 unused_10[7];
-    u8 marker_action_51;
+    u8 action_51_cell_marker;
 } KfMapObjectTemplateMarkerParams;
 
 typedef struct KfMapObjectTemplatePoseParams {
@@ -304,7 +304,7 @@ typedef struct KfMapObjectTemplateCollisionParams {
     u16 height;
     u8 impact_magic_values[4];
     u8 sound_id;
-    u8 marker_action_51;
+    u8 cell_marker_id;
 } KfMapObjectTemplateCollisionParams;
 
 typedef struct KfMapObjectTemplatePatternParams {
@@ -351,8 +351,8 @@ typedef char kf_map_object_template_params_offset[
     offsetof(KfMapObjectTemplate, params) == 0x0c ? 1 : -1];
 typedef char kf_map_object_template_sound_id_offset[
     offsetof(KfMapObjectTemplate, params.marker.sound_id) == 0x0f ? 1 : -1];
-typedef char kf_map_object_template_marker_action_51_offset[
-    offsetof(KfMapObjectTemplate, params.marker.marker_action_51) == 0x17 ? 1 : -1];
+typedef char kf_map_object_template_action_51_cell_marker_offset[
+    offsetof(KfMapObjectTemplate, params.marker.action_51_cell_marker) == 0x17 ? 1 : -1];
 typedef char kf_map_object_template_pose_unused_offset[
     offsetof(KfMapObjectTemplate, params.pose.unused_10) == 0x10 ? 1 : -1];
 typedef char kf_map_object_template_collision_magic_values_offset[
@@ -844,7 +844,7 @@ typedef struct KfMapObjectSavedLayerState {
     KfMapLayerMask layer_mask;
 } KfMapObjectSavedLayerState;
 
-typedef union KfMapObjectExtra40 {
+typedef union KfMapObjectActionScratch {
     KfMapObjectRecord40 *record;
     u32 raw;
     s32 bob_base_y;
@@ -858,9 +858,9 @@ typedef union KfMapObjectExtra40 {
     KfMapObjectResourceOffsets resource_offsets;
     KfMapObjectLayerFadeState layer_fade;
     KfMapObjectSavedLayerState saved_layer;
-} KfMapObjectExtra40;
+} KfMapObjectActionScratch;
 
-typedef char kf_map_object_extra40_size[sizeof(KfMapObjectExtra40) == 4 ? 1 : -1];
+typedef char kf_map_object_extra40_size[sizeof(KfMapObjectActionScratch) == 4 ? 1 : -1];
 
 /* The map-object pool is traversed in 0x44-byte records. */
 typedef struct KfMapObject {
@@ -880,7 +880,7 @@ typedef struct KfMapObject {
     SVECTOR rotation;
     SVECTOR scale;
     KfMapObjectTail tail;
-    KfMapObjectExtra40 extra_40;
+    KfMapObjectActionScratch action_scratch;
 } KfMapObject;
 
 typedef char kf_map_object_size[sizeof(KfMapObject) == 0x44 ? 1 : -1];
@@ -905,21 +905,21 @@ typedef char kf_map_object_tail_offset[offsetof(KfMapObject, tail) == 0x34 ? 1 :
 typedef char kf_map_object_spawn_sequence_offset[
     offsetof(KfMapObject, tail.params.fields.spawn_sequence) == 0x3c ? 1 : -1];
 typedef char kf_map_object_record40_offset[
-    offsetof(KfMapObject, extra_40) == 0x40 ? 1 : -1];
+    offsetof(KfMapObject, action_scratch) == 0x40 ? 1 : -1];
 typedef char kf_map_object_offset_motion_elapsed_offset[
-    offsetof(KfMapObject, extra_40.offset_motion.elapsed_frames) == 0x40 ? 1 : -1];
+    offsetof(KfMapObject, action_scratch.offset_motion.elapsed_frames) == 0x40 ? 1 : -1];
 typedef char kf_map_object_saved_layer_mask_offset[
-    offsetof(KfMapObject, extra_40.saved_layer.layer_mask) == 0x40 ? 1 : -1];
+    offsetof(KfMapObject, action_scratch.saved_layer.layer_mask) == 0x40 ? 1 : -1];
 typedef char kf_map_object_resource_offset_x_offset[
-    offsetof(KfMapObject, extra_40.resource_offsets.offset_x) == 0x40 ? 1 : -1];
+    offsetof(KfMapObject, action_scratch.resource_offsets.offset_x) == 0x40 ? 1 : -1];
 typedef char kf_map_object_resource_offset_z_offset[
-    offsetof(KfMapObject, extra_40.resource_offsets.offset_z) == 0x41 ? 1 : -1];
+    offsetof(KfMapObject, action_scratch.resource_offsets.offset_z) == 0x41 ? 1 : -1];
 typedef char kf_map_object_resource_offset_y_offset[
-    offsetof(KfMapObject, extra_40.resource_offsets.offset_y) == 0x42 ? 1 : -1];
+    offsetof(KfMapObject, action_scratch.resource_offsets.offset_y) == 0x42 ? 1 : -1];
 typedef char kf_map_object_layer_fade_delay_offset[
-    offsetof(KfMapObject, extra_40.layer_fade.delay_frames_left) == 0x40 ? 1 : -1];
+    offsetof(KfMapObject, action_scratch.layer_fade.delay_frames_left) == 0x40 ? 1 : -1];
 typedef char kf_map_object_layer_fade_mask_offset[
-    offsetof(KfMapObject, extra_40.layer_fade.original_layer_mask) == 0x42 ? 1 : -1];
+    offsetof(KfMapObject, action_scratch.layer_fade.original_layer_mask) == 0x42 ? 1 : -1];
 
 /* game_main_loop clears the whole region containing the 0x18c-object pool. */
 typedef struct KfMapObjectStateGame {
@@ -929,7 +929,7 @@ typedef struct KfMapObjectStateGame {
     KfMapObjectTemplate *current_template;
     KfMapObject *current_collision_object;
     u8 unused_873c[2];
-    u16 spawn_sequence_pool_15e;
+    u16 next_spawn_sequence;
     u16 definition_drop_sequence;
     u16 placement_drop_sequence;
 } KfMapObjectStateGame;
@@ -941,7 +941,7 @@ typedef char kf_map_object_state_current_template_offset[
 typedef char kf_map_object_state_current_collision_offset[
     offsetof(KfMapObjectStateGame, current_collision_object) == 0x8738 ? 1 : -1];
 typedef char kf_map_object_state_counter_873e_offset[
-    offsetof(KfMapObjectStateGame, spawn_sequence_pool_15e) == 0x873e ? 1 : -1];
+    offsetof(KfMapObjectStateGame, next_spawn_sequence) == 0x873e ? 1 : -1];
 typedef char kf_map_object_state_counter_8742_offset[
     offsetof(KfMapObjectStateGame, placement_drop_sequence) == 0x8742 ? 1 : -1];
 

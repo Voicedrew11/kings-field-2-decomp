@@ -449,7 +449,7 @@ object_control_action:
                     asset_status.active_resource_ids[KF_RESOURCE_SLOT_MAP_REGION];
                 cur_evt_state.interaction_handled = KF_TRUE;
                 game_counter_decrement(command);
-                object->extra_40.trigger_latch = KF_MAP_OBJECT_LATCH_CLEAR;
+                object->action_scratch.trigger_latch = KF_MAP_OBJECT_LATCH_CLEAR;
                 event_spawn_effect_object(object, command);
             } else if (map_object_check_and_consume_marker(object, KF_ENUM_ENCODE(s32, command)) == KF_MAP_OBJECT_MARKER_MISMATCH) {
                 notify_enqueue(object->tail.params.notification.linked_notification);
@@ -642,7 +642,7 @@ magic_action: {
         }
         object = map_object_effect_pool_acquire(
             KF_MAP_OBJECT_SCATTER_POOL_FIRST, KF_MAP_OBJECT_EFFECT_POOL_SIZE,
-            map_objects_slots.spawn_sequence_pool_15e);
+            map_objects_slots.next_spawn_sequence);
         map_object_reset(object);
         game_counter_decrement(command);
         object->object_id = command;
@@ -744,7 +744,7 @@ decay_update:
 
                 if (map_objects_slots.templates[KF_ENUM_ENCODE(u16,
                                                               object->object_id)].collision_kind != KF_MAP_OBJECT_OP_SCENE_INSPECT ||
-                    object->extra_40.saved_layer.layer_mask != side) {
+                    object->action_scratch.saved_layer.layer_mask != side) {
                     continue;
                 }
                 if (player_camera_within_map_region(object->position.vx >> KF_MAP_CELL_POSITION_SHIFT,
@@ -873,7 +873,7 @@ void event_map_object_interact(KfMapObject *object, ...)
         spawned_id = spawn_object_id;
         object = map_object_effect_pool_acquire(
             KF_MAP_OBJECT_SCATTER_POOL_FIRST, KF_MAP_OBJECT_EFFECT_POOL_SIZE,
-            map_objects_slots.spawn_sequence_pool_15e);
+            map_objects_slots.next_spawn_sequence);
         map_object_reset(object);
         object->object_id = KF_ENUM_DECODE(KF_ENUM_PROMOTED(KfObjectId), spawn_object_id);
         object->layer_mask = KF_MAP_LAYER_BOTH;
@@ -897,7 +897,7 @@ void event_map_object_interact(KfMapObject *object, ...)
     }
 
     if (object->action == KF_MAP_OBJECT_OP_OFFSET_MOTION && object->object_id == KF_ITEM_RHOMBUS_KEY) {
-        KfMapObject *child = &map_objects_slots.objects[object->extra_40.object_index];
+        KfMapObject *child = &map_objects_slots.objects[object->action_scratch.object_index];
         KfMapObject *next = &map_objects_slots.objects[
             child->tail.params.fields.linked_object.bytes.high];
         if (next->action == KF_MAP_OBJECT_OP_SIGNAL_DOOR && next->action_timer != 0) {
@@ -1123,7 +1123,7 @@ void event_world_dispatch_interaction(const VECTOR *position,
             }
             {
                 KfMapObject *linked = &objects[linked_index];
-                KfMapLayerMask linked_state = object->extra_40.saved_layer.layer_mask;
+                KfMapLayerMask linked_state = object->action_scratch.saved_layer.layer_mask;
                 KF_ENUM_STORAGE(KfObjectId, u16) result_id;
                 linked->tail.params.fields.event_mask = KF_MAP_OBJECT_EVENT_ARMED;
                 linked->layer_mask = linked_state;
@@ -1219,7 +1219,7 @@ void event_world_dispatch_interaction(const VECTOR *position,
             if (cur_avatar_status.death_state == KF_PLAYER_REACTION_NORMAL) {
                 KfMapObjectRecord40 *record;
                 player_begin_view_reaction(object_index);
-                record = object->extra_40.record;
+                record = object->action_scratch.record;
                 if (record->reaction_mode == KF_MAP_OBJECT_REACTION_ARMED) {
                     record->reaction_mode = KF_MAP_OBJECT_REACTION_TRIGGERED;
                 }

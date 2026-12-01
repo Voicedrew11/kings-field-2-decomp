@@ -492,7 +492,7 @@ phase_three:
                     pool_record_release(object->tail.animation_cache);
                 }
                 if (object->action == KF_MAP_OBJECT_OP_PLAYER_REACTION) {
-                    memory_free((u8 *)object->extra_40.record);
+                    memory_free((u8 *)object->action_scratch.record);
                     object->action = KF_MAP_OBJECT_OP_NONE;
                 }
                 object->object_id = KF_OBJECT_NONE;

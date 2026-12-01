@@ -26,7 +26,7 @@ KfAudioVabStreamSlot	0x08	supported	game/audio.h;audio_acquire_vab_stream_slot;a
 KfAudioVoiceHandle	0x04	supported	game/audio.h;GAME 0x80014124/0x8001414c/0x80014364	four-byte handle stride; original typedef spelling unproved
 KfAudioVoiceParams	0x0a	supported	game/audio.h;GAME 0x80013fc8-0x80013fe0;GAME 0x80014214-0x80014224	ten-byte parameter stride; original typedef spelling unproved
 KfAudioVoiceState	0xa28	supported	game/audio.h;audio_allocate_voice_handle;audio_key_on	ten voice handles followed by 256 sound parameter rows inside sound_status
-KfBss801c7540	0x11844	supported	asm;game_main_loop startup clear;map-cell and collision-cache xrefs	layout from the reconstructed header
+KfMapWorkState	0x11844	supported	asm;game_main_loop startup clear;map-cell and collision-cache xrefs	layout from the reconstructed header
 KfCardAssets	0x120	supported	game/card.h;memory_card_write_slot;retail bytes at 0x80066680	initialized card-file title followed by one 16-color icon palette per save slot
 KfCardHeader	0x280	supported	game/card.h;GAME 0x80022990/0x80022994;GAME 0x80023054-0x800230d0	640-byte copied card-file header prefix; reserved spans and original typedef spelling unproved
 KfCardMenuList	0x34	supported	game/menu.h;menu_card_load_browser;menu_card_load_slot_browser;menu_card_save_browser	card list prefix and row, level, and experience pointers
@@ -103,7 +103,7 @@ KfMapCellPattern	0x0a	supported	asm;func_80034f90;callers	two four-byte variants
 KfMapCellPatternVariant	0x04	supported	asm;func_80034f90;callers	four copy/skip bytes for one placement variant
 KfMapMaskShapePair	0x04	supported	game/render_mask.h;GAME 0x8002c6bc/0x8002c6c0 lh;GAME 0x8002c6d8 addiu +4;DATA 0x80067874/0x1c	Seven signed near/far halfword pairs in the pitch-shape table; original typedef unproved
 KfMapObject	0x44	supported	asm;map_object_start_action_if_idle;map_object_effect_pool_acquire;map_object_play_spatial_sound	layout from the reconstructed header
-KfMapObjectExtra40	0x04	supported	asm;func_800291ec;map_object_step_offset_motion	pointer and byte views of map-object +0x40
+KfMapObjectActionScratch	0x04	supported	asm;func_800291ec;map_object_step_offset_motion	pointer and byte views of map-object +0x40
 KfMapObjectHingeMotion	0x04	supported	game/map_object.h;map_object_initialize_from_placements;map_object_update_actions	two halfword views at map-object +0x40; union member, not a standalone allocation
 KfMapObjectLayerFadeState	0x04	supported	game/map_object.h;map_object_initialize_from_placements;map_object_update_actions	halfword countdown and byte layer mask at +0x40/+0x42; final byte is implicit alignment
 KfMapObjectOffsetMotionState	0x01	supported	game/map_object.h;map_object_step_offset_motion	single elapsed-frame byte view within map-object +0x40 union

@@ -315,7 +315,7 @@ void map_object_update_actions(void)
                         s32 bearing = vector_xz_to_angle(
                             cur_avatar_status.camera_position.vx - object->position.vx,
                             cur_avatar_status.camera_position.vz - object->position.vz);
-                        if ((u32)((bearing - object->extra_40.hinge.base_yaw) & KF_ANGLE_WRAP_MASK) <= KF_ANGLE_HALF_TURN) {
+                        if ((u32)((bearing - object->action_scratch.hinge.base_yaw) & KF_ANGLE_WRAP_MASK) <= KF_ANGLE_HALF_TURN) {
                             object->render_depth_offset = -200;
                         } else {
                             object->render_depth_offset = KF_MAP_OBJECT_HINGE_DEPTH_FAR;
@@ -327,7 +327,7 @@ void map_object_update_actions(void)
                             s32 bearing = vector_xz_to_angle(
                                 cur_avatar_status.camera_position.vx - linked->position.vx,
                                 cur_avatar_status.camera_position.vz - linked->position.vz);
-                            if ((u32)((bearing - object->extra_40.hinge.base_yaw) & KF_ANGLE_WRAP_MASK) <= KF_ANGLE_HALF_TURN) {
+                            if ((u32)((bearing - object->action_scratch.hinge.base_yaw) & KF_ANGLE_WRAP_MASK) <= KF_ANGLE_HALF_TURN) {
                                 linked->render_depth_offset = KF_MAP_OBJECT_HINGE_DEPTH_FAR;
                             } else {
                                 linked->render_depth_offset = -200;
@@ -338,10 +338,10 @@ void map_object_update_actions(void)
                     }
                     if (object->action_timer == 1) {
                         object->action_timer = 2;
-                        object->extra_40.hinge.progress_ticks = 0;
+                        object->action_scratch.hinge.progress_ticks = 0;
                         map_object_play_spatial_sound(object, object_template->params.marker.sound_id);
                     }
-                    previous = object->extra_40.hinge.progress_ticks++;
+                    previous = object->action_scratch.hinge.progress_ticks++;
                     if (previous < KF_MAP_OBJECT_HINGE_OPEN_END) {
                         object->asset_clip_selector = KF_ANIMATION_CLIP_STATIC_OBJECT_SECOND;
                         object->rotation.vy += 32;
@@ -357,7 +357,7 @@ void map_object_update_actions(void)
                                           object->tail.params.cell_copy.destination_z,
                                           2, 2, 0, KF_MAP_CELL_COPY_OBJECT_FIELDS);
                         } else if (previous == KF_MAP_OBJECT_HINGE_OPEN_LAST) {
-                            object->extra_40.hinge.progress_ticks = KF_MAP_OBJECT_HINGE_HOLD_FIRST;
+                            object->action_scratch.hinge.progress_ticks = KF_MAP_OBJECT_HINGE_HOLD_FIRST;
                         }
                     } else if (previous >= KF_MAP_OBJECT_HINGE_CLOSE_FIRST) {
                         if (previous < KF_MAP_OBJECT_HINGE_CLOSE_END) {
@@ -368,14 +368,14 @@ void map_object_update_actions(void)
                                 offset.vx = -1792;
                                 offset.vy = 0;
                                 offset.vz = 0;
-                                matrix_set_rotation_y((s16)object->extra_40.hinge.base_yaw, &rotation);
+                                matrix_set_rotation_y((s16)object->action_scratch.hinge.base_yaw, &rotation);
                                 ApplyMatrix(&rotation, &offset, &target);
                                 target.vx += object->position.vx;
                                 target.vz += object->position.vz;
                                 if (collision_query_world(target.vx, object->position.vy, target.vz,
                                                    3000, object->collision_height,
                                                    KF_COLLISION_QUERY_ACTORS_INCLUDE_TYPE3 | KF_COLLISION_QUERY_PLAYER) != KF_COLLISION_HIT_NONE) {
-                                    object->extra_40.hinge.progress_ticks = KF_MAP_OBJECT_HINGE_CLOSE_FIRST;
+                                    object->action_scratch.hinge.progress_ticks = KF_MAP_OBJECT_HINGE_CLOSE_FIRST;
                                     break;
                                 }
                                 map_cell_copy_rotated_fields(object->layer_mask,
@@ -418,7 +418,7 @@ void map_object_update_actions(void)
                     break;
                 case MAP_OBJECT_HINGED_CONTAINER_WAIT_MARKER:
                     if (object->tail.params.marker.marker_id == KF_MAP_OBJECT_MARKER_TRIGGERED) {
-                        object->extra_40.angular_velocity_x = -16;
+                        object->action_scratch.angular_velocity_x = -16;
                         object->action_timer = MAP_OBJECT_HINGED_CONTAINER_SWINGING;
                         map_object_set_property(object->tail.params.linked_property.linked_object_index,
                                                 KF_MAP_OBJECT_PROPERTY_SET_LAYER_MASK, object->layer_mask);
@@ -427,14 +427,14 @@ void map_object_update_actions(void)
                     break;
                 case MAP_OBJECT_HINGED_CONTAINER_SWINGING: {
                     s32 velocity = angle_velocity_step(MAP_OBJECT_HINGED_OPEN_ANGLE, object->rotation.vx,
-                                                        object->extra_40.angular_velocity_x, 8, 4);
+                                                        object->action_scratch.angular_velocity_x, 8, 4);
                     s32 angle = ((u16)object->rotation.vx + velocity) & KF_ANGLE_WRAP_MASK;
-                    object->extra_40.angular_velocity_x = velocity;
+                    object->action_scratch.angular_velocity_x = velocity;
                     object->rotation.vx = angle;
                     if (angle < MAP_OBJECT_HINGED_ARM_ANGLE) {
                         map_object_set_property(object->tail.params.linked_property.linked_object_index, KF_MAP_OBJECT_PROPERTY_ARM_EVENT);
                     }
-                    if (object->extra_40.angular_velocity_x == 0 && object->rotation.vx == MAP_OBJECT_HINGED_OPEN_ANGLE) {
+                    if (object->action_scratch.angular_velocity_x == 0 && object->rotation.vx == MAP_OBJECT_HINGED_OPEN_ANGLE) {
                         object->action_timer = MAP_OBJECT_HINGED_CONTAINER_SETTLED;
                     }
                     break;
@@ -461,7 +461,7 @@ void map_object_update_actions(void)
                     break;
                 case MAP_OBJECT_SLIDING_CONTAINER_WAIT_MARKER:
                     if (object->tail.params.marker.marker_id == KF_MAP_OBJECT_MARKER_TRIGGERED) {
-                        object->extra_40.movement_frames_left = 16;
+                        object->action_scratch.movement_frames_left = 16;
                         object->action_timer = MAP_OBJECT_SLIDING_CONTAINER_SLIDING;
                         map_object_set_property(object->tail.params.linked_property.linked_object_index,
                                                 KF_MAP_OBJECT_PROPERTY_SET_LAYER_MASK, object->layer_mask);
@@ -474,7 +474,7 @@ void map_object_update_actions(void)
                     vector2i_scale_shift11(10, &displacement);
                     object->position.vx += displacement.x;
                     object->position.vz += displacement.z;
-                    if (--object->extra_40.movement_frames_left == 0) {
+                    if (--object->action_scratch.movement_frames_left == 0) {
                         map_object_set_property(object->tail.params.linked_property.linked_object_index, KF_MAP_OBJECT_PROPERTY_ARM_EVENT);
                         object->action_timer = MAP_OBJECT_SLIDING_CONTAINER_SETTLING;
                     }
@@ -499,7 +499,7 @@ void map_object_update_actions(void)
                     }
                     if (object->tail.params.marker.marker_id == KF_MAP_OBJECT_MARKER_TRIGGERED) {
                         map_object_set_cell_marker(object, KF_MAP_CELL_MARKER_CLEAR,
-                                                   object_template->params.marker.marker_action_05);
+                                                   object_template->params.marker.action_05_cell_marker);
                         object->phase_q12 = KF_MAP_OBJECT_PHASE_FULL;
                         object->action_timer = MAP_OBJECT_ANIMATED_CONTAINER_OPEN;
                     } else {
@@ -516,7 +516,7 @@ void map_object_update_actions(void)
                                                 KF_MAP_OBJECT_PROPERTY_SET_LAYER_MASK, object->layer_mask);
                         map_object_play_spatial_sound(object, object_template->params.marker.sound_id);
                         map_object_set_cell_marker(object, KF_MAP_CELL_MARKER_CLEAR,
-                                                   object_template->params.marker.marker_action_05);
+                                                   object_template->params.marker.action_05_cell_marker);
                     }
                     break;
                 case MAP_OBJECT_ANIMATED_CONTAINER_RISING:
@@ -650,12 +650,12 @@ void map_object_update_actions(void)
             case KF_MAP_OBJECT_OP_LAYER_FADE:
                 switch (object->action_timer) {
                 case MAP_OBJECT_LAYER_FADE_START:
-                    object->extra_40.layer_fade.delay_frames_left = object->tail.params.layer_fade.delay_frames;
+                    object->action_scratch.layer_fade.delay_frames_left = object->tail.params.layer_fade.delay_frames;
                     object->action_timer = MAP_OBJECT_LAYER_FADE_OUT_DELAY;
-                    object->layer_mask = object->extra_40.layer_fade.original_layer_mask;
+                    object->layer_mask = object->action_scratch.layer_fade.original_layer_mask;
                     break;
                 case MAP_OBJECT_LAYER_FADE_OUT_DELAY: {
-                    if (object->extra_40.layer_fade.delay_frames_left-- == 0) {
+                    if (object->action_scratch.layer_fade.delay_frames_left-- == 0) {
                         KfMapOccupancyCell *row =
                             pl_ext_7540.map_cells[object->position.vz >> KF_MAP_CELL_POSITION_SHIFT];
                         KfMapOccupancyCell *cell =
@@ -675,11 +675,11 @@ void map_object_update_actions(void)
                     if ((s16)object->lighting_blend_q12 <= 0) {
                         object->lighting_blend_q12 = 0;
                         object->action_timer = MAP_OBJECT_LAYER_FADE_IN_DELAY;
-                        object->extra_40.layer_fade.delay_frames_left = object->tail.params.fields.spawn_sequence;
+                        object->action_scratch.layer_fade.delay_frames_left = object->tail.params.fields.spawn_sequence;
                     }
                     break;
                 case MAP_OBJECT_LAYER_FADE_IN_DELAY: {
-                    if (object->extra_40.layer_fade.delay_frames_left-- == 0) {
+                    if (object->action_scratch.layer_fade.delay_frames_left-- == 0) {
                         map_object_play_spatial_sound(object, MAP_OBJECT_LAYER_FADE_SOUND);
                         object->action_timer = MAP_OBJECT_LAYER_FADE_IN;
                     }
@@ -709,7 +709,7 @@ void map_object_update_actions(void)
 
             case KF_MAP_OBJECT_OP_BOB:
                 object->rotation.vy += 128;
-                object->position.vy = object->extra_40.bob_base_y +
+                object->position.vy = object->action_scratch.bob_base_y +
                                       (rsin(object->rotation.vy) >> 6);
                 break;
 
@@ -725,7 +725,7 @@ void map_object_update_actions(void)
                     s32 source_z = center_z - ((height - 1) >> 1);
                     if (player_camera_within_map_region(source_x, source_z, width, height, depth) ||
                         object->tail.params.pattern_gate.marker_id == KF_MAP_OBJECT_MARKER_CLEARED) {
-                        map_cell_apply_rotated_pattern(object->extra_40.saved_layer.layer_mask, object->position.vx,
+                        map_cell_apply_rotated_pattern(object->action_scratch.saved_layer.layer_mask, object->position.vx,
                                       object->position.vz, object->rotation.vy,
                                       map_object_cell_patterns[
                                           object_template->params.pattern.pattern_pair_index * 2 +
@@ -757,7 +757,7 @@ void map_object_update_actions(void)
                         object->asset_clip_selector = KF_ANIMATION_CLIP_FIRST;
                         object->phase_q12 = 0;
                         object->action_timer = MAP_OBJECT_PATTERN_GATE_WAIT_CAMERA;
-                        map_cell_apply_rotated_pattern(object->extra_40.saved_layer.layer_mask, object->position.vx,
+                        map_cell_apply_rotated_pattern(object->action_scratch.saved_layer.layer_mask, object->position.vx,
                                       object->position.vz, object->rotation.vy,
                                       map_object_cell_patterns[
                                           object_template->params.pattern.pattern_pair_index * 2 +
@@ -787,9 +787,9 @@ void map_object_update_actions(void)
                                   object->tail.params.resource_trigger.resource_selectors[2],
                                   object->tail.params.resource_trigger.resource_selectors[3],
                                   object->tail.params.resource_trigger.resource_selectors[4],
-                                  object->extra_40.resource_offsets.offset_x,
-                                  object->extra_40.resource_offsets.offset_z,
-                                  object->extra_40.resource_offsets.offset_y);
+                                  object->action_scratch.resource_offsets.offset_x,
+                                  object->action_scratch.resource_offsets.offset_z,
+                                  object->action_scratch.resource_offsets.offset_y);
                 }
                 break;
 
@@ -826,7 +826,7 @@ void map_object_update_actions(void)
                         object->action_timer = MAP_OBJECT_HAZARD_ACTIVE;
                         object->phase_q12 = 0;
                         object->asset_clip_selector = KF_ANIMATION_CLIP_FIRST;
-                        object->extra_40.trigger_latch = KF_MAP_OBJECT_LATCH_CLEAR;
+                        object->action_scratch.trigger_latch = KF_MAP_OBJECT_LATCH_CLEAR;
                         map_object_play_spatial_sound(object,
                                                       object_template->params.collision.sound_id);
                     }
@@ -835,7 +835,7 @@ void map_object_update_actions(void)
                     if (object->tail.params.collision_probe.camera_region_width != KF_MAP_OBJECT_REGION_ALWAYS) {
                         if (object->phase_q12 == 0) {
                             map_object_set_cell_marker(object, KF_MAP_CELL_MARKER_CLEAR,
-                                object_template->params.collision.marker_action_51);
+                                object_template->params.collision.cell_marker_id);
                             map_object_play_spatial_sound(object,
                                                           object_template->params.collision.sound_id);
                         } else if (object->phase_q12 >= 1500 &&
@@ -856,7 +856,7 @@ void map_object_update_actions(void)
                             object->phase_q12 = 0;
                             object->action_timer = MAP_OBJECT_HAZARD_IDLE;
                             map_object_set_cell_marker(object, KF_MAP_CELL_MARKER_PLACE,
-                                object_template->params.collision.marker_action_51);
+                                object_template->params.collision.cell_marker_id);
                             break;
                         }
                         map_object_play_spatial_sound(object,
@@ -878,8 +878,8 @@ void map_object_update_actions(void)
                         if (kind == KF_COLLISION_HIT_NONE) {
                             goto clear_action_trigger;
                         }
-                        if (object->extra_40.trigger_latch == KF_MAP_OBJECT_LATCH_CLEAR) {
-                            object->extra_40.trigger_latch = KF_MAP_OBJECT_LATCH_SET;
+                        if (object->action_scratch.trigger_latch == KF_MAP_OBJECT_LATCH_CLEAR) {
+                            object->action_scratch.trigger_latch = KF_MAP_OBJECT_LATCH_SET;
                             effect_dispatch_magic_impact(kind, KF_ACTOR_DAMAGE_FROM_HAZARD, 5000, 5,
                                           object->tail.params.collision_probe.damage_multiplier_tenths,
                                           object_template->params.collision.impact_magic_values[0],
@@ -957,8 +957,8 @@ void map_object_update_actions(void)
             }
 
             case KF_MAP_OBJECT_OP_RESTORE_POINT:
-                if ((s32)(object->extra_40.next_sound_frame - cdrom_ctl.state.frame_count) < 0) {
-                    object->extra_40.next_sound_frame = cdrom_ctl.state.frame_count + 30;
+                if ((s32)(object->action_scratch.next_sound_frame - cdrom_ctl.state.frame_count) < 0) {
+                    object->action_scratch.next_sound_frame = cdrom_ctl.state.frame_count + 30;
                     map_object_play_spatial_sound(object, MAP_OBJECT_RESTORE_POINT_SOUND);
                 }
                 break;
@@ -1095,9 +1095,9 @@ void map_object_update_actions(void)
                                    object->tail.params.region_action.region_width,
                                    object->tail.params.region_action.region_depth,
                                    object->position.vy)) {
-                    if (object->extra_40.trigger_latch == KF_MAP_OBJECT_LATCH_CLEAR) {
+                    if (object->action_scratch.trigger_latch == KF_MAP_OBJECT_LATCH_CLEAR) {
                         if (!(object->tail.params.region_action.operation_flags & KF_MAP_OBJECT_REGION_REPEAT)) {
-                            object->extra_40.trigger_latch = KF_MAP_OBJECT_LATCH_SET;
+                            object->action_scratch.trigger_latch = KF_MAP_OBJECT_LATCH_SET;
                         }
                         switch (object->tail.params.region_action.operation_flags & KF_MAP_OBJECT_REGION_OPERATION_MASK) {
                         case KF_MAP_OBJECT_REGION_CALLBACK:
@@ -1114,7 +1114,7 @@ void map_object_update_actions(void)
                     }
                 } else {
                 clear_action_trigger:
-                    object->extra_40.trigger_latch = KF_MAP_OBJECT_LATCH_CLEAR;
+                    object->action_scratch.trigger_latch = KF_MAP_OBJECT_LATCH_CLEAR;
                 }
                 break;
 
@@ -1124,14 +1124,14 @@ void map_object_update_actions(void)
                                    object->tail.params.transition.region_width,
                                    object->tail.params.transition.region_depth,
                                    object->position.vy)) {
-                    if (object->extra_40.trigger_latch == KF_MAP_OBJECT_LATCH_CLEAR) {
+                    if (object->action_scratch.trigger_latch == KF_MAP_OBJECT_LATCH_CLEAR) {
                         KfMapObject *candidate = map_objects_slots.objects;
                         s32 count = KF_MAP_OBJECT_CAPACITY;
                         audio_play_sound(MAP_OBJECT_WARP_SOUND, MAP_OBJECT_WARP_SOUND_VOLUME);
                         render_frames_with_color_overlay(KF_COLOR_OVERLAY_ADD, 0, KF_FIXED12_ONE, MAP_OBJECT_WARP_FADE_STEP);
                         do {
                             if (candidate->action == KF_MAP_OBJECT_OP_WARP) {
-                                candidate->extra_40.trigger_latch = KF_MAP_OBJECT_LATCH_SET;
+                                candidate->action_scratch.trigger_latch = KF_MAP_OBJECT_LATCH_SET;
                             }
                             candidate++;
                         } while (--count != 0);
@@ -1155,7 +1155,7 @@ void map_object_update_actions(void)
                         render_set_color_overlay(KF_COLOR_OVERLAY_OFF, 0, 0, 0);
                     }
                 } else {
-                    object->extra_40.trigger_latch = KF_MAP_OBJECT_LATCH_CLEAR;
+                    object->action_scratch.trigger_latch = KF_MAP_OBJECT_LATCH_CLEAR;
                 }
                 object->phase_q12 = (object->phase_q12 + 64) & KF_MAP_OBJECT_PHASE_WRAP_MASK;
                 break;
