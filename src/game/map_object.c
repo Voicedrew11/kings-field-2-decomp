@@ -210,7 +210,7 @@ void map_object_initialize_from_placements(const KfMapObjectPlacement *placement
             layer++;
         }
         object->position.vy = placements->height - ((s32)layer->elevation << KF_MAP_CELL_ELEVATION_SHIFT);
-        object->tail.params.placement.copy_words = placements->tail_words;
+        object->tail.params.placement = placements->tail_words;
         memset((void *)&object->extra_40, KF_MAP_OBJECT_EXTRA_FILL_BYTE, sizeof object->extra_40);
 
         if (object_template->collision_radius != 0) {
@@ -356,7 +356,7 @@ void map_object_initialize_from_placements(const KfMapObjectPlacement *placement
                           object->position.vz, object->rotation.vy,
                           map_object_cell_patterns[
                               object_template->params.pattern.pattern_pair_index * 2 +
-                              (object->tail.params.action_84_pattern.pattern_flags & KF_MAP_OBJECT_PATTERN_VARIANT)],
+                              (object->tail.params.pattern_gate.pattern_flags & KF_MAP_OBJECT_PATTERN_VARIANT)],
                           KF_MAP_OBJECT_PATTERN_OFF, KF_PATTERN_LIGHTING_CLEAR_FLAGS);
             object->scale.vz = 0;
             object->scale.vy = 0;
@@ -622,7 +622,7 @@ void map_object_spawn_effect(KfMapObjectDropSource source, KF_ENUM_PARAM(KfObjec
         }
         break;
     }
-    object->tail.params.motion.motion_velocity.value = 0;
+    object->tail.params.fields.motion_velocity = 0;
     object->tail.params.fields.event_mask = KF_MAP_OBJECT_EVENT_ARMED;
 }
 
@@ -653,7 +653,7 @@ void map_object_spawn_scattered_effect(u16 effect_id, const VECTOR *origin,
     object->rotation.vy = rand() >> KF_RANDOM_ANGLE_SHIFT;
     object->tail.params.fields.event_mask = KF_MAP_OBJECT_EVENT_ARMED;
     map_object_start_action_if_idle(object, KF_MAP_OBJECT_OP_BOUNCE);
-    object->tail.params.motion.motion_velocity.signed_value = -120;
+    object->tail.params.fields.motion_velocity = -120;
 }
 
 ADDRESS(0x80037434, 0x1b8)
@@ -678,10 +678,10 @@ void map_object_apply_marker_signal(u8 identifier)
             }
             break;
         case KF_MAP_OBJECT_OP_CELL_COPY_TOGGLE:
-            if (object->tail.params.action_88_cell_copy.marker_id == identifier) {
+            if (object->tail.params.cell_copy_toggle.marker_id == identifier) {
                 object->action_timer = 1;
-                object->tail.params.action_88_cell_copy.transition_mode = KF_ENUM_DECODE(KfMapObjectCellCopyMode,
-                    object->tail.params.action_88_cell_copy.transition_mode == KF_MAP_OBJECT_CELL_COPY_REVERT);
+                object->tail.params.cell_copy_toggle.transition_mode = KF_ENUM_DECODE(KfMapObjectCellCopyMode,
+                    object->tail.params.cell_copy_toggle.transition_mode == KF_MAP_OBJECT_CELL_COPY_REVERT);
             }
             break;
         case KF_MAP_OBJECT_OP_ANIMATED_HAZARD:
@@ -692,7 +692,7 @@ void map_object_apply_marker_signal(u8 identifier)
             }
             break;
         case KF_MAP_OBJECT_OP_LAYER_FADE:
-            if (object->tail.params.action_89_layer_fade.marker_id == identifier) {
+            if (object->tail.params.layer_fade.marker_id == identifier) {
                 object->action_timer = 1;
             }
             break;
