@@ -257,6 +257,12 @@ source = "src/game/audio_sound_wrappers.c"
 profile = "probe-gcc257-o2-g0"
 
 [[unit]]
+unit = "game.scene_pose"
+image = "GAME.EXE"
+source = "src/game/scene_pose.c"
+profile = "probe-gcc257-o2-g0"
+
+[[unit]]
 unit = "game.event_pose_interpolate"
 image = "GAME.EXE"
 source = "src/game/event_pose_interpolate.c"
