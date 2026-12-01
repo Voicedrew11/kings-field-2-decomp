@@ -1,4 +1,3 @@
-#include <kf/lib/address.h>
 #include <kf/open/opening.h>
 #include <kf/lib/audio.h>
 #include <kf/lib/display.h>
@@ -6,11 +5,8 @@
 
 /* OPEN-only sweep state: a fade level, a phase (0 fades in, 127 is done, and
  * 1..12 sweep rows), and a frame counter. */
-DATA(0x8003e718, 0x4, ".sdata")
 s32 sweep_fade_level = 0;
-DATA(0x8003e71c, 0x4, ".sdata")
 s32 sweep_phase = 0;
-DATA(0x8003e720, 0x4, ".sdata")
 s32 sweep_frame = 0;
 
 /* OP.D holds the title TIM images, the VAB header and body, then the title and movie sequences. */
@@ -19,20 +15,13 @@ enum {
     OPENING_VAB_BODY_BYTES = 0x34ca0
 };
 
-DATA(0x800a6628, 0x4, ".bss")
 u_long *title_music_buf;
-DATA(0x800a6630, 0x4, ".bss")
 u_long *movie_snd_score;
-DATA(0x800a6650, 0x2, ".bss")
 short bank_handle;
-DATA(0x800a6660, 0x4, ".bss")
 u8 *audio_vab_header;
-DATA(0x800a6f58, 0x2, ".bss")
 short title_music;
-DATA(0x800a6f60, 0x2, ".bss")
 short intro_score;
 
-ADDRESS(0x80012348, 0x2f0)
 void opening_open_audio(void)
 {
     u8 *cursor = op_file;
@@ -73,7 +62,6 @@ enum {
 };
 
 /* The sweep rows spell the CLUT as row * 64 + 1 (getClut(16, row)); retail adds the x term with addiu where getClut's `|` emits ori. */
-ADDRESS(0x80012638, 0x6f0)
 s32 opening_title_sweep(s32 mode)
 {
     s32 i;

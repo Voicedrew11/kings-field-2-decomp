@@ -1,4 +1,3 @@
-#include <kf/lib/address.h>
 #include <kf/lib/null.h>
 #include <kf/lib/display.h>
 #include <kf/end/ending.h>
@@ -14,11 +13,9 @@ enum {
     ENDING_ED1_LAST_FRAME = 0xa6d
 };
 
-RODATA(0x80011000, 0x2b)
 
 /* US END: plays ED0.S or ED1.S. ED1 then waits 150 counted periods of six
  * VSyncs each, advancing StrFrame once per period, before stopping the drive. */
-ADDRESS(0x80011cc4, 0x1dc)
 void ending_play_movie(s32 movie)
 {
     CdlFILE file;

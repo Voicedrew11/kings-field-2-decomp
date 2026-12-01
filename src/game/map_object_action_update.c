@@ -1,4 +1,3 @@
-#include <kf/lib/address.h>
 #include <kf/lib/null.h>
 #include <kf/game/cd.h>
 #include <kf/game/graphics.h>
@@ -18,17 +17,12 @@
 #include <psyq/sdk.h>
 #include <psyq/libc.h>
 
-DATA(0x8006e618, 0x8, ".sdata")
 SVECTOR map_object_motion_recall_socket_start_offset = {0, -1424, 0, 0};
-DATA(0x8006e620, 0x8, ".sdata")
 SVECTOR map_object_motion_recall_socket_end_offset = {0, -912, 0, 0};
-DATA(0x8006e628, 0x8, ".sdata")
 SVECTOR map_object_motion_door_socket_start_offset = {0, -100, 300, 0};
-DATA(0x8006e630, 0x8, ".sdata")
 SVECTOR map_object_motion_door_socket_end_offset = {0, 0, 64, 0};
 
 /* The three adjacent retail tables dispatch actions and subactions. */
-RODATA(0x8001191c, 0x3bc)
 
 enum {
     FRAME_COLOR_LEVELS = 256,
@@ -36,7 +30,6 @@ enum {
     MAP_OBJECT_CELL_PATTERN_SWITCH_PHASE = 0xc18
 };
 
-ADDRESS(0x80037b5c, 0xb0)
 void render_frames_with_color_overlay(KF_ENUM_PARAM(KfColorOverlayControl, s32) mode, s32 phase, s32 last_phase,
     s32 step)
 {
@@ -169,7 +162,6 @@ enum {
     MAP_OBJECT_REGION_CONTROL_BASE = 0x40
 };
 
-ADDRESS(0x80037c0c, 0x1df4)
 void map_object_update_actions(void)
 {
     KfMapObject *object = map_objects_slots.objects;

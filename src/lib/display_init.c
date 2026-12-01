@@ -1,4 +1,3 @@
-#include <kf/lib/address.h>
 #include <kf/lib/display.h>
 
 enum {
@@ -23,27 +22,19 @@ enum {
 
 /* OPEN and END spell these differently; see <kf/lib/display.h>. */
 #ifdef KF_END
-DATA_AT("END", 0x800a15ac, 0x4, ".bss")
 KfDisplayBuffer *ed_cdb;
 
-DATA_AT("END", 0x800a1ef4, 0x20e8, ".bss")
 KfDisplayBuffer disp_db[2];
 
-DATA_AT("END", 0x800a3ff4, 0x4000, ".bss")
 u8 ending_draw_primitive_pool[2][KF_PRIMITIVE_BUFFER_BYTES];
 #else
-DATA_AT("OPEN", 0x800a6668, 0x4, ".bss")
 KfDisplayBuffer *opening_cdb;
 
-DATA_AT("OPEN", 0x800a6fd0, 0x20e8, ".bss")
 KfDisplayBuffer op_bufs[2];
 
-DATA_AT("OPEN", 0x800a90d8, 0x4000, ".bss")
 u8 draw_packets[2][KF_PRIMITIVE_BUFFER_BYTES];
 #endif
 
-ADDRESS_AT("OPEN", 0x80012180, 0x13c)
-ADDRESS_AT("END", 0x80011a68, 0x140)
 void display_initialize(void)
 {
     ResetGraph(DISPLAY_RESET_MODE);

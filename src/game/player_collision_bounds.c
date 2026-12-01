@@ -1,4 +1,3 @@
-#include <kf/lib/address.h>
 #include <kf/lib/null.h>
 #include <kf/lib/math.h>
 #include <kf/game/collision_cache.h>
@@ -8,7 +7,6 @@ enum {
     COLLISION_LOWER_DEATH_LIMIT = -1000
 };
 
-ADDRESS(0x80023ecc, 0xac)
 void player_update_collision_bounds(void)
 {
     s32 lower;
@@ -31,7 +29,6 @@ void player_update_collision_bounds(void)
     }
 }
 
-ADDRESS(0x80023f78, 0x54)
 s32 player_distance_to_point_with_margin(
     s32 point_x, s32 point_y, s32 point_z, s32 max_distance,
     s32 point_height)
@@ -46,7 +43,6 @@ enum {
     PLAYER_COLLISION_CLEARANCE_INITIAL = 10000
 };
 
-ADDRESS(0x80023fcc, 0xec)
 void player_reset_view(void)
 {
     cur_avatar_status.camera_vertical_offset = 0;

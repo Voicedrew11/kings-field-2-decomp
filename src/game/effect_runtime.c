@@ -1,4 +1,3 @@
-#include <kf/lib/address.h>
 #include <kf/game/audio.h>
 #include <kf/game/effect.h>
 #include <kf/game/collision_cache.h>
@@ -11,31 +10,23 @@
 #include <kf/game/asset.h>
 
 
-DATA(0x8006e638, 0x4, ".sdata")
 u32 effect_trail_next_slot = 0;
 
-DATA(0x8006e63c, 0x8, ".sdata")
 static SVECTOR effect_zero_direction = {0, 0, 0, 0};
 
-DATA(0x8009b4ec, 0x4, ".bss")
 s32 effect_k102_sound_cooldown_time;
 
-DATA(0x8019c5ec, 0x2a8c, ".bss")
 KfEffectState effect_status;
 
-DATA(0x801c7fac, 0x8, ".bss")
 SVECTOR effects_collision_motion_vel;
 
 /* Unreferenced: retail reserves an exported COMMON slot here that no retail
  * code reads or writes. Its type, purpose and original spelling are unknown;
  * the name fits PSYLINK's bucket order. */
-DATA(0x801c7fb4, 0x8, ".bss")
 u8 unused_qword_801c7fb4[8];
 
-DATA(0x801da56c, 0x900, ".bss")
 KfEffectTrailRow effect_trails_table[4][24];
 
-RODATA(0x8001249c, 0x3f4)
 
 enum {
     EFFECT_SPATIAL_VOLUME = 110,
@@ -61,7 +52,6 @@ enum {
     EFFECT_RADIAL_DAMAGE_UNIT_SCALE = KF_FIXED12_ONE
 };
 
-ADDRESS(0x80040764, 0x3c)
 KfAudioPlaybackResult effect_play_spatial_sound(
     KfEffectRecord *effect, s32 sound)
 {
@@ -70,7 +60,6 @@ KfAudioPlaybackResult effect_play_spatial_sound(
         EFFECT_SPATIAL_ATTENUATION_DISTANCE, 0);
 }
 
-ADDRESS(0x800407a0, 0x12c)
 KF_ENUM_PARAM(KfCollisionHitFlags, s32) effect_probe_collision_by_type(const VECTOR *position, s32 radius,
     s32 height_flags)
 {
@@ -105,7 +94,6 @@ KF_ENUM_PARAM(KfCollisionHitFlags, s32) effect_probe_collision_by_type(const VEC
 
 enum { EFFECT_FIXED_MAGIC_POWER = 5 };
 
-ADDRESS(0x800408cc, 0x218)
 void effect_dispatch_magic_impact(KF_ENUM_PARAM(KfCollisionHitFlags, s32) kind,
                                   KF_ENUM_PARAM(KfActorDamageFlags, s32) source_flags,
                    s32 radius, u16 power,
@@ -150,7 +138,6 @@ void effect_dispatch_magic_impact(KF_ENUM_PARAM(KfCollisionHitFlags, s32) kind,
     }
 }
 
-ADDRESS(0x80040ae4, 0x24)
 int effect_magic_power(KfEffectRecord *effect)
 {
     if ((effect->type & KF_EFFECT_USE_PLAYER_MAGIC) != KF_EFFECT_TYPE_NONE) {
@@ -160,7 +147,6 @@ int effect_magic_power(KfEffectRecord *effect)
 }
 
 
-ADDRESS(0x80040b08, 0xe0)
 void effect_apply_current_magic(KF_ENUM_PARAM(KfCollisionHitFlags, s32) kind, s32 radius,
                                 const VECTOR *position)
 {
@@ -178,7 +164,6 @@ void effect_apply_current_magic(KF_ENUM_PARAM(KfCollisionHitFlags, s32) kind, s3
                   position);
 }
 
-ADDRESS(0x80040be8, 0x68)
 void effect_apply_current_magic_backstep(KF_ENUM_PARAM(KfCollisionHitFlags, s32) kind)
 {
     const KfEffectRecord *record = effect_status.current_record;
@@ -191,7 +176,6 @@ void effect_apply_current_magic_backstep(KF_ENUM_PARAM(KfCollisionHitFlags, s32)
 }
 
 
-ADDRESS(0x80040c50, 0x1a8)
 void effect_apply_radial_magic_damage(VECTOR *position, s32 start, s32 end,
                                       s32 mode, s32 falloff, s32 scale_and_flags)
 {
@@ -218,7 +202,6 @@ void effect_apply_radial_magic_damage(VECTOR *position, s32 start, s32 end,
 }
 
 
-ADDRESS(0x80040df8, 0xf4)
 void effect_sample_rotated_vertex(KfEffectRecord *record, s32 mode, VECTOR *output, const SVECTOR *scale)
 {
     struct KfEulerAngles angles;
@@ -236,7 +219,6 @@ void effect_sample_rotated_vertex(KfEffectRecord *record, s32 mode, VECTOR *outp
     vector_rotate_yxz(&angles, &offset, output);
 }
 
-ADDRESS(0x80040eec, 0x6c)
 void effect_sample_world_vertex(KfEffectRecord *record, s32 mode, VECTOR *position, const SVECTOR *scale)
 {
     effect_sample_rotated_vertex(record, mode, position, scale);
@@ -244,7 +226,6 @@ void effect_sample_world_vertex(KfEffectRecord *record, s32 mode, VECTOR *positi
 }
 
 
-ADDRESS(0x80040f58, 0x44)
 KfEffectRecord *effect_pool_find_free(void)
 {
     KfEffectRecord *record = effect_status.records;
@@ -259,7 +240,6 @@ KfEffectRecord *effect_pool_find_free(void)
     return NULL;
 }
 
-ADDRESS(0x80040f9c, 0x40)
 void effect_pool_initialize_scaled(KfEffectRecord *record, KfEffectRenderId render_id, u16 scale)
 {
     record->render_flags = KF_EFFECT_RENDER_VISIBLE | KF_EFFECT_RENDER_IDENTITY_TRANSFORM;
@@ -274,7 +254,6 @@ void effect_pool_initialize_scaled(KfEffectRecord *record, KfEffectRenderId rend
     record->scale_x = scale;
 }
 
-ADDRESS(0x80040fdc, 0x64)
 void effect_pool_initialize_fixed(KfEffectRecord *record, KfEffectRenderId render_id)
 {
     record->render_flags = KF_EFFECT_RENDER_ALWAYS_VISIBLE | KF_EFFECT_RENDER_SCREEN_SPACE;
@@ -364,7 +343,6 @@ enum {
     EFFECT_KIND100_PHASE_PRE_HOMING_DROP = 2,
 };
 
-ADDRESS(0x80041040, 0x13e4)
 KfEffectRecord *effect_construct_record(u8 damage_multiplier_tenths, KfEffectType type, KfEffectKind kind,
                               const VECTOR *position,
                               const SVECTOR *direction, ...)
@@ -1225,7 +1203,6 @@ KfEffectRecord *effect_construct_record(u8 damage_multiplier_tenths, KfEffectTyp
     return record;
 }
 
-ADDRESS(0x80042424, 0x90)
 void effect_rotate_scale_offset_y(const SVECTOR *offset, VECTOR *output, s16 angle, s32 scale)
 {
     SVECTOR scaled;
@@ -1241,7 +1218,6 @@ void effect_rotate_scale_offset_y(const SVECTOR *offset, VECTOR *output, s16 ang
     ApplyMatrix(&matrix, &scaled, output);
 }
 
-ADDRESS(0x800424b4, 0x1e0)
 KF_ENUM_PARAM(KfEffectMotionResult, s32) effect_move_probe(s32 scale, s32 max_length, s32 probe_radius,
                       s32 probe_height_flags, SVECTOR *motion)
 {
@@ -1268,7 +1244,6 @@ KF_ENUM_PARAM(KfEffectMotionResult, s32) effect_move_probe(s32 scale, s32 max_le
                                                                                probe_height_flags)));
 }
 
-ADDRESS(0x80042694, 0x1b8)
 KF_ENUM_PARAM(KfEffectMotionResult, s32) effect_aim_and_move(s32 max_length, s32 scale, s32 turn_step,
                         s32 probe_radius, s32 probe_height_flags, s32 proximity,
                         s32 close_scale, s32 target_filter)
@@ -1328,7 +1303,6 @@ enum {
     EFFECT_SETTLE_BLEND_Q12 = 3 * KF_FIXED12_ONE / 4
 };
 
-ADDRESS(0x8004284c, 0x1bc)
 KF_ENUM_PARAM(KfEffectMotionResult, s32) effect_target_motion(const VECTOR *target, s32 max_length, s32 scale,
                          s32 settle_distance, s32 min_distance, s32 probe_radius,
                          s32 probe_height_flags)
@@ -1356,7 +1330,6 @@ KF_ENUM_PARAM(KfEffectMotionResult, s32) effect_target_motion(const VECTOR *targ
     return effect_move_probe(scale, max_length, probe_radius, probe_height_flags, &motion);
 }
 
-ADDRESS(0x80042a08, 0xac)
 void effect_scale_step(s32 multiplier, s32 limit, s32 increment, s32 falloff, s32 mode)
 {
     KfEffectRecord *record = effect_status.current_record;
@@ -1372,7 +1345,6 @@ void effect_scale_step(s32 multiplier, s32 limit, s32 increment, s32 falloff, s3
     }
 }
 
-ADDRESS(0x80042ab4, 0x90)
 void effect_spawn_zero_direction(KfEffectRecord *record, s32 mode)
 {
     VECTOR position;
@@ -1390,7 +1362,6 @@ void effect_spawn_zero_direction(KfEffectRecord *record, s32 mode)
     }
 }
 
-ADDRESS(0x80042b44, 0x88)
 b32 effect_spawn_at_lower_bound(const VECTOR *position, s32 scale, s32 amplitude,
                                 s32 vertical_window)
 {
@@ -1420,7 +1391,6 @@ enum {
     EFFECT_MOTION_STATIONARY = -3,
 };
 
-ADDRESS(0x80042bcc, 0x298)
 void effect_spawn_motion(KfEffectRecord *record, s32 position_mode,
                    s32 motion_mode, s32 scale, s32 scale_step, s32 updates_remaining,
                    s32 render_id, s32 vertical_step, ...)
@@ -1477,7 +1447,6 @@ void effect_spawn_motion(KfEffectRecord *record, s32 position_mode,
                   scale, scale_step, updates_remaining, render_id, vertical_step);
 }
 
-ADDRESS(0x80042e64, 0x16c)
 b32 effect_scatter_lower_bound(const VECTOR *origin, s32 count, s32 spread,
                   s32 scale_x, s32 scale_z, s32 variation)
 {
@@ -1512,7 +1481,6 @@ b32 effect_scatter_lower_bound(const VECTOR *origin, s32 count, s32 spread,
     return KF_FALSE;
 }
 
-ADDRESS(0x80042fd0, 0x18c)
 KF_ENUM_PARAM(KfCollisionHitFlags, s32) effect_collision_step(s32 radius, s32 angle, s32 step)
 {
     KfEffectRecord *record = effect_status.current_record;
@@ -1545,7 +1513,6 @@ KF_ENUM_PARAM(KfCollisionHitFlags, s32) effect_collision_step(s32 radius, s32 an
     return result;
 }
 
-ADDRESS(0x8004315c, 0xcc)
 void effect_collision_backtrack(void)
 {
     KfEffectRecord *record = effect_status.current_record;
@@ -1564,7 +1531,6 @@ void effect_collision_backtrack(void)
     record->position.vz -= record->direction.vz;
 }
 
-ADDRESS(0x80043228, 0x160)
 void effect_spawn_radial_ring(s32 count, s32 radius, s32 vertical_angle, s32 vertical_step)
 {
     KfEffectRecord *record = effect_status.current_record;
@@ -1742,7 +1708,6 @@ enum {
     EFFECT_KIND_16_FILTER_ANGLE = 0x59d8
 };
 
-ADDRESS(0x80043388, 0x367c)
 void effect_update_dispatch(void)
 {
     KfEffectRecord *record = effect_status.current_record;
@@ -3404,7 +3369,6 @@ void effect_update_dispatch(void)
 
 }
 
-ADDRESS(0x80046a04, 0x30)
 void effect_pool_reset(void)
 {
     KfEffectRecord *record = effect_status.records;
@@ -3416,7 +3380,6 @@ void effect_pool_reset(void)
     }
 }
 
-ADDRESS(0x80046a34, 0x2c)
 void magic_load_records(const KfMagicRecord *records)
 {
     const u32 *source = (const u32 *)records;
@@ -3429,7 +3392,6 @@ void magic_load_records(const KfMagicRecord *records)
 }
 
 
-ADDRESS(0x80046a60, 0xfc)
 void effect_pool_sweep(void)
 {
     KfEffectRecord *record = effect_status.records;

@@ -3,7 +3,6 @@
 #include <kf/lib/null.h>
 #include <kf/game/map_object.h>
 #include <kf/game/player.h>
-#include <kf/lib/address.h>
 #include <kf/game/actor.h>
 #include <kf/game/callback.h>
 #include <kf/game/event_counter.h>
@@ -25,41 +24,31 @@
 #include <kf/game/card_payload.h>
 #include <psyq/libc.h>
 
-DATA(0x8006888c, 0x8, ".data")
 u8 event_magic_unlock_ids_5a[8] = {7, 8, 9, 10, 0xff, 0, 0, 0};
 
-DATA(0x80068894, 0x8, ".data")
 u8 event_magic_unlock_ids_5b[8] = {14, 15, 0, 13, 0xff, 0, 0, 0};
 
-DATA(0x8006889c, 0x8, ".data")
 u8 event_magic_unlock_ids_5c[8] = {16, 1, 2, 3, 0xff, 0, 0, 0};
 
-DATA(0x800688a4, 0x8, ".data")
 u8 event_magic_unlock_ids_5d[8] = {4, 17, 5, 6, 0xff, 0, 0, 0};
 
-DATA(0x800688ac, 0x8, ".data")
 u8 event_magic_unlock_ids_5e[8] = {18, 19, 11, 12, 0xff, 0, 0, 0};
 
-DATA(0x8009b52c, 0x78, ".bss")
 u8 event_item_counters_table[KF_ITEM_ID_COUNT];
 
 typedef void (*KfEventCommandCallback)(const VECTOR *position,
                                        const KfPlayerViewRotation *rotation,
                                        KF_ENUM_PARAM(KfObjectId, s32) command);
 
-RODATA(0x80012890, 0x3a8)
 
-ADDRESS(0x80046c54, 0x8)
 void event_unused_stub_0(void)
 {
 }
 
-ADDRESS(0x80046c5c, 0x8)
 void event_unused_stub_1(void)
 {
 }
 
-ADDRESS(0x80046c64, 0xb4)
 void scene_position_from_camera_offset(s32 x, s32 y, s32 z, s32 pitch, s32 yaw,
                    s32 height_offset, s32 z_offset, VECTOR *output)
 {
@@ -82,7 +71,6 @@ void scene_position_from_camera_offset(s32 x, s32 y, s32 z, s32 pitch, s32 yaw,
     output->vz += cur_avatar_status.camera_position.vz;
 }
 
-ADDRESS(0x80046d18, 0xcc)
 void scene_pose_interpolate(
     KfMapObject *destination, const VECTOR *start_position,
     const VECTOR *end_position, const SVECTOR *start_angles,
@@ -109,7 +97,6 @@ enum {
     /* Clears the low bit of the step so the half step used by the phase tolerance is exact. */
     ACTOR_ANIMATION_STEP_EVEN_MASK = 0xfffe
 };
-ADDRESS(0x80046de4, 0xa4)
 void actor_animation_seek_phase(KfActor *actor, KfAnimationClip state, u16 phase, s32 target_phase,
                                 s32 phase_step)
 {
@@ -144,7 +131,6 @@ enum {
     EVENT_MARKER_REWIND_ARMED = 1
 };
 
-ADDRESS(0x80046e88, 0x5c)
 u8 event_target_stream_find_marker(const KfTargetCandidate *candidate, u8 marker)
 {
     const u8 *cursor = candidate->params.event_stream.stream;
@@ -166,7 +152,6 @@ u8 event_target_stream_find_marker(const KfTargetCandidate *candidate, u8 marker
     }
 }
 
-ADDRESS(0x80046ee4, 0x11c)
 u8 *event_target_stream_resolve_cursor(KfActor *actor)
 {
     KfTargetCandidate *candidate =
@@ -202,7 +187,6 @@ use_fallback:
     }
 }
 
-ADDRESS(0x80047000, 0x444)
 void event_target_stream_execute(KfActor *actor)
 {
     KfTargetCandidate *candidate =
@@ -350,7 +334,6 @@ after_script:
     player_clear_motion();
 }
 
-ADDRESS(0x80047444, 0x8c)
 void event_spawn_effect_object(KfMapObject *event, KF_ENUM_PARAM(KfObjectId, s32) object_id)
 {
     KfMapObject *object = map_object_effect_pool_acquire(KF_MAP_OBJECT_EVENT_POOL_FIRST,
@@ -369,7 +352,6 @@ enum {
     EVENT_SCENE_SOUND_ID = 0x8009,
     EVENT_SCENE_SOUND_VOLUME = 0x6e
 };
-ADDRESS(0x800474d0, 0xc54)
 void event_scene_command_dispatch(const VECTOR *position,
                                   const KfPlayerViewRotation *rotation,
                                   KF_ENUM_PARAM(KfObjectId, s32) command)
@@ -782,7 +764,6 @@ invoke_callback:
     }
     player_clear_motion();
 }
-ADDRESS(0x80048124, 0x54)
 b32 game_counter_decrement(KF_ENUM_PARAM(KfObjectId, s32) index)
 {
     if (event_item_counters_table[KF_ENUM_ENCODE(s32, index)] != 0) {
@@ -793,7 +774,6 @@ b32 game_counter_decrement(KF_ENUM_PARAM(KfObjectId, s32) index)
     return KF_TRUE;
 }
 
-ADDRESS(0x80048178, 0x90)
 b32 game_counter_increment(KF_ENUM_PARAM(KfObjectId, s32) index)
 {
     if (event_item_counters_table[KF_ENUM_ENCODE(s32, index)] < 99) {
@@ -806,7 +786,6 @@ b32 game_counter_increment(KF_ENUM_PARAM(KfObjectId, s32) index)
     return KF_TRUE;
 }
 
-ADDRESS(0x80048208, 0x114)
 void color_overlay_transition(s32 step, s32 first, s32 second, s32 third,
                               s32 target_first, s32 target_second,
                               s32 target_third)
@@ -845,7 +824,6 @@ enum {
     EVENT_POSE_RETURN_TOLERANCE = 0x80,
     EVENT_POSE_RETURN_STEP = 0x100
 };
-ADDRESS(0x8004831c, 0x6e0)
 void event_map_object_interact(KfMapObject *object, ...)
 {
     va_list arguments;
@@ -1050,7 +1028,6 @@ enum {
     /* Added to a screen-image value to select the item archive image. */
     EVENT_SCREEN_IMAGE_ID_BASE = 0x78
 };
-ADDRESS(0x800489fc, 0x660)
 void event_world_dispatch_interaction(const VECTOR *position,
                                       const KfPlayerViewRotation *rotation)
 {
@@ -1260,10 +1237,8 @@ enum {
 
 
 
-DATA(0x801b3084, 0x3918, ".bss")
 KfEventState cur_evt_state;
 
-ADDRESS(0x8004905c, 0xb0)
 void event_state_initialize(void)
 {
     u16 *offset;
@@ -1289,13 +1264,11 @@ void event_state_initialize(void)
     event_item_counters_table[KF_ENUM_ENCODE(u8, KF_ITEM_STARTING_WEAPON)] = 1;
 }
 
-ADDRESS(0x8004910c, 0x30)
 void callback_invoke_slot_04_zero(void)
 {
     ((void (*)(s32))asset_status.active_table[1])(0);
 }
 
-ADDRESS(0x8004913c, 0x50)
 void event_saved_offsets_decode(u8 **pointers)
 {
     u16 *offset = cur_evt_state.saved_offsets;
@@ -1313,7 +1286,6 @@ void event_saved_offsets_decode(u8 **pointers)
     }
 }
 
-ADDRESS(0x8004918c, 0x70)
 void event_arena_owner_pointers_add_delta(s32 delta)
 {
     KfMemoryBlock *block = &cur_evt_state.arena.first_block;
@@ -1331,7 +1303,6 @@ void event_arena_owner_pointers_add_delta(s32 delta)
     }
 }
 
-ADDRESS(0x800491fc, 0x4c)
 void event_saved_offsets_encode(u8 **pointers)
 {
     u16 *offset = cur_evt_state.saved_offsets;
@@ -1349,7 +1320,6 @@ void event_saved_offsets_encode(u8 **pointers)
     }
 }
 
-ADDRESS(0x80049248, 0x70)
 void event_arena_owner_pointers_subtract_delta(s32 delta)
 {
     KfMemoryBlock *block = &cur_evt_state.arena.first_block;
@@ -1367,7 +1337,6 @@ void event_arena_owner_pointers_subtract_delta(s32 delta)
     }
 }
 
-ADDRESS(0x800492b8, 0x458)
 void event_world_state_save_slot(s32 save_slot)
 {
     u8 *saved[KF_EVENT_SAVED_SLOT_COUNT];
@@ -1521,7 +1490,6 @@ enum {
     /* Action timer set once a restored object's position is applied. */
     EVENT_RESTORED_ACTION_TIMER = 0x63
 };
-ADDRESS(0x80049710, 0x378)
 void event_world_state_restore_slot(s32 save_slot)
 {
     u8 *saved[KF_EVENT_SAVED_SLOT_COUNT];
@@ -1647,7 +1615,6 @@ apply_position:
     }
 }
 
-ADDRESS(0x80049a88, 0x5b8)
 void card_payload_capture_game_state(u8 *buffer)
 {
     KfCardSavePayload *payload = (KfCardSavePayload *)buffer;
@@ -1723,7 +1690,6 @@ void card_payload_capture_game_state(u8 *buffer)
         sizeof payload->saved_event_offsets);
 }
 
-ADDRESS(0x8004a040, 0x5e0)
 void card_payload_restore_game_state(const u8 *buffer)
 {
     const KfCardSavePayload *payload = (const KfCardSavePayload *)buffer;

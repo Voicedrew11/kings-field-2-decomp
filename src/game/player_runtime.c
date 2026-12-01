@@ -1,4 +1,3 @@
-#include <kf/lib/address.h>
 #include <kf/lib/null.h>
 #include <kf/game/callback.h>
 #include <kf/game/game.h>
@@ -28,7 +27,6 @@
 void player_apply_map_object_reaction(KfMapObject *object);
 
 
-DATA(0x80067694, 0x28, ".data")
 KfPlayerMagicSpawnRecord player_magic_spawn_records[5] = {
     {{0, 0, 100, 0}},
     {{-1000, 0, 0, 46}},
@@ -37,7 +35,6 @@ KfPlayerMagicSpawnRecord player_magic_spawn_records[5] = {
     {{2000, 0, -2000, 46}}
 };
 
-DATA(0x800676bc, 0x20, ".data")
 SVECTOR player_magic_square_offsets[4] = {
     {-400, -400, 200, 0},
     {-400, 400, 200, 0},
@@ -45,22 +42,16 @@ SVECTOR player_magic_square_offsets[4] = {
     {400, 400, 200, 0}
 };
 
-DATA(0x800676dc, 0xc, ".data")
 KfPlayerMagicIdSequence player_magic_id_sequence = {
     {39, 40, 60, 66, 84, 86, 39, 40, 60, 66, 84, 86}
 };
 
 
-DATA(0x8006e5e4, 0x8, ".sdata")
 static RECT player_status_texture_row_0 = {0x240, 0x119, 16, 1};
-DATA(0x8006e5ec, 0x8, ".sdata")
 static RECT player_status_texture_row_1 = {0x240, 0x117, 16, 1};
-DATA(0x8006e5f4, 0x8, ".sdata")
 static RECT player_status_texture_row_2 = {0x240, 0x11a, 16, 1};
-DATA(0x8006e5fc, 0x8, ".sdata")
 static RECT player_status_texture_row_3 = {0x240, 0x118, 16, 1};
 
-DATA(0x8006e994, 0x8, ".sbss")
 static u16 player_magic_attack_masks[4];
 
 
@@ -68,35 +59,27 @@ static u16 player_magic_attack_masks[4];
 /* Unreferenced: retail reserves an exported COMMON slot here that no retail
  * code reads or writes. Its type, purpose and original spelling are unknown;
  * the name fits PSYLINK's bucket order. */
-DATA(0x80076814, 0x18, ".bss")
 u8 old_buf_6814[0x18];
 
-DATA(0x8007682c, 0x4b0, ".bss")
 KfPlayerLevelGrowth player_lv_grow_list[KF_PLAYER_LEVEL_GROWTH_COUNT];
 
-DATA(0x80076cdc, 0xc000, ".bss")
 KfWeaponAssetBuffer player_weapon_asset_bufs;
 
 /* Unreferenced: retail reserves an exported COMMON slot here that no retail
  * code reads or writes. Its type, purpose and original spelling are unknown;
  * the name fits PSYLINK's bucket order. */
-DATA(0x80082cdc, 0x3800, ".bss")
 u8 unref_82cdc[0x3800];
 
 
-DATA(0x80199414, 0x160, ".bss")
 KfPlayerState cur_avatar_status;
 
-DATA(0x801c7fbc, 0x4c8, ".bss")
 KfWeaponRecordGame g_weapon_table[18];
 
-DATA(0x801c8484, 0x11844, ".bss")
 KfMapWorkState pl_ext_7540;
 
 
 
 
-ADDRESS(0x800240b8, 0x9c)
 void player_restore_equipment_effects(void)
 {
     player_set_equipment_slot(KF_OBJECT_NONE, KF_EQUIPMENT_SLOT_NONE);
@@ -141,7 +124,6 @@ enum {
     PLAYER_MAGIC_LIMITING_BODY_FILTER_AMOUNT = 0x800
 };
 
-ADDRESS(0x80024154, 0x208)
 void player_reload_map_resources(
     s32 first, s32 second, s32 third, s32 fourth, s32 fifth, s32 optional_resource)
 {
@@ -198,7 +180,6 @@ enum {
     KF_PLAYER_VALUE_SCALE_BITS = 6
 };
 
-ADDRESS(0x8002435c, 0x54)
 s32 player_charge_gain_for_rank(s32 value, s32 rank)
 {
     s32 scaled = ((value << KF_PLAYER_VALUE_SCALE_BITS) / (rank + 1)) + 1;
@@ -208,7 +189,6 @@ s32 player_charge_gain_for_rank(s32 value, s32 rank)
     return scaled;
 }
 
-ADDRESS(0x800243b0, 0x11c)
 void player_add_equipment_bonuses(KF_ENUM_PARAM(KfObjectId, s32) item_id)
 {
     const KfEquipmentRecord *record;
@@ -237,7 +217,6 @@ enum {
     PLAYER_POWER_CAP_THRESHOLD = KF_PLAYER_POWER_MAX + 1
 };
 
-ADDRESS(0x800244cc, 0x6b0)
 void player_recalculate_combat_stats(void)
 {
     const KfWeaponRecordGame *weapon;
@@ -392,7 +371,6 @@ void player_recalculate_combat_stats(void)
     }
 }
 
-ADDRESS(0x80024b7c, 0x98)
 void player_increment_physical_power_training(void)
 {
     cur_avatar_status.physical_power_training++;
@@ -408,7 +386,6 @@ void player_increment_physical_power_training(void)
     }
 }
 
-ADDRESS(0x80024c14, 0x98)
 void player_increment_magic_training(void)
 {
     cur_avatar_status.magic_training++;
@@ -424,7 +401,6 @@ void player_increment_magic_training(void)
     }
 }
 
-ADDRESS(0x80024cac, 0x220)
 void player_add_experience(s16 amount)
 {
     const KfPlayerLevelGrowth *growth;
@@ -484,7 +460,6 @@ enum {
     KF_DAMAGE_THRESHOLD_MULTIPLIER = 2
 };
 
-ADDRESS(0x80024ecc, 0xc4)
 s32 player_calculate_damage_component(s32 base_power, s32 defense, s32 attack)
 {
     s32 threshold = base_power;
@@ -511,7 +486,6 @@ s32 player_calculate_damage_component(s32 base_power, s32 defense, s32 attack)
            / KF_DAMAGE_POWER_DIVISOR;
 }
 
-ADDRESS(0x80024f90, 0x50)
 void player_adjust_hp_unclamped(s32 delta)
 {
     s32 hp = cur_avatar_status.vitals.current_hp + delta;
@@ -524,7 +498,6 @@ void player_adjust_hp_unclamped(s32 delta)
 }
 
 
-RODATA(0x80011128, 0x224)
 
 enum {
     KF_PLAYER_DAMAGE_ORIGIN_HEIGHT = 850,
@@ -549,7 +522,6 @@ enum {
     PLAYER_DAMAGE_SECTOR_TILT_NEG_X_NEG_Z
 };
 
-ADDRESS(0x80024fe0, 0x34c)
 void player_apply_damage_reaction(const VECTOR *origin, s32 damage, s32 reaction_flags)
 {
     struct KfEulerAngles angles;
@@ -684,7 +656,6 @@ enum {
     KF_PLAYER_STATUS_CAP = 64
 };
 
-ADDRESS(0x8002532c, 0xc4)
 void player_cap_status_components(KfPlayerStatusMask mask)
 {
     if ((mask & KF_PLAYER_STATUS_FIRST) != KF_PLAYER_STATUS_NONE) {
@@ -729,7 +700,6 @@ enum {
     PLAYER_DAMAGE_STATUS_POISON_CLEAR = 7
 };
 
-ADDRESS(0x800253f0, 0x3fc)
 void player_apply_damage(u16 damage0, u16 damage1, u16 damage2, u16 damage_flags,
                    u16 damage3, u16 damage4, u16 damage5, u16 damage6,
                    u16 damage7, u16 scale_q16, u16 multiplier_tenths,
@@ -836,7 +806,6 @@ enum {
     KF_RADIAL_BASE_SCALE_MASK = 0x7fff
 };
 
-ADDRESS(0x800257ec, 0x230)
 void player_apply_radial_damage(VECTOR *position, s32 start, s32 end, s32 mode,
                    u16 falloff, u16 damage0, u16 damage1, u16 damage2,
                    u16 damage3, u16 damage4, u16 damage5, u16 damage6,
@@ -889,7 +858,6 @@ void player_apply_radial_damage(VECTOR *position, s32 start, s32 end, s32 mode,
                   damage8, attenuation, record_id, reaction_origin);
 }
 
-ADDRESS(0x80025a1c, 0x78)
 void player_get_camera_pose(VECTOR *position, SVECTOR *angles)
 {
     position->vx = cur_avatar_status.camera_position.vx;
@@ -901,7 +869,6 @@ void player_get_camera_pose(VECTOR *position, SVECTOR *angles)
     angles->vz = cur_avatar_status.camera_rotation.angles[2];
 }
 
-ADDRESS(0x80025a94, 0xb8)
 void player_reset_status(void)
 {
     cur_avatar_status.magic_boost_timer = 0;
@@ -933,7 +900,6 @@ enum {
     PLAYER_INITIAL_MAP_LAYER = 5
 };
 
-ADDRESS(0x80025b4c, 0x180)
 void player_initialize_state(void)
 {
     s32 i;
@@ -977,7 +943,6 @@ void player_initialize_state(void)
     player_reset_status();
 }
 
-ADDRESS(0x80025ccc, 0x6c)
 void game_initialize_session(void)
 {
     cur_avatar_status.weapon_asset_buffer = (KfAssetHeader *)&player_weapon_asset_bufs;
@@ -991,7 +956,6 @@ void game_initialize_session(void)
     cur_avatar_status.force_actor_lifecycle_refresh = KF_FALSE;
 }
 
-ADDRESS(0x80025d38, 0x70)
 void player_clear_motion(void)
 {
     cur_avatar_status.yaw_step = 0;
@@ -1002,7 +966,6 @@ void player_clear_motion(void)
     cur_avatar_status.pad_buttons.current &= pad_action_mask | pad_square_mask | pad_primary_magic_mask | pad_secondary_shortcut_mask;
 }
 
-ADDRESS(0x80025da8, 0xb0)
 void player_sync_position_to_map(void)
 {
     KF_ENUM_STORAGE(KfMapLayerMask, s32) layer;
@@ -1026,7 +989,6 @@ void player_sync_position_to_map(void)
                   cur_avatar_status.camera_position.vz, KF_PLAYER_COLLISION_RADIUS, 1);
 }
 
-ADDRESS(0x80025e58, 0xc8)
 s32 player_distance_to_point_in_cone(
     const VECTOR *point, s16 facing, s32 max_distance, s32 angle_tolerance)
 {
@@ -1047,7 +1009,6 @@ s32 player_distance_to_point_in_cone(
     return distance;
 }
 
-ADDRESS(0x80025f20, 0x50)
 s32 player_distance_to_point(
     s32 point_x, s32 point_y, s32 point_z, s32 max_distance, s32 point_height)
 {
@@ -1058,13 +1019,11 @@ s32 player_distance_to_point(
 
 
 
-ADDRESS(0x80025f70, 0x10)
 void player_set_primary_magic_shortcut_id(KfEffectKind value)
 {
     cur_avatar_status.primary_magic_shortcut_id = value;
 }
 
-ADDRESS(0x80025f80, 0x28)
 void player_set_secondary_magic_shortcut_id(KfEffectKind value)
 {
     cur_avatar_status.secondary_magic_shortcut_id = value;
@@ -1073,7 +1032,6 @@ void player_set_secondary_magic_shortcut_id(KfEffectKind value)
     }
 }
 
-ADDRESS(0x80025fa8, 0x28)
 void player_set_secondary_item_shortcut_id(KF_ENUM_PARAM(KfObjectId, u8) value)
 {
     cur_avatar_status.secondary_item_shortcut_id = value;
@@ -1082,7 +1040,6 @@ void player_set_secondary_item_shortcut_id(KF_ENUM_PARAM(KfObjectId, u8) value)
     }
 }
 
-ADDRESS(0x80025fd0, 0x240)
 void player_set_equipment_slot(KF_ENUM_PARAM(KfObjectId, u8) item_id, KfEquipmentSlot slot)
 {
     switch (slot) {
@@ -1161,7 +1118,6 @@ enum {
     PLAYER_WEAPON_ARCHIVE_FIRST_ENTRY = 49
 };
 
-ADDRESS(0x80026210, 0xb8)
 void player_equip_weapon(KF_ENUM_PARAM(KfObjectId, u8) weapon_id)
 {
     cur_avatar_status.attack_charge_current = 0;
@@ -1183,7 +1139,6 @@ void player_equip_weapon(KF_ENUM_PARAM(KfObjectId, u8) weapon_id)
     player_recalculate_combat_stats();
 }
 
-ADDRESS(0x800262c8, 0x124)
 void player_begin_weapon_attack(KF_ENUM_PARAM(KfAnimationClip, s32) mode)
 {
     if (cur_avatar_status.weapon_attack_phase != KF_WEAPON_ATTACK_INACTIVE
@@ -1213,7 +1168,6 @@ void player_begin_weapon_attack(KF_ENUM_PARAM(KfAnimationClip, s32) mode)
     cur_avatar_status.zeroed_on_attack_start[0] = 0;
 }
 
-ADDRESS(0x800263ec, 0x1a0)
 KfActor *player_probe_view_target_and_vectors(s32 scale, VECTOR *position, SVECTOR *direction,
                        s32 *distance)
 {
@@ -1257,7 +1211,6 @@ KfActor *player_probe_view_target_and_vectors(s32 scale, VECTOR *position, SVECT
     return actor;
 }
 
-ADDRESS(0x8002658c, 0x918)
 void player_dispatch_magic_effect(KF_ENUM_PARAM(KfEffectKind, s32) effect_id, ...)
 {
     VECTOR position;
@@ -1530,7 +1483,6 @@ sequence_effect: {
 
 
 
-ADDRESS(0x80026ea4, 0x134)
 void player_sample_weapon_world_vertex(s32 vertex_index, VECTOR *output)
 {
     SVECTOR offset;
@@ -1560,7 +1512,6 @@ void player_sample_weapon_world_vertex(s32 vertex_index, VECTOR *output)
 
 enum { PLAYER_WEAPON_MAGIC_POWER_MINIMUM = 60 };
 
-ADDRESS(0x80026fd8, 0x34)
 b32 player_meets_weapon_magic_power_requirement(void)
 {
     return cur_avatar_status.physical_power >= PLAYER_WEAPON_MAGIC_POWER_MINIMUM
@@ -1576,7 +1527,6 @@ enum {
     WEAPON_EFFECT_LAUNCHED_PHASE = 0
 };
 
-ADDRESS(0x8002700c, 0x1c4)
 void player_dispatch_weapon_magic(KF_ENUM_PARAM(KfEffectKind, s32) magic_id, b32 consume_mp,
                                   s32 effect_parameter)
 {
@@ -1626,7 +1576,6 @@ void player_dispatch_weapon_magic(KF_ENUM_PARAM(KfEffectKind, s32) magic_id, b32
     }
 }
 
-ADDRESS(0x800271d0, 0xbf0)
 void player_update_weapon_attack(void)
 {
     KF_ENUM_PROMOTED(KfObjectId) weapon_id = cur_avatar_status.equipped_weapon_id;
@@ -1932,7 +1881,6 @@ void player_update_weapon_attack(void)
 
 
 
-ADDRESS(0x80027dc0, 0x2c0)
 void player_select_magic_action(KF_ENUM_PARAM(KfEffectKind, s32) magic_id)
 {
     KfMagicRecord *record;
@@ -2064,7 +2012,6 @@ enum {
     PLAYER_MOVE_COLLISION_RETRY_LIMIT = 2
 };
 
-ADDRESS(0x80028080, 0x43c)
 b32 player_move_horizontal(s32 heading, s32 distance)
 {
     s32 dx = (-rsin(heading) * distance) >> KF_FIXED12_BITS;
@@ -2213,7 +2160,6 @@ enum {
     PLAYER_LANDING_SOUND_BASE_VOLUME = 32
 };
 
-ADDRESS(0x800284bc, 0x60)
 void player_check_fall_death(void)
 {
     if (cur_avatar_status.vertical_velocity >= COLLISION_DEPTH_ARM_HEIGHT
@@ -2224,7 +2170,6 @@ void player_check_fall_death(void)
     }
 }
 
-ADDRESS(0x8002851c, 0x44)
 void player_play_landing_sound(s32 magnitude)
 {
     s32 volume = magnitude;
@@ -2239,7 +2184,6 @@ void player_play_landing_sound(s32 magnitude)
     }
 }
 
-ADDRESS(0x80028560, 0x5ac)
 void player_update_vertical_motion(void)
 {
     s32 next_y;
@@ -2408,7 +2352,6 @@ finish:
     player_update_collision_bounds();
 }
 
-ADDRESS(0x80028b0c, 0x2ac)
 b32 player_move_reaction_with_collision(void)
 {
     VECTOR next;
@@ -2492,7 +2435,6 @@ enum {
     PLAYER_CAMERA_PITCH_LIMIT = 700
 };
 
-ADDRESS(0x80028db8, 0x31c)
 void player_update_camera_rotation(void)
 {
     if (cur_avatar_status.pad_buttons.current & pad_turn_left_mask) {
@@ -2562,7 +2504,6 @@ void player_update_camera_rotation(void)
     }
 }
 
-ADDRESS(0x800290d4, 0x48c)
 void player_update_horizontal_motion(void)
 {
     s16 forward;
@@ -2668,7 +2609,6 @@ void player_update_horizontal_motion(void)
 }
 
 
-ADDRESS(0x80029560, 0x1c)
 b32 item_id_is_menu_effect(KF_ENUM_PARAM(KfObjectId, s32) value)
 {
     if (value < KF_OBJECT_MENU_EFFECT_END) {
@@ -2679,7 +2619,6 @@ b32 item_id_is_menu_effect(KF_ENUM_PARAM(KfObjectId, s32) value)
     return KF_FALSE;
 }
 
-ADDRESS(0x8002957c, 0x5ec)
 void player_update_actions_and_charge(void)
 {
     const u16 *attack_mask;
@@ -2812,7 +2751,6 @@ void player_update_actions_and_charge(void)
     }
 }
 
-ADDRESS(0x80029b68, 0xe8)
 void player_update_reaction_rotation_offsets(void)
 {
     cur_avatar_status.reaction.damage.motion.vx = angle_velocity_step(
@@ -2827,7 +2765,6 @@ void player_update_reaction_rotation_offsets(void)
     cur_avatar_status.reaction_rotation_offset[2] += cur_avatar_status.reaction.damage.motion.vz;
 }
 
-ADDRESS(0x80029c50, 0x6c)
 void player_render_frame_and_release_pool(void)
 {
     KfPlayerOption saved_hud_gauges = cur_avatar_status.hud_gauges_enabled;
@@ -2841,7 +2778,6 @@ void player_render_frame_and_release_pool(void)
     pool_release_all();
 }
 
-ADDRESS(0x80029cbc, 0x1a0)
 void player_handle_interaction_and_menu(void)
 {
     s32 value;
@@ -2883,7 +2819,6 @@ void player_handle_interaction_and_menu(void)
     player_clear_motion();
 }
 
-ADDRESS(0x80029e5c, 0x68)
 void player_reset_reaction_state(void)
 {
     cur_avatar_status.death_state = KF_PLAYER_REACTION_NORMAL;
@@ -2900,14 +2835,12 @@ void player_reset_reaction_state(void)
     cur_avatar_status.vertical_motion_pitch_offset = 0;
 }
 
-ADDRESS(0x80029ec4, 0x1c)
 void player_begin_map_object_view_follow(u8 map_object_index)
 {
     cur_avatar_status.death_state = KF_PLAYER_REACTION_MAP_OBJECT_FOLLOW;
     cur_avatar_status.reaction.view.map_object_index = map_object_index;
 }
 
-ADDRESS(0x80029ee0, 0x1e8)
 void player_apply_map_object_reaction(KfMapObject *object)
 {
     KfMapObjectRecord40 *record;
@@ -2945,7 +2878,6 @@ void player_apply_map_object_reaction(KfMapObject *object)
     }
 }
 
-ADDRESS(0x8002a0c8, 0x54)
 void player_begin_view_reaction(u8 map_object_index)
 {
     cur_avatar_status.death_state = KF_PLAYER_REACTION_MAP_OBJECT_APPROACH;
@@ -2954,14 +2886,12 @@ void player_begin_view_reaction(u8 map_object_index)
     cur_avatar_status.reaction.view.rotation = cur_avatar_status.camera_rotation_target;
 }
 
-ADDRESS(0x8002a11c, 0x3c)
 void player_begin_rotation_reaction(const SVECTOR *rotation)
 {
     cur_avatar_status.death_state = KF_PLAYER_REACTION_ROTATION;
     cur_avatar_status.reaction.damage.rotation = *rotation;
 }
 
-ADDRESS(0x8002a158, 0x94)
 void player_begin_moving_damage_reaction(const SVECTOR *rotation, const SVECTOR *motion, s16 duration)
 {
     cur_avatar_status.death_state = KF_PLAYER_REACTION_MOVING_DAMAGE;
@@ -2973,7 +2903,6 @@ void player_begin_moving_damage_reaction(const SVECTOR *rotation, const SVECTOR 
     cur_avatar_status.vertical_velocity = cur_avatar_status.reaction.damage.rotation.vy;
 }
 
-ADDRESS(0x8002a1ec, 0x78)
 void player_begin_rotation_only_damage_reaction(const SVECTOR *rotation, const SVECTOR *motion, s16 duration)
 {
     cur_avatar_status.death_state = KF_PLAYER_REACTION_ROTATION_DAMAGE;
@@ -2988,7 +2917,6 @@ enum {
     KF_PLAYER_DEATH_VOLUME = 110
 };
 
-ADDRESS(0x8002a264, 0x88)
 void player_death_begin(const SVECTOR *rotation)
 {
     if (cur_avatar_status.death_state != KF_PLAYER_REACTION_DEATH) {
@@ -3002,7 +2930,6 @@ void player_death_begin(const SVECTOR *rotation)
     }
 }
 
-ADDRESS(0x8002a2ec, 0x2c)
 void player_begin_actor_overlap_bob(void)
 {
     if (cur_avatar_status.death_state == KF_PLAYER_REACTION_NORMAL) {
@@ -3011,7 +2938,6 @@ void player_begin_actor_overlap_bob(void)
     }
 }
 
-ADDRESS(0x8002a318, 0xc4)
 s16 status_phase_step_scaled(s16 *phase, u16 *secondary, s32 duration, s32 scale)
 {
     s16 current = *phase;
@@ -3042,7 +2968,6 @@ s16 status_phase_step_scaled(s16 *phase, u16 *secondary, s32 duration, s32 scale
     return -1;
 }
 
-ADDRESS(0x8002a3dc, 0x74)
 void player_adjust_hp(s32 delta)
 {
     s32 value = cur_avatar_status.vitals.current_hp;
@@ -3061,7 +2986,6 @@ void player_adjust_hp(s32 delta)
     }
 }
 
-ADDRESS(0x8002a450, 0x58)
 void player_adjust_mp(s32 delta)
 {
     s32 value = cur_avatar_status.vitals.current_mp;
@@ -3079,7 +3003,6 @@ void player_adjust_mp(s32 delta)
     }
 }
 
-ADDRESS(0x8002a4a8, 0xa8)
 void player_apply_equipment_hp_tick(const KfEquipmentRecord *equipment)
 {
     if (equipment->hp_regen_interval != 0
@@ -3092,7 +3015,6 @@ void player_apply_equipment_hp_tick(const KfEquipmentRecord *equipment)
     }
 }
 
-ADDRESS(0x8002a550, 0x1164)
 void player_update_frame(void)
 {
     s16 value;

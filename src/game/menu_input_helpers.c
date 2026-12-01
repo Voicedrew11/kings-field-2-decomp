@@ -7,7 +7,6 @@
 #include <kf/game/card.h>
 #include <kf/game/menu.h>
 #include <kf/game/player.h>
-#include <kf/lib/address.h>
 #include <psyq/pad.h>
 #include <kf/game/event_counter.h>
 #include <kf/game/cd.h>
@@ -27,7 +26,6 @@
 #include <kf/game/tmd.h>
 #include <kf/game/pool.h>
 
-ADDRESS(0x80022d80, 0x44)
 void menu_release_item_model(void)
 {
     if (menu_item_model_allocation_pending == KF_TRUE) {
@@ -35,7 +33,6 @@ void menu_release_item_model(void)
         menu_item_model_allocation_pending = KF_FALSE;
     }
 }
-ADDRESS(0x80022dc4, 0x94)
 void menu_play_sound_cue(s32 cue)
 {
     if (cue == KF_MENU_SOUND_CURSOR) {
@@ -52,7 +49,6 @@ void menu_play_sound_cue(s32 cue)
     }
 }
 
-ADDRESS(0x80022e58, 0x38)
 u32 input_read_mark_active(void)
 {
     u32 buttons = PadRead(1);
@@ -62,7 +58,6 @@ u32 input_read_mark_active(void)
     return buttons;
 }
 
-ADDRESS(0x80022e90, 0x6c)
 void input_wait_brief_release(void)
 {
     s32 polls;

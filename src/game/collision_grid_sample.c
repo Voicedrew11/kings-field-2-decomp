@@ -1,16 +1,13 @@
-#include <kf/lib/address.h>
 #include <kf/game/collision_cache.h>
 #include <kf/game/map_cell.h>
 
 enum { COLLISION_DEFAULT_SHAPE_ID = 0x3f };
 
-DATA(0x800676e8, 0xa, ".data")
 KfMapOccupancyCell collision_default_cell = {
     {{KF_MAP_CELL_NO_OBJECT_INDEX, 0, 0, COLLISION_DEFAULT_SHAPE_ID, 0},
      {KF_MAP_CELL_NO_OBJECT_INDEX, 0, 0, COLLISION_DEFAULT_SHAPE_ID, 0}}
 };
 
-ADDRESS(0x8002b6b4, 0x11c)
 s32 collision_sample_map_cell_layer(s32 x, s32 y, s32 z)
 {
     KfMapOccupancyCell *cell;

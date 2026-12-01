@@ -1,4 +1,3 @@
-#include <kf/lib/address.h>
 #include <kf/lib/null.h>
 #include <kf/game/actor.h>
 #include <kf/game/asset.h>
@@ -25,9 +24,7 @@ enum {
     RESOURCE_SEQUENCE_FADE_STEP = 2
 };
 
-RODATA(0x80011000, 0x74)
 
-DATA(0x80064b64, 0x80, ".data")
 KfCallback callback_default_table[32] = {
     resource_noop_callback, resource_noop_callback, resource_noop_callback, resource_noop_callback,
     resource_noop_callback, resource_noop_callback, resource_noop_callback, resource_noop_callback,
@@ -39,25 +36,18 @@ KfCallback callback_default_table[32] = {
     resource_noop_callback, resource_noop_callback, resource_noop_callback, resource_noop_callback,
 };
 
-DATA(0x800864e4, 0x15000, ".bss")
 u8 tmd_archive_28_buffer[0x15000];
 
-DATA(0x800fb014, 0x1968, ".bss")
 u8 tmd_0_buffer[0x1968];
 
-DATA(0x8012e9ac, 0x37000, ".bss")
 u8 resource_tmd_arc_work[0x37000];
 
-DATA(0x8017e05c, 0x1c, ".bss")
 KfResourceState asset_status;
 
-DATA(0x8019f07c, 0x14000, ".bss")
 u8 rsc_hook_list[0x14000];
 
-DATA(0x801d9ccc, 0x800, ".bss")
 KfEquipmentRecord item_gear_recs[KF_EQUIPMENT_RECORD_COUNT];
 
-ADDRESS(0x80015dcc, 0x8)
 /* The default table serves callback slots with different caller arguments. */
 void resource_noop_callback()
 {
@@ -71,7 +61,6 @@ enum {
     RESOURCE_TMD_ARCHIVE_ASSET_BASE = 0x28
 };
 
-ADDRESS(0x80015dd4, 0x27c)
 void resource_initialize_game_assets(void)
 {
     u8 *source = (u8 *)KF_GAME_RESOURCE_ARENA_BASE;
@@ -124,7 +113,6 @@ void resource_initialize_game_assets(void)
     game_initialize_session();
 }
 
-ADDRESS(0x80016050, 0x114)
 void resource_run_initial_transition(void)
 {
     u8 first;
@@ -161,7 +149,6 @@ void resource_run_initial_transition(void)
     asset_status.active_table[5]();
 }
 
-ADDRESS(0x80016164, 0x178)
 void translate_active_world_positions(s32 dx, s32 dy, s32 dz)
 {
     KfEffectRecord *effect = effect_status.records;
@@ -211,7 +198,6 @@ void translate_active_world_positions(s32 dx, s32 dy, s32 dz)
 }
 
 /* Retail treats $v0 as live at every exit (an int-returning function whose returns carry no value); callers ignore the result. */
-ADDRESS(0x800162dc, 0x55c)
 KF_VALUELESS_S32 resource_request_transition(u8 map_region_id, u8 tmd_id, u8 tim_id, u8 vab_id,
                     u8 sequence_id, s8 offset_x, s8 offset_z, s8 offset_y)
 {
@@ -367,38 +353,32 @@ handle_active:
     goto apply;
 }
 
-ADDRESS(0x80016838, 0x14)
 void resource_transition_set_load_map_cells(KfCdRequest *request)
 {
     asset_status.transition_phase = KF_RESOURCE_TRANSITION_LOAD_MAP_CELLS;
 }
 
-ADDRESS(0x8001684c, 0x14)
 void resource_transition_set_load_map_actors(KfCdRequest *request)
 {
     asset_status.transition_phase = KF_RESOURCE_TRANSITION_LOAD_MAP_ACTORS;
 }
 
-ADDRESS(0x80016860, 0x14)
 void resource_transition_set_queue_map_actors(KfCdRequest *request)
 {
     asset_status.transition_phase = KF_RESOURCE_TRANSITION_QUEUE_MAP_ACTORS;
 }
 
-ADDRESS(0x80016874, 0x14)
 void resource_transition_set_queue_tim(KfCdRequest *request)
 {
     asset_status.transition_phase = KF_RESOURCE_TRANSITION_QUEUE_TIM;
 }
 
-ADDRESS(0x80016888, 0x14)
 void resource_transition_set_finish_audio(KfCdRequest *request)
 {
     asset_status.transition_phase = KF_RESOURCE_TRANSITION_FINISH_AUDIO;
 }
 
 
-ADDRESS(0x8001689c, 0x6b4)
 void resource_advance_transition(void)
 {
     u8 *buffer;

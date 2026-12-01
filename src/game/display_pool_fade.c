@@ -1,4 +1,3 @@
-#include <kf/lib/address.h>
 #include <kf/game/map_placed.h>
 #include <psyq/pad.h>
 #include <kf/lib/null.h>
@@ -37,7 +36,6 @@ enum {
  * frames. Records advance free -> live and are marked stale each frame so the
  * render pass can revalidate them before pool_release_stale frees the rest.
  */
-ADDRESS(0x8003537c, 0x30)
 void pool_reset(void)
 {
     KfPoolRecord *cache_slot = scene_display_sys.pool_records;
@@ -50,7 +48,6 @@ void pool_reset(void)
     } while (--records_left != 0);
 }
 
-ADDRESS(0x800353ac, 0x3c)
 void pool_mark_allocated(void)
 {
     KfPoolRecord *cache_slot = scene_display_sys.pool_records;
@@ -64,7 +61,6 @@ void pool_mark_allocated(void)
     } while (--records_left != 0);
 }
 
-ADDRESS(0x800353e8, 0x48)
 void pool_record_release(KfPoolRecord *cache_slot)
 {
     cache_slot->state = KF_ANIMATION_CACHE_FREE;
@@ -75,7 +71,6 @@ void pool_record_release(KfPoolRecord *cache_slot)
     }
 }
 
-ADDRESS(0x80035430, 0x6c)
 void pool_release_all(void)
 {
     KfPoolRecord *cache_slot = scene_display_sys.pool_records;
@@ -89,7 +84,6 @@ void pool_release_all(void)
     }
 }
 
-ADDRESS(0x8003549c, 0x6c)
 void pool_release_stale(void)
 {
     KfPoolRecord *cache_slot = scene_display_sys.pool_records;
@@ -103,7 +97,6 @@ void pool_release_stale(void)
     } while (--records_left != 0);
 }
 
-ADDRESS(0x80035508, 0x48)
 KfPoolRecord *pool_allocate(void)
 {
     KfPoolRecord *cache_slot = scene_display_sys.pool_records;
@@ -121,7 +114,6 @@ KfPoolRecord *pool_allocate(void)
 
 enum { KF_MAP_PLACED_RANDOM_SHIFT = 15 };
 
-ADDRESS(0x80035550, 0x134)
 void map_placed_expand_sources(const KfMapPlacedSource *sources)
 {
     KfMapPlacedEntry *placed_entry = scene_display_sys.map_placed_entries;
@@ -146,7 +138,6 @@ void map_placed_expand_sources(const KfMapPlacedSource *sources)
     }
 }
 
-ADDRESS(0x80035684, 0x70)
 void tim_upload_images(u8 *tim_data)
 {
     TIM_IMAGE image;
@@ -177,7 +168,6 @@ enum {
     KF_MENU_FADE_FIRST_VRAM_SLICE_WIDTH = 192
 };
 
-ADDRESS(0x800356f4, 0x454)
 s32 menu_fade_transition(s32 level, s32 step)
 {
     POLY_FT4 *quad;
@@ -258,7 +248,6 @@ enum {
          KF_MENU_TRANSITION_IMAGE_BYTES) / KF_DISPLAY_BUFFER_COUNT
 };
 
-ADDRESS(0x80035b48, 0x180)
 void menu_show_transition_image(u16 archive_slot, u16 archive_entry)
 {
     s32 frame;

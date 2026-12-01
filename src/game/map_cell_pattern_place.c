@@ -1,4 +1,3 @@
-#include <kf/lib/address.h>
 #include <kf/lib/math.h>
 #include <kf/lib/quarter_turn.h>
 #include <kf/game/map_cell.h>
@@ -15,7 +14,6 @@ enum {
     KF_PATTERN_LIGHTING_FLAGS_MASK = 0xc0
 };
 
-ADDRESS(0x80035cc8, 0x204)
 void map_cell_apply_rotated_pattern(KfMapLayerMask mode, s32 world_x, s32 world_z, s32 angle,
                    const KfMapCellPattern *patterns, s32 variant_index,
                    s32 layer_flag)
@@ -73,7 +71,6 @@ void map_cell_apply_rotated_pattern(KfMapLayerMask mode, s32 world_x, s32 world_
 }
 
 
-ADDRESS(0x80035ecc, 0x370)
 void map_cell_copy_rotated_fields(KfMapLayerMask layer_select, s32 source_x, s32 source_z,
                    s32 destination_x, s32 destination_z,
                    s32 width, s32 height, s32 rotation, u32 field_mask)

@@ -1,4 +1,3 @@
-#include <kf/lib/address.h>
 #include <kf/lib/null.h>
 #include <kf/game/actor.h>
 #include <kf/game/callback.h>
@@ -15,7 +14,6 @@
 
 
 
-DATA(0x8016c544, 0x93cc, ".bss")
 KfActorStateGame actor_status;
 
 enum {
@@ -25,7 +23,6 @@ enum {
     ACTOR_SOUND_DEFAULT_VOLUME = 0x6e
 };
 
-ADDRESS(0x80039a00, 0x3c)
 KfActor *actor_pool_find_free(void)
 {
     KfActor *actor = &actor_status.actors[KF_ACTOR_DYNAMIC_START];
@@ -49,7 +46,6 @@ enum {
     ACTOR_LIGHTING_BLEND_HALF = KF_FIXED12_ONE / 2
 };
 
-ADDRESS(0x80039a3c, 0xc0)
 void actor_set_home_position(KfActor *actor)
 {
     actor->position.vx = (actor->home_cell_x << ACTOR_HOME_CELL_SHIFT)
@@ -72,7 +68,6 @@ void actor_set_home_position(KfActor *actor)
     }
 }
 
-ADDRESS(0x80039afc, 0x74)
 void actor_copy_group_defaults(KfActor *actor)
 {
     const KfTargetGroup *group = &actor_status.target_groups[actor->group_index];
@@ -89,7 +84,6 @@ void actor_copy_group_defaults(KfActor *actor)
     actor->model_scale_x = value;
 }
 
-ADDRESS(0x80039b70, 0xc4)
 void actor_initialize_from_group(KfActor *actor)
 {
     actor_copy_group_defaults(actor);
@@ -118,7 +112,6 @@ void actor_initialize_from_group(KfActor *actor)
     map_cell_add_layer_occupancy(actor->position.vx, actor->position.vz, actor->collision_radius, 1);
 }
 
-ADDRESS(0x80039c34, 0x24)
 void actor_set_lifecycle_and_home_position(KfActor *actor)
 {
     actor->lifecycle = KF_ACTOR_LIFECYCLE_DISABLED;
@@ -132,7 +125,6 @@ enum {
     ACTOR_DEATH_STATE_PARKED = 99,
 };
 
-ADDRESS(0x80039c58, 0xd0)
 void actor_disable_type3_transition_actors(void)
 {
     KfActor *actor = actor_status.actors;
@@ -152,7 +144,6 @@ void actor_disable_type3_transition_actors(void)
     } while (--remaining != -1);
 }
 
-ADDRESS(0x80039d28, 0x58)
 void actor_prepare_and_initialize(KfActor *actor)
 {
     actor->rotation.z = 0;
@@ -166,13 +157,11 @@ void actor_prepare_and_initialize(KfActor *actor)
     }
 }
 
-ADDRESS(0x80039d80, 0x38)
 void actor_prepare_and_initialize_by_index(u16 actor_index)
 {
     actor_prepare_and_initialize(&actor_status.actors[actor_index]);
 }
 
-ADDRESS(0x80039db8, 0x50)
 void actor_pool_clear(void)
 {
     KfActor *actor;
@@ -192,9 +181,7 @@ void actor_pool_clear(void)
 typedef s32 (*KfCandidateScoreCallback)(KfTargetCandidate *target,
                                          s32 player_distance);
 
-RODATA(0x80011cd8, 0x7c4)
 
-ADDRESS(0x80039e08, 0x38)
 void actor_set_target(KfActor *actor, KfTargetCandidate *target)
 {
     actor->previous_target_type = actor->target_type;
@@ -217,7 +204,6 @@ enum {
     ACTOR_TARGET_CAMERA_SPAN_HEIGHT = 0x834
 };
 
-ADDRESS(0x80039e40, 0x4c0)
 s32 actor_score_target_candidate(KfTargetCandidate *target, s32 player_distance)
 {
     KfActor *actor = actor_status.current;
@@ -390,7 +376,6 @@ score_target:
     return score;
 }
 
-ADDRESS(0x8003a300, 0xfc)
 void actor_select_best_target(s32 player_distance)
 {
     KfActor *actor = actor_status.current;
@@ -430,7 +415,6 @@ void actor_select_best_target(s32 player_distance)
     }
 }
 
-ADDRESS(0x8003a3fc, 0x4c)
 void actor_select_target_for_player_distance(void)
 {
     KfActor *actor = actor_status.current;
@@ -441,7 +425,6 @@ void actor_select_target_for_player_distance(void)
     actor_select_best_target(distance);
 }
 
-ADDRESS(0x8003a448, 0x48)
 KfTargetCandidate *actor_find_target_of_type(const KfTargetGroup *group, KfActorTargetType type)
 {
     KfTargetCandidate *target;
@@ -460,7 +443,6 @@ KfTargetCandidate *actor_find_target_of_type(const KfTargetGroup *group, KfActor
     return NULL;
 }
 
-ADDRESS(0x8003a490, 0x50)
 void actor_select_target_type_in_own_group(KfActor *actor, KfActorTargetType type)
 {
     KfTargetGroup *group = &actor_status.target_groups[actor->group_index];
@@ -469,7 +451,6 @@ void actor_select_target_type_in_own_group(KfActor *actor, KfActorTargetType typ
     actor_set_target(actor, target);
 }
 
-ADDRESS(0x8003a4e0, 0x30)
 void actor_reset_target_and_reselect(void)
 {
     KfActor *actor = actor_status.current;
@@ -479,7 +460,6 @@ void actor_reset_target_and_reselect(void)
     actor_select_target_for_player_distance();
 }
 
-ADDRESS(0x8003a510, 0x2c)
 void actor_set_animation(KfAnimationClip animation_id)
 {
     if (animation_id != KF_ANIMATION_CLIP_NONE) {
@@ -490,7 +470,6 @@ void actor_set_animation(KfAnimationClip animation_id)
     }
 }
 
-ADDRESS(0x8003a53c, 0x38)
 void actor_set_animation_if_changed(KfAnimationClip animation_id)
 {
     KfActor *actor = actor_status.current;
@@ -508,7 +487,6 @@ void actor_set_animation_if_changed(KfAnimationClip animation_id)
     actor_set_home_position(actor); \
 } while (0)
 
-ADDRESS(0x8003a574, 0x31c)
 void actor_update_lifecycle_for_player_range(void)
 {
     KfActor *actor = actor_status.current;
@@ -623,7 +601,6 @@ enum {
     ACTOR_GROUP_INDEX_MASK = 0xffff
 };
 
-ADDRESS(0x8003a890, 0xbc)
 void actor_retarget_or_disable_group_members(s32 group_index)
 {
     KfActor *actor = actor_status.actors;
@@ -642,7 +619,6 @@ void actor_retarget_or_disable_group_members(s32 group_index)
     } while (--remaining != -1);
 }
 
-ADDRESS(0x8003a94c, 0x80)
 s32 actor_magic_component_curve(s32 base, s32 amount, s32 divisor)
 {
     amount <<= 4;
@@ -686,7 +662,6 @@ enum {
     ACTOR_KNOCKBACK_DISABLE_DIVISOR = 0xf0
 };
 
-ADDRESS(0x8003a9cc, 0x684)
 void actor_apply_magic_to_actor(s32 actor_index, u16 power, u16 damage_component_0,
     u16 damage_component_1, u16 damage_component_2, u16 damage_component_3, u16 damage_component_4,
     u16 damage_component_5, u16 damage_component_6, u16 damage_component_7, u16 amount,
@@ -850,7 +825,6 @@ enum {
     (amount) = (u32)(amount_and_flags) & KF_AREA_MAGIC_AMOUNT_MASK; \
 } while (0)
 
-ADDRESS(0x8003b050, 0x2fc)
 void actor_apply_area_magic(VECTOR *position, s32 minimum_distance, s32 reach,
                    s32 mode, u16 falloff, u16 power, u16 damage_component_0,
                    u16 damage_component_1, u16 damage_component_2, u16 damage_component_3, u16 damage_component_4,
@@ -911,7 +885,6 @@ void actor_apply_area_magic(VECTOR *position, s32 minimum_distance, s32 reach,
     }
 }
 
-ADDRESS(0x8003b34c, 0x164)
 b32 actor_try_damage_player_in_cone(s32 minimum_distance, s32 maximum_distance, s32 y_offset,
                   s32 angle_tolerance, u16 damage0, u16 damage1,
                   u16 damage2, u16 damage_flags)
@@ -950,7 +923,6 @@ b32 actor_try_damage_player_in_cone(s32 minimum_distance, s32 maximum_distance, 
     return KF_TRUE;
 }
 
-ADDRESS(0x8003b4b0, 0x27c)
 KfActor *actor_find_best_in_cone(const VECTOR *position, s16 yaw, s16 pitch,
                        s32 max_distance, s32 yaw_limit, s32 pitch_limit,
                        s32 *distance, s32 variation)
@@ -1017,7 +989,6 @@ KfActor *actor_find_best_in_cone(const VECTOR *position, s16 yaw, s16 pitch,
     return best;
 }
 
-ADDRESS(0x8003b72c, 0x168)
 s32 actor_find_overlap_excluding_target_type3(s32 x, s32 y, s32 z,
                                              s32 radius, s32 height)
 {
@@ -1053,7 +1024,6 @@ s32 actor_find_overlap_excluding_target_type3(s32 x, s32 y, s32 z,
     return KF_ACTOR_INDEX_NONE;
 }
 
-ADDRESS(0x8003b894, 0x158)
 s32 actor_find_overlap(s32 x, s32 y, s32 z, s32 radius, s32 height)
 {
     KfActor *actor = actor_status.actors;
@@ -1088,7 +1058,6 @@ s32 actor_find_overlap(s32 x, s32 y, s32 z, s32 radius, s32 height)
     return KF_ACTOR_INDEX_NONE;
 }
 
-ADDRESS(0x8003b9ec, 0xdc)
 void actor_bind_current(KfActor *actor)
 {
     KfTargetGroup *group;
@@ -1113,7 +1082,6 @@ void actor_bind_current(KfActor *actor)
     }
 }
 
-ADDRESS(0x8003bac8, 0x34)
 void actor_advance_animation_wrapped(KfActor *actor, s16 delta)
 {
     if (delta < 0) {
@@ -1124,7 +1092,6 @@ void actor_advance_animation_wrapped(KfActor *actor, s16 delta)
     actor->animation_phase = (actor->animation_phase + delta) & KF_ACTOR_ANIMATION_PHASE_MAX;
 }
 
-ADDRESS(0x8003bafc, 0x5c)
 void actor_advance_animation_clamped(KfActor *actor, s16 delta)
 {
     s16 phase;
@@ -1143,14 +1110,12 @@ void actor_advance_animation_clamped(KfActor *actor, s16 delta)
     }
 }
 
-ADDRESS(0x8003bb58, 0x30)
 KfBool32 actor_animation_crossed_phase(const KfActor *actor, u16 phase)
 {
     return phase < actor->animation_phase
         && phase >= actor->animation_phase - actor->animation_step;
 }
 
-ADDRESS(0x8003bb88, 0x4ec)
 KF_ENUM_PARAM(KfCollisionHitFlags, s32) actor_move_horizontal_with_collision(SVECTOR *motion,
     KF_ENUM_PARAM(KfActorMoveFlags, s32) flags)
 {
@@ -1336,7 +1301,6 @@ finish:
     return result;
 }
 
-ADDRESS(0x8003c074, 0x1e4)
 KF_ENUM_PARAM(KfCollisionHitFlags, s32) actor_move_with_collision(SVECTOR *motion)
 {
     KfActor *actor = actor_status.current;
@@ -1377,7 +1341,6 @@ enum {
     ACTOR_BALLISTIC_PHASE_LAUNCH = 1,
 };
 
-ADDRESS(0x8003c258, 0x9c)
 s32 actor_start_ballistic_motion(KF_ENUM_PARAM(KfTrajectoryMode, s32) mode, s32 target_x,
     s32 target_y, s32 target_z, s32 trajectory_parameter, s32 trajectory_speed)
 {
@@ -1397,13 +1360,11 @@ s32 actor_start_ballistic_motion(KF_ENUM_PARAM(KfTrajectoryMode, s32) mode, s32 
     return result;
 }
 
-ADDRESS(0x8003c2f4, 0x14)
 void actor_suspend_vertical_motion(void)
 {
     actor_status.current->vertical_motion_state = KF_ACTOR_VERTICAL_MOTION_SUSPENDED;
 }
 
-ADDRESS(0x8003c308, 0x3d4)
 void actor_update_vertical_motion(void)
 {
     KfActor *actor = actor_status.current;
@@ -1517,7 +1478,6 @@ reset_vertical_motion_state:
     }
 }
 
-ADDRESS(0x8003c6dc, 0x140)
 KF_ENUM_PARAM(KfCollisionHitFlags, s32) actor_damp_horizontal_motion(s32 decay,
     KF_ENUM_PARAM(KfActorMoveFlags, s32) move_flags)
 {
@@ -1538,7 +1498,6 @@ KF_ENUM_PARAM(KfCollisionHitFlags, s32) actor_damp_horizontal_motion(s32 decay,
     return actor_move_horizontal_with_collision(&actor->motion.vector, move_flags);
 }
 
-ADDRESS(0x8003c81c, 0xbc)
 KF_ENUM_PARAM(KfCollisionHitFlags, s32) actor_move_along_heading(s16 angle, s32 speed, s32 step,
     KF_ENUM_PARAM(KfActorMoveFlags, s32) move_flags)
 {
@@ -1557,7 +1516,6 @@ KF_ENUM_PARAM(KfCollisionHitFlags, s32) actor_move_along_heading(s16 angle, s32 
     return actor_move_horizontal_with_collision(&actor->motion.vector, move_flags);
 }
 
-ADDRESS(0x8003c8d8, 0x130)
 void actor_turn_toward_angle(KfActor *actor, s32 target_angle, s32 max_speed,
     s32 acceleration)
 {
@@ -1594,7 +1552,6 @@ void actor_turn_toward_angle(KfActor *actor, s32 target_angle, s32 max_speed,
     }
 }
 
-ADDRESS(0x8003ca08, 0x70)
 KF_ENUM_PARAM(KfCollisionHitFlags, s32) actor_turn_and_move_along_heading(s16 angle, s32 speed,
     s32 range, s32 step, s32 mode, KF_ENUM_PARAM(KfActorMoveFlags, s32) move_flags)
 {
@@ -1608,7 +1565,6 @@ enum {
     ACTOR_HEADING_TOLERANCE_ANGLE = 0x320
 };
 
-ADDRESS(0x8003ca78, 0xf8)
 s32 actor_turn_and_move_toward_point(s32 world_x, s32 world_z, s32 speed, s32 range,
     s16 reference_angle, s32 step, s32 mode, KF_ENUM_PARAM(KfActorMoveFlags, s32) move_flags)
 {
@@ -1626,7 +1582,6 @@ s32 actor_turn_and_move_toward_point(s32 world_x, s32 world_z, s32 speed, s32 ra
     return angle & KF_ANGLE_WRAP_MASK;
 }
 
-ADDRESS(0x8003cb70, 0x13c)
 KF_ENUM_PARAM(KfActorEulerMoveResult, s32) actor_move_along_euler_angles(
     const struct KfEulerAngles *angles, s32 speed, s32 step,
     KF_ENUM_PARAM(KfActorMoveFlags, s32) move_flags)
@@ -1665,7 +1620,6 @@ KF_ENUM_PARAM(KfActorEulerMoveResult, s32) actor_move_along_euler_angles(
     return moved;
 }
 
-ADDRESS(0x8003ccac, 0x8c)
 KF_ENUM_PARAM(KfActorEulerMoveResult, s32) actor_turn_and_move_along_euler_angles(
     const struct KfEulerAngles *angles, s32 speed, s32 range, s32 step, s32 mode,
     KF_ENUM_PARAM(KfActorMoveFlags, s32) move_flags)
@@ -1677,7 +1631,6 @@ KF_ENUM_PARAM(KfActorEulerMoveResult, s32) actor_turn_and_move_along_euler_angle
     return actor_move_along_euler_angles(&actor->rotation, speed, step, move_flags);
 }
 
-ADDRESS(0x8003cd38, 0x10c)
 s32 actor_sample_rotated_animation_vertex(KfActor *actor, s32 vertex_index, VECTOR *output)
 {
     struct KfEulerAngles rotation;
@@ -1700,7 +1653,6 @@ s32 actor_sample_rotated_animation_vertex(KfActor *actor, s32 vertex_index, VECT
     return 1;
 }
 
-ADDRESS(0x8003ce44, 0x114)
 VECTOR *actor_resolve_group_position(KfActor *actor, VECTOR *output)
 {
     KfTargetGroup *group;
@@ -1725,7 +1677,6 @@ VECTOR *actor_resolve_group_position(KfActor *actor, VECTOR *output)
     /* Retail leaves the return register unspecified for mode 3. */
 }
 
-ADDRESS(0x8003cf58, 0x1c0)
 void actor_update_motion_animation(KF_ENUM_PARAM(KfAnimationClip, s32) first,
     KF_ENUM_PARAM(KfAnimationClip, s32) reverse, KF_ENUM_PARAM(KfAnimationClip, s32) forward,
     KF_ENUM_PARAM(KfAnimationClip, s32) fast, KF_ENUM_PARAM(KfAnimationClip, s32) slow,
@@ -1797,7 +1748,6 @@ void actor_update_motion_animation(KF_ENUM_PARAM(KfAnimationClip, s32) first,
     }
 }
 
-ADDRESS(0x8003d118, 0x234)
 s32 actor_compute_target_direction(KfActor *actor, const VECTOR *origin, s32 step,
                   const VECTOR *target, SVECTOR *direction,
                   s32 pitch_override, u16 yaw_limit, s32 iterations)
@@ -1890,7 +1840,6 @@ enum {
     ACTOR_BALLISTIC_EFFECT_UPDATE_COUNT = 0x32
 };
 
-ADDRESS(0x8003d34c, 0xa70)
 void actor_dispatch_group_effect(KF_ENUM_PARAM(KfEffectKind, s32) kind, s32 damage_multiplier_tenths,
                                  s32 position_mode, ...)
 {
@@ -2194,7 +2143,6 @@ enum {
     KF_TARGET_SOUND_TRIGGER_RANDOM = 0x8000
 };
 
-ADDRESS(0x8003ddbc, 0x64)
 s32 actor_sound_note_offset(KfActor *actor)
 {
     s32 offset = 16 - actor->model_scale_y.parts.high;
@@ -2213,7 +2161,6 @@ enum {
     KF_TARGET_SOUND_ALTERNATE_ATTENUATION_DISTANCE = 0x7800
 };
 
-ADDRESS(0x8003de20, 0x9c)
 void actor_play_target_sound(KfActor *actor)
 {
     KfTargetCandidate *target = actor->target;
@@ -2295,7 +2242,6 @@ enum {
     ACTOR_SPINNING_CONTACT_SOUND_ID = 0x1b
 };
 
-ADDRESS(0x8003debc, 0x248c)
 void actor_update_behavior(void)
 {
     KfActor *actor = actor_status.current;
@@ -3483,7 +3429,6 @@ behavior_done:
     }
 }
 
-ADDRESS(0x80040348, 0x1dc)
 void actor_update_frame(void)
 {
     KfActor *actor;
@@ -3535,7 +3480,6 @@ void actor_update_frame(void)
     actor_bind_current(NULL);
 }
 
-ADDRESS(0x80040524, 0x74)
 void actor_fixup_group_targets(void)
 {
     KfTargetGroup *group = actor_status.target_groups;
@@ -3562,7 +3506,6 @@ void actor_fixup_group_targets(void)
     }
 }
 
-ADDRESS(0x80040598, 0x1cc)
 void actor_load_records(const KfActorLoadRecord *records)
 {
     KfActor *actor = actor_status.actors;

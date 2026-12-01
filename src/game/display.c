@@ -1,4 +1,3 @@
-#include <kf/lib/address.h>
 #include <kf/game/map_placed.h>
 #include <psyq/pad.h>
 #include <kf/lib/null.h>
@@ -86,7 +85,6 @@ enum {
 #define DISPLAY scene_display_sys.display_state
 
 
-DATA(0x800676f4, 0x7e, ".data")
 KfNotificationQuad notification_quads[7] = {
     {KF_SPRITE_HIDDEN, 0, 0, 127, 14, 96, 203, 127, 14, 0x7f24, 0x1b},
     {KF_SPRITE_HIDDEN, 0, 0, 127, 14, 160, 203, 127, 14, 0x7f24, 0x1b},
@@ -97,7 +95,6 @@ KfNotificationQuad notification_quads[7] = {
     {KF_SPRITE_END, 0, 0, 0, 0, 0, 0, 0, 0, 0}
 };
 
-DATA(0x80067774, 0x21c, ".data")
 KfRenderModelRow render_model_rows[KF_RENDER_MODEL_ROW_COUNT] = {
     {KF_SPRITE_VISIBLE, 0, KF_LIGHTING_HUD_COMPASS,  0, 0, { 85,  85, 85, 0}, {290, 32, 50, 0}, {0}, NULL},
     {KF_SPRITE_VISIBLE, 0, KF_LIGHTING_HUD,  1, 0, {256, 256,256, 0}, { 28, 25, 32, 0}, {0}, NULL},
@@ -116,11 +113,9 @@ KfRenderModelRow render_model_rows[KF_RENDER_MODEL_ROW_COUNT] = {
     {KF_SPRITE_END}
 };
 
-DATA(0x80067990, 0x10, ".data")
 static RECT render_palette_rects[2] = {{0, 500, 16, 1}, {0, 499, 16, 1}};
 
 /* Startup may replace this load-image table from the archive. */
-DATA(0x800679a0, 0xdc0, ".data")
 KfCollisionDefaultRow collision_default_rows[KF_COLLISION_ROW_COUNT] = {
     {0},
     {0},
@@ -204,7 +199,6 @@ KfCollisionDefaultRow collision_default_rows[KF_COLLISION_ROW_COUNT] = {
     {0},
 };
 
-DATA(0x80068760, 0x1c, ".data")
 KfMapMaskShapePair map_mask_pitch_shape_pairs[7] = {
     {0x0500, 0x0000},
     {(s16)0xf720, (s16)0xfb20},
@@ -215,39 +209,29 @@ KfMapMaskShapePair map_mask_pitch_shape_pairs[7] = {
     {(s16)0xff80, (s16)0xfb80},
 };
 
-DATA(0x8006e604, 0x4, ".sdata")
 CVECTOR map_textured_primitive_color = {128, 128, 128, 0};
 
-DATA(0x8006e608, 0x4, ".sdata")
 s32 render_model_yaw_smoothing_accumulator = 0;
 
-DATA(0x8006e60c, 0x4, ".sdata")
 static s32 display_unreferenced_sdata_word = 0;
 
-DATA(0x8006e610, 0x8, ".sdata")
 RECT menu_transition_rect = {KF_DISPLAY_WIDTH, 0, KF_DISPLAY_WIDTH, KF_DISPLAY_HEIGHT};
 
-DATA(0x800fc99c, 0x32000, ".bss")
 u8 ot_packet_memory[KF_DISPLAY_BUFFER_COUNT * KF_GAME_PRIMITIVE_BUFFER_BYTES];
 
-DATA(0x8017e084, 0x17cf0, ".bss")
 KfGraphicsRuntimeGame scene_display_sys;
 
-DATA(0x801da554, 0x4, ".bss")
 s32 frame_cleared_state;
 
 enum { KF_TMD_DEPTH_SHIFT = 2 };
 
-RODATA(0x80011410, 0x74)
 
-ADDRESS(0x8002dddc, 0x30)
 void fog_set_near(s32 distance)
 {
     GRAPHICS.render_grid.fog_near_distance = distance;
     SetFogNear((distance & KF_FOG_DISTANCE_MASK) >> 1, KF_PROJECTION_DISTANCE);
 }
 
-ADDRESS(0x8002de0c, 0x174)
 void display_initialize(void)
 {
     ResetGraph(KF_GPU_RESET_KEEP_DISPLAY);
@@ -273,7 +257,6 @@ void display_initialize(void)
     display_reset();
 }
 
-ADDRESS(0x8002df80, 0xe4)
 void display_reset(void)
 {
     u8 *memory;
@@ -307,7 +290,6 @@ void display_reset(void)
     pool_reset();
 }
 
-ADDRESS(0x8002e064, 0x98)
 void display_begin_frame(void)
 {
     DISPLAY.buffer_index = display_next_buffer(DISPLAY.buffer_index);
@@ -320,7 +302,6 @@ void display_begin_frame(void)
     GRAPHICS.frame_counter_a = 0;
 }
 
-ADDRESS(0x8002e0fc, 0x94)
 void display_present_frame(void)
 {
     DrawSync(0);
@@ -330,32 +311,27 @@ void display_present_frame(void)
     DrawOTag(DISPLAY.ordering_table + (KF_GAME_ORDERING_TABLE_LENGTH - 1));
 }
 
-ADDRESS(0x8002e190, 0x2c)
 void tmd_select(u16 slot)
 {
     GRAPHICS.tmd_state.current_asset = GRAPHICS.tmd_state.slots[slot];
 }
 
-ADDRESS(0x8002e1bc, 0x24)
 KfTmdObject *tmd_get_object(u16 index)
 {
     return TMD_OBJECTS(GRAPHICS.tmd_state.current_asset) + index;
 }
 
-ADDRESS(0x8002e1e0, 0x10)
 void tmd_set_current_vertices(SVECTOR *vertices)
 {
     GRAPHICS.current_tmd_vertices = vertices;
 }
 
-ADDRESS(0x8002e1f0, 0x3c)
 void tmd_select_object_vertices(u16 index)
 {
     GRAPHICS.current_tmd_vertices =
         TMD_OBJECT_VERTICES(GRAPHICS.tmd_state.current_asset, tmd_get_object(index));
 }
 
-ADDRESS(0x8002e22c, 0xe8)
 void display_set_view_transform(const VECTOR *position, const SVECTOR *rotation)
 {
     struct KfEulerAngles angles;
@@ -378,7 +354,6 @@ void display_set_view_transform(const VECTOR *position, const SVECTOR *rotation)
     matrix_set_rotation_x(angles.x, &GRAPHICS.render_state.pitch_matrix);
 }
 
-ADDRESS(0x8002e314, 0x2d4)
 void tmd_prepare_primitive_indices(KfTmdHeader *tmd)
 {
     KfTmdObject *object;
@@ -474,26 +449,22 @@ void tmd_prepare_primitive_indices(KfTmdHeader *tmd)
     }
 }
 
-ADDRESS(0x8002e5e8, 0x40)
 void tmd_register(u16 slot, KfTmdHeader *tmd)
 {
     scene_display_sys.tmd_state.current_asset = scene_display_sys.tmd_state.slots[slot] = tmd;
     tmd_prepare_primitive_indices(tmd);
 }
 
-ADDRESS(0x8002e628, 0x20)
 void tmd_set_slot(u16 slot, KfTmdHeader *tmd)
 {
     scene_display_sys.tmd_state.slots[slot] = tmd;
 }
 
 /* Left empty in retail. */
-ADDRESS(0x8002e648, 0x8)
 void tmd_release_slot(void)
 {
 }
 
-ADDRESS(0x8002e650, 0x17c)
 void tmd_project_vertices_with_fog(s32 count)
 {
     KfScreenVertex *projected;
@@ -539,7 +510,6 @@ void tmd_project_vertices_with_fog(s32 count)
     }
 }
 
-ADDRESS(0x8002e7cc, 0x144)
 void tmd_project_vertices_mark_clipped(s32 count)
 {
     KfScreenVertex *projected;
@@ -579,7 +549,6 @@ void tmd_project_vertices_mark_clipped(s32 count)
     }
 }
 
-ADDRESS(0x8002e910, 0xa8)
 void tmd_transform_vertices(s32 count)
 {
     KfScreenVertex *projected;
@@ -601,7 +570,6 @@ void tmd_transform_vertices(s32 count)
     }
 }
 
-ADDRESS(0x8002e9b8, 0xa8)
 void tmd_transform_vertices_depth(s32 count, s16 depth)
 {
     KfScreenVertex *projected;
@@ -623,7 +591,6 @@ void tmd_transform_vertices_depth(s32 count, s16 depth)
     }
 }
 
-ADDRESS(0x8002ea60, 0x8c)
 void tmd_project_vertices(s32 count)
 {
     KfScreenVertex *projected;
@@ -648,7 +615,6 @@ void tmd_project_vertices(s32 count)
 #define TMD_VECTOR(base, offset) ((SVECTOR *)((u8 *)(base) + (offset)))
 #define TMD_XY(vertex) (*(long *)(vertex))
 
-ADDRESS(0x8002eaec, 0x728)
 void render_enqueue_blended_tmd(u16 object_index, s32 depth_bias,
                    KF_ENUM_PARAM(KfRenderQueueMode, s32) render_mode)
 {
@@ -853,7 +819,6 @@ void render_enqueue_blended_tmd(u16 object_index, s32 depth_bias,
     }
 }
 
-ADDRESS(0x8002f214, 0x704)
 void render_enqueue_textured_tmd(u16 object_index, s32 depth_bias)
 {
     KfTmdObject *object;
@@ -1056,7 +1021,6 @@ void render_enqueue_textured_tmd(u16 object_index, s32 depth_bias)
     }
 }
 
-ADDRESS(0x8002f918, 0x5b4)
 void render_enqueue_tmd_fixed_depth(u16 object_index, s32 blend_mode, s32 fixed_depth)
 {
     KfTmdObject *object;
@@ -1243,7 +1207,6 @@ void render_enqueue_tmd_fixed_depth(u16 object_index, s32 blend_mode, s32 fixed_
     }
 }
 
-ADDRESS(0x8002fecc, 0x41c)
 void render_enqueue_map(u16 object_index)
 {
     KfTmdObject *object;
@@ -1361,7 +1324,6 @@ void render_enqueue_map(u16 object_index)
     (scene_display_sys.clip_result_vertices[index])
 #define CLIPPED_MAP_XY(vertex) (*(long *)&(vertex)->sxy)
 
-ADDRESS(0x800302e8, 0x258)
 void render_enqueue_clipped_tmd_polygon(s32 vertex_count, SVECTOR *normal, u16 clut, u16 tpage,
                    u32 mode, s32 depth_bias)
 {
@@ -1432,7 +1394,6 @@ void render_enqueue_clipped_tmd_polygon(s32 vertex_count, SVECTOR *normal, u16 c
 #define FT4_FACE ((KfTmdFt4 *)packet)
 #define FT3_FACE ((KfTmdFt3 *)packet)
 
-ADDRESS(0x80030540, 0x754)
 void render_enqueue_tmd_with_clipping(u16 object_index, s32 depth_bias,
                    KfTmdPreparedAsset *prepared_asset)
 {
@@ -1678,7 +1639,6 @@ void render_enqueue_tmd_with_clipping(u16 object_index, s32 depth_bias,
     packet += (WORD_BYTE(1) + 1) * KF_TMD_WORD_BYTES; \
 } while (0)
 
-ADDRESS(0x80030c94, 0xcbc)
 void tmd_prepare_subdivided_object(KfTmdHeader *asset, s32 object_index, u8 *out)
 {
     SVECTOR corners[4];
@@ -1845,7 +1805,6 @@ void tmd_prepare_subdivided_object(KfTmdHeader *asset, s32 object_index, u8 *out
 #undef SUBDIVIDE_WRITE_INDEX_WORD
 #undef SUBDIVIDE_NEXT_PACKET
 
-ADDRESS(0x80031950, 0x1cc)
 void render_map_cell_object(const KfMapCellShape *shape, SVECTOR *position,
                             KfMapLayerMask flags)
 {
@@ -1904,7 +1863,6 @@ enum {
     KF_MAP_GRID_ELEVATION_LENGTH = 1 << KF_MAP_CELL_ELEVATION_SHIFT
 };
 
-ADDRESS(0x80031b1c, 0x178)
 void render_map_cell_layers(s32 x, s32 z, KfMapLayerMask flags)
 {
     KfMapOccupancyCell *cell = &pl_ext_7540.map_cells[z][x];
@@ -1947,7 +1905,6 @@ void render_map_cell_layers(s32 x, s32 z, KfMapLayerMask flags)
     }
 }
 
-ADDRESS(0x80031c94, 0xc8)
 void render_map_cell_window(void)
 {
     s32 row;
@@ -1982,7 +1939,6 @@ void render_map_cell_window(void)
     }
 }
 
-ADDRESS(0x80031d5c, 0x18c)
 void render_active_model_rows(void)
 {
     KfRenderModelRow *model_row;
@@ -2028,7 +1984,6 @@ void render_active_model_rows(void)
     } while (model_row->state != KF_SPRITE_END);
 }
 
-ADDRESS(0x80031ee8, 0x144)
 void render_textured_quad(s32 x, s32 y, s32 right, s32 bottom,
                    u8 texture_u, u8 texture_v, u8 texture_width,
                    u8 texture_height, u8 semitrans, u16 tpage,
@@ -2067,7 +2022,6 @@ void render_textured_quad(s32 x, s32 y, s32 right, s32 bottom,
     }
 }
 
-ADDRESS(0x8003202c, 0x90)
 void render_sliding_panel_primary(void)
 {
     s32 y = cur_avatar_status.collision_lower_clearance;
@@ -2082,7 +2036,6 @@ void render_sliding_panel_primary(void)
     }
 }
 
-ADDRESS(0x800320bc, 0x90)
 void render_sliding_panel_secondary(void)
 {
     s32 y = cur_avatar_status.collision_upper_clearance;
@@ -2097,7 +2050,6 @@ void render_sliding_panel_secondary(void)
     }
 }
 
-ADDRESS(0x8003214c, 0xc0)
 void render_color_overlay(void)
 {
     if (scene_display_sys.color_overlay_control != KF_COLOR_OVERLAY_OFF) {
@@ -2114,7 +2066,6 @@ void render_color_overlay(void)
     }
 }
 
-ADDRESS(0x8003220c, 0x28)
 void render_set_color_overlay(KfColorOverlayControl control, u8 red, u8 green, u8 blue)
 {
     scene_display_sys.color_overlay_control = control;
@@ -2123,7 +2074,6 @@ void render_set_color_overlay(KfColorOverlayControl control, u8 red, u8 green, u
     scene_display_sys.color_overlay_rgb[2] = blue;
 }
 
-ADDRESS(0x80032234, 0x138)
 void render_accumulated_color_overlay(void)
 {
     if (scene_display_sys.color_overlay_sample_count != 0) {
@@ -2139,7 +2089,6 @@ void render_accumulated_color_overlay(void)
     }
 }
 
-ADDRESS(0x8003236c, 0x94)
 void accumulate_color_overlay(s32 first, s32 second, s32 third, s32 scale)
 {
     scene_display_sys.color_overlay_sample_count++;
@@ -2148,7 +2097,6 @@ void accumulate_color_overlay(s32 first, s32 second, s32 third, s32 scale)
     scene_display_sys.color_overlay_blue_sum += (third * scale) >> KF_FIXED12_BITS;
 }
 
-ADDRESS(0x80032400, 0x188)
 void render_player_weapon(void)
 {
     s32 cell_x;
@@ -2194,7 +2142,6 @@ void render_player_weapon(void)
     }
 }
 
-ADDRESS(0x80032588, 0x53c)
 void render_world_model(KfMapLayerMask map_layer, u16 asset_index, const VECTOR *position,
                    const struct KfEulerAngles *rotation, const SVECTOR *scale,
                    KfPoolRecord **cache, MATRIX *world_matrix, KF_ENUM_PARAM(KfAnimationClip, u16) clip,
@@ -2341,7 +2288,6 @@ void render_world_model(KfMapLayerMask map_layer, u16 asset_index, const VECTOR 
     }
 }
 
-ADDRESS(0x80032ac4, 0x214)
 void render_animated_object(u16 asset_index, const struct KfEulerAngles *rotation,
                    KfPoolRecord **cache, KF_ENUM_PARAM(KfAnimationClip, u16) clip, u16 phase,
                    s32 blend_mode, s32 lighting_flags, s16 depth)
@@ -2393,7 +2339,6 @@ void render_animated_object(u16 asset_index, const struct KfEulerAngles *rotatio
     }
 }
 
-ADDRESS(0x80032cd8, 0x68)
 KfAssetHeader *resource_registry_get(u16 index)
 {
     KfAssetHeader *asset = scene_display_sys.asset_registry_entries[index];
@@ -2408,7 +2353,6 @@ KfAssetHeader *resource_registry_get(u16 index)
     return NULL;
 }
 
-ADDRESS(0x80032d40, 0x38)
 void resource_tmd_read_complete(u8 *block)
 {
     KfAssetHeader *asset = (KfAssetHeader *)block;
@@ -2417,7 +2361,6 @@ void resource_tmd_read_complete(u8 *block)
     memory_block_set_kind(block, KF_MEMORY_BLOCK_OWNED);
 }
 
-ADDRESS(0x80032d78, 0x70)
 KF_ENUM_PARAM(KfMapLayerMask, u32) map_cell_layer_mask(const VECTOR *position)
 {
     s32 z = (position->vz >> KF_MAP_CELL_POSITION_SHIFT) + scene_display_sys.render_state.cell_origin_z;
@@ -2433,7 +2376,6 @@ KF_ENUM_PARAM(KfMapLayerMask, u32) map_cell_layer_mask(const VECTOR *position)
     return scene_display_sys.render_grid.map_cell_layer_masks[z][x];
 }
 
-ADDRESS(0x80032de8, 0xc4)
 KF_ENUM_PARAM(KfMapLayerMask, u32) map_cell_layer_mask_radius(
     const VECTOR *position, s32 radius)
 {
@@ -2464,7 +2406,6 @@ KF_ENUM_PARAM(KfMapLayerMask, u32) map_cell_layer_mask_radius(
     return mask;
 }
 
-ADDRESS(0x80032eac, 0x64)
 b32 map_cell_visible(const VECTOR *position, s32 radius_x, s32 radius_z)
 {
     s32 z = position->vz >> KF_MAP_CELL_POSITION_SHIFT;
@@ -2481,7 +2422,6 @@ b32 map_cell_visible(const VECTOR *position, s32 radius_x, s32 radius_z)
     return KF_FALSE;
 }
 
-ADDRESS(0x80032f10, 0x9c)
 void resource_tmd_queue_read(s32 archive_slot, s32 archive_entry, s32 registry_index)
 {
     u32 size = cd_archive_entry_size(archive_slot, archive_entry);
@@ -2498,7 +2438,6 @@ void resource_tmd_queue_read(s32 archive_slot, s32 archive_entry, s32 registry_i
     }
 }
 
-ADDRESS(0x80032fac, 0xf0)
 void resource_vab_update_range(s32 archive_slot, s32 archive_entry, s32 vab_slot,
     s32 count, b8 *flags)
 {
@@ -2522,7 +2461,6 @@ void resource_vab_update_range(s32 archive_slot, s32 archive_entry, s32 vab_slot
     }
 }
 
-ADDRESS(0x8003309c, 0x118)
 void resource_tmd_update_range(s32 archive_slot, s32 archive_entry, s32 registry_index,
     s32 count, b8 *flags)
 {
@@ -2549,7 +2487,6 @@ void resource_tmd_update_range(s32 archive_slot, s32 archive_entry, s32 registry
     }
 }
 /* The two flag ranges are consumed as byte arrays by the resource updaters. */
-ADDRESS(0x800331b4, 0xb70)
 void render_scene_and_update_resources(void)
 {
     struct KfEulerAngles rotation;
@@ -2859,7 +2796,6 @@ map_radius_check:
     scene_display_sys.map_placed_frame_counter++;
 }
 
-ADDRESS(0x80033d24, 0x154)
 void notification_draw_quad(const KfNotificationQuad *source, u16 tpage_flags, const u8 *color)
 {
     POLY_FT4 *quad = (POLY_FT4 *)scene_display_sys.display_state.primitive_buffer->cursor;
@@ -2886,7 +2822,6 @@ void notification_draw_quad(const KfNotificationQuad *source, u16 tpage_flags, c
     AddPrim((void *)(scene_display_sys.display_state.ordering_table + 1), (void *)quad);
 }
 
-ADDRESS(0x80033e78, 0x90)
 void notification_draw(void)
 {
     KfNotificationQuad *quad = notification_quads;
@@ -2905,7 +2840,6 @@ void notification_draw(void)
     } while (quad->kind != KF_SPRITE_END);
 }
 
-ADDRESS(0x80033f08, 0xa4)
 void notify_enqueue(KF_ENUM_PARAM(KfNotificationId, s32) message_id, ...)
 {
     u8 *head;
@@ -2926,7 +2860,6 @@ void notify_enqueue(KF_ENUM_PARAM(KfNotificationId, s32) message_id, ...)
     }
 }
 
-ADDRESS(0x80033fac, 0x10)
 void notification_digit_set_v(KfNotificationDigitSprite *sprite, s32 digit)
 {
     sprite->texture_v = digit * 15;
@@ -2949,7 +2882,6 @@ static inline void notification_dequeue_group(void)
     control->effect_phase = KF_NOTIFICATION_IDLE;
 }
 
-ADDRESS(0x80033fbc, 0x300)
 void notification_update(void)
 {
     switch (scene_display_sys.notification_control.effect_phase) {
@@ -3021,14 +2953,12 @@ void notification_update(void)
     }
 }
 
-ADDRESS(0x800342bc, 0x1c)
 void display_toggle_buffer_index(void)
 {
     scene_display_sys.display_state.buffer_index =
         display_next_buffer(scene_display_sys.display_state.buffer_index);
 }
 
-ADDRESS(0x800342d8, 0x3f4)
 void render_game_frame(const VECTOR *position, const SVECTOR *rotation)
 {
     s32 remainder;
@@ -3121,7 +3051,6 @@ enum {
     KF_MENU_MODEL_FOG_NEAR = 0x59d8
 };
 
-ADDRESS(0x800346cc, 0x68)
 void menu_render_item_model(void)
 {
     SetBackColor(KF_MENU_MODEL_BACK_COLOR, KF_MENU_MODEL_BACK_COLOR, KF_MENU_MODEL_BACK_COLOR);
@@ -3133,7 +3062,6 @@ void menu_render_item_model(void)
     render_enqueue_textured_tmd(0, 0);
 }
 
-ADDRESS(0x80034734, 0xb8)
 void asset_registry_load_tmd_archive(u16 first_asset_id, u8 *archive)
 {
     u16 count = *(u16 *)archive;
@@ -3153,7 +3081,6 @@ void asset_registry_load_tmd_archive(u16 first_asset_id, u8 *archive)
     }
 }
 
-ADDRESS(0x800347ec, 0x48)
 void asset_registry_set(u16 index, KfAssetHeader *asset)
 {
     scene_display_sys.asset_registry_entries[index] = asset;
@@ -3161,7 +3088,6 @@ void asset_registry_set(u16 index, KfAssetHeader *asset)
     tmd_prepare_primitive_indices(scene_display_sys.tmd_state.current_asset);
 }
 
-ADDRESS(0x80034834, 0x38)
 void asset_registry_select(u16 index)
 {
     KfAssetHeader *asset = scene_display_sys.asset_registry_entries[index];
@@ -3171,7 +3097,6 @@ void asset_registry_select(u16 index)
 
 enum { KF_ANIMATION_BLEND_ONE = 0x1000, KF_ANIMATION_BLEND_SHIFT = 12 };
 
-ADDRESS(0x8003486c, 0xc8)
 KfAnimKeyframe *animation_select_keyframe(KfAssetHeader *asset,
     KF_ENUM_PARAM(KfAnimationClip, s32) clip_index, s32 phase, s32 *keyframe_index,
     u32 *blend_fraction)
@@ -3212,7 +3137,6 @@ selected:
 
 enum { KF_ANIMATION_SPARSE_SKIP = -32768 };
 
-ADDRESS(0x80034934, 0xc4)
 void animation_expand_sparse_vertices(SVECTOR *vertices, const SVECTOR *base,
                                       const s16 *encoded)
 {
@@ -3239,7 +3163,6 @@ void animation_expand_sparse_vertices(SVECTOR *vertices, const SVECTOR *base,
     }
 }
 
-ADDRESS(0x800349f8, 0x7c)
 void animation_decode_sparse_vertices(SVECTOR *vertices, const s16 *encoded)
 {
     s32 remaining = *encoded++;
@@ -3258,7 +3181,6 @@ void animation_decode_sparse_vertices(SVECTOR *vertices, const s16 *encoded)
     }
 }
 
-ADDRESS(0x80034a74, 0x2b8)
 void animation_apply_sparse_morph(SVECTOR *vertices, const s16 *encoded, s32 blend_fraction)
 {
     MATRIX deltas;
@@ -3339,7 +3261,6 @@ void animation_apply_sparse_morph(SVECTOR *vertices, const s16 *encoded, s32 ble
     }
 }
 
-ADDRESS(0x80034d2c, 0x7c)
 const s16 *animation_find_sparse_vertex(const s16 *encoded, s32 vertex_index)
 {
     s32 remaining = *encoded;
@@ -3367,7 +3288,6 @@ const s16 *animation_find_sparse_vertex(const s16 *encoded, s32 vertex_index)
 }
 
 
-ADDRESS(0x80034da8, 0x2d4)
 s32 animation_prepare_asset_vertices(KfPoolRecord **owner_slot, s32 asset_index,
                   KF_ENUM_PARAM(KfAnimationClip, s32) clip,
                   s32 phase, s32 vertex_count)
@@ -3461,7 +3381,6 @@ allocate_vertices:
     return (s32)cache_slot;
 }
 
-ADDRESS(0x8003507c, 0x2a0)
 b32 animation_sample_vertex(s32 asset_index, KF_ENUM_PARAM(KfAnimationClip, s32) clip, s32 phase,
                             s32 vertex_index,
                   SVECTOR *output)
@@ -3528,7 +3447,6 @@ finished:
     return KF_FALSE;
 }
 
-ADDRESS(0x8003531c, 0x60)
 u32 asset_vertex_count(s32 asset_index, KF_ENUM_PARAM(KfAnimationClip, s32) clip)
 {
     KfAssetHeader *asset = scene_display_sys.asset_registry_entries[asset_index];

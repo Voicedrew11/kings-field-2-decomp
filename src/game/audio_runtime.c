@@ -1,4 +1,3 @@
-#include <kf/lib/address.h>
 #include <kf/lib/null.h>
 #include <kf/game/audio.h>
 #include <kf/game/cd.h>
@@ -28,11 +27,9 @@ enum {
     AUDIO_SPATIAL_PAN_DIVISOR = 3400
 };
 
-DATA(0x8009b5e4, 0x158, ".bss")
 char ss_sep_area[SS_SEQ_TABSIZ * KF_AUDIO_SEQUENCE_CAPACITY * KF_AUDIO_TRACKS_PER_SEQUENCE];
 
 /* Five pooled VAB headers and the dedicated stream-slot-6 header use 0x1000 bytes each. */
-DATA(0x801659ac, 0x6000, ".bss")
 u8 sound_bank_transfer_buffer[AUDIO_VAB_STREAM_BUFFER_COUNT][AUDIO_VAB_STREAM_BUFFER_BYTES];
 typedef char kf_audio_vab_stream_buffers_size[
     sizeof(sound_bank_transfer_buffer) == 0x6000 ? 1 : -1];
@@ -40,25 +37,19 @@ typedef char kf_audio_vab_stream_buffers_size[
 /* Unreferenced: retail reserves an exported COMMON slot here that no retail
  * code reads or writes. Its type, purpose and original spelling are unknown;
  * the name fits PSYLINK's bucket order. */
-DATA(0x8016b9dc, 0xb40, ".bss")
 u8 unused_slots_b9dc[0xb40];
 
-DATA(0x80195d74, 0x2800, ".bss")
 u8 bank_head_buf[AUDIO_MAIN_VAB_HEADER_BUFFER_BYTES];
 
-DATA(0x80198574, 0xe9c, ".bss")
 KfGameAudioState sound_status;
 
-DATA(0x80199584, 0x3000, ".bss")
 u8 seq_data[AUDIO_SEQUENCE_BUFFER_BYTES];
 
 /* Unreferenced: retail reserves an exported COMMON slot here that no retail
  * code reads or writes. Its type, purpose and original spelling are unknown;
  * the name fits PSYLINK's bucket order. */
-DATA(0x8019c59c, 0x8, ".bss")
 u8 unref_buf_c59c[8];
 
-ADDRESS(0x80013a40, 0x120)
 void audio_initialize_runtime(void)
 {
     KfAudioVabSlot *vab_slot;
@@ -112,7 +103,6 @@ void audio_initialize_runtime(void)
         sound_bank_transfer_buffer[0];
 }
 
-ADDRESS(0x80013b60, 0x98)
 void audio_start_sequence(void)
 {
     if (cur_avatar_status.audio_music_enabled != KF_PLAYER_OPTION_OFF && sound_status.sequence_ready != 0) {
@@ -125,7 +115,6 @@ void audio_start_sequence(void)
     }
 }
 
-ADDRESS(0x80013bf8, 0x58)
 void audio_stop_sequence(void)
 {
     if (sound_status.sequence_active == KF_TRUE) {
@@ -135,7 +124,6 @@ void audio_stop_sequence(void)
     }
 }
 
-ADDRESS(0x80013c50, 0xb8)
 void audio_shutdown(void)
 {
     KfAudioVabSlot *slot;
@@ -159,7 +147,6 @@ void audio_shutdown(void)
     SsEnd();
 }
 
-ADDRESS(0x80013d08, 0x2c4)
 KfAudioPlaybackResult audio_play_spatial(
     s32 sound, const VECTOR *position, s32 volume, s32 max_distance,
     s32 attenuation_distance, s32 note_offset)
@@ -220,7 +207,6 @@ KfAudioPlaybackResult audio_play_spatial(
     return KF_AUDIO_PLAYED;
 }
 
-ADDRESS(0x80013fcc, 0x34)
 KfAudioPlaybackResult audio_play_spatial_default_range(
     s32 sound, const VECTOR *position, s16 volume, s32 note_offset)
 {
@@ -228,7 +214,6 @@ KfAudioPlaybackResult audio_play_spatial_default_range(
         KF_AUDIO_DEFAULT_ATTENUATION_DISTANCE, note_offset);
 }
 
-ADDRESS(0x80014000, 0x34)
 KfAudioPlaybackResult audio_play_spatial_range(
     s32 sound, const VECTOR *position, s16 volume, s32 max_distance,
     s32 attenuation_distance, s32 note_offset)
@@ -237,7 +222,6 @@ KfAudioPlaybackResult audio_play_spatial_range(
         sound, position, volume, max_distance, attenuation_distance, note_offset);
 }
 
-ADDRESS(0x80014034, 0x78)
 void audio_key_off_handle(KfAudioVoiceHandle *handle)
 {
     KfAudioVoiceParams *voice = &sound_status.voices.params[(u8)handle->sound_id];
@@ -248,7 +232,6 @@ void audio_key_off_handle(KfAudioVoiceHandle *handle)
     }
 }
 
-ADDRESS(0x800140ac, 0xac)
 void audio_update_listener(const VECTOR *position, const SVECTOR *rotation)
 {
     if (position != NULL) {
@@ -261,13 +244,11 @@ void audio_update_listener(const VECTOR *position, const SVECTOR *rotation)
     }
 }
 
-ADDRESS(0x80014158, 0x24)
 void audio_play_sound(s32 sound, s32 volume)
 {
     audio_key_on(sound, volume, volume, 0);
 }
 
-ADDRESS(0x8001417c, 0x64)
 void audio_refresh_voice_handles(void)
 {
     u8 status[KF_AUDIO_SPU_VOICE_COUNT];
@@ -286,7 +267,6 @@ void audio_refresh_voice_handles(void)
     } while (index != -1);
 }
 
-ADDRESS(0x800141e0, 0x114)
 KfAudioVoiceHandle *audio_allocate_voice_handle(s32 sound_id)
 {
     KfAudioVoiceHandle *handle;
@@ -339,7 +319,6 @@ KfAudioVoiceHandle *audio_allocate_voice_handle(s32 sound_id)
     return lowest_priority_handle;
 }
 
-ADDRESS(0x800142f4, 0x11c)
 void audio_key_on(s32 sound, s32 left_volume, s32 right_volume, s32 note_offset)
 {
     KfAudioVoiceParams *voice;
@@ -369,7 +348,6 @@ void audio_key_on(s32 sound, s32 left_volume, s32 right_volume, s32 note_offset)
     handle->sound_id = sound;
 }
 
-ADDRESS(0x80014410, 0x124)
 void audio_vab_stream_callback(KfCdRequest *request)
 {
     KfAudioVabSlot *vab_slot;
@@ -408,7 +386,6 @@ void audio_vab_stream_callback(KfCdRequest *request)
     }
 }
 
-ADDRESS(0x80014534, 0x13c)
 void cd_request_service_vab(void)
 {
     KfCdRequest *request;
@@ -452,7 +429,6 @@ void cd_request_service_vab(void)
     }
 }
 
-ADDRESS(0x80014670, 0xdc)
 KfAudioVabStreamSlot *audio_acquire_vab_stream_slot(void)
 {
     KfAudioVabStreamSlot *stream_slot;
@@ -494,7 +470,6 @@ KfAudioVabStreamSlot *audio_acquire_vab_stream_slot(void)
     return NULL;
 }
 
-ADDRESS(0x8001474c, 0xd0)
 void audio_queue_vab_stream(s32 archive_slot, s32 archive_entry, s32 vab_slot_index)
 {
     KfAudioVabSlot *vab_slot;

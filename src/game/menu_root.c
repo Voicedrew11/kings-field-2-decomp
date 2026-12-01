@@ -5,7 +5,6 @@
 #include <kf/game/card.h>
 #include <kf/game/menu.h>
 #include <kf/game/player.h>
-#include <kf/lib/address.h>
 #include <psyq/pad.h>
 #include <kf/game/event_counter.h>
 #include <kf/game/cd.h>
@@ -25,7 +24,6 @@
 #include <kf/game/tmd.h>
 #include <kf/game/pool.h>
 
-RODATA(0x80011098, 0x6c)
 
 /* Used before the unit's data below. C++ has no tentative definitions, so
  * the modern view keeps this one and omits the claimed repetition. */
@@ -90,7 +88,6 @@ static inline void menu_copy_label_row(u8 *destination, const u8 *source)
     memcpy((void *)destination, (const void *)source, sizeof(KfMenuLabelSuffix));
 }
 
-ADDRESS(0x80018834, 0x8)
 void menu_unused_stub(void)
 {
 }
@@ -102,7 +99,6 @@ enum {
     MENU_CD_WAIT_TILE_RIGHT_BOTTOM = 24
 };
 
-ADDRESS(0x8001883c, 0x644)
 void cd_wait_animate_loading_tiles(void)
 {
     RECT rect;
@@ -263,7 +259,6 @@ void cd_wait_animate_loading_tiles(void)
     cd_wait_frame++;
 }
 
-ADDRESS(0x80018e80, 0x2ac)
 s32 menu_run_root_controller(void)
 {
     s32 cursor = 0;
@@ -362,7 +357,6 @@ s32 menu_run_root_controller(void)
     return outcome;
 }
 
-ADDRESS(0x8001912c, 0xd8)
 void menu_draw_location_number(void)
 {
     KfMenuGlyphString row;
@@ -388,7 +382,6 @@ void menu_draw_location_number(void)
     menu_draw_number(&menu_sprite_defs[KF_MENU_SPRITE_NUMBER_ATLAS], &row);
 }
 
-ADDRESS(0x80019204, 0x240)
 s32 menu_item_selection_controller(void)
 {
     KfItemMenuList menu;
@@ -464,7 +457,6 @@ s32 menu_item_selection_controller(void)
     return outcome;
 }
 
-ADDRESS(0x80019444, 0xe4)
 s32 menu_collect_masked_item_rows(const u8 *mask, KfMenuGlyphRow *rows,
     u8 *values, u8 *indices, s32 first, s32 last)
 {
@@ -491,7 +483,6 @@ s32 menu_collect_masked_item_rows(const u8 *mask, KfMenuGlyphRow *rows,
     return count;
 }
 
-ADDRESS(0x80019528, 0x1a0)
 s32 menu_collect_available_item_rows(const u8 *mask, KfMenuGlyphRow *rows,
     u8 *values, u8 *indices, s32 first, s32 last)
 {
@@ -532,7 +523,6 @@ s32 menu_collect_available_item_rows(const u8 *mask, KfMenuGlyphRow *rows,
     return count;
 }
 
-ADDRESS(0x800196c8, 0x10c)
 s32 menu_collect_stocked_item_rows(const u8 *mask, KfMenuGlyphRow *rows,
     u8 *values, u8 *indices, s32 first, s32 last)
 {
@@ -559,7 +549,6 @@ s32 menu_collect_stocked_item_rows(const u8 *mask, KfMenuGlyphRow *rows,
     return count;
 }
 
-ADDRESS(0x800197d4, 0x2b4)
 void menu_apply_item_effect(KF_ENUM_PARAM(KfObjectId, s32) item_id)
 {
     u16 current_hp;
@@ -621,7 +610,6 @@ void menu_apply_item_effect(KF_ENUM_PARAM(KfObjectId, s32) item_id)
     menu_play_sound_cue(KF_MENU_SOUND_ITEM_USED);
 }
 
-ADDRESS(0x80019a88, 0x6c)
 void player_clear_and_cap_status_effects(void)
 {
     if (cur_avatar_status.paralysis_timer > 0) {
@@ -635,7 +623,6 @@ void player_clear_and_cap_status_effects(void)
     player_cap_darkness_phase();
 }
 
-ADDRESS(0x80019af4, 0x30)
 void player_cap_darkness_phase(void)
 {
     if (cur_avatar_status.darkness_phase > MENU_STATUS_RELIEF_CAP) {
@@ -644,7 +631,6 @@ void player_cap_darkness_phase(void)
     }
 }
 
-ADDRESS(0x80019b24, 0x30)
 void player_cap_curse_strength(void)
 {
     if (cur_avatar_status.curse_strength > MENU_STATUS_RELIEF_CAP) {
@@ -653,7 +639,6 @@ void player_cap_curse_strength(void)
     }
 }
 
-ADDRESS(0x80019b54, 0x4f8)
 void menu_show_map_preview(s32 menu_code)
 {
     u32 index;
@@ -711,7 +696,6 @@ void menu_show_map_preview(s32 menu_code)
     memory_free(image);
 }
 
-ADDRESS(0x8001a04c, 0x19c)
 s32 menu_choose_magic_action(void)
 {
     KfMagicMenuList menu;
@@ -768,7 +752,6 @@ s32 menu_choose_magic_action(void)
     return outcome;
 }
 
-ADDRESS(0x8001a1e8, 0xf4)
 s32 menu_collect_available_magic_rows(const KfMagicRecord *records,
     KfMenuGlyphRow *rows, s32 *values, u8 *indices, s32 first, s32 last)
 {
@@ -812,7 +795,6 @@ enum {
     MENU_CATEGORY_COUNT = 10
 };
 
-ADDRESS(0x8001a2dc, 0x208)
 void menu_equipment_list_controller(void)
 {
     KfMenuRenderList menu;
@@ -867,7 +849,6 @@ void menu_equipment_list_controller(void)
 }
 
 
-ADDRESS(0x8001a4e4, 0x204)
 void menu_build_equipped_label_rows(KfMenuLabelSuffix *rows)
 {
     u8 selected[MENU_CATEGORY_COUNT];
@@ -909,7 +890,6 @@ void menu_build_equipped_label_rows(KfMenuLabelSuffix *rows)
     }
 }
 
-ADDRESS(0x8001a6e8, 0x460)
 void menu_equipment_category_controller(s32 category)
 {
     KfItemMenuList menu;
@@ -1058,7 +1038,6 @@ void menu_equipment_category_controller(s32 category)
         }
 }
 
-ADDRESS(0x8001ab48, 0x23c)
 void menu_choose_primary_magic_shortcut(void)
 {
     KfMagicMenuList menu;
@@ -1118,7 +1097,6 @@ void menu_choose_primary_magic_shortcut(void)
     }
 }
 
-ADDRESS(0x8001ad84, 0x34c)
 void menu_item_magic_controller(void)
 {
     KfMenuRenderList menu;
@@ -1211,7 +1189,6 @@ void menu_item_magic_controller(void)
 }
 
 
-ADDRESS(0x8001b0d0, 0x88)
 void menu_show_combat_attributes(void)
 {
     s32 current = KF_MENU_RESULT_PENDING;
@@ -1233,7 +1210,6 @@ void menu_show_combat_attributes(void)
     }
 }
 
-ADDRESS(0x8001b158, 0x204)
 void menu_item_use_controller(void)
 {
     KfItemMenuList menu;
@@ -1297,7 +1273,6 @@ void menu_item_use_controller(void)
     }
 }
 
-ADDRESS(0x8001b35c, 0x198)
 s32 menu_run_card_choice(void)
 {
     KfMenuGlyphString labels[2];
@@ -1353,7 +1328,6 @@ s32 menu_run_card_choice(void)
     return outcome;
 }
 
-ADDRESS(0x8001b4f4, 0x2b4)
 s32 menu_card_load_browser(void)
 {
     struct DIRENTRY entries[KF_CARD_DIRECTORY_CAPACITY];
@@ -1432,7 +1406,6 @@ s32 menu_card_load_browser(void)
     return outcome;
 }
 
-ADDRESS(0x8001b7a8, 0x104)
 s32 menu_card_build_slot_rows(const struct DIRENTRY *card_entries, u8 *glyph_rows,
     s32 *experience_values, u8 *levels, s32 *slot_ids)
 {
@@ -1462,7 +1435,6 @@ s32 menu_card_build_slot_rows(const struct DIRENTRY *card_entries, u8 *glyph_row
     return count;
 }
 
-ADDRESS(0x8001b8ac, 0x11c)
 void menu_show_dialog_panel(s32 panel, const KfMenuGlyphString *rows, s32 count,
     s32 detail0, s32 detail1, s32 detail2, s32 detail3, s32 detail4,
     s32 detail5)
@@ -1489,7 +1461,6 @@ void menu_show_dialog_panel(s32 panel, const KfMenuGlyphString *rows, s32 count,
     } while (frame < 2);
 }
 
-ADDRESS(0x8001b9c8, 0x1b4)
 s32 menu_prompt_two_option(void)
 {
     KfMenuGlyphString labels[2];
@@ -1567,7 +1538,6 @@ enum {
     KF_MENU_OPTION_CANCEL_ROW = KF_MENU_OPTION_COUNT
 };
 
-ADDRESS(0x8001bb7c, 0x2e4)
 void menu_options_controller(void)
 {
     KfPlayerOption selected[KF_MENU_OPTION_COUNT];
@@ -1656,7 +1626,6 @@ void menu_options_controller(void)
     cur_avatar_status.walking_bob_enabled = selected[KF_MENU_OPTION_WALKING_BOB_ROW];
 }
 
-ADDRESS(0x8001be60, 0x30c)
 s32 menu_card_browser(void)
 {
     struct DIRENTRY entries[KF_CARD_DIRECTORY_CAPACITY];
@@ -1749,7 +1718,6 @@ s32 menu_card_browser(void)
     return outcome;
 }
 
-ADDRESS(0x8001c16c, 0x250)
 s32 menu_card_load_slot_browser(void)
 {
     struct DIRENTRY entries[KF_CARD_DIRECTORY_CAPACITY];
@@ -1820,7 +1788,6 @@ s32 menu_card_load_slot_browser(void)
     return outcome;
 }
 
-ADDRESS(0x8001c3bc, 0xf8)
 void menu_build_card_probe_error_rows(KfMenuGlyphString *row)
 {
     const KfMenuGlyphRow *labels = (const KfMenuGlyphRow *)menu_label_suffixes;
@@ -1834,7 +1801,6 @@ void menu_build_card_probe_error_rows(KfMenuGlyphString *row)
     memcpy((void *)row->glyphs.codes, (const void *)labels[18].codes, sizeof(KfMenuGlyphRow));
 }
 
-ADDRESS(0x8001c4b4, 0x170)
 void menu_build_card_full_rows(KfMenuGlyphString *row)
 {
     const KfMenuGlyphRow *labels = (const KfMenuGlyphRow *)menu_label_suffixes;
@@ -1852,7 +1818,6 @@ void menu_build_card_full_rows(KfMenuGlyphString *row)
     memcpy((void *)row->glyphs.codes, (const void *)labels[9].codes, sizeof(KfMenuGlyphRow));
 }
 
-ADDRESS(0x8001c624, 0x268)
 void menu_card_save_browser(void)
 {
     struct DIRENTRY entries[KF_CARD_DIRECTORY_CAPACITY];
@@ -1937,7 +1902,6 @@ void menu_card_save_browser(void)
     while (PadRead(1) == 0) {} \
 } while (0)
 
-ADDRESS(0x8001c88c, 0x1e4)
 void menu_card_save_slot(s32 slot)
 {
     KfMenuGlyphString rows[4];
@@ -1982,7 +1946,6 @@ void menu_card_save_slot(s32 slot)
     input_wait_release();
 }
 
-ADDRESS(0x8001ca70, 0x2f0)
 s32 menu_confirm_card_format(s32 kind)
 {
     const KfMenuGlyphRow *labels_table = (const KfMenuGlyphRow *)menu_label_suffixes;
@@ -2051,7 +2014,6 @@ s32 menu_confirm_card_format(s32 kind)
 }
 
 
-ADDRESS(0x8001cd60, 0x80)
 void menu_prepare_card_browser_rows(KfMenuGlyphString *row)
 {
     row->position.x = 85;
@@ -2060,7 +2022,6 @@ void menu_prepare_card_browser_rows(KfMenuGlyphString *row)
         sizeof menu_label_suffixes[0]);
 }
 
-ADDRESS(0x8001cde0, 0xf8)
 void menu_prepare_card_io_error_rows(KfMenuGlyphString *row)
 {
     row->position.x = 96;
@@ -2074,7 +2035,6 @@ void menu_prepare_card_io_error_rows(KfMenuGlyphString *row)
         sizeof menu_label_suffixes[3]);
 }
 
-ADDRESS(0x8001ced8, 0xf8)
 void menu_prepare_card_format_declined_rows(KfMenuGlyphString *row)
 {
     row->position.x = 79;
@@ -2088,7 +2048,6 @@ void menu_prepare_card_format_declined_rows(KfMenuGlyphString *row)
         sizeof menu_label_suffixes[7]);
 }
 
-ADDRESS(0x8001cfd0, 0xf8)
 void menu_prepare_card_write_full_rows(KfMenuGlyphString *row)
 {
     row->position.x = 74;
@@ -2102,7 +2061,6 @@ void menu_prepare_card_write_full_rows(KfMenuGlyphString *row)
         sizeof menu_label_suffixes[20]);
 }
 
-ADDRESS(0x8001d0c8, 0x80)
 void menu_prepare_card_write_rows(KfMenuGlyphString *row)
 {
     row->position.x = 134;
@@ -2111,7 +2069,6 @@ void menu_prepare_card_write_rows(KfMenuGlyphString *row)
         sizeof menu_label_suffixes[11]);
 }
 
-ADDRESS(0x8001d148, 0x80)
 void menu_prepare_card_read_row(KfMenuGlyphString *row)
 {
     row->position.x = 130;
@@ -2120,7 +2077,6 @@ void menu_prepare_card_read_row(KfMenuGlyphString *row)
         sizeof menu_label_suffixes[13]);
 }
 
-ADDRESS(0x8001d1c8, 0x17c)
 void menu_prepare_card_read_failure_rows(KfMenuGlyphString *row, s32 kind)
 {
     row->position.x = 96;
@@ -2139,7 +2095,6 @@ void menu_prepare_card_read_failure_rows(KfMenuGlyphString *row, s32 kind)
         sizeof menu_label_suffixes[3]);
 }
 
-ADDRESS(0x8001d344, 0xf8)
 void menu_prepare_card_exit_rows(KfMenuGlyphString *row)
 {
     row->position.x = 83;
@@ -2153,7 +2108,6 @@ void menu_prepare_card_exit_rows(KfMenuGlyphString *row)
         sizeof menu_label_suffixes[15]);
 }
 
-ADDRESS(0x8001d43c, 0x108)
 void menu_draw_card_dialog_rows(const KfMenuGlyphString *rows, s32 count,
     s32 x, s32 y, s32 width, s32 height, s32 overlap_x, s32 overlap_y)
 {
@@ -2177,7 +2131,6 @@ void menu_draw_card_dialog_rows(const KfMenuGlyphString *rows, s32 count,
 }
 
 
-DATA(0x80064be4, 0xf0, ".data")
 KfMenuSpriteDef menu_sprite_defs[KF_MENU_SPRITE_COUNT] = {
     {0x1d, 0x7f64, 240, 0, 7, 14},
     {0x1d, 0x7f64, 0, 0, 8, 15},
@@ -2200,7 +2153,6 @@ KfMenuSpriteDef menu_sprite_defs[KF_MENU_SPRITE_COUNT] = {
     {0x1e, 0x7fa4, 40, 192, 28, 33},
     {0x1e, 0x7fa4, 72, 192, 33, 33},
 };
-DATA(0x80064cd4, 0x9a0, ".data")
 KfMenuWindowLayout menu_window_layouts[KF_MENU_WINDOW_COUNT] = {
     {
         {{0, 0}, {{0xff}}},
@@ -2279,7 +2231,6 @@ enum {
     KF_MENU_UPLOAD_SECOND_BUFFER_Y = 240,
     KF_MENU_CURSOR_FRAME_COUNT = 8
 };
-DATA(0x80065674, 0x108, ".data")
 KfMenuGlyphRow menu_equipment_category_labels[11] = {
     {{0x16, 0x04, 0x00, 0x0f, 0x0e, 0x0d, 0xff}},  /* WEAPON */
     {{0x0c, 0x00, 0x06, 0x08, 0x02, 0xff}},  /* MAGIC */
@@ -2293,9 +2244,7 @@ KfMenuGlyphRow menu_equipment_category_labels[11] = {
     {{0x39, 0x7f, 0x01, 0x14, 0x13, 0x13, 0x0e, 0x0d, 0xff}},  /* {39} BUTTON */
     {{0x00, 0x02, 0x02, 0x04, 0x12, 0x12, 0x7f, 0x0c, 0x04, 0x0c, 0x0e, 0x11, 0x18, 0x02, 0x00, 0x11, 0x03, 0xff}},  /* ACCESS MEMORYCARD */
 };
-DATA(0x8006577c, 0x18, ".data")
 KfMenuLabelSuffix menu_none_option_glyphs = {{0x13, 0x00, 0x0a, 0x04, 0x7f, 0x0e, 0x05, 0x05, 0xff}};  /* TAKE OFF */
-DATA(0x80065794, 0x120, ".data")
 KfMenuLabelSuffix menu_header_labels[12] = {
     {{0x04, 0x17, 0x0f, 0x04, 0x11, 0x08, 0x04, 0x0d, 0x02, 0x04, 0xff}},  /* EXPERIENCE */
     {{0x0b, 0x04, 0x15, 0x04, 0x0b, 0xff}},  /* LEVEL */
@@ -2310,7 +2259,6 @@ KfMenuLabelSuffix menu_header_labels[12] = {
     {{0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x06, 0x0e, 0x0e, 0x03, 0xff}},  /*       GOOD */
     {{0x06, 0x0e, 0x0b, 0x03, 0xff}},  /* GOLD */
 };
-DATA(0x800658b4, 0x270, ".data")
 KfMenuLabelSuffix menu_label_suffixes[26] = {
     {{0x02, 0x07, 0x04, 0x02, 0x0a, 0x08, 0x0d, 0x06, 0x7f, 0x13, 0x07, 0x04, 0x7f, 0x11, 0x00, 0x0c, 0x7f, 0x02, 0x00, 0x11, 0x03, 0xff}},  /* CHECKING THE RAM CARD */
     {{0x0f, 0x0b, 0x04, 0x00, 0x12, 0x04, 0x7f, 0x16, 0x00, 0x08, 0x13, 0xff}},  /* PLEASE WAIT */
@@ -2334,7 +2282,6 @@ KfMenuLabelSuffix menu_label_suffixes[26] = {
     {{0x11, 0x00, 0x0c, 0x7f, 0x02, 0x00, 0x11, 0x03, 0x7f, 0x08, 0x12, 0x7f, 0x05, 0x14, 0x0b, 0x0b, 0xff}},  /* RAM CARD IS FULL */
     {{0x0f, 0x0b, 0x04, 0x00, 0x12, 0x04, 0x7f, 0x08, 0x0d, 0x12, 0x04, 0x11, 0x13, 0x7f, 0x00, 0x7f, 0x0d, 0x04, 0x16, 0x7f, 0x02, 0x00, 0x11, 0x03}},  /* PLEASE INSERT A NEW CARD */
 };
-DATA(0x80065b24, 0xb40, ".data")
 KfMenuGlyphRow menu_glyph_rows[KF_ITEM_ID_COUNT] = {
     {{0x03, 0x00, 0x06, 0x06, 0x04, 0x11, 0xff}},  /* DAGGER */
     {{0x12, 0x07, 0x0e, 0x11, 0x13, 0x7f, 0x12, 0x16, 0x0e, 0x11, 0x03, 0xff}},  /* SHORT SWORD */
@@ -2457,7 +2404,6 @@ KfMenuGlyphRow menu_glyph_rows[KF_ITEM_ID_COUNT] = {
     {{0x04, 0x0b, 0x05, 0x32, 0x12, 0x7f, 0x01, 0x0e, 0x0b, 0x13, 0xff}},  /* ELF{32}S BOLT */
     {{0x00, 0xff}},  /* A */
 };
-DATA(0x80066664, 0x1e0, ".data")
 KfMenuGlyphRow menu_glyph_rows_extra[20] = {
     {{0x16, 0x00, 0x13, 0x04, 0x11, 0x7f, 0x05, 0x00, 0x0b, 0x0b, 0xff}},  /* WATER FALL */
     {{0x12, 0x13, 0x0e, 0x0d, 0x04, 0xff}},  /* STONE */
@@ -2480,7 +2426,6 @@ KfMenuGlyphRow menu_glyph_rows_extra[20] = {
     {{0x0b, 0x08, 0x06, 0x07, 0x13, 0xff}},  /* LIGHT */
     {{0x01, 0x11, 0x04, 0x00, 0x13, 0x07, 0xff}},  /* BREATH */
 };
-DATA(0x80066844, 0x2d0, ".data")
 u8 menu_item_mask_pages[6][KF_ITEM_ID_COUNT] = {
     {
         0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0,
@@ -2531,7 +2476,6 @@ u8 menu_item_mask_pages[6][KF_ITEM_ID_COUNT] = {
         0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     },
 };
-DATA(0x80066b14, 0x5a0, ".data")
 u16 menu_item_code_primary[6][KF_ITEM_ID_COUNT] = {
     {
         50000, 50000, 50000, 990, 50000, 2850, 50000, 50000, 50000, 50000, 50000, 50000,
@@ -2606,7 +2550,6 @@ u16 menu_item_code_primary[6][KF_ITEM_ID_COUNT] = {
         13500, 50000, 50000, 50000, 50000, 50000, 50000, 50000, 50000, 50000, 50000, 50000,
     },
 };
-DATA(0x800670b4, 0x4b0, ".data")
 u16 menu_item_code_secondary[5][KF_ITEM_ID_COUNT] = {
     {
         70, 120, 520, 750, 2000, 2100, 2700, 0, 0, 13500, 12800, 13000,
@@ -2669,36 +2612,22 @@ u16 menu_item_code_secondary[5][KF_ITEM_ID_COUNT] = {
         50000, 22900, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     },
 };
-DATA(0x8006e5c0, 0x4, ".sdata")
 b32 menu_item_model_allocation_pending = KF_FALSE;
-DATA(0x8006e5c4, 0x4, ".sdata")
 b32 input_press_pending = KF_FALSE;
-DATA(0x8006e5c8, 0x4, ".sdata")
 s32 menu_item_quantity = 1;
-DATA(0x8006e5cc, 0x4, ".sdata")
 s32 menu_cursor_animation_frame = 0;
-DATA(0x8006e5d0, 0x4, ".sdata")
 KfMenuCursorAnimation menu_cursor_animation_direction = KF_MENU_CURSOR_ANIMATION_FORWARD;
-DATA(0x8006e914, 0x4, ".sbss")
 #ifndef __cplusplus
 static POLY_FT4 *current_poly_ft4;
 #endif
-DATA(0x8006e91c, 0x1, ".sbss")
 static KfPlayerOption menu_saved_music_enabled;
-DATA(0x8006e924, 0x4, ".sbss")
 static u_long *menu_frame_upload_pixels;
-DATA(0x8006e92c, 0x8, ".sbss")
 static RECT menu_frame_upload_rect;
-DATA(0x8006e934, 0x8, ".sbss")
 static SVECTOR menu_item_preview_translation;
-DATA(0x8006e93c, 0x8, ".sbss")
 static SVECTOR menu_item_preview_rotation;
-DATA(0x8006e944, 0x4, ".sbss")
 static s32 menu_item_preview_rotation_step;
-DATA(0x8006eb24, 0x18, ".bss")
 static KfPrimitiveBuffer menu_saved_primitive_buffers[KF_DISPLAY_BUFFER_COUNT];
 
-ADDRESS(0x8001d544, 0x178)
 void menu_item_buy_sell_controller(s32 kind)
 {
     s32 cursor = 0;
@@ -2743,7 +2672,6 @@ void menu_item_buy_sell_controller(s32 kind)
     menu_exit_display_state(KF_FALSE);
 }
 
-ADDRESS(0x8001d6bc, 0x310)
 void menu_item_buy_controller(s32 kind)
 {
     KfItemMenuList menu;
@@ -2826,7 +2754,6 @@ void menu_item_buy_controller(s32 kind)
     }
 }
 
-ADDRESS(0x8001d9cc, 0x74)
 void menu_fill_item_counts_and_prices(const u8 *source, u8 *counts, s32 *prices,
     const u8 *indices, s32 first, s32 last, s32 group)
 {
@@ -2843,7 +2770,6 @@ void menu_fill_item_counts_and_prices(const u8 *source, u8 *counts, s32 *prices,
     }
 }
 
-ADDRESS(0x8001da40, 0x2a0)
 void menu_item_sell_controller(s32 kind)
 {
     KfItemMenuList menu;
@@ -2918,7 +2844,6 @@ void menu_item_sell_controller(s32 kind)
     }
 }
 
-ADDRESS(0x8001dce0, 0x54)
 void menu_fill_item_prices(s32 *prices, const u8 *indices, s32 first, s32 last, s32 group)
 {
     const u16 *page;
@@ -2933,7 +2858,6 @@ void menu_fill_item_prices(s32 *prices, const u8 *indices, s32 first, s32 last, 
     }
 }
 
-ADDRESS(0x8001dd34, 0x228)
 s32 menu_choose_inventory_item(void)
 {
     KfItemMenuList menu;
@@ -3005,7 +2929,6 @@ s32 menu_choose_inventory_item(void)
     menu_exit_display_state(KF_FALSE);
     return outcome;
 }
-ADDRESS(0x8001df5c, 0x394)
 void menu_item_trade_controller(void)
 {
     KfItemMenuList menu;
@@ -3102,7 +3025,6 @@ void menu_item_trade_controller(void)
     }
     menu_exit_display_state(KF_FALSE);
 }
-ADDRESS(0x8001e2f0, 0x16c)
 void menu_item_stock_choice_controller(void)
 {
     s32 cursor = 0;
@@ -3147,7 +3069,6 @@ void menu_item_stock_choice_controller(void)
     menu_exit_display_state(KF_FALSE);
 }
 
-ADDRESS(0x8001e45c, 0x2d8)
 void menu_buy_masked_stock_items(void)
 {
     KfItemMenuList menu;
@@ -3225,7 +3146,6 @@ void menu_buy_masked_stock_items(void)
     }
 }
 
-ADDRESS(0x8001e734, 0x2e0)
 void menu_buy_owned_items(void)
 {
     KfItemMenuList menu;
@@ -3304,7 +3224,6 @@ void menu_buy_owned_items(void)
     }
 }
 
-ADDRESS(0x8001ea14, 0x15c)
 s32 menu_poll_choice_input(s32 index, s32 last, s32 *selection, b32 *confirmed,
     s32 *cancelled)
 {
@@ -3345,7 +3264,6 @@ s32 menu_poll_choice_input(s32 index, s32 last, s32 *selection, b32 *confirmed,
     return index;
 }
 
-ADDRESS(0x8001eb70, 0x6c0)
 u32 menu_update_list_input(KfMenuList *list, const u8 *item_ids,
     b32 *confirmed, s32 *outcome)
 {
@@ -3471,7 +3389,6 @@ u32 menu_update_list_input(KfMenuList *list, const u8 *item_ids,
     return buttons;
 }
 
-ADDRESS(0x8001f230, 0x91c)
 void menu_draw_player_status(void)
 {
     KfMenuGlyphString heading;
@@ -3592,7 +3509,6 @@ void menu_draw_player_status(void)
     menu_draw_nine_slice_panel(161, 14, 140, 205, 1, 2);
 }
 
-ADDRESS(0x8001fb4c, 0xa74)
 void menu_draw_combat_attributes(void)
 {
     KfMenuGlyphString label;
@@ -3887,7 +3803,6 @@ void menu_draw_combat_attributes(void)
     menu_draw_nine_slice_panel(161, 14, 140, 205, 1, 2);
 }
 
-ADDRESS(0x800205c0, 0x120)
 void menu_draw_options_rows(KfMenuGlyphString *left, KfMenuGlyphString *right,
     const KfPlayerOption *selected)
 {
@@ -3920,7 +3835,6 @@ void menu_draw_options_rows(KfMenuGlyphString *left, KfMenuGlyphString *right,
     right->position.y = right_y;
 }
 
-ADDRESS(0x800206e0, 0x1f8)
 s32 menu_preview_choice(const KfMenuList *list, KfMenuConfirmKind label_kind,
     KfMenuListMode render_mode, u8 item_id)
 {
@@ -3980,7 +3894,6 @@ s32 menu_preview_choice(const KfMenuList *list, KfMenuConfirmKind label_kind,
 
 }
 
-ADDRESS(0x800208d8, 0x108)
 void menu_draw_window(KfMenuWindowKind window_kind, s32 count, s32 highlight,
     b32 confirmation)
 {
@@ -4011,7 +3924,6 @@ void menu_draw_window(KfMenuWindowKind window_kind, s32 count, s32 highlight,
         } while (index < count);
     }
 }
-ADDRESS(0x800209e0, 0xa98)
 void menu_render_list(const KfMenuList *menu, KfMenuListMode render_mode)
 {
     const KfMenuRenderList *view = (const KfMenuRenderList *)menu;
@@ -4183,7 +4095,6 @@ void menu_render_list(const KfMenuList *menu, KfMenuListMode render_mode)
 }
 enum { KF_PREVIEW_ANGLE_MASK = 0xfff };
 
-ADDRESS(0x80021478, 0xf4)
 void menu_draw_two_option(const KfMenuGlyphString *accept_label,
     const KfMenuGlyphString *decline_label, s32 selected_choice, b32 confirmation)
 {
@@ -4216,7 +4127,6 @@ void menu_draw_two_option(const KfMenuGlyphString *accept_label,
     menu_draw_string(&menu_sprite_defs[KF_MENU_SPRITE_GLYPH_ATLAS], decline_label);
 }
 
-ADDRESS(0x8002156c, 0x154)
 void menu_update_item_preview(s32 item_id)
 {
     MATRIX rotation;
@@ -4267,7 +4177,6 @@ void menu_update_item_preview(s32 item_id)
     current_poly_ft4 = (POLY_FT4 *)scene_display_sys.display_state.primitive_buffer->cursor;
 }
 
-ADDRESS(0x800216c0, 0x1f4)
 void menu_draw_status_counters(s32 kind)
 {
     KfMenuGlyphString heading;
@@ -4325,7 +4234,6 @@ void menu_draw_status_counters(s32 kind)
         menu_draw_number(&menu_sprite_defs[KF_MENU_SPRITE_NUMBER_ATLAS], &amount);
     }
 }
-ADDRESS(0x800218b4, 0x1d0)
 void menu_blit_sprite_translucent(
     const KfMenuSpriteDef *sprite, const KfMenuPoint *position)
 {
@@ -4349,7 +4257,6 @@ enum {
     KF_MENU_CURSOR_CLUT_BASE = 36
 };
 
-ADDRESS(0x80021a84, 0x1d8)
 void menu_blit_sprite(const KfMenuSpriteDef *sprite, const KfMenuPoint *position)
 {
     s32 frame = menu_cursor_animation_frame;
@@ -4374,7 +4281,6 @@ enum {
     KF_MENU_FIXED_CURSOR_LEFT_MARGIN = 7
 };
 
-ADDRESS(0x80021c5c, 0x1b4)
 void menu_blit_sprite_fixed_clut(
     const KfMenuSpriteDef *sprite, const KfMenuPoint *position)
 {
@@ -4392,7 +4298,6 @@ void menu_blit_sprite_fixed_clut(
         sprite->u, sprite->v, sprite->width, sprite->height);
     primitive_buffer_commit_poly_ft4(KF_MENU_WIDGET_OT_DEPTH);
 }
-ADDRESS(0x80021e10, 0x1bc)
 void menu_draw_string(const KfMenuSpriteDef *font, const KfMenuGlyphString *string)
 {
     enum { MENU_TEXT_CELL_WIDTH = 8, MENU_TEXT_SPAN_LIMIT = 168 };
@@ -4423,7 +4328,6 @@ void menu_draw_string(const KfMenuSpriteDef *font, const KfMenuGlyphString *stri
     } while (*code != KF_MENU_TEXT_END && x_offset < MENU_TEXT_SPAN_LIMIT);
 }
 
-ADDRESS(0x80021fcc, 0x2ec)
 void menu_draw_number(const KfMenuSpriteDef *font, const KfMenuGlyphString *string)
 {
     enum { MENU_NUMBER_SPAN_LIMIT = 168 };
@@ -4457,7 +4361,6 @@ void menu_draw_number(const KfMenuSpriteDef *font, const KfMenuGlyphString *stri
         x_offset += KF_MENU_DIGIT_ADVANCE;
     } while (*code != KF_MENU_TEXT_END && x_offset < MENU_NUMBER_SPAN_LIMIT);
 }
-ADDRESS(0x800222b8, 0x270)
 void menu_draw_nine_slice_panel(s32 x, s32 y, s32 width, s32 height,
     s32 overlap_x, s32 overlap_y)
 {
@@ -4509,12 +4412,10 @@ void menu_draw_nine_slice_panel(s32 x, s32 y, s32 width, s32 height,
     }
 }
 
-ADDRESS(0x80022528, 0x8)
 void menu_render_list_mode_8_9_noop(void)
 {
 }
 
-ADDRESS(0x80022530, 0x178)
 void menu_frame_begin(void)
 {
     scene_display_sys.display_state.buffer_index =
@@ -4555,7 +4456,6 @@ void menu_frame_begin(void)
     }
 }
 
-ADDRESS(0x800226a8, 0xac)
 void menu_present_frame(void)
 {
     DrawSync(0);
@@ -4569,7 +4469,6 @@ void menu_present_frame(void)
         + (KF_GAME_ORDERING_TABLE_LENGTH - 1));
 }
 
-ADDRESS(0x80022754, 0x174)
 void menu_enter_display_state(s32 mode)
 {
     /* Retail reserves an unreferenced 8-byte frame slot. */
@@ -4612,7 +4511,6 @@ void menu_enter_display_state(s32 mode)
     }
 }
 
-ADDRESS(0x800228c8, 0x110)
 void menu_exit_display_state(b32 stop_sequence)
 {
     KfPlayerOption music_enabled;
@@ -4646,7 +4544,6 @@ enum {
     KF_MENU_PRIMITIVE_BRIGHTNESS = 0x68
 };
 
-ADDRESS(0x800229d8, 0x50)
 void primitive_buffer_begin_poly_ft4(void)
 {
     SetPolyFT4(current_poly_ft4);
@@ -4656,7 +4553,6 @@ void primitive_buffer_begin_poly_ft4(void)
         KF_MENU_PRIMITIVE_BRIGHTNESS);
 }
 
-ADDRESS(0x80022a28, 0x50)
 void primitive_buffer_commit_poly_ft4(s32 depth)
 {
     AddPrim((void *)&scene_display_sys.display_state.ordering_table[depth], (void *)current_poly_ft4);
@@ -4664,7 +4560,6 @@ void primitive_buffer_commit_poly_ft4(s32 depth)
     scene_display_sys.display_state.primitive_buffer->cursor = (u8 *)current_poly_ft4;
 }
 
-ADDRESS(0x80022a78, 0xa8)
 void menu_list_init(KfMenuList *list, KfMenuWindowKind window_kind, s32 row)
 {
     KfMenuGlyphString *source;
@@ -4692,7 +4587,6 @@ void menu_list_init(KfMenuList *list, KfMenuWindowKind window_kind, s32 row)
 
 enum { KF_MENU_FORMAT_BLANK = 10 };
 
-ADDRESS(0x80022b20, 0x18c)
 void menu_format_number(s32 shown_number, s32 count, KfFormatPaddingMode padding_mode,
     KfMenuFormatStyle style, u8 *out)
 {
@@ -4752,7 +4646,6 @@ void menu_format_number(s32 shown_number, s32 count, KfFormatPaddingMode padding
     }
 }
 
-ADDRESS(0x80022cac, 0xd4)
 s32 menu_load_item_model(u8 item_id)
 {
     u8 *allocation;

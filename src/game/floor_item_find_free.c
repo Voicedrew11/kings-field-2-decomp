@@ -1,4 +1,3 @@
-#include <kf/lib/address.h>
 #include <kf/lib/null.h>
 #include <kf/game/graphics.h>
 #include <kf/game/memory.h>
@@ -6,7 +5,6 @@
 
 enum { FLOOR_ITEM_VRAM_PIXEL_BYTES = sizeof(u16) };
 
-ADDRESS(0x8002db64, 0x3c)
 KfFloorItem *floor_item_find_free(void)
 {
     KfFloorItem *item = scene_display_sys.floor_items;
@@ -23,7 +21,6 @@ KfFloorItem *floor_item_find_free(void)
 }
 
 /* A scrolling image passes its byte width and height after KIND. */
-ADDRESS(0x8002dba0, 0xd8)
 void floor_item_capture_image(s32 x, s32 y, u8 update_interval, u8 row_step,
                    s32 kind, ...)
 {
@@ -54,7 +51,6 @@ void floor_item_capture_image(s32 x, s32 y, u8 update_interval, u8 row_step,
     }
 }
 
-ADDRESS(0x8002dc78, 0x164)
 void floor_item_update_textures(void)
 {
     KfFloorItem *item = scene_display_sys.floor_items;

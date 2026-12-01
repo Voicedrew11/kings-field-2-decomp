@@ -1,4 +1,3 @@
-#include <kf/lib/address.h>
 #include <kf/lib/cd_file.h>
 #include <kf/lib/null.h>
 #include <psyq/cd.h>
@@ -11,13 +10,10 @@ enum {
     KF_CD_DATA_START_SECOND = 2
 };
 
-DATA_AT("OPEN", 0x8003e740, 0x5, ".sdata")
 char cd_path_prefix[5] = "\\OP\\";
-DATA_AT("OPEN", 0x8003e748, 0x3, ".sdata")
 char cd_version_suffix[3] = ";1";
 
 /* Reads \OP\<relative_path>;1 sector by sector into DESTINATION. */
-ADDRESS_AT("OPEN", 0x80013b5c, 0x15c)
 int cd_file_load_into(u_long *destination, const char *relative_path)
 {
     char path[40];

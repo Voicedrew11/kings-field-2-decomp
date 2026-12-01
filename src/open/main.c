@@ -1,4 +1,3 @@
-#include <kf/lib/address.h>
 #include <kf/open/opening.h>
 #include <kf/lib/audio.h>
 #include <kf/lib/cd_file.h>
@@ -28,17 +27,12 @@ enum {
     OPENING_CLOSE_DISPLAY_WIDTH = 320
 };
 
-RODATA(0x80011000, 0x6)
 
-DATA(0x8003e714, 0x4, ".sdata")
 u8 *overlay_next_request = KF_OVERLAY_MAILBOX;
 
-DATA(0x800a6fa8, 0x4, ".bss")
 u8 *op_file;
-DATA(0x800ad0d8, 0x1, ".bss")
 u8 open_screen_shade;
 
-ADDRESS(0x80011ae0, 0x4e0)
 void main(void)
 {
     RECT rect;
@@ -154,7 +148,6 @@ void main(void)
 }
 
 /* Darkens the title screen while fading the title music out. */
-ADDRESS(0x80011fc0, 0xc4)
 void opening_fade_out(KfTitleMode prompt_mode)
 {
     s32 level = 0;
@@ -179,7 +172,6 @@ void opening_fade_out(KfTitleMode prompt_mode)
     SsSetMVol(0, 0);
 }
 
-ADDRESS(0x80012084, 0xfc)
 void opening_load_data(void)
 {
     char file_name[10] = "OPU.D";

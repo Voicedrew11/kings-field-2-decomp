@@ -1,4 +1,3 @@
-#include <kf/lib/address.h>
 #include <kf/lib/bool.h>
 #include <kf/lib/null.h>
 #include <kf/game/card.h>
@@ -10,9 +9,7 @@
 #include <psyq/sdk.h>
 #include <sys/fcntl.h>
 
-RODATA(0x80011104, 0x22)
 
-DATA(0x80067564, 0x10, ".data")
 char memory_card_file_prefix[16] = "BASLUS-00158";
 
 enum {
@@ -38,7 +35,6 @@ enum {
     CARD_ICON_VRAM_HEIGHT = 16
 };
 
-DATA(0x80067574, 0x120, ".data")
 KfCardAssets memory_card_assets = {
     "\202j\202h\202m\202f\201f\202r\201@\202e"
     "\202h\202d\202k\202c\201@\202Q\201|\201@"
@@ -62,36 +58,24 @@ KfCardAssets memory_card_assets = {
     }
 };
 
-DATA(0x8006e5d4, 0x1, ".sdata")
 u8 memory_card_loaded_slot = 0;
 
-SDATA(0x8006e5d8, 0xb)
 
-DATA(0x8006e94c, 0x4, ".sbss")
 static long memory_card_io_end_event;
-DATA(0x8006e954, 0x4, ".sbss")
 static long memory_card_timeout_event;
-DATA(0x8006e95c, 0x4, ".sbss")
 static long memory_card_new_device_event;
-DATA(0x8006e964, 0x4, ".sbss")
 static long memory_card_error_event;
 /* Four more private small-BSS slots that no retail code reads or writes;
    their types and roles are unresolved. */
-DATA(0x8006e96c, 0x4, ".sbss")
 static long memory_card_unreferenced_word_0;
-DATA(0x8006e974, 0x4, ".sbss")
 static long memory_card_unreferenced_word_1;
-DATA(0x8006e97c, 0x4, ".sbss")
 static long memory_card_unreferenced_word_2;
-DATA(0x8006e984, 0x4, ".sbss")
 static long memory_card_unreferenced_word_3;
-DATA(0x8006e98c, 0x4, ".sbss")
 static u8 *memory_card_buffer;
 
 /* Retail reserves 0x3f00 bytes: LIBCD's ISO9660 statics start right after
    them, so each KF_CARD_BLOCK_BYTES transfer through
    memory_card_buffer runs 0x100 bytes into that library scratch. */
-DATA(0x8006eb3c, 0x3f00, ".bss")
 static u8 memory_card_buffer_storage[0x3f00];
 #define CARD_EVENT_CLASS 0xf4000001
 enum {
@@ -107,7 +91,6 @@ enum {
     CARD_WRITE_MAX_RETRIES = 3
 };
 
-ADDRESS(0x80022efc, 0x30)
 void input_wait_release(void)
 {
     input_press_pending = KF_FALSE;
@@ -115,7 +98,6 @@ void input_wait_release(void)
     }
 }
 
-ADDRESS(0x80022f2c, 0xe8)
 void memory_card_initialize(void)
 {
     memory_card_io_end_event = OpenEvent(CARD_EVENT_CLASS, CARD_EVENT_SPEC_IO_END,
@@ -133,7 +115,6 @@ void memory_card_initialize(void)
     memory_card_buffer = memory_card_buffer_storage;
 }
 
-ADDRESS(0x80023014, 0x60)
 void memory_card_shutdown_events(void)
 {
     CloseEvent(memory_card_io_end_event);
@@ -143,21 +124,18 @@ void memory_card_shutdown_events(void)
     StopCARD();
 }
 
-ADDRESS(0x80023074, 0x28)
 void memory_card_start(void)
 {
     StartCARD();
     _bu_init();
 }
 
-ADDRESS(0x8002309c, 0x28)
 void memory_card_stop(void)
 {
     StopCARD();
     PadInit(0);
 }
 
-ADDRESS(0x800230c4, 0xec)
 s32 memory_card_probe_temporary_file(void)
 {
     char path[26] = "bu00:BASLUS-00158TEMP    ";
@@ -175,7 +153,6 @@ s32 memory_card_probe_temporary_file(void)
     bios_delete(path);
     return handle == -1 ? KF_CARD_PROBE_CREATE_FAILED : KF_CARD_PROBE_OK;
 }
-ADDRESS(0x800231b0, 0x1dc)
 b32 memory_card_scan_save_entries(struct DIRENTRY *entries, s32 *matching_count)
 {
     struct DIRENTRY ordered[KF_CARD_DIRECTORY_CAPACITY];
@@ -212,7 +189,6 @@ b32 memory_card_scan_save_entries(struct DIRENTRY *entries, s32 *matching_count)
     return total_size > CARD_USED_BYTES_LIMIT_FOR_NEW_FILE;
 }
 
-ADDRESS(0x8002338c, 0x280)
 b32 memory_card_read_slot_summary(const char *filename, s32 *experience, s32 *level,
     s32 *slot)
 {
@@ -261,13 +237,11 @@ b32 memory_card_read_slot_summary(const char *filename, s32 *experience, s32 *le
     return KF_FALSE;
 }
 
-ADDRESS(0x8002360c, 0x2c)
 b32 memory_card_format(void)
 {
     return format("bu00:") != 1;
 }
 
-ADDRESS(0x80023638, 0x12c)
 s32 memory_card_read_slot(s32 slot)
 {
     char path[40] = "bu00:";
@@ -304,7 +278,6 @@ retry:
     return status;
 }
 
-ADDRESS(0x80023764, 0x55c)
 s32 memory_card_write_slot(s32 slot)
 {
     struct DIRENTRY entries[KF_CARD_DIRECTORY_CAPACITY];
@@ -415,7 +388,6 @@ retry:
     return KF_CARD_WRITE_IO_FAILURE;
 }
 
-ADDRESS(0x80023cc0, 0x110)
 void memory_card_write_title_stats(KfCardHeader *header, s32 slot_glyph)
 {
     s32 experience = cur_avatar_status.experience;
@@ -447,7 +419,6 @@ void memory_card_write_title_stats(KfCardHeader *header, s32 slot_glyph)
     }
 }
 
-ADDRESS(0x80023dd0, 0x24)
 u32 memory_card_payload_byte_sum(const u8 *payload)
 {
     u32 sum = 0;
@@ -459,7 +430,6 @@ u32 memory_card_payload_byte_sum(const u8 *payload)
     return sum;
 }
 
-ADDRESS(0x80023df4, 0x80)
 s32 memory_card_wait_event(void)
 {
     for (;;) {
@@ -478,7 +448,6 @@ s32 memory_card_wait_event(void)
     }
 }
 
-ADDRESS(0x80023e74, 0x58)
 void memory_card_clear_events(void)
 {
     TestEvent(memory_card_io_end_event);
