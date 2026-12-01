@@ -5,8 +5,7 @@
 #include <kf/lib/offsetof.h>
 #include <kf/lib/types.h>
 
-/* The initialized table has 32 function-pointer rows; the BSS table's extent
- * remains open. Callback signatures are resolved at their individual uses. */
+/* The initialized table has 32 function-pointer rows; the BSS table's extent remains open. */
 typedef void (*KfCallback)();
 
 enum {
@@ -26,8 +25,7 @@ typedef struct KfResourceTransitionOffset {
 typedef char kf_resource_transition_offset_size[
     sizeof(KfResourceTransitionOffset) == 3 ? 1 : -1];
 
-/* resource_advance_transition steps; each CD completion callback advances
- * the phase and PENDING_IO waits for the queued read. */
+/* resource_advance_transition steps; each CD completion callback advances the phase and PENDING_IO waits for the queued read. */
 KF_ENUM_BEGIN(KfResourceTransitionPhase, s16)
     KF_RESOURCE_TRANSITION_BEGIN_MAP = 0,
     KF_RESOURCE_TRANSITION_LOAD_MAP_CELLS = 1,

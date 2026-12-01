@@ -4,8 +4,7 @@
 #include <kf/lib/types.h>
 #include <kf/lib/enum.h>
 
-/* Selectors shared by actor, effect, map-object and HUD model records and the
- * render_world_model queue. */
+/* Selectors shared by actor, effect, map-object and HUD model records and the render_world_model queue. */
 
 /* Map layers of a two-layer occupancy cell: FIRST is layer[0], SECOND
  * layer[1]. Object, actor, effect and placed records carry the layers they
@@ -26,8 +25,6 @@ KF_ENUM_BEGIN(KfMapLayerMask, u8)
 KF_ENUM_END(KfMapLayerMask)
 KF_ENUM_FLAGS(KfMapLayerMask, u8)
 
-/* Visibility of HUD model and notification rows; tables that end in a
- * sentinel row mark it END (KF1 KfSpriteState). */
 KF_ENUM_BEGIN(KfSpriteState, u8)
     KF_SPRITE_HIDDEN = 0,
     KF_SPRITE_VISIBLE = 1,

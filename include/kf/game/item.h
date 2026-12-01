@@ -6,7 +6,7 @@
 
 /*
  * Inventory items, equipment, death drops and map objects share one ID
- * namespace (KF1 KfObjectId). Item use passes the inventory ID unchanged as
+ * namespace. Item use passes the inventory ID unchanged as
  * the scene command (event_scene_command_dispatch), which decrements
  * event_item_counters_table[id] and can store it as a map object's ID
  * (event_spawn_effect_object); pickups increment the counter of the object's
@@ -104,10 +104,7 @@ KF_ENUM_BEGIN(KfObjectId, u16)
     KF_OBJECT_PLACEMENT_NONE = 0xffff
 KF_ENUM_END(KfObjectId)
 
-/* Inventory ID ranges: event_item_counters_table and the per-item menu tables cover
- * KF_ITEM_ID_COUNT IDs. The equipment menu lists one inclusive range per
- * category, the item-use menu the usable range, and menu_buy_owned_items
- * the key items that map-object markers consume. */
+/* Inventory ID ranges: event_item_counters_table and the per-item menu tables cover KF_ITEM_ID_COUNT IDs. */
 enum {
     KF_ITEM_ID_COUNT = 0x78,
     KF_ITEM_ID_LAST = KF_ITEM_ID_COUNT - 1,

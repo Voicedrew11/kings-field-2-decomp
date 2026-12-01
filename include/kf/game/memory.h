@@ -3,9 +3,7 @@
 #include <kf/lib/types.h>
 #include <kf/lib/enum.h>
 
-/* Arena block state. The owner-pointer relocation walks treat the kinds below
- * KF_MEMORY_BLOCK_KIND_COUNT other than FREE as owned; END terminates the
- * block list. */
+/* Arena block state. */
 KF_ENUM_BEGIN(KfMemoryBlockKind, u8)
     KF_MEMORY_BLOCK_FREE = 0,
     KF_MEMORY_BLOCK_RECLAIMABLE = 1,

@@ -15,8 +15,7 @@ struct KfMagicRecord;
 struct KfEffectRecord;
 struct KfActor;
 
-/* Runtime progression limits (King's Field capped vitals at 9999 and
- * experience at 99999 and loaded forty growth rows). */
+/* Runtime progression limits (King's Field capped vitals at 9999 and experience at 99999 and loaded forty growth rows). */
 enum {
     KF_PLAYER_POWER_MAX = 999,
     KF_PLAYER_VITAL_MAX = 999,
@@ -26,15 +25,12 @@ enum {
     KF_PLAYER_TRAINING_POINTS_PER_GAIN = 100
 };
 
-/* Player option bytes, their card copies and the options menu rows share
- * off/on (KF1 KfPlayerOption). */
 KF_ENUM_BEGIN(KfPlayerOption, u8)
     KF_PLAYER_OPTION_OFF = 0,
     KF_PLAYER_OPTION_ON = 1
 KF_ENUM_END(KfPlayerOption)
 
-/* Vertical extent of the player in distance tests (King's Field's
- * KF_COLLISION_PLAYER_HEIGHT). */
+/* Vertical extent of the player in distance tests (King's Field's KF_COLLISION_PLAYER_HEIGHT). */
 enum {
     KF_PLAYER_HEIGHT = 1700,
     KF_PLAYER_COLLISION_RADIUS = 800,
@@ -58,7 +54,6 @@ KF_ENUM_BEGIN(KfPlayerStatusMask, u32)
 KF_ENUM_END(KfPlayerStatusMask)
 KF_ENUM_FLAGS(KfPlayerStatusMask, u32)
 
-/* player_update_vertical_motion state (KF1 KfPlayerVerticalState). */
 KF_ENUM_BEGIN(KfPlayerVerticalState, u8)
     KF_PLAYER_VERTICAL_GROUNDED = 0,
     KF_PLAYER_VERTICAL_FALLING = 0x10,
@@ -81,17 +76,12 @@ KF_ENUM_BEGIN(KfPlayerReaction, u8)
     KF_PLAYER_REACTION_ROTATION_DAMAGE = 0x12
 KF_ENUM_END(KfPlayerReaction)
 
-/* Buttons that stay pressed when the player's motion is cleared; the
- * direction and shoulder buttons are dropped. */
+/* Buttons that stay pressed when the player's motion is cleared; the direction and shoulder buttons are dropped. */
 enum {
     KF_PLAYER_PAD_KEPT_ON_STOP = PADstart | PADRleft | PADRright | PADRup
 };
 
-/*
- * Record zero seeds a new player's values. Later records provide the next
- * absolute HP/MP values, stat steps, and cumulative experience threshold.
- * Past the last record the game extrapolates from the final two.
- */
+/* Record zero seeds a new player's values. */
 typedef struct KfPlayerLevelGrowth {
     u16 maximum_hp;
     u16 maximum_mp;
@@ -325,8 +315,7 @@ typedef char kf_map_occupancy_cell_size[sizeof(KfMapOccupancyCell) == 10 ? 1 : -
 
 enum { KF_MAP_WORLD_GRID_SIDE = 80 };
 
-/* Heights produced by one shape query. The shape evaluator addresses them
- * through a single pointer to this block. */
+/* Heights produced by one shape query. */
 typedef struct KfCollisionHeights {
     s32 height;
     s32 result;

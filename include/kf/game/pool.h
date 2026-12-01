@@ -16,7 +16,7 @@ KF_ENUM_BEGIN(KfAnimationCacheState, u8)
     KF_ANIMATION_CACHE_LIVE = 2
 KF_ENUM_END(KfAnimationCacheState)
 
-/* Clip selector of an animated asset (KF1 KfAnimationClip). Actor animation
+/* Clip selector of an animated asset. Actor animation
  * IDs, the weapon attack mode, map-object and effect selectors and the vertex
  * cache key pass it unchanged to the samplers. Values from 0x80 select a
  * static TMD object (low seven bits) instead of a clip; NONE leaves an actor's

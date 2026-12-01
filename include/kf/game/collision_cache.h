@@ -24,8 +24,7 @@ void interpolate_collision_filter_rows(u8 type0, u8 type1, u8 type2, s32 angle, 
 #define KF_COLLISION_HEIGHT_MODE_MASK ((s32)0xf0000000u)
 #define KF_COLLISION_HEIGHT_VALUE_MASK 0x0fffffff
 
-/* Phase-one resource loading copies 0x600 words into this bank: a table of
- * shape offsets followed by the shapes. */
+/* Phase-one resource loading copies 0x600 words into this bank: a table of shape offsets followed by the shapes. */
 #define KF_COLLISION_SHAPE_BANK pl_ext_7540.shape_bank
 #define KF_COLLISION_SHAPE_BANK_BYTES 0x1800
 
@@ -36,14 +35,7 @@ typedef struct KfCollisionShapeOffsetTable {
 typedef char kf_collision_shape_offset_table_size[
     sizeof(KfCollisionShapeOffsetTable) == 0x200 ? 1 : -1];
 
-/* A collision shape is a radius scale, a record count and that many records,
- * each a halfword opcode followed by the operands below. Wall, slope and
- * ledge records are rotated by the cell's and their own quarter turns.
- * FLOOR/CEILING bound the column; BASE_FLOOR and UPPER_BOUND feed the cached
- * bounds and the height-mode checks. Walls test one plane, either of two
- * (OUTER_CORNER), both (INNER_CORNER) or a diagonal; STAIRS step by run and
- * RAMP slopes along the diagonal; LEDGE follows an axis hit; OTHER_LAYER
- * evaluates the cell's second layer once. */
+/* A collision shape is a radius scale, a record count and that many records, each a halfword opcode followed by the operands below. */
 KF_ENUM_BEGIN(KfShapeRecordKind, s16)
     KF_SHAPE_RECORD_FLOOR = 0x10,
     KF_SHAPE_RECORD_CEILING = 0x11,
@@ -96,9 +88,7 @@ typedef char kf_shape_wall_record_size[sizeof(KfShapeWallRecord) == 8 ? 1 : -1];
 typedef char kf_shape_slope_record_size[sizeof(KfShapeSlopeRecord) == 12 ? 1 : -1];
 typedef char kf_shape_ledge_record_size[sizeof(KfShapeLedgeRecord) == 10 ? 1 : -1];
 
-/* A cast view of pl_ext_7540.collision_cache. The field spelling compiles
- * to different register allocation in collision_evaluate_shape_records and
- * collision_sample_map_layer_height. */
+/* A cast view of pl_ext_7540.collision_cache. */
 #define KF_COLLISION_CACHE \
     (*(KfCollisionCache *)((u8 *)&pl_ext_7540 + 0x11800))
 #define KF_COLLISION_CACHE_CELL KF_COLLISION_CACHE.cell

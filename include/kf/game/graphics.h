@@ -14,17 +14,14 @@
 #include <kf/game/notify_types.h>
 #include <psyq/sdk.h>
 
-/* GAME.EXE double-buffered display and the graphics runtime region cleared
- * by game_main_loop (0x5f3c words). Members are named where a
- * reconstructed function establishes them; the rest stay opaque. */
+/* GAME.EXE double-buffered display and the graphics runtime region cleared by game_main_loop (0x5f3c words). */
 
 enum {
     KF_DISPLAY_BUFFER_COUNT = 2,
     KF_GAME_ORDERING_TABLE_LENGTH = 0x2000,
     KF_GAME_PRIMITIVE_BUFFER_BYTES = 0x19000,
     KF_GAME_TMD_SLOT_COUNT = 4,
-    /* Extent up to current_tmd_vertices; entry 0x181 is read directly. The
-     * original capacity is unproven. */
+    /* Extent up to current_tmd_vertices; entry 0x181 is read directly. */
     KF_ASSET_REGISTRY_EXTENT = 0x240,
     /* Extent from the projection loops' base; the original capacity is unproven. */
     KF_PROJECTED_VERTEX_EXTENT = 1000,
