@@ -185,6 +185,12 @@ source = "src/game/display.c"
 profile = "probe-gcc257-o2-g8"
 
 [[unit]]
+unit = "game.tmd_vertices"
+image = "GAME.EXE"
+source = "src/game/tmd_vertices.c"
+profile = "probe-gcc257-o2-g8"
+
+[[unit]]
 unit = "game.render_tmd_enqueue"
 image = "GAME.EXE"
 source = "src/game/render_tmd_enqueue.c"
