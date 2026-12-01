@@ -155,6 +155,30 @@ source = "src/game/player_collision_bounds.c"
 profile = "probe-gcc257-o2-no-cse-skip-blocks"
 
 [[unit]]
+unit = "game.player_map_reload"
+image = "GAME.EXE"
+source = "src/game/player_map_reload.c"
+profile = "probe-gcc257-o2-g8"
+
+[[unit]]
+unit = "game.player_combat_stats"
+image = "GAME.EXE"
+source = "src/game/player_combat_stats.c"
+profile = "probe-gcc257-o2-g8"
+
+[[unit]]
+unit = "game.player_experience"
+image = "GAME.EXE"
+source = "src/game/player_experience.c"
+profile = "probe-gcc257-o2-g8"
+
+[[unit]]
+unit = "game.player_damage"
+image = "GAME.EXE"
+source = "src/game/player_damage.c"
+profile = "probe-gcc257-o2-g8"
+
+[[unit]]
 unit = "game.player_runtime"
 image = "GAME.EXE"
 source = "src/game/player_runtime.c"
