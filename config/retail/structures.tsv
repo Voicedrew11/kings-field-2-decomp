@@ -229,7 +229,7 @@ KfTmdF3	0x0c	supported	game/tmd_packets.h;retail tmd_prepare_primitive_indices;K
 KfTmdF4	0x10	supported	game/tmd_packets.h;retail tmd_prepare_primitive_indices;KF1 exact counterpart	flat quadrilateral primitive body
 KfTmdFt3	0x14	supported	game/tmd_packets.h;render_enqueue_map;TMD primitive mode 0x24	textured triangle primitive source layout
 KfTmdFt4	0x1c	supported	game/tmd_packets.h;render_enqueue_map;TMD primitive mode 0x2c	textured quadrilateral primitive source layout
-KfTmdFt4TextureWords	0x10	supported	game/tmd_packets.h;tmd_prepare_subdivided_object FT3/FT4 texture-word copy and uv averaging	four texture words copied from an FT4 packet body, or the first three of an FT3
+KfTmdFt4TexWords	0x10	supported	game/tmd_packets.h;tmd_prepare_subdivided_object FT3/FT4 texture-word copy and uv averaging	four texture words copied from an FT4 packet body, or the first three of an FT3
 KfTmdG3	0x10	supported	game/tmd_packets.h;retail tmd_prepare_primitive_indices;KF1 exact counterpart	shaded triangle primitive body
 KfTmdG4	0x14	supported	game/tmd_packets.h;retail tmd_prepare_primitive_indices;KF1 exact counterpart	shaded quadrilateral primitive body
 KfTmdGt3	0x18	supported	game/tmd_packets.h;retail tmd_prepare_primitive_indices;KF1 exact counterpart	textured shaded triangle primitive body
@@ -239,9 +239,9 @@ KfTmdObject	0x1c	supported	game headers;asm;xrefs	layout from the reconstructed 
 KfTmdPreparedAsset	0x1000	supported	game/tmd_packets.h;render_map_cell_object;func_8002ff5c	4096-byte temporary header, object, and payload
 KfTmdPrimitive	0x20	supported	game/tmd_packets.h;retail tmd_prepare_primitive_indices;KF1 exact counterpart	mode-discriminated primitive body
 KfTmdState	0x14	supported	game headers;asm;xrefs	layout from the reconstructed header
-KfTmdUvBytes	0x2	supported	game/tmd_packets.h;tmd_prepare_subdivided_object FT3/FT4 texture-word copy and uv averaging	u,v texture coordinate byte pair
-KfTmdUvParts	0x4	supported	game/tmd_packets.h;tmd_prepare_subdivided_object FT3/FT4 texture-word copy and uv averaging	u,v pair followed by its CLUT, tpage or pad halfword
-KfTmdUvWord	0x4	supported	game/tmd_packets.h;tmd_prepare_subdivided_object FT3/FT4 texture-word copy and uv averaging	whole-word and component views of one texture word
+KfTmdTexCoord	0x2	supported	game/tmd_packets.h;tmd_prepare_subdivided_object FT3/FT4 texture-word copy and uv averaging	u,v texture coordinate byte pair
+KfTmdTexWordParts	0x4	supported	game/tmd_packets.h;tmd_prepare_subdivided_object FT3/FT4 texture-word copy and uv averaging	u,v pair followed by its CLUT, tpage or pad halfword
+KfTmdTexWord	0x4	supported	game/tmd_packets.h;tmd_prepare_subdivided_object FT3/FT4 texture-word copy and uv averaging	whole-word and component views of one texture word
 KfVecXZi	0x08	supported	lib/math.h;asm;angle_to_forward_xz;vector3i_add_xz	two signed horizontal word coordinates
 KfWeaponAssetBuffer	0xc000	candidate	asm;player_initialize_session;KF1 48KiB capacity	extent remains candidate
 KfWeaponRecordGame	0x44	supported	asm;player_recalculate_combat_stats	68-byte weapon record with eight attack halfwords at +6
