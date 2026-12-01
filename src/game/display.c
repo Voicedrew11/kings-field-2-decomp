@@ -1994,24 +1994,24 @@ void render_map_cell_window(void)
 ADDRESS(0x80031d5c, 0x18c)
 void render_active_model_rows(void)
 {
-    KfRenderModelRow *entry;
+    KfRenderModelRow *model_row;
     KfCollisionRow *lighting;
     KfTmdObject *object;
     MATRIX model;
     VECTOR scale;
     MATRIX light_matrix;
 
-    entry = render_model_rows;
-    if (entry->state == KF_SPRITE_END) {
+    model_row = render_model_rows;
+    if (model_row->state == KF_SPRITE_END) {
         return;
     }
     do {
-        if (entry->state == KF_SPRITE_VISIBLE) {
-            lighting = &scene_display_sys.collision_rows[KF_ENUM_ENCODE(u8, entry->lighting_index)];
-            model.t[0] = entry->translation.vx;
-            model.t[1] = entry->translation.vy;
-            model.t[2] = entry->translation.vz;
-            RotMatrix(&entry->rotation, &model);
+        if (model_row->state == KF_SPRITE_VISIBLE) {
+            lighting = &scene_display_sys.collision_rows[KF_ENUM_ENCODE(u8, model_row->lighting_index)];
+            model.t[0] = model_row->translation.vx;
+            model.t[1] = model_row->translation.vy;
+            model.t[2] = model_row->translation.vz;
+            RotMatrix(&model_row->rotation, &model);
             fog_set_near(lighting->filter.angle);
             SetBackColor(lighting->filter.kinds.types[0],
                          lighting->filter.kinds.types[1],
@@ -2019,22 +2019,22 @@ void render_active_model_rows(void)
             SetColorMatrix((MATRIX *)&lighting->motion);
             MulMatrix0((MATRIX *)&lighting->rotations[0], &model, &light_matrix);
             SetLightMatrix(&light_matrix);
-            copyVector(&scale, &entry->scale);
+            copyVector(&scale, &model_row->scale);
             ScaleMatrix(&model, &scale);
             SetRotMatrix(&model);
             SetTransMatrix(&model);
-            asset_registry_select(entry->asset_id);
+            asset_registry_select(model_row->asset_id);
             object = tmd_get_object(0);
-            if (animation_prepare_asset_vertices(&entry->animation_state, entry->asset_id,
-                              KF_ENUM_DECODE(KfAnimationClip, entry->animation_clip), entry->animation_phase,
+            if (animation_prepare_asset_vertices(&model_row->animation_state, model_row->asset_id,
+                              KF_ENUM_DECODE(KfAnimationClip, model_row->animation_clip), model_row->animation_phase,
                               object->vertex_count)) {
                 tmd_select_object_vertices(0);
             }
             tmd_transform_vertices(object->vertex_count);
             render_enqueue_textured_tmd(0, 0);
         }
-        entry++;
-    } while (entry->state != KF_SPRITE_END);
+        model_row++;
+    } while (model_row->state != KF_SPRITE_END);
 }
 
 ADDRESS(0x80031ee8, 0x144)
@@ -2418,12 +2418,12 @@ KfAssetHeader *resource_registry_get(u16 index)
 }
 
 ADDRESS(0x80032d40, 0x38)
-void resource_tmd_read_complete(u8 *data)
+void resource_tmd_read_complete(u8 *block)
 {
-    KfAssetHeader *asset = (KfAssetHeader *)data;
+    KfAssetHeader *asset = (KfAssetHeader *)block;
 
     tmd_prepare_primitive_indices(ASSET_TMD(asset));
-    memory_block_set_kind(data, KF_MEMORY_BLOCK_OWNED);
+    memory_block_set_kind(block, KF_MEMORY_BLOCK_OWNED);
 }
 
 ADDRESS(0x80032d78, 0x70)
@@ -2491,9 +2491,9 @@ b32 map_cell_visible(const VECTOR *position, s32 radius_x, s32 radius_z)
 }
 
 ADDRESS(0x80032f10, 0x9c)
-void resource_tmd_queue_read(s32 archive_slot, s32 entry, s32 registry_index)
+void resource_tmd_queue_read(s32 archive_slot, s32 archive_entry, s32 registry_index)
 {
-    u32 size = cd_archive_entry_size(archive_slot, entry);
+    u32 size = cd_archive_entry_size(archive_slot, archive_entry);
     u8 *block;
 
     block = memory_arena_allocate_block(KF_GAME_RESOURCE_ARENA_BASE, size,
@@ -2502,48 +2502,48 @@ void resource_tmd_queue_read(s32 archive_slot, s32 entry, s32 registry_index)
         memory_block_set_kind(block, KF_MEMORY_BLOCK_PENDING);
         memory_block_set_tag(block, registry_index);
         /* Kind 0x10 completion passes the destination, not the request. */
-        cd_archive_queue_read(archive_slot, entry, (u_long *)block,
+        cd_archive_queue_read(archive_slot, archive_entry, (u_long *)block,
             (KfCdRequestCallback)resource_tmd_read_complete);
     }
 }
 
 ADDRESS(0x80032fac, 0xf0)
-void resource_vab_update_range(s32 archive_slot, s32 entry, s32 vab_slot,
+void resource_vab_update_range(s32 archive_slot, s32 archive_entry, s32 vab_slot,
     s32 count, b8 *flags)
 {
-    s32 end = count + entry;
+    s32 end = count + archive_entry;
 
-    while (entry < end) {
+    while (archive_entry < end) {
         KfAudioVabSlot *slot = &sound_status.vab_slots[vab_slot];
         KfAudioVabStreamSlot *state = slot->stream_slot;
 
         if (*flags++) {
             if (state == NULL) {
-                audio_queue_vab_stream(archive_slot, entry, vab_slot);
+                audio_queue_vab_stream(archive_slot, archive_entry, vab_slot);
             } else if (state->state == KF_AUDIO_VAB_STREAM_RECLAIMABLE) {
                 state->state = KF_AUDIO_VAB_STREAM_IN_USE;
             }
         } else if (state != NULL && state->state == KF_AUDIO_VAB_STREAM_IN_USE) {
             state->state = KF_AUDIO_VAB_STREAM_RECLAIMABLE;
         }
-        entry++;
+        archive_entry++;
         vab_slot++;
     }
 }
 
 ADDRESS(0x8003309c, 0x118)
-void resource_tmd_update_range(s32 archive_slot, s32 entry, s32 registry_index,
+void resource_tmd_update_range(s32 archive_slot, s32 archive_entry, s32 registry_index,
     s32 count, b8 *flags)
 {
-    s32 end = count + entry;
+    s32 end = count + archive_entry;
 
-    while (entry < end) {
+    while (archive_entry < end) {
         u8 *block;
 
         if (*flags++) {
             block = (u8 *)scene_display_sys.asset_registry_entries[registry_index];
             if (block == NULL) {
-                resource_tmd_queue_read(archive_slot, entry, registry_index);
+                resource_tmd_queue_read(archive_slot, archive_entry, registry_index);
             } else if (memory_block_kind(block) == KF_MEMORY_BLOCK_RECLAIMABLE) {
                 memory_block_set_kind(block, KF_MEMORY_BLOCK_OWNED);
             }
@@ -2553,7 +2553,7 @@ void resource_tmd_update_range(s32 archive_slot, s32 entry, s32 registry_index,
                 memory_block_set_kind(block, KF_MEMORY_BLOCK_RECLAIMABLE);
             }
         }
-        entry++;
+        archive_entry++;
         registry_index++;
     }
 }
@@ -3646,24 +3646,24 @@ enum { KF_MAP_PLACED_RANDOM_SHIFT = 15 };
 ADDRESS(0x80035550, 0x134)
 void map_placed_expand_sources(const KfMapPlacedSource *sources)
 {
-    KfMapPlacedEntry *entry = scene_display_sys.map_placed_entries;
+    KfMapPlacedEntry *placed_entry = scene_display_sys.map_placed_entries;
     s32 remaining;
 
     for (remaining = KF_MAP_PLACED_ENTRY_COUNT - 1; remaining != -1; --remaining) {
         if (sources->model_index != KF_MAP_PLACED_NONE) {
-            entry->model_index = sources->model_index;
-            entry->layer_mask = sources->layer_mask;
-            entry->frame_count = sources->frame_count;
-            entry->frame_period = sources->frame_period;
-            entry->position.vx = (sources->region_x << KF_MAP_CELL_POSITION_SHIFT) + sources->local_x;
-            entry->position.vz = (sources->region_z << KF_MAP_CELL_POSITION_SHIFT) + sources->local_z;
-            entry->position.vy = collision_sample_map_layer_height(entry->layer_mask, entry->position.vx, entry->position.vz, 0, 0)
+            placed_entry->model_index = sources->model_index;
+            placed_entry->layer_mask = sources->layer_mask;
+            placed_entry->frame_count = sources->frame_count;
+            placed_entry->frame_period = sources->frame_period;
+            placed_entry->position.vx = (sources->region_x << KF_MAP_CELL_POSITION_SHIFT) + sources->local_x;
+            placed_entry->position.vz = (sources->region_z << KF_MAP_CELL_POSITION_SHIFT) + sources->local_z;
+            placed_entry->position.vy = collision_sample_map_layer_height(placed_entry->layer_mask, placed_entry->position.vx, placed_entry->position.vz, 0, 0)
                 + sources->height_offset;
-            entry->frame_index = (rand() * entry->frame_count) >> KF_MAP_PLACED_RANDOM_SHIFT;
+            placed_entry->frame_index = (rand() * placed_entry->frame_count) >> KF_MAP_PLACED_RANDOM_SHIFT;
         } else {
-            entry->model_index = KF_MAP_PLACED_NONE;
+            placed_entry->model_index = KF_MAP_PLACED_NONE;
         }
-        entry++;
+        placed_entry++;
         sources++;
     }
 }

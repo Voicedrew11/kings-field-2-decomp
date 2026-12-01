@@ -477,22 +477,22 @@ s32 menu_collect_masked_item_rows(const u8 *mask, KfMenuGlyphRow *rows,
     u8 *values, u8 *indices, s32 first, s32 last)
 {
     const KfMenuGlyphRow *glyph = &menu_glyph_rows[first];
-    const u8 *entry = mask + first;
+    const u8 *mask_cursor = mask + first;
     s32 index;
     s32 count = 0;
 
     last++;
     index = first;
     while (index < last) {
-        if (*entry != 0) {
+        if (*mask_cursor != 0) {
             *rows++ = *glyph;
-            *values = *entry;
+            *values = *mask_cursor;
             *indices = index;
             values++;
             indices++;
             count++;
         }
-        entry++;
+        mask_cursor++;
         glyph++;
         index++;
     }
@@ -504,15 +504,15 @@ s32 menu_collect_available_item_rows(const u8 *mask, KfMenuGlyphRow *rows,
     u8 *values, u8 *indices, s32 first, s32 last)
 {
     const KfMenuGlyphRow *glyph = &menu_glyph_rows[first];
-    const u8 *entry = mask + first;
+    const u8 *mask_cursor = mask + first;
     s32 index;
     s32 count = 0;
 
     last++;
     index = first;
     while (index < last) {
-        if (*entry != 0) {
-            *values = *entry;
+        if (*mask_cursor != 0) {
+            *values = *mask_cursor;
             if (index == KF_ENUM_ENCODE(u8, cur_avatar_status.equipped_weapon_id)
                 || index == KF_ENUM_ENCODE(u8, cur_avatar_status.equipped_head_id)
                 || index == KF_ENUM_ENCODE(u8, cur_avatar_status.equipped_body_id)
@@ -533,7 +533,7 @@ s32 menu_collect_available_item_rows(const u8 *mask, KfMenuGlyphRow *rows,
                 count++;
             }
         }
-        entry++;
+        mask_cursor++;
         glyph++;
         index++;
     }
@@ -545,22 +545,22 @@ s32 menu_collect_stocked_item_rows(const u8 *mask, KfMenuGlyphRow *rows,
     u8 *values, u8 *indices, s32 first, s32 last)
 {
     const KfMenuGlyphRow *glyph = &menu_glyph_rows[first];
-    const u8 *entry = mask + first;
+    const u8 *mask_cursor = mask + first;
     s32 index;
     s32 count = 0;
 
     last++;
     index = first;
     while (index < last) {
-        if (*entry != 0 && menu_item_code_secondary[4][index] != 50000) {
+        if (*mask_cursor != 0 && menu_item_code_secondary[4][index] != 50000) {
             *rows++ = *glyph;
-            *values = *entry;
+            *values = *mask_cursor;
             *indices = index;
             values++;
             indices++;
             count++;
         }
-        entry++;
+        mask_cursor++;
         glyph++;
         index++;
     }
@@ -783,22 +783,22 @@ s32 menu_collect_available_magic_rows(const KfMagicRecord *records,
     KfMenuGlyphRow *rows, s32 *values, u8 *indices, s32 first, s32 last)
 {
     const KfMenuGlyphRow *glyph = &menu_glyph_rows_extra[first];
-    const KfMagicRecord *entry = &records[first];
+    const KfMagicRecord *record_cursor = &records[first];
     s32 count = 0;
     s32 index;
 
     last++;
     index = first;
     while (index < last) {
-        if (entry->menu_available == 1) {
+        if (record_cursor->menu_available == 1) {
             *rows++ = *glyph;
-            *values = entry->mp_cost;
+            *values = record_cursor->mp_cost;
             *indices = index;
             values++;
             indices++;
             count++;
         }
-        entry++;
+        record_cursor++;
         glyph++;
         index++;
     }
@@ -881,7 +881,7 @@ ADDRESS(0x8001a4e4, 0x204)
 void menu_build_equipped_label_rows(KfMenuLabelSuffix *rows)
 {
     u8 selected[MENU_CATEGORY_COUNT];
-    u8 *entry;
+    u8 *id_cursor;
     s32 i;
 
     selected[MENU_CATEGORY_WEAPON] = KF_ENUM_ENCODE(u8, cur_avatar_status.equipped_weapon_id);
@@ -901,9 +901,9 @@ void menu_build_equipped_label_rows(KfMenuLabelSuffix *rows)
             KF_ENUM_ENCODE(u8, cur_avatar_status.secondary_magic_shortcut_id);
     }
 
-    entry = selected;
-    for (i = 0; i < MENU_CATEGORY_COUNT; rows++, i++, entry++) {
-        u32 id = *entry;
+    id_cursor = selected;
+    for (i = 0; i < MENU_CATEGORY_COUNT; rows++, i++, id_cursor++) {
+        u32 id = *id_cursor;
 
         if (id != KF_EQUIPMENT_NONE) {
             if (i == MENU_CATEGORY_PRIMARY_MAGIC
