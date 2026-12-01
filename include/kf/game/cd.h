@@ -131,10 +131,13 @@ typedef char cd_state_size[sizeof(CdState) == 0x2a4 ? 1 : -1];
 typedef struct CdMemory {
     CdState state;
     CdArchive archives[CD_ARCHIVE_SLOTS];
-    u8 stream_work_buffer[0x11000];
+    /* Port: the map load's fixed 0x1800-byte shape-bank copy reads past a
+     * variable first payload and past this buffer on retail; the tail keeps
+     * that read inside the object. */
+    u8 stream_work_buffer[0x11000 + 0x1808];
 } CdMemory;
 
-typedef char cd_memory_size[sizeof(CdMemory) == 0x11304 ? 1 : -1];
+typedef char cd_memory_size[sizeof(CdMemory) == 0x11304 + 0x1808 ? 1 : -1];
 typedef char cd_memory_archives_offset[
         offsetof(CdMemory, archives) == 0x2a4 ? 1 : -1];
 typedef char cd_memory_stream_offset[

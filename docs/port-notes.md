@@ -78,34 +78,76 @@ this port follows it subsystem by subsystem.
 - **Movies**: stream frames are assembled from the disc, but MDEC output is
   black.
 
+## US release (SLUS-00158)
+
+This branch is `us-source` (generated from `us-port`) with the port on top.
+Build and run:
+
+```sh
+nix develop -c cmake --preset linux && nix develop -c cmake --build --preset linux
+LD_LIBRARY_PATH=/usr/lib SDL_VIDEO_DRIVER=offscreen KF_PAD_SCRIPT=... KF_CAPTURE=DIR \
+  build/linux/kings-field-2 --disc "disc/us/King's Field (USA).cue"
+```
+
+- `LD_LIBRARY_PATH=/usr/lib` is needed on this Fedora host: Nix's libglvnd
+  loads the system's 32-bit Mesa EGL driver from there. Without it SDL reports
+  "Could not find a valid EGL device". Other hosts need the same i686 driver.
+- Both releases are accepted. The disc check takes SLPS-00069 or SLUS-00158,
+  and card files may be `BISLPS` or `BASLUS` (the product code the program
+  writes). The default save directory is now `SLUS00158` (was `SLPS00069`).
+- OPEN plays `OP0`-`OP2.S` (MDEC is not implemented, so the frames are black)
+  and loads `OPU.D`. The title screen comes after the movies.
+- `SsSetSerialAttr` and `SsSetSerialVol` are recorded no-ops, and so is
+  `StopCallback`. Their constants `SS_SERIAL_A` 0, `SS_MIX` 0 and `SS_SON` 1
+  come from the retail call site in OPEN.EXE (`a0`=0, `a1`=0, `a2`=1 at
+  0x80012320), not from a Psy-Q header, which this repository does not carry.
+
+What boots (headless, US disc, `KF_PAD_SCRIPT` presses Cross every 90 ticks):
+
+| Milestone | Evidence |
+| --- | --- |
+| Title | Capture frame 16 (640x240): the KING'S FIELD logo and START, 129,556 non-black pixels of 153,600 |
+| GAME.EXE starts | Log: `kf2: running GAME.EXE`; the FDAT region callback warning |
+| First map renders | Captures 200 and later (320x240): HP/MP panel, compass and terrain, about 59,650 non-black pixels per frame |
+
+Missing: the FDAT region code modules (the no-op table, so no enemies or
+events), movie decoding, CD-DA (serial) audio, END (linked, not run), the
+memory-card write path and saves.
+
 ## Portability edits to original sources
 
 These are the only edits to generated files; keep them minimal and explicit.
 
 | File | Edit |
 | --- | --- |
-| `src/{psx,open,end}/main.cpp`, `src/game/main.cpp` | Request byte `0x800102f0` becomes `kf_psx_overlay_request` |
-| `src/{game,open,end}/main.cpp`, `include/kf/lib/overlay.h` | Heaps are runtime allocations with retail sizes |
-| `src/game/cd_memory.cpp` | `memory_malloc_checked` tests for a null block, not a KSEG0 range |
-| `src/game/resource_startup.cpp` | Region callback tables use the no-op table (see below) |
+| `include/kf/lib/overlay.h` | The mailbox bytes `0x800102f0`/`0x800102f8` are runtime variables (`kf_psx_overlay_request`, `kf_psx_overlay_mailbox_flag`); `KF_GAME_HEAP_BYTES` replaces the `BSS_END` heap bound |
+| `src/game/main.cpp` | `InitHeap(NULL, KF_GAME_HEAP_BYTES)`; the runtime allocates the heap |
+| `src/game/memory_arena.cpp` | `memory_malloc_checked` tests for a null block, not a retail RAM range |
+| `src/game/resource_startup.cpp` | The weapon table copy stops at the table; retail writes 8 zero padding bytes into the map-cell array. Map actor data (FDAT 3r+1) uses the no-op callback table, because it holds retail code pointers |
+| `src/game/map_object_pool.cpp` | `va_arg` reads promoted `int` before narrowing |
+| `src/game/actor_runtime.cpp`, `src/game/effect_magic_impact.cpp` | Unknown position mode and unknown target return a defined value |
+| `include/kf/game/cd.h` | `CdMemory.stream_work_buffer` has a 0x1808-byte tail for the shape-bank copy that reads past it on retail; the size check moves with it |
+| `src/open/main.cpp` | `opening_title_sweep` takes `static_cast<s32>(TITLE_RESET)`: the C++ view declares `s32` and passes an `enum class` |
+| `src/open/movie.cpp` | The missing-file path returns `exit_reason` (the C++ view's `s32` function had a bare `return;`) |
 | `include/kf/game/{card,menu}.h` | `struct DIRENTRY` comes from the library header, not a forward declaration |
-| `src/game/{floor_item_find_free,map_object}.cpp` | `va_arg` reads promoted `int` before narrowing |
-| `src/game/{actor,effect}_runtime.cpp` | Two functions that fall off their end return a defined value |
-| `src/game/resource_startup.cpp` | The weapon table copy stops at the table; retail writes 8 zero padding bytes into the map-cell array |
-| `src/game/cd_memory.cpp` | `cd_stream_work_buffer` has a 0x1808-byte tail for the shape-bank copy that reads past it on retail |
+
+Not in the table: `src/{open,end}/main.cpp` still pass the retail heap base
+`0x80100000` to `InitHeap`, which ignores it.
 
 ## Memory adjacency
 
 Retail code sometimes reads or writes across the end of one object into the
 next, which was harmless in the original memory layout. The sanitizer preset
 (`cmake --preset sanitize`) finds these: each is either bounded at its source
-with a note above, or recorded here. Known remaining reports in a short run of
-the first map, both caused by missing region modules or retail edge cases:
+with a note above, or recorded here. Known remaining reports in a short
+US run (title, then the first map) under the sanitizer preset, both retail
+edge cases:
 
-- `map_cell_add_layer_occupancy` indexes row `-1` of the map-cell grid near
-  the map edge (inside the same retail object).
-- `KF_MAP_OBJECT_OP_RECALL_SOCKET` reads map object `380 + 255` when its tail
-  was not set up, which normally comes from a region callback.
+- `map_cell_add_layer_occupancy` (`collision_query.cpp`) indexes row `-1` of
+  the map-cell grid near the map edge (inside the same retail object).
+- `map_object_update_actions` (`map_object_action_update.cpp`) reads map
+  object `380 + 255` when its tail was not set up, which normally comes from a
+  region callback.
 
 ## Region code modules
 
@@ -115,7 +157,10 @@ GAME's BSS, starting with a 32-entry callback table (for example region 0:
 object setup, events, actor behavior and magic. These modules are not part of
 the four reconstructed executables. Until they are reconstructed as source,
 the port installs `callback_default_table` (32 no-op callbacks), so
-region-specific scripted behavior is missing.
+region-specific scripted behavior is missing. On the US release, FDAT entry
+`3 * region + 1` (map actors) is also linked code and pointers into it, so the
+map-actor transition uses the same table; the first attempt jumped into it and
+faulted at `0x8019f1c8`.
 
 ## ILP32 requirement
 
@@ -135,4 +180,13 @@ need browser yields (Asyncify, as in the King's Field port) before it can run.
 
 `KF_CAPTURE`, `KF_PAD_SCRIPT`, `KF_TRACE` and `KF_WATCHDOG` are described in the
 README. Fatal signals print the faulting address and the return address at the
-stack top, which identifies jumps through retail code pointers.
+stack top, which identifies jumps through retail code pointers. Other fatal
+signals print their name (illegal instruction, arithmetic exception, bus error)
+before the backtrace. Captures are 320x240 or 640x240 PPM frames; count
+non-black pixels to tell a rendered frame from a black one.
+
+Scripted US run used for the table above (`TICK:MASK` pairs, 60 Hz ticks,
+Cross is `0x40`, Start is `0x800`):
+
+    KF_PAD_SCRIPT="300:40,306:0,390:40,396:0,..." # Cross every 90 ticks to 6000
+
