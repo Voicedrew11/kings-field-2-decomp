@@ -1217,11 +1217,11 @@ void event_world_dispatch_interaction(const VECTOR *position,
             break;
         case KF_MAP_OBJECT_OP_PLAYER_REACTION:
             if (cur_avatar_status.death_state == KF_PLAYER_REACTION_NORMAL) {
-                KfMapObjectRecord40 *record;
+                KfMapObjectRecord40 *action_record;
                 player_begin_view_reaction(object_index);
-                record = object->action_scratch.record;
-                if (record->reaction_mode == KF_MAP_OBJECT_REACTION_ARMED) {
-                    record->reaction_mode = KF_MAP_OBJECT_REACTION_TRIGGERED;
+                action_record = object->action_scratch.record;
+                if (action_record->reaction_mode == KF_MAP_OBJECT_REACTION_ARMED) {
+                    action_record->reaction_mode = KF_MAP_OBJECT_REACTION_TRIGGERED;
                 }
             }
             break;
@@ -1306,11 +1306,11 @@ void event_saved_offsets_decode(u8 **pointers)
     u16 absent = KF_EVENT_SAVED_OFFSET_NONE;
 
     for (; index != -1; index--) {
-        u16 value = *offset++;
-        if (value == absent) {
+        u16 offset_value = *offset++;
+        if (offset_value == absent) {
             *pointers = NULL;
         } else {
-            *pointers = value + cur_evt_state.arena.bytes;
+            *pointers = offset_value + cur_evt_state.arena.bytes;
         }
         pointers++;
     }
@@ -1656,7 +1656,7 @@ void card_payload_capture_game_state(u8 *buffer)
     KfCardSavePayload *payload = (KfCardSavePayload *)buffer;
     KfCardPlayerSnapshot *saved = &payload->player;
     u8 *magic_flag = payload->magic_menu_available;
-    KfMagicRecord *record = effect_status.magic_records;
+    KfMagicRecord *magic_record = effect_status.magic_records;
     s32 i;
 
     memcpy((void *)buffer, (const void *)asset_status.active_resource_ids,
@@ -1713,8 +1713,8 @@ void card_payload_capture_game_state(u8 *buffer)
     saved->walking_bob_enabled = cur_avatar_status.walking_bob_enabled;
 
     for (i = 63; i != -1; --i) {
-        *magic_flag++ = record->menu_available;
-        ++record;
+        *magic_flag++ = magic_record->menu_available;
+        ++magic_record;
     }
     memcpy((void *)payload->game_counters, (const void *)event_item_counters_table,
         sizeof payload->game_counters);
@@ -1732,7 +1732,7 @@ void card_payload_restore_game_state(const u8 *buffer)
     const KfCardSavePayload *payload = (const KfCardSavePayload *)buffer;
     const KfCardPlayerSnapshot *saved = &payload->player;
     const u8 *magic_flag = payload->magic_menu_available;
-    KfMagicRecord *record = effect_status.magic_records;
+    KfMagicRecord *magic_record = effect_status.magic_records;
     s32 i;
 
     memcpy((void *)asset_status.active_resource_ids, (const void *)buffer,
@@ -1793,8 +1793,8 @@ void card_payload_restore_game_state(const u8 *buffer)
     cur_avatar_status.walking_bob_enabled = saved->walking_bob_enabled;
 
     for (i = 63; i != -1; --i) {
-        record->menu_available = *magic_flag++;
-        ++record;
+        magic_record->menu_available = *magic_flag++;
+        ++magic_record;
     }
     memcpy((void *)event_item_counters_table, (const void *)payload->game_counters,
         sizeof payload->game_counters);
