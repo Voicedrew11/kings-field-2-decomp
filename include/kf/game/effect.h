@@ -19,7 +19,7 @@ enum {
 };
 
 /*
- * Effect record type (KF1 KfEffectType). The low three bits choose what the
+ * Effect record type. The low three bits choose what the
  * collision probe tests (player, actors, both, or shapes only); bits 4-5 are
  * the source class that actor damage keeps (KfActorDamageFlags): 0x10 casts
  * with the player's magic power, 0x20 marks actor and map hazards. 0xff

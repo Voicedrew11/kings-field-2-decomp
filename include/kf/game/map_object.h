@@ -112,8 +112,7 @@ enum {
     KF_MAP_OBJECT_CAPACITY = 0x18c
 };
 
-/* Map object sentinels and clearance sizes shared by the update and
- * initialization code. */
+/* Map object sentinels and clearance sizes shared by the update and initialization code. */
 enum {
     KF_MAP_OBJECT_ROTATION_CODE_NONE = 0xff,
     KF_MAP_OBJECT_LINK_NONE = 0xff,
@@ -174,8 +173,7 @@ enum {
     KF_MAP_OBJECT_REGION_REPEAT = 0x80
 };
 
-/* map_object_spawn_effect pool: an actor's own placement drop or its target
- * group's definition drop. */
+/* map_object_spawn_effect pool: an actor's own placement drop or its target group's definition drop. */
 KF_ENUM_BEGIN(KfMapObjectDropSource, u8)
     KF_MAP_OBJECT_DROP_FROM_PLACEMENT = 0,
     KF_MAP_OBJECT_DROP_FROM_DEFINITION = 1
@@ -260,8 +258,7 @@ KF_ENUM_BEGIN(KfMapObjectMarkerCheck, s32)
     KF_MAP_OBJECT_MARKER_REFUSED = 4
 KF_ENUM_END(KfMapObjectMarkerCheck)
 
-/* map_object_set_property selector; SET_LAYER_MASK and SET_RENDER_DEPTH
- * read one variadic value. */
+/* map_object_set_property selector; SET_LAYER_MASK and SET_RENDER_DEPTH read one variadic value. */
 KF_ENUM_BEGIN(KfMapObjectProperty, s32)
     KF_MAP_OBJECT_PROPERTY_CLEAR_LAYER_AND_STATE = 0,
     KF_MAP_OBJECT_PROPERTY_SET_LAYER_MASK = 1,
@@ -800,7 +797,7 @@ typedef char kf_map_object_record40_rotation_vector_offset[
 typedef char kf_map_object_record40_rotation_scale_offset[
     offsetof(KfMapObjectRecord40, reaction_rotation_scale_q15) == 0x38 ? 1 : -1];
 
-/* Hinged-door progress ticks (KF1 KfMapObjectProgress): the door swings
+/* Hinged-door progress ticks: the door swings
  * open for 32 ticks and copies its open cells at tick 24, jumps to the
  * hold at 280, starts closing at 300 once unblocked and stops at 332. The
  * placement value IDLE is past the close and parks the door. */

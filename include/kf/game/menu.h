@@ -69,8 +69,7 @@ KF_ENUM_BEGIN(KfMenuListMode, s32)
     KF_MENU_LIST_ITEM_MAGIC = 16
 KF_ENUM_END(KfMenuListMode)
 
-/* Accept label of menu_preview_choice's two-option footer (KF1 order:
- * use, discard, yes/no, buy, sell, equip), then load and save, then the
+/* Accept label of menu_preview_choice's two-option footer, then load and save, then the
  * inventory, trade and copy prompts named by their callers. The US
  * menu_preview_choice never reads the kind and always draws YES and NO. */
 KF_ENUM_BEGIN(KfMenuConfirmKind, s32)
@@ -93,8 +92,7 @@ KF_ENUM_BEGIN(KfFormatPaddingMode, s32)
     KF_FORMAT_PAD_ZEROES = 1
 KF_ENUM_END(KfFormatPaddingMode)
 
-/* Number-font glyphs menu_format_number adds around the digits; members
- * name the glyph codes until the number atlas is decoded. */
+/* Number-font glyphs menu_format_number adds around the digits; members name the glyph codes until the number atlas is decoded. */
 KF_ENUM_BEGIN(KfMenuFormatStyle, s32)
     KF_MENU_FORMAT_STYLE_PLAIN = 0,
     KF_MENU_FORMAT_STYLE_SINGLE_PREFIX = 1,
@@ -119,9 +117,7 @@ enum {
     KF_MENU_CHOICE_DECLINE = 1
 };
 
-/* SYSTEM window rows: its three choices, then the titles of the save, load
- * and quit screens. menu_show_dialog_panel titles only panels below
- * TITLED_ROWS; UNTITLED selects a zero-filled row. */
+/* SYSTEM window rows: its three choices, then the titles of the save, load and quit screens. */
 enum {
     KF_MENU_SYSTEM_LOAD_ROW = 0,
     KF_MENU_SYSTEM_QUIT_ROW = 1,
@@ -146,8 +142,7 @@ enum {
     KF_MENU_STOCK_ROW_COUNT = KF_MENU_STOCK_RETURN_ROW + 1
 };
 
-/* menu_draw_status_counters: the gold counter with the second row, gold
- * alone, or object 96's counter (trade) with the second row. */
+/* menu_draw_status_counters: the gold counter with the second row, gold alone, or object 96's counter (trade) with the second row. */
 enum {
     KF_MENU_COUNTERS_GOLD = 1,
     KF_MENU_COUNTERS_GOLD_ONLY = 2,
@@ -178,9 +173,7 @@ KF_ENUM_BEGIN(KfMenuCursorAnimation, s32)
     KF_MENU_CURSOR_ANIMATION_BACKWARD = 1
 KF_ENUM_END(KfMenuCursorAnimation)
 
-/* Root window rows, decoded from their glyph labels in KF1's order: use
- * item, use magic, equipment, attack/defence, discard, system, options,
- * return. Each row titles the list or window it opens. */
+/* Root window rows. Each row titles the list or window it opens. */
 enum {
     KF_MENU_ROOT_USE_ITEM = 0,
     KF_MENU_ROOT_USE_MAGIC = 1,
@@ -376,7 +369,6 @@ extern KfMenuSpriteDef menu_sprite_defs[KF_MENU_SPRITE_COUNT];
 extern s32 menu_cursor_animation_frame;
 extern KfMenuCursorAnimation menu_cursor_animation_direction;
 extern b32 menu_item_model_allocation_pending;
-/* Shared item quantity; original containing data object is unresolved. */
 extern s32 menu_item_quantity;
 extern KfMenuGlyphRow menu_glyph_rows[KF_ITEM_ID_COUNT];
 extern KfMenuGlyphRow menu_glyph_rows_extra[20];

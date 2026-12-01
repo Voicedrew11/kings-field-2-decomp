@@ -73,11 +73,7 @@ KfGameMainState main_end_flag;
 
 enum { GAME_INITIAL_MASTER_VOLUME = 0x7f };
 
-/*
- * GCC inserts the `__main` hook call for a function named main; the SDK
- * start routine tail-calls here. The heap runs from the end of .bss to the
- * stack reserved below the top of RAM.
- */
+/* GCC inserts the `__main` hook call for a function named main; the SDK start routine tail-calls here. */
 ADDRESS(0x80013634, 0x68)
 void main(void)
 {
@@ -163,7 +159,6 @@ void game_main_loop(void)
     floor_item_capture_image(MAIN_FLOOR_CAPTURE_4_X, MAIN_FLOOR_CAPTURE_4_Y, 0, 2, KF_FLOOR_ITEM_SCROLLING_IMAGE, MAIN_FLOOR_CAPTURE_LARGE_SIZE, MAIN_FLOOR_CAPTURE_LARGE_SIZE);
     floor_item_capture_image(MAIN_FLOOR_CAPTURE_5_X, MAIN_FLOOR_CAPTURE_5_Y, 0, 4, KF_FLOOR_ITEM_SCROLLING_IMAGE, MAIN_FLOOR_CAPTURE_LARGE_SIZE, MAIN_FLOOR_CAPTURE_LARGE_SIZE);
 
-    /* The fixed arena base and exit word have unresolved original owners. */
     memory_arena_initialize_blocks(KF_GAME_RESOURCE_ARENA_BASE,
                                    KF_GAME_RESOURCE_ARENA_CAPACITY);
     render_frames_with_color_overlay(KF_COLOR_OVERLAY_SUBTRACT | KF_COLOR_OVERLAY_FRONT,

@@ -5,8 +5,6 @@
 #include <kf/game/notification_quad.h>
 #include <kf/game/notify_types.h>
 
-/* notification_quads rows (KF1 order): message text, gold label, then the
- * payload digits from the ones place up; a sentinel row ends the table. */
 enum {
     KF_NOTIFICATION_TEXT_SPRITE = 0,
     KF_NOTIFICATION_GOLD_SPRITE = 1,

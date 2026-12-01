@@ -19,8 +19,7 @@ enum {
     KF_ACTOR_DYNAMIC_START = 190,
     KF_ACTOR_DYNAMIC_COUNT = KF_ACTOR_CAPACITY - KF_ACTOR_DYNAMIC_START,
     KF_ACTOR_PITCH_TRACK_TARGET = -1,
-    /* actor_turn_and_move_toward_point: no reference heading on input; on
-     * return, the actor reached the point after passing that heading. */
+    /* actor_turn_and_move_toward_point: no reference heading on input; on return, the actor reached the point after passing that heading. */
     KF_ACTOR_HEADING_NONE = -1,
     /* Actor-overlap finders return no actor index. */
     KF_ACTOR_INDEX_NONE = -1,
@@ -66,10 +65,7 @@ KF_ENUM_BEGIN(KfActorFlags, u32)
 KF_ENUM_END(KfActorFlags)
 KF_ENUM_FLAGS(KfActorFlags, u32)
 
-/* Progress of the current target's action. actor_set_target starts at
- * ENTRY; the behaviour case does its entry work and moves to
- * RETARGET_BLOCKED, then RETARGET_ALLOWED lets actor_select_best_target pick
- * another candidate. UNSELECTED follows a cleared target. */
+/* Progress of the current target's action. */
 KF_ENUM_BEGIN(KfActorTargetActionState, u8)
     KF_ACTOR_TARGET_ACTION_ENTRY = 0,
     KF_ACTOR_TARGET_ACTION_RETARGET_BLOCKED = 0xf0,
@@ -103,7 +99,7 @@ KF_ENUM_BEGIN(KfActorEulerMoveResult, s32)
 KF_ENUM_END(KfActorEulerMoveResult)
 KF_ENUM_FLAGS(KfActorEulerMoveResult, s32)
 
-/* Activation state, independent of the slot policy (KF1 KfActorLifecycle). */
+/* Activation state, independent of the slot policy. */
 KF_ENUM_BEGIN(KfActorLifecycle, u8)
     KF_ACTOR_LIFECYCLE_DORMANT = 0,
     KF_ACTOR_LIFECYCLE_ACTIVE = 1,
@@ -111,7 +107,7 @@ KF_ENUM_BEGIN(KfActorLifecycle, u8)
     KF_ACTOR_LIFECYCLE_DISABLED = 3
 KF_ENUM_END(KfActorLifecycle)
 
-/* actor_update_vertical_motion state (KF1 KfActorVerticalState): NONE runs
+/* actor_update_vertical_motion state: NONE runs
  * the floor check only; VELOCITY integrates rise/fall velocity; FALLING
  * applies gravity to the floor; BALLISTIC follows the launch arc; SUSPENDED
  * skips the update. */
@@ -124,7 +120,7 @@ KF_ENUM_BEGIN(KfActorVerticalState, u8)
 KF_ENUM_END(KfActorVerticalState)
 
 /*
- * Slot policy byte of a placed or spawned actor (KF1 KfActorSlotState). The
+ * Slot policy byte of a placed or spawned actor. The
  * loader copies it from KfActorLoadRecord; 0xff frees the slot and ends the
  * placement stream. Slot 0, the placement default, wakes a dormant actor
  * only when its spawn_chance roll succeeds.
@@ -139,15 +135,7 @@ KF_ENUM_BEGIN(KfActorSlotState, u8)
     KF_ACTOR_SLOT_FREE = 0xff
 KF_ENUM_END(KfActorSlotState)
 
-/*
- * Candidate behaviour type. actor_set_target copies a candidate's type into
- * the actor's current target type, actor_find_target_of_type matches it, and
- * actor_update_behavior / actor_score_target_candidate dispatch on it. Types
- * from 128 are scored by the active map's callback; 0xff is no target (and a
- * disabled candidate row). The three MAP_DEFINED types are updated by the
- * map's active_table[17] callback and nothing in the executables tells
- * them apart, so they are named by their order.
- */
+/* Candidate behaviour type. */
 KF_ENUM_BEGIN(KfActorTargetType, u8)
     KF_ACTOR_TARGET_IDLE = 0,
     KF_ACTOR_TARGET_WANDER = 1,
@@ -225,11 +213,7 @@ typedef union KfTargetSoundTrigger {
 typedef char kf_target_sound_trigger_size[
     sizeof(KfTargetSoundTrigger) == 2 ? 1 : -1];
 
-/*
- * Per-type parameters at candidate offset 0x0c. Each view is named after the
- * behaviour that reads it in actor_update_behavior, actor_score_target_candidate
- * or the event stream interpreter; a type reads only its own view.
- */
+/* Per-type parameters at candidate offset 0x0c. */
 
 /* Damage reaction: taken when a hit deals at least this much damage. */
 typedef struct KfTargetDamageReactionParams {
@@ -350,10 +334,7 @@ typedef union KfTargetAttackFollowUp {
 } KfTargetAttackFollowUp;
 typedef char kf_target_attack_follow_up_size[sizeof(KfTargetAttackFollowUp) == 0x10 ? 1 : -1];
 
-/*
- * Cone attack: hit when the animation crosses hit_phase. motion_step is the
- * motion decay of standing attacks and the move step of pursuing ones.
- */
+/* Cone attack: hit when the animation crosses hit_phase. */
 typedef struct KfTargetAttackParams {
     u8 unused;
     u8 motion_step;
@@ -380,7 +361,6 @@ typedef struct KfTargetPartnerTurnParams {
     KfAnimationClip positive_turn_animation_id;
 } KfTargetPartnerTurnParams;
 
-/* Weapon reactions are scored while the player's weapon attack is active. */
 typedef struct KfTargetWeaponWaitParams {
     u8 facing_angle;
     u8 unused;
@@ -411,10 +391,7 @@ typedef struct KfTargetAmbushParams {
     u8 hold_animation_step;
 } KfTargetAmbushParams;
 
-/*
- * Effect script: each cue phase runs halfword opcodes from stream. The stream
- * runs past the candidate prefix; its complete extent is not established.
- */
+/* Effect script: each cue phase runs halfword opcodes from stream. */
 typedef struct KfTargetEffectScriptParams {
     KfEffectKind effect_kind;
     u8 facing_angle;
@@ -547,8 +524,7 @@ typedef union KfTargetReference {
 } KfTargetReference;
 typedef char kf_target_reference_size[sizeof(KfTargetReference) == 4 ? 1 : -1];
 
-/* Linked homebound actors with no placement vertex read this word as their
- * default attachment vertex instead of the initial health. */
+/* Linked homebound actors with no placement vertex read this word as their default attachment vertex instead of the initial health. */
 typedef union KfTargetGroupHealthOrVertex {
     u16 initial_health;
     u16 linked_vertex_fallback;
@@ -740,8 +716,7 @@ typedef union KfActorAnchor {
 } KfActorAnchor;
 typedef char kf_actor_anchor_size[sizeof(KfActorAnchor) == 6 ? 1 : -1];
 
-/* The 0x7c stride and these fields are fixed by the actor pool and phase
- * helpers. Other fields remain open. */
+/* The 0x7c stride and these fields are fixed by the actor pool and phase helpers. */
 typedef struct KfActor {
     KfActorSlotState slot_state;
     u8 definition_id;
@@ -875,8 +850,7 @@ typedef char kf_actor_action_tail_script_index_offset[offsetof(KfActor, action_t
 typedef char kf_actor_action_tail_script_effect_cycle_index_offset[offsetof(KfActor, action_tail.script.effect_cycle_index) == 0x74 ? 1 : -1];
 typedef char kf_actor_hover_baseline_offset[offsetof(KfActor, action_tail.hover.baseline) == 0x78 ? 1 : -1];
 
-/* The startup clear bounds this runtime; the two trailer writes and actor
- * array are fixed by actor_pool_clear. */
+/* The startup clear bounds this runtime; the two trailer writes and actor array are fixed by actor_pool_clear. */
 typedef struct KfActorStateGame {
     KfActor actors[KF_ACTOR_CAPACITY];
     KfTargetGroup target_groups[40];

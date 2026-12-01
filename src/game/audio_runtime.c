@@ -28,7 +28,6 @@ enum {
     AUDIO_SPATIAL_PAN_DIVISOR = 3400
 };
 
-/* SDK-required 2-by-1 sequence workspace; original allocation extent is WIP. */
 DATA(0x8009b5e4, 0x158, ".bss")
 char ss_sep_area[SS_SEQ_TABSIZ * KF_AUDIO_SEQUENCE_CAPACITY * KF_AUDIO_TRACKS_PER_SEQUENCE];
 

@@ -5,7 +5,7 @@
 #include <kf/lib/enum.h>
 
 /*
- * Spell and effect identities share one namespace (KF1 KfEffectKind): the
+ * Spell and effect identities share one namespace: the
  * magic shortcuts, queued magic action and weapon magic IDs are passed
  * unchanged to effect_construct_record, whose record kind indexes
  * magic_records for kinds below KF_MAGIC_RECORD_COUNT. Kinds from 100 are

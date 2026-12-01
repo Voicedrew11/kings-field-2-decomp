@@ -4,10 +4,7 @@
 #include <kf/lib/types.h>
 #include <kf/lib/enum.h>
 
-/* Cells of the notification message atlas (row id % 18, column id / 18).
- * KF2's atlas differs from KF1's; members are named from their consumers,
- * since the message text is an image. PAYLOAD carries a
- * number (the gold reward) drawn with four digits. */
+/* Cells of the notification message atlas (row id % 18, column id / 18). */
 KF_ENUM_BEGIN(KfNotificationId, u8)
     KF_NOTIFICATION_LEVEL_UP = 0,
     KF_NOTIFICATION_MAGIC_LEARNED = 1,

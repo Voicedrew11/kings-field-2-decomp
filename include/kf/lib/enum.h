@@ -86,8 +86,7 @@ constexpr Integer kf_enum_encode(KfEnumStorage<Enum, Storage> value)
     return static_cast<Integer>(value.encoded_value());
 }
 
-/* The stored integer itself, without a conversion in the C view: use where
- * an explicit cast would change the retail code (e.g. u8 division). */
+/* The stored integer itself, without a conversion in the C view: use where an explicit cast would change the retail code (e.g. */
 template <typename Enum>
     requires (__is_enum(Enum))
 constexpr __underlying_type(Enum) kf_enum_value(Enum value)

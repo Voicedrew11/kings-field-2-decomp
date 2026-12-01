@@ -22,8 +22,7 @@ enum {
     OPENING_OP2_LAST_FRAME = 0x43f
 };
 
-/* Results: the movie played through, PADstart skipped the sequence, or
- * another stop button skipped only this movie. */
+/* Results: the movie played through, PADstart skipped the sequence, or another stop button skipped only this movie. */
 enum {
     OPENING_MOVIE_PLAYED = 0,
     OPENING_MOVIE_START_PRESSED = 1,

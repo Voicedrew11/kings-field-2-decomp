@@ -119,14 +119,10 @@ KfRenderModelRow render_model_rows[KF_RENDER_MODEL_ROW_COUNT] = {
     {KF_SPRITE_END}
 };
 
-/* KF1's renderer setup passes the same two CLUT rows to GetClut; nothing in
-   any King's Field II build reads them. */
 DATA(0x80067990, 0x10, ".data")
 static RECT render_palette_rects[2] = {{0, 500, 16, 1}, {0, 499, 16, 1}};
 
-/* Startup may replace this load-image table from the archive. The retail
-   .data run places it after the renderer tables above, not with its
-   collision consumers, which precede this unit in the link. */
+/* Startup may replace this load-image table from the archive. */
 DATA(0x800679a0, 0xdc0, ".data")
 KfCollisionDefaultRow collision_default_rows[KF_COLLISION_ROW_COUNT] = {
     {0},
@@ -228,7 +224,6 @@ CVECTOR map_textured_primitive_color = {128, 128, 128, 0};
 DATA(0x8006e608, 0x4, ".sdata")
 s32 render_model_yaw_smoothing_accumulator = 0;
 
-/* Unreferenced in every retail build; owner and type unresolved. */
 DATA(0x8006e60c, 0x4, ".sdata")
 static s32 display_unreferenced_sdata_word = 0;
 
@@ -1644,8 +1639,7 @@ void render_enqueue_tmd_with_clipping(u16 object_index, s32 depth_bias,
     *(u32 *)&(corner).vx = *(u32 *)&vertex->vx; \
     *(u32 *)&(corner).vz = *(u32 *)&vertex->vz; \
 } while (0)
-/* The last corner forms its vertex address in its own contour and copies the
- * vertex after it; the earlier corners copy inside theirs. */
+/* The last corner forms its vertex address in its own contour and copies the vertex after it; the earlier corners copy inside theirs. */
 #define SUBDIVIDE_LAST_CORNER(corner, half) { \
     SVECTOR *vertex; \
     do { \
@@ -2686,8 +2680,7 @@ actor_radius_check:
                 if ((s32)(object->action_scratch.next_sound_frame - frame) < 0) {
                     object->action_scratch.next_sound_frame = frame +
                         object->tail.params.ambient_sound.repeat_delay_units * 6;
-                    /* One local carries each half extent, the audible radius and
-                     * finally the volume. */
+                    /* One local carries each half extent, the audible radius and finally the volume. */
                     volume = object->tail.params.ambient_sound.region_width * (KF_MAP_CELL_SIZE / 2);
                     nearest = cur_avatar_status.camera_position.vx - (volume + object->position.vx);
                     if (nearest < 0) {

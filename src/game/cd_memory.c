@@ -22,8 +22,6 @@ enum {
     MEMORY_ARENA_END_MARKER_BYTES = sizeof(u32)
 };
 
-/* LIBAPI's HwCdRom, RCntCNT3, EvSpINT, EvSpCOMP, EvSpDR, EvSpERROR and
- * EvMdINTR, which the Psy-Q 3.0 kit's headers do not define. */
 #define CD_EVENT_CLASS_CDROM 0xf0000003
 #define CD_EVENT_CLASS_VSYNC_COUNTER 0xf2000003
 enum {
@@ -429,8 +427,7 @@ void memory_free(u8 *data)
     free((void *)data);
 }
 
-/* Services the VAB and stream requests at the head of the CD queue, then
- * waits for the GPU and the next VSync. */
+/* Services the VAB and stream requests at the head of the CD queue, then waits for the GPU and the next VSync. */
 ADDRESS(0x80017818, 0x38)
 void cd_request_yield(void)
 {
@@ -630,8 +627,7 @@ void cd_request_wait_done(KfCdRequest *request)
     ExitCriticalSection();
 }
 
-/* Nonzero unless the last word of DATA equals KF_CD_CHECKSUM_SEED plus the
- * sum of every preceding word. */
+/* Nonzero unless the last word of DATA equals KF_CD_CHECKSUM_SEED plus the sum of every preceding word. */
 ADDRESS(0x80017db0, 0x54)
 b32 cd_sectors_corrupt(u32 *data, s32 sector_count)
 {

@@ -123,9 +123,7 @@ typedef char kf_cd_request_stream_complete_offset[
 
 void cd_stream_limit_chunk(KfCdRequest *request);
 
-/* CD layer state: event handles, VSync counters and the request ring. The
- * ring is addressed relative to the counters and ends at the tail pointer,
- * so they are one object. */
+/* CD layer state: event handles, VSync counters and the request ring. */
 typedef struct KfCdState {
     long vsync_event;
     u32 vsync_count;
