@@ -1631,8 +1631,8 @@ void render_enqueue_tmd_with_clipping(u16 object_index, s32 depth_bias,
 #undef FT3_FACE
 
 /* The packet word is read bytewise and as signed halves through its address. */
-#define WORD_BYTE(n) (((u8 *)&word)[n])
-#define WORD_HALF(n) (((s16 *)&word)[n])
+#define WORD_BYTE(n) (((u8 *)&packet_word)[n])
+#define WORD_HALF(n) (((s16 *)&packet_word)[n])
 
 #define SUBDIVIDE_CORNER(corner, half) do { \
     SVECTOR *vertex = (SVECTOR *)(base + source->vertex_offset + WORD_HALF(half)); \
@@ -1677,7 +1677,7 @@ void render_enqueue_tmd_with_clipping(u16 object_index, s32 depth_bias,
     out[(offset) + 3] = WORD_BYTE(3); \
 }
 #define SUBDIVIDE_NEXT_PACKET() do { \
-    word = *(u32 *)packet; \
+    packet_word = *(u32 *)packet; \
     packet += (WORD_BYTE(1) + 1) * KF_TMD_WORD_BYTES; \
 } while (0)
 
@@ -1687,7 +1687,7 @@ void tmd_prepare_subdivided_object(KfTmdHeader *asset, s32 object_index, u8 *out
     SVECTOR corners[4];
     KfTmdFt4TexWords tex;
     SVECTOR midpoints[128];
-    u32 word;
+    u32 packet_word;
     u8 *base;
     u32 midpoint_count;
     KfTmdObject *source;
@@ -1714,16 +1714,16 @@ void tmd_prepare_subdivided_object(KfTmdHeader *asset, s32 object_index, u8 *out
     remaining = source->primitive_count;
     while (--remaining != (u32)-1) {
         /* Retail stores the header word twice before testing its mode. */
-        word = *(u32 *)packet;
-        word = *(u32 *)packet;
+        packet_word = *(u32 *)packet;
+        packet_word = *(u32 *)packet;
         if (WORD_BYTE(3) == KF_TMD_MODE_FT4 || WORD_BYTE(3) == KF_TMD_MODE_FT4_SEMI_TRANSPARENT) {
             resource_copy_words((u32 *)out, (u32 *)packet, 8);
-            word = *(u32 *)(packet + 20);
+            packet_word = *(u32 *)(packet + 20);
             SUBDIVIDE_CORNER(corners[0], 1);
-            word = *(u32 *)(packet + 24);
+            packet_word = *(u32 *)(packet + 24);
             SUBDIVIDE_CORNER(corners[1], 0);
             SUBDIVIDE_CORNER(corners[2], 1);
-            word = *(u32 *)(packet + 28);
+            packet_word = *(u32 *)(packet + 28);
             SUBDIVIDE_LAST_CORNER(corners[3], 0);
             SUBDIVIDE_MIDPOINT(corners[0], corners[1]);
             SUBDIVIDE_MIDPOINT(corners[0], corners[2]);
@@ -1742,9 +1742,9 @@ void tmd_prepare_subdivided_object(KfTmdHeader *asset, s32 object_index, u8 *out
             SUBDIVIDE_WRITE_UV(16, uv2);
             WORD_HALF(0) = SUBDIVIDE_INDEX(0);
             WORD_HALF(1) = SUBDIVIDE_INDEX(1);
-            *(u32 *)(out + 24) = word;
+            *(u32 *)(out + 24) = packet_word;
             WORD_HALF(0) = SUBDIVIDE_INDEX(2);
-            *(u32 *)(out + 28) = word;
+            *(u32 *)(out + 28) = packet_word;
             out += 32;
             resource_copy_words((u32 *)out, (u32 *)packet, 8);
             SUBDIVIDE_WRITE_UV(4, uv0);
@@ -1774,9 +1774,9 @@ void tmd_prepare_subdivided_object(KfTmdHeader *asset, s32 object_index, u8 *out
             target->primitive_count += 3;
         } else if (WORD_BYTE(3) == KF_TMD_MODE_FT3 || WORD_BYTE(3) == KF_TMD_MODE_FT3_SEMI_TRANSPARENT) {
             resource_copy_words((u32 *)out, (u32 *)packet, 6);
-            word = *(u32 *)(packet + 16);
+            packet_word = *(u32 *)(packet + 16);
             SUBDIVIDE_CORNER(corners[0], 1);
-            word = *(u32 *)(packet + 20);
+            packet_word = *(u32 *)(packet + 20);
             SUBDIVIDE_CORNER(corners[1], 0);
             SUBDIVIDE_LAST_CORNER(corners[2], 1);
             SUBDIVIDE_MIDPOINT(corners[0], corners[1]);
@@ -1988,24 +1988,24 @@ void render_map_cell_window(void)
 ADDRESS(0x80031d5c, 0x18c)
 void render_active_model_rows(void)
 {
-    KfRenderModelRow *entry;
+    KfRenderModelRow *model_row;
     KfCollisionRow *lighting;
     KfTmdObject *object;
     MATRIX model;
     VECTOR scale;
     MATRIX light_matrix;
 
-    entry = render_model_rows;
-    if (entry->state == KF_SPRITE_END) {
+    model_row = render_model_rows;
+    if (model_row->state == KF_SPRITE_END) {
         return;
     }
     do {
-        if (entry->state == KF_SPRITE_VISIBLE) {
-            lighting = &scene_display_sys.collision_rows[KF_ENUM_ENCODE(u8, entry->lighting_index)];
-            model.t[0] = entry->translation.vx;
-            model.t[1] = entry->translation.vy;
-            model.t[2] = entry->translation.vz;
-            RotMatrix(&entry->rotation, &model);
+        if (model_row->state == KF_SPRITE_VISIBLE) {
+            lighting = &scene_display_sys.collision_rows[KF_ENUM_ENCODE(u8, model_row->lighting_index)];
+            model.t[0] = model_row->translation.vx;
+            model.t[1] = model_row->translation.vy;
+            model.t[2] = model_row->translation.vz;
+            RotMatrix(&model_row->rotation, &model);
             fog_set_near(lighting->filter.angle);
             SetBackColor(lighting->filter.kinds.types[0],
                          lighting->filter.kinds.types[1],
@@ -2013,22 +2013,22 @@ void render_active_model_rows(void)
             SetColorMatrix((MATRIX *)&lighting->motion);
             MulMatrix0((MATRIX *)&lighting->rotations[0], &model, &light_matrix);
             SetLightMatrix(&light_matrix);
-            copyVector(&scale, &entry->scale);
+            copyVector(&scale, &model_row->scale);
             ScaleMatrix(&model, &scale);
             SetRotMatrix(&model);
             SetTransMatrix(&model);
-            asset_registry_select(entry->asset_id);
+            asset_registry_select(model_row->asset_id);
             object = tmd_get_object(0);
-            if (animation_prepare_asset_vertices(&entry->animation_state, entry->asset_id,
-                              KF_ENUM_DECODE(KfAnimationClip, entry->animation_clip), entry->animation_phase,
+            if (animation_prepare_asset_vertices(&model_row->animation_state, model_row->asset_id,
+                              KF_ENUM_DECODE(KfAnimationClip, model_row->animation_clip), model_row->animation_phase,
                               object->vertex_count)) {
                 tmd_select_object_vertices(0);
             }
             tmd_transform_vertices(object->vertex_count);
             render_enqueue_textured_tmd(0, 0);
         }
-        entry++;
-    } while (entry->state != KF_SPRITE_END);
+        model_row++;
+    } while (model_row->state != KF_SPRITE_END);
 }
 
 ADDRESS(0x80031ee8, 0x144)
@@ -2412,12 +2412,12 @@ KfAssetHeader *resource_registry_get(u16 index)
 }
 
 ADDRESS(0x80032d40, 0x38)
-void resource_tmd_read_complete(u8 *data)
+void resource_tmd_read_complete(u8 *block)
 {
-    KfAssetHeader *asset = (KfAssetHeader *)data;
+    KfAssetHeader *asset = (KfAssetHeader *)block;
 
     tmd_prepare_primitive_indices(ASSET_TMD(asset));
-    memory_block_set_kind(data, KF_MEMORY_BLOCK_OWNED);
+    memory_block_set_kind(block, KF_MEMORY_BLOCK_OWNED);
 }
 
 ADDRESS(0x80032d78, 0x70)
@@ -2485,9 +2485,9 @@ b32 map_cell_visible(const VECTOR *position, s32 radius_x, s32 radius_z)
 }
 
 ADDRESS(0x80032f10, 0x9c)
-void resource_tmd_queue_read(s32 archive_slot, s32 entry, s32 registry_index)
+void resource_tmd_queue_read(s32 archive_slot, s32 archive_entry, s32 registry_index)
 {
-    u32 size = cd_archive_entry_size(archive_slot, entry);
+    u32 size = cd_archive_entry_size(archive_slot, archive_entry);
     u8 *block;
 
     block = memory_arena_allocate_block(KF_GAME_RESOURCE_ARENA_BASE, size,
@@ -2496,48 +2496,48 @@ void resource_tmd_queue_read(s32 archive_slot, s32 entry, s32 registry_index)
         memory_block_set_kind(block, KF_MEMORY_BLOCK_PENDING);
         memory_block_set_tag(block, registry_index);
         /* Kind 0x10 completion passes the destination, not the request. */
-        cd_archive_queue_read(archive_slot, entry, (u_long *)block,
+        cd_archive_queue_read(archive_slot, archive_entry, (u_long *)block,
             (KfCdRequestCallback)resource_tmd_read_complete);
     }
 }
 
 ADDRESS(0x80032fac, 0xf0)
-void resource_vab_update_range(s32 archive_slot, s32 entry, s32 vab_slot,
+void resource_vab_update_range(s32 archive_slot, s32 archive_entry, s32 vab_slot,
     s32 count, b8 *flags)
 {
-    s32 end = count + entry;
+    s32 end = count + archive_entry;
 
-    while (entry < end) {
+    while (archive_entry < end) {
         KfAudioVabSlot *slot = &sound_status.vab_slots[vab_slot];
         KfAudioVabStreamSlot *state = slot->stream_slot;
 
         if (*flags++) {
             if (state == NULL) {
-                audio_queue_vab_stream(archive_slot, entry, vab_slot);
+                audio_queue_vab_stream(archive_slot, archive_entry, vab_slot);
             } else if (state->state == KF_AUDIO_VAB_STREAM_RECLAIMABLE) {
                 state->state = KF_AUDIO_VAB_STREAM_IN_USE;
             }
         } else if (state != NULL && state->state == KF_AUDIO_VAB_STREAM_IN_USE) {
             state->state = KF_AUDIO_VAB_STREAM_RECLAIMABLE;
         }
-        entry++;
+        archive_entry++;
         vab_slot++;
     }
 }
 
 ADDRESS(0x8003309c, 0x118)
-void resource_tmd_update_range(s32 archive_slot, s32 entry, s32 registry_index,
+void resource_tmd_update_range(s32 archive_slot, s32 archive_entry, s32 registry_index,
     s32 count, b8 *flags)
 {
-    s32 end = count + entry;
+    s32 end = count + archive_entry;
 
-    while (entry < end) {
+    while (archive_entry < end) {
         u8 *block;
 
         if (*flags++) {
             block = (u8 *)scene_display_sys.asset_registry_entries[registry_index];
             if (block == NULL) {
-                resource_tmd_queue_read(archive_slot, entry, registry_index);
+                resource_tmd_queue_read(archive_slot, archive_entry, registry_index);
             } else if (memory_block_kind(block) == KF_MEMORY_BLOCK_RECLAIMABLE) {
                 memory_block_set_kind(block, KF_MEMORY_BLOCK_OWNED);
             }
@@ -2547,7 +2547,7 @@ void resource_tmd_update_range(s32 archive_slot, s32 entry, s32 registry_index,
                 memory_block_set_kind(block, KF_MEMORY_BLOCK_RECLAIMABLE);
             }
         }
-        entry++;
+        archive_entry++;
         registry_index++;
     }
 }
@@ -3222,9 +3222,9 @@ void animation_expand_sparse_vertices(SVECTOR *vertices, const SVECTOR *base,
     s32 remaining = *encoded++;
 
     for (--remaining; remaining != -1; --remaining) {
-        u16 value = *encoded++;
+        u16 sparse_value = *encoded++;
 
-        if ((s16)value == KF_ANIMATION_SPARSE_SKIP) {
+        if ((s16)sparse_value == KF_ANIMATION_SPARSE_SKIP) {
             s32 copy_count = *encoded++;
 
             for (--copy_count; copy_count != -1; --copy_count) {
@@ -3233,7 +3233,7 @@ void animation_expand_sparse_vertices(SVECTOR *vertices, const SVECTOR *base,
                 base++;
             }
         } else {
-            vertices->vx = value;
+            vertices->vx = sparse_value;
             vertices->vy = *encoded++;
             vertices->vz = *encoded++;
             vertices++;
@@ -3248,12 +3248,12 @@ void animation_decode_sparse_vertices(SVECTOR *vertices, const s16 *encoded)
     s32 remaining = *encoded++;
 
     for (--remaining; remaining != -1; --remaining) {
-        u16 value = *encoded++;
+        u16 sparse_value = *encoded++;
 
-        if ((s16)value == KF_ANIMATION_SPARSE_SKIP) {
+        if ((s16)sparse_value == KF_ANIMATION_SPARSE_SKIP) {
             vertices += *encoded++;
         } else {
-            vertices->vx = value;
+            vertices->vx = sparse_value;
             vertices->vy = *encoded++;
             vertices->vz = *encoded++;
             vertices++;
@@ -3283,9 +3283,9 @@ void animation_apply_sparse_morph(SVECTOR *vertices, const s16 *encoded, s32 ble
     delta_write = &deltas.m[0][0];
 
     for (--remaining; remaining != -1; --remaining) {
-        s16 value = *encoded++;
+        s16 sparse_value = *encoded++;
 
-        if (value == KF_ANIMATION_SPARSE_SKIP) {
+        if (sparse_value == KF_ANIMATION_SPARSE_SKIP) {
             cursor += *encoded++;
             if (pending != 0) {
                 s16 *scaled;
@@ -3303,7 +3303,7 @@ void animation_apply_sparse_morph(SVECTOR *vertices, const s16 *encoded, s32 ble
             }
             group_start = cursor;
         } else {
-            *delta_write++ = value - cursor->vx;
+            *delta_write++ = sparse_value - cursor->vx;
             *delta_write++ = *encoded++ - cursor->vy;
             *delta_write++ = *encoded++ - cursor->vz;
             cursor++;
@@ -3350,9 +3350,9 @@ const s16 *animation_find_sparse_vertex(const s16 *encoded, s32 vertex_index)
 
     encoded++;
     for (--remaining; remaining != -1; --remaining) {
-        s16 value = *encoded;
+        s16 sparse_value = *encoded;
 
-        if (value == KF_ANIMATION_SPARSE_SKIP) {
+        if (sparse_value == KF_ANIMATION_SPARSE_SKIP) {
             encoded++;
             current += *encoded++;
             if (vertex_index < current) {
@@ -3376,7 +3376,7 @@ s32 animation_prepare_asset_vertices(KfPoolRecord **owner_slot, s32 asset_index,
                   s32 phase, s32 vertex_count)
 {
     KfAssetHeader *asset = scene_display_sys.asset_registry_entries[asset_index];
-    KfPoolRecord *record = *owner_slot;
+    KfPoolRecord *cache_slot = *owner_slot;
     KfAnimKeyframe *keyframe;
     u32 *morph_offsets;
     u16 *morph_indices;
@@ -3385,55 +3385,55 @@ s32 animation_prepare_asset_vertices(KfPoolRecord **owner_slot, s32 asset_index,
     u32 blend_fraction;
 
     if (asset->animation_present == 0) {
-        if (record != NULL) {
-            pool_record_release(record);
+        if (cache_slot != NULL) {
+            pool_record_release(cache_slot);
         }
         asset_registry_select(asset_index);
         tmd_select_object_vertices(0);
         return 1;
     }
 
-    if (record == NULL) {
-        record = pool_allocate();
-        if (record == NULL) {
+    if (cache_slot == NULL) {
+        cache_slot = pool_allocate();
+        if (cache_slot == NULL) {
             return 0;
         }
 allocate_vertices:
-        record->asset_index = asset_index;
-        record->owner_slot = owner_slot;
+        cache_slot->asset_index = asset_index;
+        cache_slot->owner_slot = owner_slot;
         for (;;) {
-            record->cached_vertices = (SVECTOR *)memory_malloc_checked(vertex_count * sizeof(SVECTOR));
-            if (record->cached_vertices != NULL) {
+            cache_slot->cached_vertices = (SVECTOR *)memory_malloc_checked(vertex_count * sizeof(SVECTOR));
+            if (cache_slot->cached_vertices != NULL) {
                 break;
             }
             pool_release_all();
         }
-        *owner_slot = record;
-    } else if (record->asset_index != asset_index) {
-        pool_record_release(record);
-        record->clip_index = KF_ANIMATION_CLIP_NONE;
+        *owner_slot = cache_slot;
+    } else if (cache_slot->asset_index != asset_index) {
+        pool_record_release(cache_slot);
+        cache_slot->clip_index = KF_ANIMATION_CLIP_NONE;
         goto allocate_vertices;
     }
 
     keyframe = animation_select_keyframe(asset, clip, phase, &keyframe_index,
                                           &blend_fraction);
-    if (record->clip_index != clip || record->keyframe_index != keyframe_index) {
+    if (cache_slot->clip_index != clip || cache_slot->keyframe_index != keyframe_index) {
         tmd_select_object_vertices(0);
         morph_offsets = ASSET_MORPH_OFFSETS(asset);
         remaining = keyframe->morph_count;
         if (remaining != 0) {
             morph_indices = (u16 *)(keyframe + 1);
             animation_expand_sparse_vertices(
-                record->cached_vertices, scene_display_sys.current_tmd_vertices,
+                cache_slot->cached_vertices, scene_display_sys.current_tmd_vertices,
                 ASSET_MORPH(asset, morph_offsets[*morph_indices++]));
             for (--remaining; remaining != 0; --remaining) {
                 animation_decode_sparse_vertices(
-                    record->cached_vertices,
+                    cache_slot->cached_vertices,
                     ASSET_MORPH(asset, morph_offsets[*morph_indices++]));
             }
         } else {
             const u32 *source = (const u32 *)scene_display_sys.current_tmd_vertices;
-            u32 *destination = (u32 *)record->cached_vertices;
+            u32 *destination = (u32 *)cache_slot->cached_vertices;
             u16 copy_count = vertex_count;
 
             do {
@@ -3441,14 +3441,14 @@ allocate_vertices:
                 *destination++ = *source++;
             } while (--copy_count != 0);
         }
-        record->rest_morph_offset = morph_offsets[keyframe->rest_index];
+        cache_slot->rest_morph_offset = morph_offsets[keyframe->rest_index];
     }
-    record->clip_index = clip;
-    record->keyframe_index = keyframe_index;
+    cache_slot->clip_index = clip;
+    cache_slot->keyframe_index = keyframe_index;
 
     {
         u16 copy_count = vertex_count;
-        const u32 *source = (const u32 *)record->cached_vertices;
+        const u32 *source = (const u32 *)cache_slot->cached_vertices;
         u32 *destination = (u32 *)scene_display_sys.animation_vertex_scratch;
 
         do {
@@ -3457,11 +3457,11 @@ allocate_vertices:
         } while (--copy_count != 0);
     }
     animation_apply_sparse_morph(scene_display_sys.animation_vertex_scratch,
-                   ASSET_MORPH(asset, record->rest_morph_offset),
+                   ASSET_MORPH(asset, cache_slot->rest_morph_offset),
                    blend_fraction);
     tmd_set_current_vertices(scene_display_sys.animation_vertex_scratch);
-    record->state = KF_ANIMATION_CACHE_LIVE;
-    return (s32)record;
+    cache_slot->state = KF_ANIMATION_CACHE_LIVE;
+    return (s32)cache_slot;
 }
 
 ADDRESS(0x8003507c, 0x2a0)
@@ -3555,81 +3555,81 @@ u32 asset_vertex_count(s32 asset_index, KF_ENUM_PARAM(KfAnimationClip, s32) clip
 ADDRESS(0x8003537c, 0x30)
 void pool_reset(void)
 {
-    KfPoolRecord *record = scene_display_sys.pool_records;
+    KfPoolRecord *cache_slot = scene_display_sys.pool_records;
     u16 records_left = KF_ANIMATION_CACHE_CAPACITY;
 
     do {
-        record->state = KF_ANIMATION_CACHE_FREE;
-        record->cached_vertices = NULL;
-        record++;
+        cache_slot->state = KF_ANIMATION_CACHE_FREE;
+        cache_slot->cached_vertices = NULL;
+        cache_slot++;
     } while (--records_left != 0);
 }
 
 ADDRESS(0x800353ac, 0x3c)
 void pool_mark_allocated(void)
 {
-    KfPoolRecord *record = scene_display_sys.pool_records;
+    KfPoolRecord *cache_slot = scene_display_sys.pool_records;
     u16 records_left = KF_ANIMATION_CACHE_CAPACITY;
 
     do {
-        if (record->state != KF_ANIMATION_CACHE_FREE) {
-            record->state = KF_ANIMATION_CACHE_STALE;
+        if (cache_slot->state != KF_ANIMATION_CACHE_FREE) {
+            cache_slot->state = KF_ANIMATION_CACHE_STALE;
         }
-        record++;
+        cache_slot++;
     } while (--records_left != 0);
 }
 
 ADDRESS(0x800353e8, 0x48)
-void pool_record_release(KfPoolRecord *record)
+void pool_record_release(KfPoolRecord *cache_slot)
 {
-    record->state = KF_ANIMATION_CACHE_FREE;
-    *record->owner_slot = NULL;
-    if (record->cached_vertices != NULL) {
-        free((void *)record->cached_vertices);
-        record->cached_vertices = NULL;
+    cache_slot->state = KF_ANIMATION_CACHE_FREE;
+    *cache_slot->owner_slot = NULL;
+    if (cache_slot->cached_vertices != NULL) {
+        free((void *)cache_slot->cached_vertices);
+        cache_slot->cached_vertices = NULL;
     }
 }
 
 ADDRESS(0x80035430, 0x6c)
 void pool_release_all(void)
 {
-    KfPoolRecord *record = scene_display_sys.pool_records;
+    KfPoolRecord *cache_slot = scene_display_sys.pool_records;
     s16 records_left;
 
     for (records_left = KF_ANIMATION_CACHE_CAPACITY - 1; records_left != -1; records_left--) {
-        if (record->state != KF_ANIMATION_CACHE_FREE) {
-            pool_record_release(record);
+        if (cache_slot->state != KF_ANIMATION_CACHE_FREE) {
+            pool_record_release(cache_slot);
         }
-        record++;
+        cache_slot++;
     }
 }
 
 ADDRESS(0x8003549c, 0x6c)
 void pool_release_stale(void)
 {
-    KfPoolRecord *record = scene_display_sys.pool_records;
+    KfPoolRecord *cache_slot = scene_display_sys.pool_records;
     u16 records_left = KF_ANIMATION_CACHE_CAPACITY;
 
     do {
-        if (record->state == KF_ANIMATION_CACHE_STALE) {
-            pool_record_release(record);
+        if (cache_slot->state == KF_ANIMATION_CACHE_STALE) {
+            pool_record_release(cache_slot);
         }
-        record++;
+        cache_slot++;
     } while (--records_left != 0);
 }
 
 ADDRESS(0x80035508, 0x48)
 KfPoolRecord *pool_allocate(void)
 {
-    KfPoolRecord *record = scene_display_sys.pool_records;
+    KfPoolRecord *cache_slot = scene_display_sys.pool_records;
     u16 records_left = KF_ANIMATION_CACHE_CAPACITY;
 
     do {
-        if (record->state == KF_ANIMATION_CACHE_FREE) {
-            record->clip_index = KF_ANIMATION_CLIP_NONE;
-            return record;
+        if (cache_slot->state == KF_ANIMATION_CACHE_FREE) {
+            cache_slot->clip_index = KF_ANIMATION_CLIP_NONE;
+            return cache_slot;
         }
-        record++;
+        cache_slot++;
     } while (--records_left != 0);
     return NULL;
 }
@@ -3639,24 +3639,24 @@ enum { KF_MAP_PLACED_RANDOM_SHIFT = 15 };
 ADDRESS(0x80035550, 0x134)
 void map_placed_expand_sources(const KfMapPlacedSource *sources)
 {
-    KfMapPlacedEntry *entry = scene_display_sys.map_placed_entries;
+    KfMapPlacedEntry *placed_entry = scene_display_sys.map_placed_entries;
     s32 remaining;
 
     for (remaining = KF_MAP_PLACED_ENTRY_COUNT - 1; remaining != -1; --remaining) {
         if (sources->model_index != KF_MAP_PLACED_NONE) {
-            entry->model_index = sources->model_index;
-            entry->layer_mask = sources->layer_mask;
-            entry->frame_count = sources->frame_count;
-            entry->frame_period = sources->frame_period;
-            entry->position.vx = (sources->region_x << KF_MAP_CELL_POSITION_SHIFT) + sources->local_x;
-            entry->position.vz = (sources->region_z << KF_MAP_CELL_POSITION_SHIFT) + sources->local_z;
-            entry->position.vy = collision_sample_map_layer_height(entry->layer_mask, entry->position.vx, entry->position.vz, 0, 0)
+            placed_entry->model_index = sources->model_index;
+            placed_entry->layer_mask = sources->layer_mask;
+            placed_entry->frame_count = sources->frame_count;
+            placed_entry->frame_period = sources->frame_period;
+            placed_entry->position.vx = (sources->region_x << KF_MAP_CELL_POSITION_SHIFT) + sources->local_x;
+            placed_entry->position.vz = (sources->region_z << KF_MAP_CELL_POSITION_SHIFT) + sources->local_z;
+            placed_entry->position.vy = collision_sample_map_layer_height(placed_entry->layer_mask, placed_entry->position.vx, placed_entry->position.vz, 0, 0)
                 + sources->height_offset;
-            entry->frame_index = (rand() * entry->frame_count) >> KF_MAP_PLACED_RANDOM_SHIFT;
+            placed_entry->frame_index = (rand() * placed_entry->frame_count) >> KF_MAP_PLACED_RANDOM_SHIFT;
         } else {
-            entry->model_index = KF_MAP_PLACED_NONE;
+            placed_entry->model_index = KF_MAP_PLACED_NONE;
         }
-        entry++;
+        placed_entry++;
         sources++;
     }
 }

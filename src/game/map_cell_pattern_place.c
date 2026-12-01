@@ -35,11 +35,11 @@ void map_cell_apply_rotated_pattern(KfMapLayerMask mode, s32 world_x, s32 world_
                                   ? sizeof(KfMapOccupancyLayer) : 0;
 
     while (patterns->variant[0].first_collision_shape_id != KF_PATTERN_END) {
-        s32 local_x = patterns->offset_x;
-        s32 local_z = patterns->offset_z;
-        s32 cell_x = ((local_x * cosine - local_z * sine) >> KF_FIXED12_BITS) +
+        s32 offset_x = patterns->offset_x;
+        s32 offset_z = patterns->offset_z;
+        s32 cell_x = ((offset_x * cosine - offset_z * sine) >> KF_FIXED12_BITS) +
                      world_x;
-        s32 cell_z = ((local_z * cosine + local_x * sine) >> KF_FIXED12_BITS) +
+        s32 cell_z = ((offset_z * cosine + offset_x * sine) >> KF_FIXED12_BITS) +
                      world_z;
         KfMapOccupancyCell *cell = &pl_ext_7540.map_cells[cell_z][cell_x];
         const KfMapCellPatternVariant *variant = &patterns->variant[variant_index];

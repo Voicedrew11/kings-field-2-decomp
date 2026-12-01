@@ -268,7 +268,7 @@ s32 menu_run_root_controller(void)
 {
     s32 cursor = 0;
     b32 confirmed = KF_FALSE;
-    s32 result = KF_MENU_RESULT_PENDING;
+    s32 outcome = KF_MENU_RESULT_PENDING;
     s32 selection = KF_MENU_SELECTION_NONE;
     s32 choice_result;
     s32 frame;
@@ -285,23 +285,23 @@ s32 menu_run_root_controller(void)
     input_wait_release();
 
     for (;;) {
-        if (selection != KF_MENU_SELECTION_NONE || result != KF_MENU_RESULT_PENDING) {
+        if (selection != KF_MENU_SELECTION_NONE || outcome != KF_MENU_RESULT_PENDING) {
             input_wait_release();
         }
 
         switch (selection) {
         case KF_MENU_ROOT_USE_ITEM:
             choice_result = menu_item_selection_controller();
-            result = choice_result;
+            outcome = choice_result;
             if (choice_result == KF_MENU_RESULT_CANCELLED) {
-                result = KF_MENU_RESULT_PENDING;
+                outcome = KF_MENU_RESULT_PENDING;
             }
             break;
         case KF_MENU_ROOT_USE_MAGIC:
             choice_result = menu_choose_magic_action();
-            result = choice_result;
+            outcome = choice_result;
             if (choice_result == KF_MENU_RESULT_CANCELLED) {
-                result = KF_MENU_RESULT_PENDING;
+                outcome = KF_MENU_RESULT_PENDING;
             }
             break;
         case KF_MENU_ROOT_EQUIPMENT:
@@ -315,9 +315,9 @@ s32 menu_run_root_controller(void)
             break;
         case KF_MENU_ROOT_SYSTEM:
             choice_result = menu_run_card_choice();
-            result = choice_result;
+            outcome = choice_result;
             if (choice_result == KF_MENU_RESULT_CANCELLED) {
-                result = KF_MENU_RESULT_PENDING;
+                outcome = KF_MENU_RESULT_PENDING;
             }
             break;
         case KF_MENU_ROOT_OPTIONS:
@@ -325,12 +325,12 @@ s32 menu_run_root_controller(void)
             break;
         }
 
-        if (result != KF_MENU_RESULT_PENDING) {
+        if (outcome != KF_MENU_RESULT_PENDING) {
             break;
         }
 
         cursor = menu_poll_choice_input(cursor, KF_MENU_ROOT_CANCEL_ROW,
-            &selection, &confirmed, &result);
+            &selection, &confirmed, &outcome);
         buttons = PadRead(1);
         for (frame = 0; frame < 2; frame++) {
             menu_frame_begin();
@@ -343,23 +343,23 @@ s32 menu_run_root_controller(void)
         }
     }
 
-    if (result == KF_MENU_RESULT_CANCELLED) {
+    if (outcome == KF_MENU_RESULT_CANCELLED) {
         menu_play_sound_cue(KF_MENU_SOUND_NONE);
     }
-    if (result == KF_MENU_RESULT_GAME_LOADED || result == KF_MENU_RESULT_QUIT_GAME) {
+    if (outcome == KF_MENU_RESULT_GAME_LOADED || outcome == KF_MENU_RESULT_QUIT_GAME) {
         menu_exit_display_state(KF_TRUE);
     } else {
         menu_exit_display_state(KF_FALSE);
     }
-    if (result != KF_MENU_RESULT_CANCELLED &&
-        result != KF_MENU_RESULT_QUIT_GAME &&
-        result != KF_MENU_RESULT_GAME_LOADED &&
-        (result & KF_MENU_MAGIC_ACTION_TAG) != 0) {
+    if (outcome != KF_MENU_RESULT_CANCELLED &&
+        outcome != KF_MENU_RESULT_QUIT_GAME &&
+        outcome != KF_MENU_RESULT_GAME_LOADED &&
+        (outcome & KF_MENU_MAGIC_ACTION_TAG) != 0) {
         player_select_magic_action(KF_ENUM_DECODE(KF_ENUM_PROMOTED(KfEffectKind),
-                                                  result & KF_MENU_MAGIC_ACTION_ID_MASK));
-        result = KF_MENU_RESULT_CANCELLED;
+                                                  outcome & KF_MENU_MAGIC_ACTION_ID_MASK));
+        outcome = KF_MENU_RESULT_CANCELLED;
     }
-    return result;
+    return outcome;
 }
 
 ADDRESS(0x8001912c, 0xd8)
@@ -371,7 +371,7 @@ void menu_draw_location_number(void)
     s32 grid_z;
     s32 prefix;
     u16 map_layer;
-    s32 value;
+    s32 shown_number;
 
     row.position.x = 252;
     row.position.y = 205;
@@ -382,8 +382,8 @@ void menu_draw_location_number(void)
     prefix = asset_status.current_map_region_id * MENU_LOCATION_REGION_PLACE
            + map_layer * MENU_LOCATION_LAYER_PLACE
            + (camera_x >> KF_MAP_CELL_POSITION_SHIFT) * MENU_LOCATION_CELL_X_PLACE;
-    value = prefix + grid_z;
-    menu_format_number(value, 6, KF_FORMAT_PAD_ZEROES,
+    shown_number = prefix + grid_z;
+    menu_format_number(shown_number, 6, KF_FORMAT_PAD_ZEROES,
         KF_MENU_FORMAT_STYLE_PLAIN, row.glyphs.codes);
     menu_draw_number(&menu_sprite_defs[KF_MENU_SPRITE_NUMBER_ATLAS], &row);
 }
@@ -396,7 +396,7 @@ s32 menu_item_selection_controller(void)
     u8 values[56];
     u8 indices[56];
     b32 confirmed = KF_FALSE;
-    s32 result = KF_MENU_RESULT_PENDING;
+    s32 outcome = KF_MENU_RESULT_PENDING;
     s32 count;
     s32 frame;
     u8 selected_item;
@@ -414,24 +414,24 @@ s32 menu_item_selection_controller(void)
         }
 
     for (;;) {
-        if (confirmed || result != KF_MENU_RESULT_PENDING) {
+        if (confirmed || outcome != KF_MENU_RESULT_PENDING) {
             input_wait_release();
         }
 
         if (confirmed == KF_TRUE) {
-            result = menu_preview_choice(&menu.list, KF_MENU_CONFIRM_USE, KF_MENU_LIST_USE_ITEM, selected_item);
-            if (result == KF_MENU_RESULT_CANCELLED) {
-                result = KF_MENU_RESULT_PENDING;
+            outcome = menu_preview_choice(&menu.list, KF_MENU_CONFIRM_USE, KF_MENU_LIST_USE_ITEM, selected_item);
+            if (outcome == KF_MENU_RESULT_CANCELLED) {
+                outcome = KF_MENU_RESULT_PENDING;
             } else {
-                result = selected_item;
+                outcome = selected_item;
             }
         }
 
-        if (result != KF_MENU_RESULT_PENDING) {
+        if (outcome != KF_MENU_RESULT_PENDING) {
             break;
         }
 
-        menu_update_list_input(&menu.list, indices, &confirmed, &result);
+        menu_update_list_input(&menu.list, indices, &confirmed, &outcome);
         selected_item = indices[menu.list.selected_index];
         if (confirmed == KF_TRUE) {
             menu_play_sound_cue(KF_MENU_SOUND_CONFIRM);
@@ -458,10 +458,10 @@ s32 menu_item_selection_controller(void)
     }
 
     menu_release_item_model();
-    if ((u32)(result - KF_ENUM_ENCODE(s32, KF_ITEM_RELIEVE_AILMENTS)) < MENU_EFFECT_ITEM_COUNT) {
-        menu_apply_item_effect(KF_ENUM_DECODE(KF_ENUM_PROMOTED(KfObjectId), result));
+    if ((u32)(outcome - KF_ENUM_ENCODE(s32, KF_ITEM_RELIEVE_AILMENTS)) < MENU_EFFECT_ITEM_COUNT) {
+        menu_apply_item_effect(KF_ENUM_DECODE(KF_ENUM_PROMOTED(KfObjectId), outcome));
     }
-    return result;
+    return outcome;
 }
 
 ADDRESS(0x80019444, 0xe4)
@@ -469,22 +469,22 @@ s32 menu_collect_masked_item_rows(const u8 *mask, KfMenuGlyphRow *rows,
     u8 *values, u8 *indices, s32 first, s32 last)
 {
     const KfMenuGlyphRow *glyph = &menu_glyph_rows[first];
-    const u8 *entry = mask + first;
+    const u8 *mask_cursor = mask + first;
     s32 index;
     s32 count = 0;
 
     last++;
     index = first;
     while (index < last) {
-        if (*entry != 0) {
+        if (*mask_cursor != 0) {
             *rows++ = *glyph;
-            *values = *entry;
+            *values = *mask_cursor;
             *indices = index;
             values++;
             indices++;
             count++;
         }
-        entry++;
+        mask_cursor++;
         glyph++;
         index++;
     }
@@ -496,15 +496,15 @@ s32 menu_collect_available_item_rows(const u8 *mask, KfMenuGlyphRow *rows,
     u8 *values, u8 *indices, s32 first, s32 last)
 {
     const KfMenuGlyphRow *glyph = &menu_glyph_rows[first];
-    const u8 *entry = mask + first;
+    const u8 *mask_cursor = mask + first;
     s32 index;
     s32 count = 0;
 
     last++;
     index = first;
     while (index < last) {
-        if (*entry != 0) {
-            *values = *entry;
+        if (*mask_cursor != 0) {
+            *values = *mask_cursor;
             if (index == KF_ENUM_ENCODE(u8, cur_avatar_status.equipped_weapon_id)
                 || index == KF_ENUM_ENCODE(u8, cur_avatar_status.equipped_head_id)
                 || index == KF_ENUM_ENCODE(u8, cur_avatar_status.equipped_body_id)
@@ -525,7 +525,7 @@ s32 menu_collect_available_item_rows(const u8 *mask, KfMenuGlyphRow *rows,
                 count++;
             }
         }
-        entry++;
+        mask_cursor++;
         glyph++;
         index++;
     }
@@ -537,22 +537,22 @@ s32 menu_collect_stocked_item_rows(const u8 *mask, KfMenuGlyphRow *rows,
     u8 *values, u8 *indices, s32 first, s32 last)
 {
     const KfMenuGlyphRow *glyph = &menu_glyph_rows[first];
-    const u8 *entry = mask + first;
+    const u8 *mask_cursor = mask + first;
     s32 index;
     s32 count = 0;
 
     last++;
     index = first;
     while (index < last) {
-        if (*entry != 0 && menu_item_code_secondary[4][index] != 50000) {
+        if (*mask_cursor != 0 && menu_item_code_secondary[4][index] != 50000) {
             *rows++ = *glyph;
-            *values = *entry;
+            *values = *mask_cursor;
             *indices = index;
             values++;
             indices++;
             count++;
         }
-        entry++;
+        mask_cursor++;
         glyph++;
         index++;
     }
@@ -719,7 +719,7 @@ s32 menu_choose_magic_action(void)
     s32 values[20];
     u8 indices[20];
     b32 confirmed = KF_FALSE;
-    s32 result = KF_MENU_RESULT_PENDING;
+    s32 outcome = KF_MENU_RESULT_PENDING;
     s32 count;
     s32 frame;
 
@@ -734,24 +734,24 @@ s32 menu_choose_magic_action(void)
     menu.list.glyphs_per_entry = KF_MENU_GLYPHS_PER_ROW;
 
     for (;;) {
-        if (confirmed || result != KF_MENU_RESULT_PENDING) {
+        if (confirmed || outcome != KF_MENU_RESULT_PENDING) {
             input_wait_release();
         }
 
         if (confirmed == KF_TRUE) {
-            result = menu_preview_choice(&menu.list, KF_MENU_CONFIRM_USE, KF_MENU_LIST_USE_MAGIC, KF_ENUM_ENCODE(u8, KF_MAGIC_NONE));
-            if (result == KF_MENU_RESULT_CANCELLED) {
-                result = KF_MENU_RESULT_PENDING;
+            outcome = menu_preview_choice(&menu.list, KF_MENU_CONFIRM_USE, KF_MENU_LIST_USE_MAGIC, KF_ENUM_ENCODE(u8, KF_MAGIC_NONE));
+            if (outcome == KF_MENU_RESULT_CANCELLED) {
+                outcome = KF_MENU_RESULT_PENDING;
             } else {
-                result = indices[menu.list.selected_index];
+                outcome = indices[menu.list.selected_index];
             }
         }
 
-        if (result != KF_MENU_RESULT_PENDING) {
+        if (outcome != KF_MENU_RESULT_PENDING) {
             break;
         }
 
-        menu_update_list_input(&menu.list, NULL, &confirmed, &result);
+        menu_update_list_input(&menu.list, NULL, &confirmed, &outcome);
         if (confirmed == KF_TRUE) {
             menu_play_sound_cue(KF_MENU_SOUND_CONFIRM);
         }
@@ -762,10 +762,10 @@ s32 menu_choose_magic_action(void)
         }
     }
 
-    if (result != KF_MENU_RESULT_CANCELLED) {
-        result |= KF_MENU_MAGIC_ACTION_TAG;
+    if (outcome != KF_MENU_RESULT_CANCELLED) {
+        outcome |= KF_MENU_MAGIC_ACTION_TAG;
     }
-    return result;
+    return outcome;
 }
 
 ADDRESS(0x8001a1e8, 0xf4)
@@ -773,22 +773,22 @@ s32 menu_collect_available_magic_rows(const KfMagicRecord *records,
     KfMenuGlyphRow *rows, s32 *values, u8 *indices, s32 first, s32 last)
 {
     const KfMenuGlyphRow *glyph = &menu_glyph_rows_extra[first];
-    const KfMagicRecord *entry = &records[first];
+    const KfMagicRecord *record_cursor = &records[first];
     s32 count = 0;
     s32 index;
 
     last++;
     index = first;
     while (index < last) {
-        if (entry->menu_available == 1) {
+        if (record_cursor->menu_available == 1) {
             *rows++ = *glyph;
-            *values = entry->mp_cost;
+            *values = record_cursor->mp_cost;
             *indices = index;
             values++;
             indices++;
             count++;
         }
-        entry++;
+        record_cursor++;
         glyph++;
         index++;
     }
@@ -819,7 +819,7 @@ void menu_equipment_list_controller(void)
     KfMenuLabelSuffix initial_rows[MENU_CATEGORY_COUNT];
     KfMenuLabelSuffix current_rows[MENU_CATEGORY_COUNT];
     b32 confirmed = KF_FALSE;
-    s32 result = KF_MENU_RESULT_PENDING;
+    s32 outcome = KF_MENU_RESULT_PENDING;
     s32 frame;
     u32 choice;
 
@@ -834,7 +834,7 @@ void menu_equipment_list_controller(void)
     menu.list.glyphs_per_entry = KF_MENU_GLYPHS_PER_ROW;
 
     for (;;) {
-        if (confirmed || result != KF_MENU_RESULT_PENDING) {
+        if (confirmed || outcome != KF_MENU_RESULT_PENDING) {
             input_wait_release();
         }
 
@@ -850,11 +850,11 @@ void menu_equipment_list_controller(void)
             menu_build_equipped_label_rows(current_rows);
         }
 
-        if (result != KF_MENU_RESULT_PENDING) {
+        if (outcome != KF_MENU_RESULT_PENDING) {
             break;
         }
 
-        menu_update_list_input(&menu.list, NULL, &confirmed, &result);
+        menu_update_list_input(&menu.list, NULL, &confirmed, &outcome);
         if (confirmed == KF_TRUE) {
             menu_play_sound_cue(KF_MENU_SOUND_CONFIRM);
         }
@@ -871,7 +871,7 @@ ADDRESS(0x8001a4e4, 0x204)
 void menu_build_equipped_label_rows(KfMenuLabelSuffix *rows)
 {
     u8 selected[MENU_CATEGORY_COUNT];
-    u8 *entry;
+    u8 *id_cursor;
     s32 i;
 
     selected[MENU_CATEGORY_WEAPON] = KF_ENUM_ENCODE(u8, cur_avatar_status.equipped_weapon_id);
@@ -891,9 +891,9 @@ void menu_build_equipped_label_rows(KfMenuLabelSuffix *rows)
             KF_ENUM_ENCODE(u8, cur_avatar_status.secondary_magic_shortcut_id);
     }
 
-    entry = selected;
-    for (i = 0; i < MENU_CATEGORY_COUNT; rows++, i++, entry++) {
-        u32 id = *entry;
+    id_cursor = selected;
+    for (i = 0; i < MENU_CATEGORY_COUNT; rows++, i++, id_cursor++) {
+        u32 id = *id_cursor;
 
         if (id != KF_EQUIPMENT_NONE) {
             if (i == MENU_CATEGORY_PRIMARY_MAGIC
@@ -917,7 +917,7 @@ void menu_equipment_category_controller(s32 category)
     u8 values[32];
     u8 item_ids[32];
     b32 confirmed = KF_FALSE;
-    s32 result = KF_MENU_RESULT_PENDING;
+    s32 outcome = KF_MENU_RESULT_PENDING;
     s32 first;
     s32 last;
     s32 count;
@@ -983,24 +983,24 @@ void menu_equipment_category_controller(s32 category)
         }
 
     for (;;) {
-        if (confirmed || result != KF_MENU_RESULT_PENDING) {
+        if (confirmed || outcome != KF_MENU_RESULT_PENDING) {
             input_wait_release();
         }
 
         if (confirmed == KF_TRUE) {
-            result = menu_preview_choice(&menu.list, KF_MENU_CONFIRM_EQUIP, KF_MENU_LIST_EQUIPMENT_CATEGORY, selected_item);
-            if (result == KF_MENU_RESULT_CANCELLED) {
-                result = KF_MENU_RESULT_PENDING;
+            outcome = menu_preview_choice(&menu.list, KF_MENU_CONFIRM_EQUIP, KF_MENU_LIST_EQUIPMENT_CATEGORY, selected_item);
+            if (outcome == KF_MENU_RESULT_CANCELLED) {
+                outcome = KF_MENU_RESULT_PENDING;
             } else {
-                result = selected_item;
+                outcome = selected_item;
             }
         }
 
-        if (result != KF_MENU_RESULT_PENDING) {
+        if (outcome != KF_MENU_RESULT_PENDING) {
             break;
         }
 
-        menu_update_list_input(&menu.list, item_ids, &confirmed, &result);
+        menu_update_list_input(&menu.list, item_ids, &confirmed, &outcome);
         selected_item = item_ids[menu.list.selected_index];
         if (confirmed == KF_TRUE) {
             menu_play_sound_cue(KF_MENU_SOUND_CONFIRM);
@@ -1016,37 +1016,37 @@ void menu_equipment_category_controller(s32 category)
     }
 
     menu_release_item_model();
-    if (result != KF_MENU_RESULT_CANCELLED) {
+    if (outcome != KF_MENU_RESULT_CANCELLED) {
         switch (category) {
         case MENU_CATEGORY_WEAPON:
-            player_equip_weapon(KF_ENUM_DECODE(KF_ENUM_PARAM(KfObjectId, u8), result));
+            player_equip_weapon(KF_ENUM_DECODE(KF_ENUM_PARAM(KfObjectId, u8), outcome));
             break;
         case MENU_CATEGORY_ARM:
-            player_set_equipment_slot(KF_ENUM_DECODE(KF_ENUM_PARAM(KfObjectId, u8), result),
+            player_set_equipment_slot(KF_ENUM_DECODE(KF_ENUM_PARAM(KfObjectId, u8), outcome),
                                       KF_EQUIPMENT_SLOT_ARM);
             break;
         case MENU_CATEGORY_HEAD:
-            player_set_equipment_slot(KF_ENUM_DECODE(KF_ENUM_PARAM(KfObjectId, u8), result),
+            player_set_equipment_slot(KF_ENUM_DECODE(KF_ENUM_PARAM(KfObjectId, u8), outcome),
                                       KF_EQUIPMENT_SLOT_HEAD);
             break;
         case MENU_CATEGORY_BODY:
-            player_set_equipment_slot(KF_ENUM_DECODE(KF_ENUM_PARAM(KfObjectId, u8), result),
+            player_set_equipment_slot(KF_ENUM_DECODE(KF_ENUM_PARAM(KfObjectId, u8), outcome),
                                       KF_EQUIPMENT_SLOT_BODY);
             break;
         case MENU_CATEGORY_LEG:
-            player_set_equipment_slot(KF_ENUM_DECODE(KF_ENUM_PARAM(KfObjectId, u8), result),
+            player_set_equipment_slot(KF_ENUM_DECODE(KF_ENUM_PARAM(KfObjectId, u8), outcome),
                                       KF_EQUIPMENT_SLOT_LEG);
             break;
         case MENU_CATEGORY_SHIELD:
-            player_set_equipment_slot(KF_ENUM_DECODE(KF_ENUM_PARAM(KfObjectId, u8), result),
+            player_set_equipment_slot(KF_ENUM_DECODE(KF_ENUM_PARAM(KfObjectId, u8), outcome),
                                       KF_EQUIPMENT_SLOT_SHIELD);
             break;
         case MENU_CATEGORY_ACCESSORY:
-            player_set_equipment_slot(KF_ENUM_DECODE(KF_ENUM_PARAM(KfObjectId, u8), result),
+            player_set_equipment_slot(KF_ENUM_DECODE(KF_ENUM_PARAM(KfObjectId, u8), outcome),
                                       KF_EQUIPMENT_SLOT_ACCESSORY);
             break;
         case MENU_CATEGORY_EXTRA:
-            player_set_equipment_slot(KF_ENUM_DECODE(KF_ENUM_PARAM(KfObjectId, u8), result),
+            player_set_equipment_slot(KF_ENUM_DECODE(KF_ENUM_PARAM(KfObjectId, u8), outcome),
                                       KF_EQUIPMENT_SLOT_EXTRA);
             break;
         }
@@ -1066,7 +1066,7 @@ void menu_choose_primary_magic_shortcut(void)
     s32 values[20];
     u8 indices[20];
     b32 confirmed = KF_FALSE;
-    s32 result = KF_MENU_RESULT_PENDING;
+    s32 outcome = KF_MENU_RESULT_PENDING;
     s32 count;
     s32 frame;
 
@@ -1085,24 +1085,24 @@ void menu_choose_primary_magic_shortcut(void)
     menu.list.glyphs_per_entry = KF_MENU_GLYPHS_PER_ROW;
 
     for (;;) {
-        if (confirmed || result != KF_MENU_RESULT_PENDING) {
+        if (confirmed || outcome != KF_MENU_RESULT_PENDING) {
             input_wait_release();
         }
 
         if (confirmed == KF_TRUE) {
-            result = menu_preview_choice(&menu.list, KF_MENU_CONFIRM_EQUIP, KF_MENU_LIST_MAGIC_SHORTCUT, KF_ENUM_ENCODE(u8, KF_MAGIC_NONE));
-            if (result == KF_MENU_RESULT_CANCELLED) {
-                result = KF_MENU_RESULT_PENDING;
+            outcome = menu_preview_choice(&menu.list, KF_MENU_CONFIRM_EQUIP, KF_MENU_LIST_MAGIC_SHORTCUT, KF_ENUM_ENCODE(u8, KF_MAGIC_NONE));
+            if (outcome == KF_MENU_RESULT_CANCELLED) {
+                outcome = KF_MENU_RESULT_PENDING;
             } else {
-                result = indices[menu.list.selected_index];
+                outcome = indices[menu.list.selected_index];
             }
         }
 
-        if (result != KF_MENU_RESULT_PENDING) {
+        if (outcome != KF_MENU_RESULT_PENDING) {
             break;
         }
 
-        menu_update_list_input(&menu.list, NULL, &confirmed, &result);
+        menu_update_list_input(&menu.list, NULL, &confirmed, &outcome);
         if (confirmed == KF_TRUE) {
             menu_play_sound_cue(KF_MENU_SOUND_CONFIRM);
         }
@@ -1113,8 +1113,8 @@ void menu_choose_primary_magic_shortcut(void)
         }
     }
 
-    if (result != KF_MENU_RESULT_CANCELLED) {
-        player_set_primary_magic_shortcut_id(KF_ENUM_DECODE(KF_ENUM_PROMOTED(KfEffectKind), result));
+    if (outcome != KF_MENU_RESULT_CANCELLED) {
+        player_set_primary_magic_shortcut_id(KF_ENUM_DECODE(KF_ENUM_PROMOTED(KfEffectKind), outcome));
     }
 }
 
@@ -1128,7 +1128,7 @@ void menu_item_magic_controller(void)
     u8 item_ids[74];
     u8 magic_ids[74];
     b32 confirmed = KF_FALSE;
-    s32 result = KF_MENU_RESULT_PENDING;
+    s32 outcome = KF_MENU_RESULT_PENDING;
     s32 count;
     s32 index;
     u8 selected_item;
@@ -1169,24 +1169,24 @@ void menu_item_magic_controller(void)
         }
 
     for (;;) {
-        if (confirmed || result != KF_MENU_RESULT_PENDING) {
+        if (confirmed || outcome != KF_MENU_RESULT_PENDING) {
             input_wait_release();
         }
 
         if (confirmed == KF_TRUE) {
-            result = menu_preview_choice(&menu.list, KF_MENU_CONFIRM_EQUIP, KF_MENU_LIST_ITEM_MAGIC, selected_item);
-            if (result == KF_MENU_RESULT_CANCELLED) {
-                result = KF_MENU_RESULT_PENDING;
+            outcome = menu_preview_choice(&menu.list, KF_MENU_CONFIRM_EQUIP, KF_MENU_LIST_ITEM_MAGIC, selected_item);
+            if (outcome == KF_MENU_RESULT_CANCELLED) {
+                outcome = KF_MENU_RESULT_PENDING;
             } else {
-                result = menu.list.selected_index;
+                outcome = menu.list.selected_index;
             }
         }
 
-        if (result != KF_MENU_RESULT_PENDING) {
+        if (outcome != KF_MENU_RESULT_PENDING) {
             break;
         }
 
-        menu_update_list_input(&menu.list, item_ids, &confirmed, &result);
+        menu_update_list_input(&menu.list, item_ids, &confirmed, &outcome);
         selected_item = item_ids[menu.list.selected_index];
         if (confirmed == KF_TRUE) {
             menu_play_sound_cue(KF_MENU_SOUND_CONFIRM);
@@ -1202,11 +1202,11 @@ void menu_item_magic_controller(void)
         }
     }
 
-    if (result != KF_MENU_RESULT_CANCELLED) {
+    if (outcome != KF_MENU_RESULT_CANCELLED) {
         player_set_secondary_magic_shortcut_id(KF_ENUM_DECODE(KF_ENUM_PROMOTED(KfEffectKind),
-                                                              magic_ids[result]));
+                                                              magic_ids[outcome]));
         player_set_secondary_item_shortcut_id(KF_ENUM_DECODE(KF_ENUM_PARAM(KfObjectId, u8),
-                                                             item_ids[result]));
+                                                             item_ids[outcome]));
     }
 }
 
@@ -1241,7 +1241,7 @@ void menu_item_use_controller(void)
     u8 values[KF_ITEM_ID_COUNT];
     u8 indices[KF_ITEM_ID_COUNT];
     b32 confirmed = KF_FALSE;
-    s32 result = KF_MENU_RESULT_PENDING;
+    s32 outcome = KF_MENU_RESULT_PENDING;
     s32 count;
     s32 frame;
     u8 selected_item;
@@ -1258,25 +1258,25 @@ void menu_item_use_controller(void)
         }
 
     for (;;) {
-        if (confirmed || result != KF_MENU_RESULT_PENDING) {
+        if (confirmed || outcome != KF_MENU_RESULT_PENDING) {
             input_wait_release();
         }
 
         if (confirmed == KF_TRUE) {
-            result = menu_preview_choice(&menu.list, KF_MENU_CONFIRM_DROP, KF_MENU_LIST_DROP_ITEM,
+            outcome = menu_preview_choice(&menu.list, KF_MENU_CONFIRM_DROP, KF_MENU_LIST_DROP_ITEM,
                 indices[menu.list.selected_index]);
-            if (result == KF_MENU_RESULT_CANCELLED) {
-                result = KF_MENU_RESULT_PENDING;
+            if (outcome == KF_MENU_RESULT_CANCELLED) {
+                outcome = KF_MENU_RESULT_PENDING;
             } else {
-                result = selected_item;
+                outcome = selected_item;
             }
         }
 
-        if (result != KF_MENU_RESULT_PENDING) {
+        if (outcome != KF_MENU_RESULT_PENDING) {
             break;
         }
 
-        menu_update_list_input(&menu.list, indices, &confirmed, &result);
+        menu_update_list_input(&menu.list, indices, &confirmed, &outcome);
         selected_item = indices[menu.list.selected_index];
         if (confirmed == KF_TRUE) {
             menu_play_sound_cue(KF_MENU_SOUND_CONFIRM);
@@ -1292,8 +1292,8 @@ void menu_item_use_controller(void)
     }
 
     menu_release_item_model();
-    if (result != KF_MENU_RESULT_CANCELLED) {
-        event_item_counters_table[result]--;
+    if (outcome != KF_MENU_RESULT_CANCELLED) {
+        event_item_counters_table[outcome]--;
     }
 }
 
@@ -1303,40 +1303,40 @@ s32 menu_run_card_choice(void)
     KfMenuGlyphString labels[2];
     s32 cursor = 0;
     b32 confirmed = KF_FALSE;
-    s32 result = KF_MENU_RESULT_PENDING;
+    s32 outcome = KF_MENU_RESULT_PENDING;
     s32 selection = KF_MENU_SELECTION_NONE;
     s32 frame;
 
     for (;;) {
-        if (selection != KF_MENU_SELECTION_NONE || result != KF_MENU_RESULT_PENDING) {
+        if (selection != KF_MENU_SELECTION_NONE || outcome != KF_MENU_RESULT_PENDING) {
             input_wait_release();
         }
 
         switch (selection) {
         case KF_MENU_SYSTEM_LOAD_ROW:
-            result = menu_card_load_browser();
-            if (result == KF_MENU_RESULT_ACCEPTED) {
-                result = KF_MENU_RESULT_GAME_LOADED;
+            outcome = menu_card_load_browser();
+            if (outcome == KF_MENU_RESULT_ACCEPTED) {
+                outcome = KF_MENU_RESULT_GAME_LOADED;
             }
             break;
         case KF_MENU_SYSTEM_QUIT_ROW:
-            result = menu_prompt_two_option();
-            if (result == KF_MENU_RESULT_ACCEPTED) {
-                result = KF_MENU_RESULT_QUIT_GAME;
+            outcome = menu_prompt_two_option();
+            if (outcome == KF_MENU_RESULT_ACCEPTED) {
+                outcome = KF_MENU_RESULT_QUIT_GAME;
             }
             break;
         }
 
-        if (selection != KF_MENU_SELECTION_NONE && result == KF_MENU_RESULT_CANCELLED) {
-            result = KF_MENU_RESULT_PENDING;
+        if (selection != KF_MENU_SELECTION_NONE && outcome == KF_MENU_RESULT_CANCELLED) {
+            outcome = KF_MENU_RESULT_PENDING;
         }
 
-        if (result != KF_MENU_RESULT_PENDING) {
+        if (outcome != KF_MENU_RESULT_PENDING) {
             break;
         }
 
         cursor = menu_poll_choice_input(cursor, KF_MENU_SYSTEM_RETURN_ROW,
-            &selection, &confirmed, &result);
+            &selection, &confirmed, &outcome);
         for (frame = 0; frame < 2; frame++) {
             menu_frame_begin();
             menu_draw_window(KF_MENU_WINDOW_SYSTEM, KF_MENU_SYSTEM_ROW_COUNT, cursor, confirmed);
@@ -1344,13 +1344,13 @@ s32 menu_run_card_choice(void)
         }
     }
 
-    if (result == KF_MENU_RESULT_QUIT_GAME) {
+    if (outcome == KF_MENU_RESULT_QUIT_GAME) {
         for (frame = 0; frame < 30; frame++) {
             VSync(0);
         }
         SsSeqSetVol(sound_status.sequence_id, 0, 0);
     }
-    return result;
+    return outcome;
 }
 
 ADDRESS(0x8001b4f4, 0x2b4)
@@ -1365,7 +1365,7 @@ s32 menu_card_load_browser(void)
     KfMenuGlyphString dialog_rows[3];
     s32 matching_count;
     b32 confirmed = KF_FALSE;
-    s32 result = KF_MENU_RESULT_PENDING;
+    s32 outcome = KF_MENU_RESULT_PENDING;
     s32 count;
     s32 read_result;
     s32 frame;
@@ -1385,23 +1385,23 @@ s32 menu_card_load_browser(void)
     menu.experience_values = experience_values;
 
     for (;;) {
-        if (confirmed || result != KF_MENU_RESULT_PENDING) {
+        if (confirmed || outcome != KF_MENU_RESULT_PENDING) {
             input_wait_release();
         }
 
         if (confirmed == KF_TRUE) {
-            result = menu_preview_choice(&menu.list, KF_MENU_CONFIRM_LOAD, KF_MENU_LIST_CARD_LOAD, CARD_MENU_NO_PREVIEW_ITEM);
-            if (result == KF_MENU_RESULT_CANCELLED) {
-                result = KF_MENU_RESULT_PENDING;
+            outcome = menu_preview_choice(&menu.list, KF_MENU_CONFIRM_LOAD, KF_MENU_LIST_CARD_LOAD, CARD_MENU_NO_PREVIEW_ITEM);
+            if (outcome == KF_MENU_RESULT_CANCELLED) {
+                outcome = KF_MENU_RESULT_PENDING;
             } else {
-                result = slot_ids[menu.list.selected_index];
+                outcome = slot_ids[menu.list.selected_index];
             }
         }
-        if (result != KF_MENU_RESULT_PENDING) {
+        if (outcome != KF_MENU_RESULT_PENDING) {
             break;
         }
 
-        menu_update_list_input(&menu.list, NULL, &confirmed, &result);
+        menu_update_list_input(&menu.list, NULL, &confirmed, &outcome);
         if (confirmed == KF_TRUE) {
             menu_play_sound_cue(KF_MENU_SOUND_CURSOR);
         }
@@ -1412,10 +1412,10 @@ s32 menu_card_load_browser(void)
         }
     }
 
-    if (result != KF_MENU_RESULT_CANCELLED) {
+    if (outcome != KF_MENU_RESULT_CANCELLED) {
         menu_prepare_card_read_row(dialog_rows);
         menu_show_dialog_panel(KF_MENU_SYSTEM_LOAD_TITLE, dialog_rows, 1, 70, 87, 178, 66, 2, 0);
-        read_result = memory_card_read_slot(result);
+        read_result = memory_card_read_slot(outcome);
         if (read_result != KF_CARD_READ_OK) {
             menu_prepare_card_read_failure_rows(dialog_rows, read_result);
             menu_show_dialog_panel(KF_MENU_SYSTEM_LOAD_TITLE,
@@ -1423,13 +1423,13 @@ s32 menu_card_load_browser(void)
             input_wait_release();
             while (PadRead(1) == 0) {}
             input_wait_release();
-            result = KF_MENU_RESULT_CANCELLED;
+            outcome = KF_MENU_RESULT_CANCELLED;
         } else {
-            result = KF_MENU_RESULT_ACCEPTED;
+            outcome = KF_MENU_RESULT_ACCEPTED;
         }
     }
     memory_card_stop();
-    return result;
+    return outcome;
 }
 
 ADDRESS(0x8001b7a8, 0x104)
@@ -1495,7 +1495,7 @@ s32 menu_prompt_two_option(void)
     KfMenuGlyphString labels[2];
     b32 confirmed;
     s32 selected;
-    s32 result;
+    s32 outcome;
     s32 current;
     s32 frame;
     s32 cursor_frame;
@@ -1503,7 +1503,7 @@ s32 menu_prompt_two_option(void)
 
     current = 0;
     confirmed = KF_FALSE;
-    result = KF_MENU_RESULT_PENDING;
+    outcome = KF_MENU_RESULT_PENDING;
     selected = KF_MENU_SELECTION_NONE;
     labels[0].position.x = 101;
     labels[0].position.y = 123;
@@ -1525,24 +1525,24 @@ s32 menu_prompt_two_option(void)
     glyph_bytes[6] = KF_MENU_TEXT_END;
 
     for (;;) {
-        if (selected != KF_MENU_SELECTION_NONE || result != KF_MENU_RESULT_PENDING) {
+        if (selected != KF_MENU_SELECTION_NONE || outcome != KF_MENU_RESULT_PENDING) {
             input_wait_release();
         }
 
         switch (selected) {
         case KF_MENU_CHOICE_ACCEPT:
-            result = KF_MENU_RESULT_ACCEPTED;
+            outcome = KF_MENU_RESULT_ACCEPTED;
             break;
         case KF_MENU_CHOICE_DECLINE:
-            result = KF_MENU_RESULT_CANCELLED;
+            outcome = KF_MENU_RESULT_CANCELLED;
             break;
         }
 
-        if (result != KF_MENU_RESULT_PENDING) {
+        if (outcome != KF_MENU_RESULT_PENDING) {
             break;
         }
         current = menu_poll_choice_input(current, KF_MENU_CHOICE_DECLINE,
-            &selected, &confirmed, &result);
+            &selected, &confirmed, &outcome);
         for (frame = 0; frame < 2; frame++) {
             menu_frame_begin();
             cursor_frame = menu_cursor_animation_frame;
@@ -1554,7 +1554,7 @@ s32 menu_prompt_two_option(void)
             menu_present_frame();
         }
     }
-    return result;
+    return outcome;
 }
 enum {
     KF_MENU_OPTION_EFFECTS_ROW = 0,
@@ -1573,7 +1573,7 @@ void menu_options_controller(void)
     KfPlayerOption selected[KF_MENU_OPTION_COUNT];
     KfMenuGlyphString labels[2];
     s32 choice = 0;
-    s32 result = KF_MENU_RESULT_PENDING;
+    s32 outcome = KF_MENU_RESULT_PENDING;
     s32 last_row = KF_MENU_OPTION_CANCEL_ROW;
     b32 confirmed;
     s32 frame;
@@ -1599,7 +1599,7 @@ void menu_options_controller(void)
     selected[KF_MENU_OPTION_WALKING_BOB_ROW] = cur_avatar_status.walking_bob_enabled;
 
     for (;;) {
-        if (result != KF_MENU_RESULT_PENDING) {
+        if (outcome != KF_MENU_RESULT_PENDING) {
             input_wait_release();
             break;
         }
@@ -1631,12 +1631,12 @@ void menu_options_controller(void)
                 selected[choice] = KF_ENUM_DECODE(KfPlayerOption, selected[choice] == KF_PLAYER_OPTION_OFF);
             } else if (buttons & pad_action_mask) {
                 menu_play_sound_cue(KF_MENU_SOUND_CONFIRM);
-                result = KF_MENU_RESULT_CANCELLED;
+                outcome = KF_MENU_RESULT_CANCELLED;
                 confirmed = KF_TRUE;
             }
         } else if ((buttons & pad_menu_mask) || (buttons & pad_start_mask)) {
             menu_play_sound_cue(KF_MENU_SOUND_CANCEL);
-            result = KF_MENU_RESULT_CANCELLED;
+            outcome = KF_MENU_RESULT_CANCELLED;
         }
 
         for (frame = 0; frame < 2; frame++) {
@@ -1664,7 +1664,7 @@ s32 menu_card_browser(void)
     s32 matching_count;
     s32 cursor = 0;
     b32 confirmed = KF_FALSE;
-    s32 result = KF_MENU_RESULT_PENDING;
+    s32 outcome = KF_MENU_RESULT_PENDING;
     s32 selection = KF_MENU_SELECTION_NONE;
     s32 status;
     s32 buttons;
@@ -1708,17 +1708,17 @@ s32 menu_card_browser(void)
         }
         switch (selection) {
         case KF_MENU_CARD_BROWSER_START_ROW:
-            result = KF_MENU_RESULT_CANCELLED;
+            outcome = KF_MENU_RESULT_CANCELLED;
             break;
         case KF_MENU_CARD_BROWSER_LOAD_ROW:
-            result = menu_card_load_slot_browser();
-            if (result == KF_MENU_RESULT_CANCELLED) {
-                result = KF_MENU_RESULT_PENDING;
+            outcome = menu_card_load_slot_browser();
+            if (outcome == KF_MENU_RESULT_CANCELLED) {
+                outcome = KF_MENU_RESULT_PENDING;
                 selection = KF_MENU_SELECTION_NONE;
             }
             break;
         }
-        if (result != KF_MENU_RESULT_PENDING) {
+        if (outcome != KF_MENU_RESULT_PENDING) {
             break;
         }
 
@@ -1746,7 +1746,7 @@ s32 menu_card_browser(void)
     }
     memory_card_stop();
     menu_exit_display_state(KF_FALSE);
-    return result;
+    return outcome;
 }
 
 ADDRESS(0x8001c16c, 0x250)
@@ -1761,7 +1761,7 @@ s32 menu_card_load_slot_browser(void)
     KfMenuGlyphString dialog_rows[3];
     s32 matching_count;
     b32 confirmed = KF_FALSE;
-    s32 result = KF_MENU_RESULT_PENDING;
+    s32 outcome = KF_MENU_RESULT_PENDING;
     s32 count;
     s32 read_result;
     s32 frame;
@@ -1778,23 +1778,23 @@ s32 menu_card_load_slot_browser(void)
     menu.experience_values = experience_values;
 
     for (;;) {
-        if (confirmed || result != KF_MENU_RESULT_PENDING) {
+        if (confirmed || outcome != KF_MENU_RESULT_PENDING) {
             input_wait_release();
         }
 
         if (confirmed == KF_TRUE) {
-            result = menu_preview_choice(&menu.list, KF_MENU_CONFIRM_LOAD, KF_MENU_LIST_CARD_LOAD, CARD_MENU_NO_PREVIEW_ITEM);
-            if (result == KF_MENU_RESULT_CANCELLED) {
-                result = KF_MENU_RESULT_PENDING;
+            outcome = menu_preview_choice(&menu.list, KF_MENU_CONFIRM_LOAD, KF_MENU_LIST_CARD_LOAD, CARD_MENU_NO_PREVIEW_ITEM);
+            if (outcome == KF_MENU_RESULT_CANCELLED) {
+                outcome = KF_MENU_RESULT_PENDING;
             } else {
-                result = slot_ids[menu.list.selected_index];
+                outcome = slot_ids[menu.list.selected_index];
             }
         }
-        if (result != KF_MENU_RESULT_PENDING) {
+        if (outcome != KF_MENU_RESULT_PENDING) {
             break;
         }
 
-        menu_update_list_input(&menu.list, NULL, &confirmed, &result);
+        menu_update_list_input(&menu.list, NULL, &confirmed, &outcome);
         if (confirmed == KF_TRUE) {
             menu_play_sound_cue(KF_MENU_SOUND_CURSOR);
         }
@@ -1805,10 +1805,10 @@ s32 menu_card_load_slot_browser(void)
         }
     }
 
-    if (result != KF_MENU_RESULT_CANCELLED) {
+    if (outcome != KF_MENU_RESULT_CANCELLED) {
         menu_prepare_card_read_row(dialog_rows);
         menu_show_dialog_panel(KF_MENU_SYSTEM_UNTITLED, dialog_rows, 1, 70, 87, 178, 66, 2, 0);
-        read_result = memory_card_read_slot(result);
+        read_result = memory_card_read_slot(outcome);
         if (read_result != KF_CARD_READ_OK) {
             menu_prepare_card_read_failure_rows(dialog_rows, read_result);
             menu_show_dialog_panel(KF_MENU_SYSTEM_UNTITLED, dialog_rows, 2, 70, 87, 178, 66, 2, 0);
@@ -1817,7 +1817,7 @@ s32 menu_card_load_slot_browser(void)
             input_wait_release();
         }
     }
-    return result;
+    return outcome;
 }
 
 ADDRESS(0x8001c3bc, 0xf8)
@@ -1864,7 +1864,7 @@ void menu_card_save_browser(void)
     KfMenuGlyphString dialog_rows[2];
     s32 matching_count;
     b32 confirmed = KF_FALSE;
-    s32 result = KF_MENU_RESULT_PENDING;
+    s32 outcome = KF_MENU_RESULT_PENDING;
     s32 count;
     s32 frame;
     u8 *new_label;
@@ -1898,22 +1898,22 @@ void menu_card_save_browser(void)
     input_wait_release();
 
     for (;;) {
-        if (confirmed || result != KF_MENU_RESULT_PENDING) {
+        if (confirmed || outcome != KF_MENU_RESULT_PENDING) {
             input_wait_release();
         }
         if (confirmed == KF_TRUE) {
-            result = menu_preview_choice(&menu.list, KF_MENU_CONFIRM_SAVE, KF_MENU_LIST_CARD_SAVE, CARD_MENU_NO_PREVIEW_ITEM);
-            if (result == KF_MENU_RESULT_CANCELLED) {
-                result = KF_MENU_RESULT_PENDING;
+            outcome = menu_preview_choice(&menu.list, KF_MENU_CONFIRM_SAVE, KF_MENU_LIST_CARD_SAVE, CARD_MENU_NO_PREVIEW_ITEM);
+            if (outcome == KF_MENU_RESULT_CANCELLED) {
+                outcome = KF_MENU_RESULT_PENDING;
             } else {
-                result = menu.list.selected_index;
+                outcome = menu.list.selected_index;
             }
         }
-        if (result != KF_MENU_RESULT_PENDING) {
+        if (outcome != KF_MENU_RESULT_PENDING) {
             break;
         }
 
-        menu_update_list_input(&menu.list, NULL, &confirmed, &result);
+        menu_update_list_input(&menu.list, NULL, &confirmed, &outcome);
         if (confirmed == KF_TRUE) {
             menu_play_sound_cue(KF_MENU_SOUND_CURSOR);
         }
@@ -1924,8 +1924,8 @@ void menu_card_save_browser(void)
         }
     }
 
-    if (result != KF_MENU_RESULT_CANCELLED) {
-        menu_card_save_slot(slot_ids[result]);
+    if (outcome != KF_MENU_RESULT_CANCELLED) {
+        menu_card_save_slot(slot_ids[outcome]);
     }
     memory_card_stop();
     menu_exit_display_state(KF_FALSE);
@@ -1941,13 +1941,13 @@ ADDRESS(0x8001c88c, 0x1e4)
 void menu_card_save_slot(s32 slot)
 {
     KfMenuGlyphString rows[4];
-    s32 result = memory_card_probe_temporary_file();
+    s32 outcome = memory_card_probe_temporary_file();
     /* One local is the probe dialogs' overlap and then the write dialogs'
        height; retail keeps both values in s0. */
     s32 metric = 2;
 
-    if (result != KF_CARD_PROBE_OK) {
-        if (result != KF_CARD_PROBE_CREATE_FAILED) {
+    if (outcome != KF_CARD_PROBE_OK) {
+        if (outcome != KF_CARD_PROBE_CREATE_FAILED) {
             menu_prepare_card_io_error_rows(rows);
             MENU_CARD_DIALOG_WAIT(rows, 2, 70, 178, 66, metric);
             input_wait_release();
@@ -1965,11 +1965,11 @@ void menu_card_save_slot(s32 slot)
 
     menu_prepare_card_write_rows(rows);
     menu_draw_card_dialog_rows(rows, 1, 70, 91, 178, metric = 66, 2, 0);
-    result = memory_card_write_slot(slot);
-    if (result == KF_CARD_WRITE_OK) {
+    outcome = memory_card_write_slot(slot);
+    if (outcome == KF_CARD_WRITE_OK) {
         return;
     }
-    if (result == KF_CARD_WRITE_IO_FAILURE) {
+    if (outcome == KF_CARD_WRITE_IO_FAILURE) {
         menu_prepare_card_io_error_rows(rows);
         menu_draw_card_dialog_rows(rows, 2, 70, 91, 178, metric, 2, 0);
     } else {
@@ -1989,7 +1989,7 @@ s32 menu_confirm_card_format(s32 kind)
     KfMenuGlyphString labels[7];
     s32 cursor = 1;
     b32 confirmed = KF_FALSE;
-    s32 result = KF_MENU_RESULT_PENDING;
+    s32 outcome = KF_MENU_RESULT_PENDING;
     s32 selection = KF_MENU_SELECTION_NONE;
     s32 frame;
 
@@ -2015,23 +2015,23 @@ s32 menu_confirm_card_format(s32 kind)
     }
 
     for (;;) {
-        if (selection != KF_MENU_SELECTION_NONE || result != KF_MENU_RESULT_PENDING) {
+        if (selection != KF_MENU_SELECTION_NONE || outcome != KF_MENU_RESULT_PENDING) {
             input_wait_release();
         }
         switch (selection) {
         case KF_MENU_CHOICE_ACCEPT:
-            result = KF_MENU_RESULT_ACCEPTED;
+            outcome = KF_MENU_RESULT_ACCEPTED;
             break;
         case KF_MENU_CHOICE_DECLINE:
-            result = KF_MENU_RESULT_CANCELLED;
+            outcome = KF_MENU_RESULT_CANCELLED;
             break;
         }
-        if (result != KF_MENU_RESULT_PENDING) {
+        if (outcome != KF_MENU_RESULT_PENDING) {
             break;
         }
 
         cursor = menu_poll_choice_input(cursor, KF_MENU_CHOICE_DECLINE,
-            &selection, &confirmed, &result);
+            &selection, &confirmed, &outcome);
         for (frame = 0; frame < 2; frame++) {
             menu_frame_begin();
             menu_draw_two_option(&labels[0], &labels[1], cursor, confirmed);
@@ -2047,7 +2047,7 @@ s32 menu_confirm_card_format(s32 kind)
             menu_present_frame();
         }
     }
-    return result;
+    return outcome;
 }
 
 
@@ -2703,7 +2703,7 @@ void menu_item_buy_sell_controller(s32 kind)
 {
     s32 cursor = 0;
     b32 confirmed = KF_FALSE;
-    s32 result = KF_MENU_RESULT_PENDING;
+    s32 outcome = KF_MENU_RESULT_PENDING;
     s32 selection = KF_MENU_SELECTION_NONE;
     s32 frame;
 
@@ -2716,7 +2716,7 @@ void menu_item_buy_sell_controller(s32 kind)
     menu_play_sound_cue(KF_MENU_SOUND_CURSOR);
     input_wait_release();
     for (;;) {
-        if (selection != KF_MENU_SELECTION_NONE || result != KF_MENU_RESULT_PENDING) {
+        if (selection != KF_MENU_SELECTION_NONE || outcome != KF_MENU_RESULT_PENDING) {
             input_wait_release();
         }
 
@@ -2729,11 +2729,11 @@ void menu_item_buy_sell_controller(s32 kind)
             break;
         }
 
-        if (result != KF_MENU_RESULT_PENDING) {
+        if (outcome != KF_MENU_RESULT_PENDING) {
             break;
         }
         cursor = menu_poll_choice_input(cursor, KF_MENU_SHOP_RETURN_ROW,
-            &selection, &confirmed, &result);
+            &selection, &confirmed, &outcome);
         for (frame = 0; frame < 2; frame++) {
             menu_frame_begin();
             menu_draw_window(KF_MENU_WINDOW_SHOP, KF_MENU_SHOP_ROW_COUNT, cursor, confirmed);
@@ -2752,7 +2752,7 @@ void menu_item_buy_controller(s32 kind)
     s32 prices[40];
     u8 indices[40];
     b32 confirmed = KF_FALSE;
-    s32 result = KF_MENU_RESULT_PENDING;
+    s32 outcome = KF_MENU_RESULT_PENDING;
     s32 count;
     s32 frame;
     s32 cost;
@@ -2779,23 +2779,23 @@ void menu_item_buy_controller(s32 kind)
     }
 
     for (;;) {
-        if (confirmed || result != KF_MENU_RESULT_PENDING) {
+        if (confirmed || outcome != KF_MENU_RESULT_PENDING) {
             input_wait_release();
         }
 
         if (confirmed == KF_TRUE) {
-            result = menu_preview_choice(&menu.list, KF_MENU_CONFIRM_BUY, KF_MENU_LIST_SHOP_BUY, selected_item);
-            if (result == KF_MENU_RESULT_CANCELLED) {
-                result = KF_MENU_RESULT_PENDING;
+            outcome = menu_preview_choice(&menu.list, KF_MENU_CONFIRM_BUY, KF_MENU_LIST_SHOP_BUY, selected_item);
+            if (outcome == KF_MENU_RESULT_CANCELLED) {
+                outcome = KF_MENU_RESULT_PENDING;
             } else {
-                result = selected_item;
+                outcome = selected_item;
             }
         }
-        if (result != KF_MENU_RESULT_PENDING) {
+        if (outcome != KF_MENU_RESULT_PENDING) {
             break;
         }
 
-        menu_update_list_input(&menu.list, indices, &confirmed, &result);
+        menu_update_list_input(&menu.list, indices, &confirmed, &outcome);
         selected_item = indices[menu.list.selected_index];
         if (confirmed == KF_TRUE) {
             if (cur_avatar_status.gold < (u32)(menu.prices[menu.list.selected_index]
@@ -2819,10 +2819,10 @@ void menu_item_buy_controller(s32 kind)
     }
 
     menu_release_item_model();
-    if (result != KF_MENU_RESULT_CANCELLED) {
+    if (outcome != KF_MENU_RESULT_CANCELLED) {
         cost = menu.prices[menu.list.selected_index] * menu_item_quantity;
         cur_avatar_status.gold -= cost;
-        counters[result] += (u8)menu_item_quantity;
+        counters[outcome] += (u8)menu_item_quantity;
     }
 }
 
@@ -2852,7 +2852,7 @@ void menu_item_sell_controller(s32 kind)
     s32 prices[KF_ITEM_ID_COUNT];
     u8 indices[KF_ITEM_ID_COUNT];
     b32 confirmed = KF_FALSE;
-    s32 result = KF_MENU_RESULT_PENDING;
+    s32 outcome = KF_MENU_RESULT_PENDING;
     s32 count;
     s32 frame;
     s32 payment;
@@ -2873,23 +2873,23 @@ void menu_item_sell_controller(s32 kind)
             }
 
     for (;;) {
-        if (confirmed || result != KF_MENU_RESULT_PENDING) {
+        if (confirmed || outcome != KF_MENU_RESULT_PENDING) {
             input_wait_release();
         }
 
         if (confirmed == KF_TRUE) {
-            result = menu_preview_choice(&menu.list, KF_MENU_CONFIRM_SELL, KF_MENU_LIST_SHOP_SELL, selected_item);
-            if (result == KF_MENU_RESULT_CANCELLED) {
-                result = KF_MENU_RESULT_PENDING;
+            outcome = menu_preview_choice(&menu.list, KF_MENU_CONFIRM_SELL, KF_MENU_LIST_SHOP_SELL, selected_item);
+            if (outcome == KF_MENU_RESULT_CANCELLED) {
+                outcome = KF_MENU_RESULT_PENDING;
             } else {
-                result = selected_item;
+                outcome = selected_item;
             }
         }
-        if (result != KF_MENU_RESULT_PENDING) {
+        if (outcome != KF_MENU_RESULT_PENDING) {
             break;
         }
 
-        menu_update_list_input(&menu.list, indices, &confirmed, &result);
+        menu_update_list_input(&menu.list, indices, &confirmed, &outcome);
         selected_item = indices[menu.list.selected_index];
         if (confirmed == KF_TRUE) {
             if (values[menu.list.selected_index] < menu_item_quantity) {
@@ -2911,10 +2911,10 @@ void menu_item_sell_controller(s32 kind)
     }
 
     menu_release_item_model();
-    if (result != KF_MENU_RESULT_CANCELLED) {
+    if (outcome != KF_MENU_RESULT_CANCELLED) {
         payment = menu.prices[menu.list.selected_index] * menu_item_quantity;
         cur_avatar_status.gold += payment;
-        event_item_counters_table[result] -= (u8)menu_item_quantity;
+        event_item_counters_table[outcome] -= (u8)menu_item_quantity;
     }
 }
 
@@ -2941,7 +2941,7 @@ s32 menu_choose_inventory_item(void)
     u8 values[KF_ITEM_ID_COUNT];
     u8 indices[KF_ITEM_ID_COUNT];
     b32 confirmed = KF_FALSE;
-    s32 result = KF_MENU_RESULT_PENDING;
+    s32 outcome = KF_MENU_RESULT_PENDING;
     s32 count;
     u8 selected_item;
     s32 frame;
@@ -2970,23 +2970,23 @@ s32 menu_choose_inventory_item(void)
     input_wait_release();
 
     for (;;) {
-        if (confirmed || result != KF_MENU_RESULT_PENDING) {
+        if (confirmed || outcome != KF_MENU_RESULT_PENDING) {
             input_wait_release();
         }
 
         if (confirmed == KF_TRUE) {
-            result = menu_preview_choice(&menu.list, KF_MENU_CONFIRM_INVENTORY, KF_MENU_LIST_INVENTORY, selected_item);
-            if (result == KF_MENU_RESULT_CANCELLED) {
-                result = KF_MENU_RESULT_PENDING;
+            outcome = menu_preview_choice(&menu.list, KF_MENU_CONFIRM_INVENTORY, KF_MENU_LIST_INVENTORY, selected_item);
+            if (outcome == KF_MENU_RESULT_CANCELLED) {
+                outcome = KF_MENU_RESULT_PENDING;
             } else {
-                result = selected_item;
+                outcome = selected_item;
             }
         }
-        if (result != KF_MENU_RESULT_PENDING) {
+        if (outcome != KF_MENU_RESULT_PENDING) {
             break;
         }
 
-        menu_update_list_input(&menu.list, indices, &confirmed, &result);
+        menu_update_list_input(&menu.list, indices, &confirmed, &outcome);
         selected_item = indices[menu.list.selected_index];
         if (confirmed == KF_TRUE) {
             menu_play_sound_cue(KF_MENU_SOUND_CONFIRM);
@@ -3003,7 +3003,7 @@ s32 menu_choose_inventory_item(void)
 
     menu_release_item_model();
     menu_exit_display_state(KF_FALSE);
-    return result;
+    return outcome;
 }
 ADDRESS(0x8001df5c, 0x394)
 void menu_item_trade_controller(void)
@@ -3015,7 +3015,7 @@ void menu_item_trade_controller(void)
     u8 indices[40];
     u8 *counters = event_item_counters_table;
     b32 confirmed = KF_FALSE;
-    s32 result = KF_MENU_RESULT_PENDING;
+    s32 outcome = KF_MENU_RESULT_PENDING;
     s32 count;
     s32 frame;
     s32 cost;
@@ -3049,23 +3049,23 @@ void menu_item_trade_controller(void)
     input_wait_release();
 
     for (;;) {
-        if (confirmed || result != KF_MENU_RESULT_PENDING) {
+        if (confirmed || outcome != KF_MENU_RESULT_PENDING) {
             input_wait_release();
         }
 
         if (confirmed == KF_TRUE) {
-            result = menu_preview_choice(&menu.list, KF_MENU_CONFIRM_TRADE, KF_MENU_LIST_TRADE, selected_item);
-            if (result == KF_MENU_RESULT_CANCELLED) {
-                result = KF_MENU_RESULT_PENDING;
+            outcome = menu_preview_choice(&menu.list, KF_MENU_CONFIRM_TRADE, KF_MENU_LIST_TRADE, selected_item);
+            if (outcome == KF_MENU_RESULT_CANCELLED) {
+                outcome = KF_MENU_RESULT_PENDING;
             } else {
-                result = selected_item;
+                outcome = selected_item;
             }
         }
-        if (result != KF_MENU_RESULT_PENDING) {
+        if (outcome != KF_MENU_RESULT_PENDING) {
             break;
         }
 
-        menu_update_list_input(&menu.list, indices, &confirmed, &result);
+        menu_update_list_input(&menu.list, indices, &confirmed, &outcome);
         selected_item = indices[menu.list.selected_index];
         if (confirmed == KF_TRUE) {
             cost = menu.prices[menu.list.selected_index] * menu_item_quantity;
@@ -3091,13 +3091,13 @@ void menu_item_trade_controller(void)
     }
 
     menu_release_item_model();
-    if (result != KF_MENU_RESULT_CANCELLED) {
+    if (outcome != KF_MENU_RESULT_CANCELLED) {
         cost = menu.prices[menu.list.selected_index] * menu_item_quantity;
         counters[KF_ENUM_ENCODE(u8, KF_ITEM_TRADE_CURRENCY)] -= cost;
-        if (result == KF_ENUM_ENCODE(s32, KF_ITEM_ARROW_FOR_THE_BOW)) {
+        if (outcome == KF_ENUM_ENCODE(s32, KF_ITEM_ARROW_FOR_THE_BOW)) {
             counters[KF_ENUM_ENCODE(u8, KF_ITEM_ARROW_FOR_THE_BOW)] += menu_item_quantity * 10;
         } else {
-            counters[result] += (u8)menu_item_quantity;
+            counters[outcome] += (u8)menu_item_quantity;
         }
     }
     menu_exit_display_state(KF_FALSE);
@@ -3107,7 +3107,7 @@ void menu_item_stock_choice_controller(void)
 {
     s32 cursor = 0;
     b32 confirmed = KF_FALSE;
-    s32 result = KF_MENU_RESULT_PENDING;
+    s32 outcome = KF_MENU_RESULT_PENDING;
     s32 selection = KF_MENU_SELECTION_NONE;
     s32 frame;
 
@@ -3120,7 +3120,7 @@ void menu_item_stock_choice_controller(void)
     menu_play_sound_cue(KF_MENU_SOUND_CURSOR);
     input_wait_release();
     for (;;) {
-        if (selection != KF_MENU_SELECTION_NONE || result != KF_MENU_RESULT_PENDING) {
+        if (selection != KF_MENU_SELECTION_NONE || outcome != KF_MENU_RESULT_PENDING) {
             input_wait_release();
         }
 
@@ -3133,11 +3133,11 @@ void menu_item_stock_choice_controller(void)
             break;
         }
 
-        if (result != KF_MENU_RESULT_PENDING) {
+        if (outcome != KF_MENU_RESULT_PENDING) {
             break;
         }
         cursor = menu_poll_choice_input(cursor, KF_MENU_STOCK_RETURN_ROW,
-            &selection, &confirmed, &result);
+            &selection, &confirmed, &outcome);
         for (frame = 0; frame < 2; frame++) {
             menu_frame_begin();
             menu_draw_window(KF_MENU_WINDOW_STOCK, KF_MENU_STOCK_ROW_COUNT, cursor, confirmed);
@@ -3157,7 +3157,7 @@ void menu_buy_masked_stock_items(void)
     u8 indices[40];
     u8 *counters = event_item_counters_table;
     b32 confirmed = KF_FALSE;
-    s32 result = KF_MENU_RESULT_PENDING;
+    s32 outcome = KF_MENU_RESULT_PENDING;
     s32 count;
     s32 frame;
     s32 cost;
@@ -3178,23 +3178,23 @@ void menu_buy_masked_stock_items(void)
     }
 
     for (;;) {
-        if (confirmed || result != KF_MENU_RESULT_PENDING) {
+        if (confirmed || outcome != KF_MENU_RESULT_PENDING) {
             input_wait_release();
         }
 
         if (confirmed == KF_TRUE) {
-            result = menu_preview_choice(&menu.list, KF_MENU_CONFIRM_BUY, KF_MENU_LIST_STOCK_BUY, selected_item);
-            if (result == KF_MENU_RESULT_CANCELLED) {
-                result = KF_MENU_RESULT_PENDING;
+            outcome = menu_preview_choice(&menu.list, KF_MENU_CONFIRM_BUY, KF_MENU_LIST_STOCK_BUY, selected_item);
+            if (outcome == KF_MENU_RESULT_CANCELLED) {
+                outcome = KF_MENU_RESULT_PENDING;
             } else {
-                result = selected_item;
+                outcome = selected_item;
             }
         }
-        if (result != KF_MENU_RESULT_PENDING) {
+        if (outcome != KF_MENU_RESULT_PENDING) {
             break;
         }
 
-        menu_update_list_input(&menu.list, indices, &confirmed, &result);
+        menu_update_list_input(&menu.list, indices, &confirmed, &outcome);
         selected_item = indices[menu.list.selected_index];
         if (confirmed == KF_TRUE) {
             if (cur_avatar_status.gold < (u32)(menu.prices[menu.list.selected_index]
@@ -3218,10 +3218,10 @@ void menu_buy_masked_stock_items(void)
     }
 
     menu_release_item_model();
-    if (result != KF_MENU_RESULT_CANCELLED) {
+    if (outcome != KF_MENU_RESULT_CANCELLED) {
         cost = menu.prices[menu.list.selected_index] * menu_item_quantity;
         cur_avatar_status.gold -= cost;
-        counters[result] += (u8)menu_item_quantity;
+        counters[outcome] += (u8)menu_item_quantity;
     }
 }
 
@@ -3235,7 +3235,7 @@ void menu_buy_owned_items(void)
     u8 indices[40];
     u8 *counters = event_item_counters_table;
     b32 confirmed = KF_FALSE;
-    s32 result = KF_MENU_RESULT_PENDING;
+    s32 outcome = KF_MENU_RESULT_PENDING;
     s32 count;
     s32 frame;
     s32 cost;
@@ -3257,23 +3257,23 @@ void menu_buy_owned_items(void)
     }
 
     for (;;) {
-        if (confirmed || result != KF_MENU_RESULT_PENDING) {
+        if (confirmed || outcome != KF_MENU_RESULT_PENDING) {
             input_wait_release();
         }
 
         if (confirmed == KF_TRUE) {
-            result = menu_preview_choice(&menu.list, KF_MENU_CONFIRM_COPY, KF_MENU_LIST_STOCK_OWNED, selected_item);
-            if (result == KF_MENU_RESULT_CANCELLED) {
-                result = KF_MENU_RESULT_PENDING;
+            outcome = menu_preview_choice(&menu.list, KF_MENU_CONFIRM_COPY, KF_MENU_LIST_STOCK_OWNED, selected_item);
+            if (outcome == KF_MENU_RESULT_CANCELLED) {
+                outcome = KF_MENU_RESULT_PENDING;
             } else {
-                result = selected_item;
+                outcome = selected_item;
             }
         }
-        if (result != KF_MENU_RESULT_PENDING) {
+        if (outcome != KF_MENU_RESULT_PENDING) {
             break;
         }
 
-        menu_update_list_input(&menu.list, indices, &confirmed, &result);
+        menu_update_list_input(&menu.list, indices, &confirmed, &outcome);
         selected_item = indices[menu.list.selected_index];
         if (confirmed == KF_TRUE) {
             if (cur_avatar_status.gold < (u32)(menu.prices[menu.list.selected_index]
@@ -3297,10 +3297,10 @@ void menu_buy_owned_items(void)
     }
 
     menu_release_item_model();
-    if (result != KF_MENU_RESULT_CANCELLED) {
+    if (outcome != KF_MENU_RESULT_CANCELLED) {
         cost = menu.prices[menu.list.selected_index] * menu_item_quantity;
         cur_avatar_status.gold -= cost;
-        counters[result] += (u8)menu_item_quantity;
+        counters[outcome] += (u8)menu_item_quantity;
     }
 }
 
@@ -3347,7 +3347,7 @@ s32 menu_poll_choice_input(s32 index, s32 last, s32 *selection, b32 *confirmed,
 
 ADDRESS(0x8001eb70, 0x6c0)
 u32 menu_update_list_input(KfMenuList *list, const u8 *item_ids,
-    b32 *confirmed, s32 *result)
+    b32 *confirmed, s32 *outcome)
 {
     u32 buttons;
 
@@ -3358,7 +3358,7 @@ u32 menu_update_list_input(KfMenuList *list, const u8 *item_ids,
     if (list->entry_count == 0) {
         if (buttons != 0) {
             menu_play_sound_cue(KF_MENU_SOUND_CANCEL);
-            *result = KF_MENU_RESULT_CANCELLED;
+            *outcome = KF_MENU_RESULT_CANCELLED;
         }
     } else if (buttons & pad_move_forward_mask) {
         menu_play_sound_cue(KF_MENU_SOUND_CURSOR);
@@ -3380,7 +3380,7 @@ u32 menu_update_list_input(KfMenuList *list, const u8 *item_ids,
             }
         }
         if (item_ids != NULL && menu_load_item_model(item_ids[list->selected_index]) != 0) {
-            *result = KF_MENU_RESULT_CANCELLED;
+            *outcome = KF_MENU_RESULT_CANCELLED;
         }
     } else if (buttons & pad_move_back_mask) {
         menu_play_sound_cue(KF_MENU_SOUND_CURSOR);
@@ -3397,7 +3397,7 @@ u32 menu_update_list_input(KfMenuList *list, const u8 *item_ids,
             list->cursor_row = 0;
         }
         if (item_ids != NULL && menu_load_item_model(item_ids[list->selected_index]) != 0) {
-            *result = KF_MENU_RESULT_CANCELLED;
+            *outcome = KF_MENU_RESULT_CANCELLED;
         }
     } else if (buttons & pad_turn_right_mask) {
         if (menu_item_quantity < 99) {
@@ -3413,7 +3413,7 @@ u32 menu_update_list_input(KfMenuList *list, const u8 *item_ids,
         *confirmed = KF_TRUE;
     } else if ((buttons & pad_menu_mask) || (buttons & pad_start_mask)) {
         menu_play_sound_cue(KF_MENU_SOUND_CANCEL);
-        *result = KF_MENU_RESULT_CANCELLED;
+        *outcome = KF_MENU_RESULT_CANCELLED;
     }
 
     if ((buttons & pad_start_mask) && (buttons & pad_strafe_right_mask)) {
@@ -3926,7 +3926,7 @@ s32 menu_preview_choice(const KfMenuList *list, KfMenuConfirmKind label_kind,
 {
     KfMenuGlyphString labels[2];
     s32 choice = KF_MENU_CHOICE_ACCEPT;
-    s32 result = KF_MENU_RESULT_PENDING;
+    s32 outcome = KF_MENU_RESULT_PENDING;
     b32 confirmed;
     s32 frame;
     u32 buttons;
@@ -3945,9 +3945,9 @@ s32 menu_preview_choice(const KfMenuList *list, KfMenuConfirmKind label_kind,
     labels[1].glyphs.codes[2] = KF_MENU_TEXT_END;
 
     for (;;) {
-        if (result != KF_MENU_RESULT_PENDING) {
+        if (outcome != KF_MENU_RESULT_PENDING) {
             input_wait_release();
-            return result;
+            return outcome;
         }
         input_wait_brief_release();
         buttons = input_read_mark_active();
@@ -3963,10 +3963,10 @@ s32 menu_preview_choice(const KfMenuList *list, KfMenuConfirmKind label_kind,
         } else if (buttons & pad_action_mask) {
             menu_play_sound_cue(KF_MENU_SOUND_CONFIRM);
             confirmed = KF_TRUE;
-            result = -choice;
+            outcome = -choice;
         } else if ((buttons & pad_menu_mask) || (buttons & pad_start_mask)) {
             menu_play_sound_cue(KF_MENU_SOUND_CANCEL);
-            result = KF_MENU_RESULT_CANCELLED;
+            outcome = KF_MENU_RESULT_CANCELLED;
         }
 
         for (frame = 0; frame < 2; frame++) {
@@ -4025,7 +4025,7 @@ void menu_render_list(const KfMenuList *menu, KfMenuListMode render_mode)
     u8 *out_codes;
     s32 row;
     s32 code;
-    s32 value;
+    s32 shown_number;
 
     if (list->title.position.x != 0) {
         menu_blit_sprite_translucent(&menu_sprite_defs[KF_MENU_SPRITE_PANEL_BACKGROUND], &list->title.position);
@@ -4060,13 +4060,13 @@ void menu_render_list(const KfMenuList *menu, KfMenuListMode render_mode)
                     <= (u32)(KF_ENUM_ENCODE(s32, KF_MENU_LIST_TRADE)
                         - KF_ENUM_ENCODE(s32, KF_MENU_LIST_SHOP_BUY))
                 && render_mode != KF_MENU_LIST_INVENTORY) {
-                value = *number_values;
+                shown_number = *number_values;
                 text.position.x += 140;
                 if (render_mode == KF_MENU_LIST_TRADE) {
-                    menu_format_number(value, 6, KF_FORMAT_PAD_SPACES,
+                    menu_format_number(shown_number, 6, KF_FORMAT_PAD_SPACES,
                         KF_MENU_FORMAT_STYLE_TRAILING_11, text.glyphs.codes);
                 } else {
-                    menu_format_number(value, 6, KF_FORMAT_PAD_SPACES,
+                    menu_format_number(shown_number, 6, KF_FORMAT_PAD_SPACES,
                         KF_MENU_FORMAT_STYLE_TRAILING_13, text.glyphs.codes);
                 }
                 menu_draw_number(&menu_sprite_defs[KF_MENU_SPRITE_NUMBER_ATLAS], &text);
@@ -4074,27 +4074,27 @@ void menu_render_list(const KfMenuList *menu, KfMenuListMode render_mode)
             }
 
             if (render_mode == KF_MENU_LIST_USE_MAGIC || render_mode == KF_MENU_LIST_MAGIC_SHORTCUT) {
-                value = *number_values++;
-                if (value != KF_MENU_LIST_NO_NUMBER) {
+                shown_number = *number_values++;
+                if (shown_number != KF_MENU_LIST_NO_NUMBER) {
                     text.position.x += 189;
-                    menu_format_number(value, 3, KF_FORMAT_PAD_SPACES,
+                    menu_format_number(shown_number, 3, KF_FORMAT_PAD_SPACES,
                         KF_MENU_FORMAT_STYLE_PAIR_15_16, text.glyphs.codes);
                     menu_draw_number(&menu_sprite_defs[KF_MENU_SPRITE_NUMBER_ATLAS], &text);
                 }
             }
 
             if (render_mode == KF_MENU_LIST_CARD_LOAD || render_mode == KF_MENU_LIST_CARD_SAVE) {
-                value = *number_values++;
-                if (value != KF_MENU_LIST_NO_NUMBER) {
+                shown_number = *number_values++;
+                if (shown_number != KF_MENU_LIST_NO_NUMBER) {
                     text.position.x += 98;
-                    menu_format_number(value, 7, KF_FORMAT_PAD_SPACES,
+                    menu_format_number(shown_number, 7, KF_FORMAT_PAD_SPACES,
                         KF_MENU_FORMAT_STYLE_TRIPLE_12_18_16, text.glyphs.codes);
                     menu_draw_number(&menu_sprite_defs[KF_MENU_SPRITE_NUMBER_ATLAS], &text);
                 }
-                value = *byte_values++;
-                if (value != KF_MENU_LIST_NO_BYTE) {
+                shown_number = *byte_values++;
+                if (shown_number != KF_MENU_LIST_NO_BYTE) {
                     text.position.x += 91;
-                    menu_format_number(value, 3, KF_FORMAT_PAD_SPACES,
+                    menu_format_number(shown_number, 3, KF_FORMAT_PAD_SPACES,
                         KF_MENU_FORMAT_STYLE_PAIR_14_17, text.glyphs.codes);
                     menu_draw_number(&menu_sprite_defs[KF_MENU_SPRITE_NUMBER_ATLAS], &text);
                 }
@@ -4103,26 +4103,26 @@ void menu_render_list(const KfMenuList *menu, KfMenuListMode render_mode)
             if (render_mode != KF_MENU_LIST_USE_MAGIC && render_mode != KF_MENU_LIST_EQUIPMENT && render_mode != KF_MENU_LIST_MAGIC_SHORTCUT
                 && render_mode != KF_MENU_LIST_CARD_LOAD && render_mode != KF_MENU_LIST_CARD_SAVE
                 && render_mode != KF_MENU_LIST_ITEM_MAGIC) {
-                value = *byte_values++;
-                if (value != KF_MENU_LIST_NO_BYTE) {
+                shown_number = *byte_values++;
+                if (shown_number != KF_MENU_LIST_NO_BYTE) {
                     text.position.x = list->list_x + 208;
-                    menu_format_number(value, 2, KF_FORMAT_PAD_SPACES,
+                    menu_format_number(shown_number, 2, KF_FORMAT_PAD_SPACES,
                         KF_MENU_FORMAT_STYLE_SINGLE_PREFIX, text.glyphs.codes);
                     menu_draw_number(&menu_sprite_defs[KF_MENU_SPRITE_NUMBER_ATLAS], &text);
                 }
             }
             if (render_mode == KF_MENU_LIST_ITEM_MAGIC) {
-                value = *byte_values++;
-                if (value != KF_MENU_LIST_NO_BYTE) {
+                shown_number = *byte_values++;
+                if (shown_number != KF_MENU_LIST_NO_BYTE) {
                     text.position.x += 203;
-                    menu_format_number(value, 2, KF_FORMAT_PAD_SPACES,
+                    menu_format_number(shown_number, 2, KF_FORMAT_PAD_SPACES,
                         KF_MENU_FORMAT_STYLE_SINGLE_PREFIX, text.glyphs.codes);
                     menu_draw_number(&menu_sprite_defs[KF_MENU_SPRITE_NUMBER_ATLAS], &text);
                 }
-                value = *number_values++;
-                if (value != KF_MENU_LIST_NO_NUMBER) {
+                shown_number = *number_values++;
+                if (shown_number != KF_MENU_LIST_NO_NUMBER) {
                     text.position.x += 189;
-                    menu_format_number(value, 3, KF_FORMAT_PAD_SPACES,
+                    menu_format_number(shown_number, 3, KF_FORMAT_PAD_SPACES,
                         KF_MENU_FORMAT_STYLE_PAIR_15_16, text.glyphs.codes);
                     menu_draw_number(&menu_sprite_defs[KF_MENU_SPRITE_NUMBER_ATLAS], &text);
                 }
@@ -4693,7 +4693,7 @@ void menu_list_init(KfMenuList *list, KfMenuWindowKind window_kind, s32 row)
 enum { KF_MENU_FORMAT_BLANK = 10 };
 
 ADDRESS(0x80022b20, 0x18c)
-void menu_format_number(s32 value, s32 count, KfFormatPaddingMode padding_mode,
+void menu_format_number(s32 shown_number, s32 count, KfFormatPaddingMode padding_mode,
     KfMenuFormatStyle style, u8 *out)
 {
     s32 i;
@@ -4744,9 +4744,9 @@ void menu_format_number(s32 value, s32 count, KfFormatPaddingMode padding_mode,
     }
 
     for (i = count - 1; i > -1; i--) {
-        out[i] = value % 10;
-        value /= 10;
-        if (value == 0) {
+        out[i] = shown_number % 10;
+        shown_number /= 10;
+        if (shown_number == 0) {
             i = -1;
         }
     }

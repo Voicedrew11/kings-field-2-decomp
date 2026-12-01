@@ -31,7 +31,7 @@ enum {
 ADDRESS(0x8001481c, 0xc4)
 s16 angle_approach(s16 current, s16 target, s32 step)
 {
-    s16 result;
+    s16 next_angle;
 
     current &= KF_ANGLE_WRAP_MASK;
     target &= KF_ANGLE_WRAP_MASK;
@@ -40,30 +40,30 @@ s16 angle_approach(s16 current, s16 target, s32 step)
     }
     if (current < target) {
         if (target - current <= KF_ANGLE_HALF_TURN) {
-            result = current + step;
-            if (target < result) {
+            next_angle = current + step;
+            if (target < next_angle) {
                 return target;
             }
         } else {
-            result = (current - step) & KF_ANGLE_WRAP_MASK;
-            if (result >= KF_ANGLE_HALF_TURN && result <= target) {
+            next_angle = (current - step) & KF_ANGLE_WRAP_MASK;
+            if (next_angle >= KF_ANGLE_HALF_TURN && next_angle <= target) {
                 return target;
             }
         }
     } else {
         if (current - target <= KF_ANGLE_HALF_TURN) {
-            result = current - step;
-            if (result < target) {
+            next_angle = current - step;
+            if (next_angle < target) {
                 return target;
             }
         } else {
-            result = (current + step) & KF_ANGLE_WRAP_MASK;
-            if (result <= KF_ANGLE_HALF_TURN && result >= target) {
+            next_angle = (current + step) & KF_ANGLE_WRAP_MASK;
+            if (next_angle <= KF_ANGLE_HALF_TURN && next_angle >= target) {
                 return target;
             }
         }
     }
-    return result;
+    return next_angle;
 }
 
 /* Moves CURRENT toward TARGET by |STEP| without passing it; a negative STEP is applied with the opposite sign. */
@@ -276,26 +276,26 @@ void matrix_set_rotation_z(s16 angle, MATRIX *matrix)
 ADDRESS(0x80014fe0, 0x68)
 void matrix_set_rotation_yxz(const struct KfEulerAngles *angles, MATRIX *matrix)
 {
-    MATRIX temporary;
+    MATRIX scratch_matrix;
 
-    matrix_set_rotation_z(angles->z, &temporary);
+    matrix_set_rotation_z(angles->z, &scratch_matrix);
     matrix_set_rotation_x(angles->x, matrix);
-    MulMatrix(matrix, &temporary);
-    matrix_set_rotation_y(angles->y, &temporary);
-    MulMatrix2(&temporary, matrix);
+    MulMatrix(matrix, &scratch_matrix);
+    matrix_set_rotation_y(angles->y, &scratch_matrix);
+    MulMatrix2(&scratch_matrix, matrix);
 }
 
 /* MATRIX = Rx * Rz * Ry. */
 ADDRESS(0x80015048, 0x68)
 void matrix_set_rotation_xzy(const struct KfEulerAngles *angles, MATRIX *matrix)
 {
-    MATRIX temporary;
+    MATRIX scratch_matrix;
 
-    matrix_set_rotation_y(angles->y, &temporary);
+    matrix_set_rotation_y(angles->y, &scratch_matrix);
     matrix_set_rotation_z(angles->z, matrix);
-    MulMatrix(matrix, &temporary);
-    matrix_set_rotation_x(angles->x, &temporary);
-    MulMatrix2(&temporary, matrix);
+    MulMatrix(matrix, &scratch_matrix);
+    matrix_set_rotation_x(angles->x, &scratch_matrix);
+    MulMatrix2(&scratch_matrix, matrix);
 }
 
 ADDRESS(0x800150b0, 0xd0)
@@ -304,24 +304,24 @@ void pitch_yaw_to_forward_vector(const struct KfEulerAngles *angles, SVECTOR *di
     MATRIX pitch_matrix;
     MATRIX yaw_matrix;
     SVECTOR source;
-    VECTOR result;
+    VECTOR rotated;
 
     setVector(&source, 0, 0, KF_FIXED12_ONE);
     matrix_set_rotation_x(-angles->x, &pitch_matrix);
-    ApplyMatrix(&pitch_matrix, &source, &result);
-    copyVector(&source, &result);
+    ApplyMatrix(&pitch_matrix, &source, &rotated);
+    copyVector(&source, &rotated);
     matrix_set_rotation_y(angles->y, &yaw_matrix);
-    ApplyMatrix(&yaw_matrix, &source, &result);
-    copyVector(direction, &result);
+    ApplyMatrix(&yaw_matrix, &source, &rotated);
+    copyVector(direction, &rotated);
 }
 
 ADDRESS(0x80015180, 0x44)
-void vector_rotate_yxz(const struct KfEulerAngles *angles, SVECTOR *vector, VECTOR *result)
+void vector_rotate_yxz(const struct KfEulerAngles *angles, SVECTOR *vector, VECTOR *rotated)
 {
     MATRIX rotation;
 
     matrix_set_rotation_yxz(angles, &rotation);
-    ApplyMatrix(&rotation, vector, result);
+    ApplyMatrix(&rotation, vector, rotated);
 }
 
 ADDRESS(0x800151c4, 0x40)
@@ -575,11 +575,11 @@ void fixed_lerp_nine_halfwords_q12(const s16 *start, const s16 *end, s16 *output
     s32 index;
 
     for (index = LERP_HALFWORD_COUNT - 1; index != -1; index--) {
-        s16 value = *source++;
-        s16 next = *target++;
-        s32 delta = next - value;
+        s16 source_value = *source++;
+        s16 target_value = *target++;
+        s32 delta = target_value - source_value;
 
-        *destination++ = value + ((delta * fraction) >> KF_FIXED12_BITS);
+        *destination++ = source_value + ((delta * fraction) >> KF_FIXED12_BITS);
     }
 }
 
@@ -637,7 +637,7 @@ ADDRESS(0x80015c44, 0x118)
 KF_ENUM_PARAM(KfTrajectoryResult, s32) trajectory_solve_motion_between_points(
     KF_ENUM_PARAM(KfTrajectoryMode, s32) mode,
     s32 source_x, s32 source_y, s32 source_z, s32 target_x, s32 target_y, s32 target_z,
-    s32 speed, s32 amplitude, s16 *result, s16 *motion_x, s16 *motion_z)
+    s32 speed, s32 amplitude, s16 *travel_time_out, s16 *motion_x, s16 *motion_z)
 {
     s32 travel_time;
     s32 angle;
@@ -650,7 +650,7 @@ KF_ENUM_PARAM(KfTrajectoryResult, s32) trajectory_solve_motion_between_points(
     if (status == KF_TRAJECTORY_SOLVED) {
         *motion_x = (amplitude * rcos(angle)) >> KF_FIXED12_BITS;
         *motion_z = (amplitude * -rsin(angle)) >> KF_FIXED12_BITS;
-        *result = travel_time;
+        *travel_time_out = travel_time;
     }
     return status;
 }

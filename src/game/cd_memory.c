@@ -55,9 +55,9 @@ void cd_stream_mark_complete(KfCdRequest *request)
 }
 
 ADDRESS(0x80016f5c, 0x30)
-void cd_map_stream_read(s32 slot, s32 entry)
+void cd_map_stream_read(s32 slot, s32 archive_entry)
 {
-    cd_archive_read_chunked(slot, entry, cdrom_ctl.stream_work_buffer,
+    cd_archive_read_chunked(slot, archive_entry, cdrom_ctl.stream_work_buffer,
         cd_stream_mark_complete);
 }
 
@@ -182,19 +182,19 @@ const u16 *resource_copy_halfwords(u16 *destination, const u16 *source, u32 half
 }
 
 ADDRESS(0x800172a4, 0x24)
-u32 *repeat_store_word(u32 *destination, u32 value, s32 count)
+u32 *repeat_store_word(u32 *destination, u32 fill_value, s32 count)
 {
     while (count-- != 0) {
-        *destination++ = value;
+        *destination++ = fill_value;
     }
     return destination;
 }
 
 ADDRESS(0x800172c8, 0x24)
-u16 *repeat_store_halfword(u16 *destination, u16 value, s32 count)
+u16 *repeat_store_halfword(u16 *destination, u16 fill_value, s32 count)
 {
     while (count-- != 0) {
-        *destination++ = value;
+        *destination++ = fill_value;
     }
     return destination;
 }
@@ -332,7 +332,7 @@ u8 *memory_arena_allocate_block(KfMemoryBlock *arena, u32 size, u8 **owner)
     u32 remainder;
     u32 usable;
     u32 available;
-    u8 *data;
+    u8 *payload;
 
     if (block == NULL) {
         memory_arena_compact(arena);
@@ -355,53 +355,53 @@ u8 *memory_arena_allocate_block(KfMemoryBlock *arena, u32 size, u8 **owner)
     block->kind = KF_MEMORY_BLOCK_OWNED;
     block->size = size;
     block->owner = owner;
-    data = (u8 *)(block + 1);
+    payload = (u8 *)(block + 1);
     if (owner != NULL) {
-        *owner = data;
+        *owner = payload;
     }
-    return data;
+    return payload;
 }
 
 ADDRESS(0x8001773c, 0x20)
-void memory_block_release(u8 *data)
+void memory_block_release(u8 *block)
 {
-    memory_arena_free(MEMORY_BLOCK(data));
+    memory_arena_free(MEMORY_BLOCK(block));
 }
 
 ADDRESS(0x8001775c, 0x8)
-void memory_block_set_kind(u8 *data, KfMemoryBlockKind kind)
+void memory_block_set_kind(u8 *block, KfMemoryBlockKind kind)
 {
-    MEMORY_BLOCK(data)->kind = kind;
+    MEMORY_BLOCK(block)->kind = kind;
 }
 
 ADDRESS(0x80017764, 0xc)
-KfMemoryBlockKind memory_block_kind(u8 *data)
+KfMemoryBlockKind memory_block_kind(u8 *block)
 {
-    return MEMORY_BLOCK(data)->kind;
+    return MEMORY_BLOCK(block)->kind;
 }
 
 ADDRESS(0x80017770, 0x8)
-void memory_block_set_flags(u8 *data, u8 flags)
+void memory_block_set_flags(u8 *block, u8 flags)
 {
-    MEMORY_BLOCK(data)->flags = flags;
+    MEMORY_BLOCK(block)->flags = flags;
 }
 
 ADDRESS(0x80017778, 0xc)
-u8 memory_block_flags(u8 *data)
+u8 memory_block_flags(u8 *block)
 {
-    return MEMORY_BLOCK(data)->flags;
+    return MEMORY_BLOCK(block)->flags;
 }
 
 ADDRESS(0x80017784, 0x8)
-void memory_block_set_tag(u8 *data, u16 tag)
+void memory_block_set_tag(u8 *block, u16 tag)
 {
-    MEMORY_BLOCK(data)->tag = tag;
+    MEMORY_BLOCK(block)->tag = tag;
 }
 
 ADDRESS(0x8001778c, 0xc)
-u16 memory_block_tag(u8 *data)
+u16 memory_block_tag(u8 *block)
 {
-    return MEMORY_BLOCK(data)->tag;
+    return MEMORY_BLOCK(block)->tag;
 }
 
 ADDRESS(0x80017798, 0x38)
@@ -422,9 +422,9 @@ u8 *memory_allocate(u32 size)
 }
 
 ADDRESS(0x800177f8, 0x20)
-void memory_free(u8 *data)
+void memory_free(u8 *block)
 {
-    free((void *)data);
+    free((void *)block);
 }
 
 /* Services the VAB and stream requests at the head of the CD queue, then waits for the GPU and the next VSync. */
@@ -588,9 +588,9 @@ void cd_sector_to_location(CdlLOC *location, u32 sector)
 }
 
 ADDRESS(0x80017c6c, 0x3c)
-void cd_location_add(CdlLOC *base, u32 sector_offset, CdlLOC *result)
+void cd_location_add(CdlLOC *base, u32 sector_offset, CdlLOC *location)
 {
-    cd_sector_to_location(result, cd_location_to_sector(base) + sector_offset);
+    cd_sector_to_location(location, cd_location_to_sector(base) + sector_offset);
 }
 
 ADDRESS(0x80017ca8, 0xb0)
@@ -629,17 +629,17 @@ void cd_request_wait_done(KfCdRequest *request)
 
 /* Nonzero unless the last word of DATA equals KF_CD_CHECKSUM_SEED plus the sum of every preceding word. */
 ADDRESS(0x80017db0, 0x54)
-b32 cd_sectors_corrupt(u32 *data, s32 sector_count)
+b32 cd_sectors_corrupt(u32 *words, s32 sector_count)
 {
     u32 sum = KF_CD_CHECKSUM_SEED;
     s32 last = sector_count * KF_CD_SECTOR_WORDS - 1;
-    u32 *word = data;
+    u32 *word_cursor = words;
     s32 remaining;
 
     for (remaining = last - 1; remaining != -1; remaining--) {
-        sum += *word++;
+        sum += *word_cursor++;
     }
-    return sum != data[last];
+    return sum != words[last];
 }
 
 ADDRESS(0x80017e04, 0x118)
@@ -671,49 +671,49 @@ KfCdRequest *cd_request_enqueue(KF_ENUM_PARAM(KfCdRequestKind, s32) kind, CdlLOC
 }
 
 ADDRESS(0x80017f1c, 0x88)
-u32 cd_archive_entry_extent(u16 slot, u16 entry, CdlLOC *location)
+u32 cd_archive_entry_extent(u16 slot, u16 archive_entry, CdlLOC *location)
 {
     KfCdArchive *archive = &cdrom_ctl.archives[slot];
-    u32 start = archive->sector_offsets[entry];
+    u32 start = archive->sector_offsets[archive_entry];
 
     if (location != NULL) {
         cd_location_add(&archive->extent.pos, start, location);
     }
-    return (archive->sector_offsets[entry + 1] - start) << KF_CD_SECTOR_SHIFT;
+    return (archive->sector_offsets[archive_entry + 1] - start) << KF_CD_SECTOR_SHIFT;
 }
 
 ADDRESS(0x80017fa4, 0x54)
-void cd_archive_queue_read(u16 slot, u16 entry, u_long *destination,
+void cd_archive_queue_read(u16 slot, u16 archive_entry, u_long *destination,
     KfCdRequestCallback on_complete)
 {
     CdlLOC location;
-    u32 size = cd_archive_entry_extent(slot, entry, &location);
+    u32 size = cd_archive_entry_extent(slot, archive_entry, &location);
 
     cd_request_enqueue(KF_CD_REQUEST_CHECKSUM_READ, &location, size, destination, on_complete);
 }
 
 ADDRESS(0x80017ff8, 0x54)
-void cd_archive_queue_sector_callback_read(u16 slot, u16 entry, u_long *destination,
+void cd_archive_queue_sector_callback_read(u16 slot, u16 archive_entry, u_long *destination,
     KfCdRequestCallback on_complete)
 {
     CdlLOC location;
-    u32 size = cd_archive_entry_extent(slot, entry, &location);
+    u32 size = cd_archive_entry_extent(slot, archive_entry, &location);
 
     cd_request_enqueue(KF_CD_REQUEST_SECTOR_CALLBACK, &location, size, destination, on_complete);
 }
 
 ADDRESS(0x8001804c, 0x54)
-void cd_archive_queue_stream_read(u16 slot, u16 entry, u_long *destination,
+void cd_archive_queue_stream_read(u16 slot, u16 archive_entry, u_long *destination,
     KfCdRequestCallback on_complete)
 {
     CdlLOC location;
-    u32 size = cd_archive_entry_extent(slot, entry, &location);
+    u32 size = cd_archive_entry_extent(slot, archive_entry, &location);
 
     cd_request_enqueue(KF_CD_REQUEST_VAB_READ, &location, size, destination, on_complete);
 }
 
 ADDRESS(0x800180a0, 0xc4)
-void cd_archive_read_chunked(u16 slot, u16 entry, u8 *destination,
+void cd_archive_read_chunked(u16 slot, u16 archive_entry, u8 *destination,
     KfCdRequestCallback on_complete)
 {
     KfCdRequest *request = cdrom_ctl.state.tail;
@@ -723,7 +723,7 @@ void cd_archive_read_chunked(u16 slot, u16 entry, u8 *destination,
     cd_request_wait_done(request);
     request->payload.image_rect.h = 0;
     request->stream_complete = KF_CD_STREAM_WAITING;
-    size = cd_archive_entry_extent(slot, entry, &location);
+    size = cd_archive_entry_extent(slot, archive_entry, &location);
     request->remaining_sectors = size >> KF_CD_SECTOR_SHIFT;
     request->chunk_sectors = request->remaining_sectors;
     if (request->remaining_sectors <= KF_CD_STREAM_CHUNK_SECTORS) {
@@ -738,11 +738,11 @@ void cd_archive_read_chunked(u16 slot, u16 entry, u8 *destination,
 }
 
 ADDRESS(0x80018164, 0x44)
-u32 cd_archive_entry_size(u16 slot, u16 entry)
+u32 cd_archive_entry_size(u16 slot, u16 archive_entry)
 {
     u16 *offsets = cdrom_ctl.archives[slot].sector_offsets;
-    u32 start = offsets[entry];
-    u32 end = offsets[entry + 1];
+    u32 start = offsets[archive_entry];
+    u32 end = offsets[archive_entry + 1];
 
     return (end - start) << KF_CD_SECTOR_SHIFT;
 }
@@ -760,7 +760,7 @@ void cd_read_sectors(CdlLOC *location, u_long *destination, s32 sector_count)
 {
     s32 attempt = 0;
     b32 failed = KF_TRUE;
-    s32 result;
+    s32 poll_result;
 
     cd_request_wait_idle();
     DisableEvent(cdrom_ctl.state.error_event);
@@ -770,13 +770,13 @@ void cd_read_sectors(CdlLOC *location, u_long *destination, s32 sector_count)
     for (; attempt < CD_READ_ATTEMPTS; attempt++) {
         CdControl(CdlSetloc, (u_char *)location, NULL);
         CdRead(sector_count, destination, CdlModeSpeed);
-        while ((result = CdReadSync(CD_READ_SYNC_POLL, NULL)) > 0) {
+        while ((poll_result = CdReadSync(CD_READ_SYNC_POLL, NULL)) > 0) {
             if (startup_in_progress) {
                 cd_wait_animate_loading_tiles();
             }
         }
         CdPause();
-        if (result == 0) {
+        if (poll_result == 0) {
             failed = KF_FALSE;
             break;
         }
@@ -793,10 +793,10 @@ ADDRESS(0x80018310, 0x58)
 u8 *cd_extent_load(KfCdExtent *extent)
 {
     s32 size = (extent->size + KF_CD_SECTOR_BYTES - 1) & -KF_CD_SECTOR_BYTES;
-    u8 *data = memory_allocate(size);
+    u8 *payload = memory_allocate(size);
 
-    cd_read_sectors(&extent->pos, (u_long *)data, size >> KF_CD_SECTOR_SHIFT);
-    return data;
+    cd_read_sectors(&extent->pos, (u_long *)payload, size >> KF_CD_SECTOR_SHIFT);
+    return payload;
 }
 
 /* Reads SIZE bytes of the extent, or all of it when SIZE is zero. */
@@ -812,14 +812,14 @@ void cd_extent_read_into(u_long *destination, KfCdExtent *extent, u32 size)
 
 /* Reads archive entry ENTRY until its checksum holds. */
 ADDRESS(0x800183a0, 0x94)
-void cd_archive_read(u16 slot, u16 entry, u_long *destination)
+void cd_archive_read(u16 slot, u16 archive_entry, u_long *destination)
 {
     KfCdArchive *archive = &cdrom_ctl.archives[slot];
     u16 *offsets = archive->sector_offsets;
-    s32 sector_count = offsets[entry + 1] - offsets[entry];
+    s32 sector_count = offsets[archive_entry + 1] - offsets[archive_entry];
     CdlLOC location;
 
-    cd_location_add(&archive->extent.pos, offsets[entry], &location);
+    cd_location_add(&archive->extent.pos, offsets[archive_entry], &location);
     do {
         cd_read_sectors(&location, destination, sector_count);
     } while (cd_sectors_corrupt((u32 *)destination, sector_count));
@@ -832,7 +832,7 @@ u8 *cd_file_load(const char *name)
     char path[CD_PATH_BYTES];
     CdlFILE file;
     u32 size;
-    u8 *data;
+    u8 *payload;
 
     memcpy((void *)path, (const void *)cd_path_prefix, sizeof cd_path_prefix);
     strcat(path, name);
@@ -842,9 +842,9 @@ u8 *cd_file_load(const char *name)
         cd_report_error(KF_CD_ERROR_SEARCH);
     }
     size = (file.size + KF_CD_SECTOR_BYTES - 1) & -KF_CD_SECTOR_BYTES;
-    data = memory_allocate(size);
-    cd_read_sectors(&file.pos, (u_long *)data, size >> KF_CD_SECTOR_SHIFT);
-    return data;
+    payload = memory_allocate(size);
+    cd_read_sectors(&file.pos, (u_long *)payload, size >> KF_CD_SECTOR_SHIFT);
+    return payload;
 }
 
 /* Loads SIZE bytes of \CD\<name>;1, or all of it when SIZE is zero. */

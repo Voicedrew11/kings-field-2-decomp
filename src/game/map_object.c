@@ -772,7 +772,7 @@ void map_object_process_marker_all(u8 marker)
 enum { KF_OBJECT_ANIMATION_MODEL_BASE = 0x100 };
 
 ADDRESS(0x800376f0, 0x120)
-void map_object_sample_world_vertex(KfMapObject *object, s32 vertex_index, VECTOR *result)
+void map_object_sample_world_vertex(KfMapObject *object, s32 vertex_index, VECTOR *world_vertex)
 {
     struct KfEulerAngles angles;
     SVECTOR vertex;
@@ -788,9 +788,9 @@ void map_object_sample_world_vertex(KfMapObject *object, s32 vertex_index, VECTO
     angles.x = object->rotation.vx;
     angles.y = object->rotation.vy + KF_ANGLE_HALF_TURN;
     angles.z = object->rotation.vz;
-    vector_rotate_yxz(&angles, &vertex, result);
+    vector_rotate_yxz(&angles, &vertex, world_vertex);
 
-    addVector(result, &object->position);
+    addVector(world_vertex, &object->position);
 }
 
 ADDRESS(0x80037810, 0x90)
