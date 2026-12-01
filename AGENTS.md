@@ -141,7 +141,11 @@
   name hash (`(len + byte sum) & 511`), so its spelling moves it. Before
   renaming one, run `kf common-order`: the new name must stay inside the retail
   bucket interval it reports. `g_resource_space` and `g_weapon_table` keep the
-  prefix for this reason.
+  prefix for this reason. The bucket interval is necessary but not enough:
+  renames that fit their bucket still moved `.bss` data (data-match fell to
+  26-28/30; see `docs/name-confidence.md`). Treat uninitialized global names
+  as fixed until PSYLINK's in-bucket order is understood, and always check
+  data-match after renaming one.
 - Do not create overlapping globals for interior addresses. Refine the owning
   datum/table/structure instead.
 - Preserve authentic library/API types at SDK boundaries. Do not hand-roll an
