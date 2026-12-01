@@ -113,6 +113,12 @@ source = "src/game/audio_runtime.c"
 profile = "probe-gcc257-o2-g0"
 
 [[unit]]
+unit = "game.audio_vab_stream"
+image = "GAME.EXE"
+source = "src/game/audio_vab_stream.c"
+profile = "probe-gcc257-o2-g0"
+
+[[unit]]
 unit = "game.matrix_rotation"
 image = "GAME.EXE"
 source = "src/game/matrix_rotation.c"
