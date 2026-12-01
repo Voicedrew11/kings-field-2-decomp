@@ -1833,21 +1833,17 @@ void effect_update_dispatch(void)
     }
     case KF_EFFECT_KIND_GROUND_GROWTH:
     case KF_EFFECT_KIND_GROUND_GROWTH_LARGE: {
-        if (initial_phase != 0) {
-            goto kind13_nonzero_phase;
+        if (initial_phase == 0) {
+            collision = effect_collision_step(180, 0, -300);
+            if (collision != KF_COLLISION_HIT_NONE) {
+                effect_collision_backtrack();
+                effect_apply_current_magic_backstep(collision);
+                record->phase = EFFECT_KIND13_PHASE_GROWING;
+                goto shared_growth_update;
+            }
+            effect_spawn_at_lower_bound(&record->position, EFFECT_SCALE_DOUBLE, EFFECT_SPAWN_AMPLITUDE_DOUBLE, 500);
+            break;
         }
-        collision = effect_collision_step(180, 0, -300);
-        if (collision == KF_COLLISION_HIT_NONE) {
-            goto kind13_no_collision;
-        }
-        effect_collision_backtrack();
-        effect_apply_current_magic_backstep(collision);
-        record->phase = EFFECT_KIND13_PHASE_GROWING;
-        goto shared_growth_update;
-    kind13_no_collision:
-        effect_spawn_at_lower_bound(&record->position, EFFECT_SCALE_DOUBLE, EFFECT_SPAWN_AMPLITUDE_DOUBLE, 500);
-        break;
-    kind13_nonzero_phase:
         if (initial_phase >= 3) {
             record->type = KF_EFFECT_SLOT_FREE;
             break;

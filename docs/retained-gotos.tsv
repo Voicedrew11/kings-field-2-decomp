@@ -49,8 +49,6 @@ src/game/effect_runtime.c	effect_aim_and_move	player_target	1	forward jump	copie
 src/game/effect_runtime.c	effect_aim_and_move	move	2	shared tail	copied tail at each jump 81.5%
 src/game/effect_runtime.c	effect_update_dispatch	ballistic_update	1	shared case tail	no structured rewrite found: if/else, early-exit, break/continue and copied-tail scans
 src/game/effect_runtime.c	effect_update_dispatch	shared_growth_entry	1	shared body before the jump	jump2 keeps the later of two identical tails, so a body before its jumps was a goto target
-src/game/effect_runtime.c	effect_update_dispatch	kind13_no_collision	1	forward jump	copied tail at each jump 99.8%
-src/game/effect_runtime.c	effect_update_dispatch	kind13_nonzero_phase	1	forward jump	copied tail at each jump 90.3%
 src/game/effect_runtime.c	effect_update_dispatch	shared_growth_update	3	shared case tail	copied tail at each jump 90.4%
 src/game/effect_runtime.c	effect_update_dispatch	collision_kind25_update	1	shared case tail	copied tail at each jump 90.4%
 src/game/effect_runtime.c	effect_update_dispatch	kind39_spawn	1	shared case tail	copied tail at each jump 90.4%
