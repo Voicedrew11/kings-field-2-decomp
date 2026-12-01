@@ -65,6 +65,6 @@ void tim_upload_images(u8 *tim_data);
 void audio_play_voice(
     s16 vab_id, s16 program, s16 tone, s16 note, s16 left_volume, s16 right_volume);
 s32 opening_play_movie(s32 movie);
-s32 func_80012638(s32 mode);
+s32 opening_title_sweep(s32 mode);
 
 #endif
