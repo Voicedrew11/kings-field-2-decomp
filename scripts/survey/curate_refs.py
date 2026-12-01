@@ -6,7 +6,7 @@ Usage: curate_refs.py SPEC.json
 SPEC = {
   "image": "OPEN.EXE", "range": ["0x800120c8", "0x80012204"],
   "owner": "display", "evidence": "asm;xrefs",
-  "objects": {"display_buffers": ["0x800a6438", "0x20e8", "KfDisplayBuffer[2]", "note"]},
+  "objects": {"display_buffers": ["0x800a6438", "0x20e8", "DisplayBuffer[2]", "note"]},
   "code": {"strCallback": "0x8001396c"},         # optional function-address referents
   "referents": {"display_current": ["0x800a2898", "0x4"]}  # admitted objects: relocations only
 }

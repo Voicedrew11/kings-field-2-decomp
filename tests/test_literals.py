@@ -213,17 +213,17 @@ int probe(Object *object) {
 
     def test_kf1_counterparts_prefer_qualified_slots(self) -> None:
         kf1 = {"include/kf/map.h": """
-KF_ENUM_BEGIN(KfMapObjectOperation, u8)
-    KF_MAP_OBJECT_OP_LIFT_DOOR = 2,
-    KF_MAP_OBJECT_OP_NONE = 255
-KF_ENUM_END(KfMapObjectOperation)
+KF_ENUM_BEGIN(MapObjectOperation, u8)
+    MAP_OBJECT_OP_LIFT_DOOR = 2,
+    MAP_OBJECT_OP_NONE = 255
+KF_ENUM_END(MapObjectOperation)
 KF_ENUM_BEGIN(KfActorAction, u8)
     KF_ACTOR_ACTION_IDLE = 0,
     KF_ACTOR_ACTION_WALK = 2
 KF_ENUM_END(KfActorAction)
 typedef struct Actor { KF_ENUM_STORAGE(KfActorAction, u8) action; } Actor;
-typedef struct Object { KfMapObjectOperation action; /* runtime */ } Object;
-void start(Object *object, KfMapObjectOperation action);
+typedef struct Object { MapObjectOperation action; /* runtime */ } Object;
+void start(Object *object, MapObjectOperation action);
 """}
         with TemporaryDirectory() as directory:
             root = Path(directory)
@@ -232,16 +232,16 @@ void start(Object *object, KfMapObjectOperation action);
                 (root / name).write_text(text)
             (root / "src").mkdir()
             loaded = load_kf1(root)
-        self.assertEqual(loaded["qualified"]["Object.action"], ["KfMapObjectOperation"])
+        self.assertEqual(loaded["qualified"]["Object.action"], ["MapObjectOperation"])
         self.assertEqual(loaded["qualified"]["Actor.action"], ["KfActorAction"])
-        self.assertEqual(loaded["qualified"]["start:arg1"], ["KfMapObjectOperation"])
-        self.assertEqual(loaded["enums"]["KfMapObjectOperation"]["members"],
-                         {"KF_MAP_OBJECT_OP_LIFT_DOOR": 2, "KF_MAP_OBJECT_OP_NONE": 255})
+        self.assertEqual(loaded["qualified"]["start:arg1"], ["MapObjectOperation"])
+        self.assertEqual(loaded["enums"]["MapObjectOperation"]["members"],
+                         {"MAP_OBJECT_OP_LIFT_DOOR": 2, "MAP_OBJECT_OP_NONE": 255})
         report = census({"include/probe.h": HEADER, "src/probe.c": """#include <probe.h>
 void reset(Object *object) { object->action = 0xff; object->action = 2; }
 """}, kf1=kf1)
         best = domain_of(report, "Object.action")["kf1"][0]
-        self.assertEqual(best["enum"], "KfMapObjectOperation")
+        self.assertEqual(best["enum"], "MapObjectOperation")
         self.assertEqual(best["value_overlap"], 2)
 
 

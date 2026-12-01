@@ -42,7 +42,7 @@ KF_ENUM_PARAM(Id, s32) f(KF_ENUM_PROMOTED(Id) y);
         self.assertEqual(clean_c(source, {}), 'spawn(kind, (rotation(1, 2)), (sound));\n')
 
     def test_nested_conditionals_preserve_image_selection(self):
-        source = '''#if KF_MODERN_TYPES
+        source = '''#if MODERN_TYPES
 wrong
 #ifdef KF_OPEN
 also_wrong
@@ -54,13 +54,13 @@ open
 game
 #endif
 #endif
-#if KF_MODERN_TYPES && !defined(KF_EFFECT_POOL_IMPLEMENTATION)
+#if MODERN_TYPES && !defined(KF_EFFECT_POOL_IMPLEMENTATION)
 wrong
 #endif
 '''
         self.assertEqual(resolve_conditionals(source), '#ifdef KF_OPEN\nopen\n#else\ngame\n#endif\n')
         with self.assertRaisesRegex(ValueError, 'unsupported type conditional'):
-            resolve_conditionals('#if KF_MODERN_TYPES || SOMETHING\ntext\n#endif\n')
+            resolve_conditionals('#if MODERN_TYPES || SOMETHING\ntext\n#endif\n')
 
     def test_rust_literals_lifetimes_and_nested_comments(self):
         source = '''fn f<'a>(x: &'a str) { let s = r##"/* untouched */"##;

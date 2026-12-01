@@ -15,7 +15,7 @@ def replace(text, old, new, count=1):
 
 def enum_support(source):
     text = strip_comments(source)
-    text = text.split('#define KF_MODERN_TYPES 1', 1)[1].split('\n#else', 1)[0]
+    text = text.split('#define MODERN_TYPES 1', 1)[1].split('\n#else', 1)[0]
     macros = {}
     lines = iter(text.splitlines())
     kept = []
@@ -66,7 +66,7 @@ def clean_cpp(text, rules):
         rules['KF_EFFECT_ARGS_' + name] = (arity, lambda a, t=typename: t + '{' + ', '.join(a) + '}')
     result = rewrite_calls(''.join(kept), rules)
     residue = [word for kind, word in tokens(result) if kind == 'word' and (
-        word in CLAIMS or word in IMPLEMENTATION or word == 'KF_MODERN_TYPES'
+        word in CLAIMS or word in IMPLEMENTATION or word == 'MODERN_TYPES'
         or word.startswith(('KF_ENUM_', 'KF_EFFECT_ARGS_')))]
     if residue:
         raise ValueError(f'unremoved C++ scaffolding: {sorted(set(residue))}')
@@ -75,10 +75,10 @@ def clean_cpp(text, rules):
 
 def effect_constructor(text):
     # Typed overloads replace the original compiler's implicit argument home slots.
-    declaration = ('KfEffectRecord *effect_pool_construct(\n'
-                   '    u8 id, KfEffectType type, KfEffectKind kind, const VECTOR *position,\n'
+    declaration = ('EffectRecord *effect_pool_construct(\n'
+                   '    u8 id, EffectType type, EffectKind kind, const VECTOR *position,\n'
                    '    const SVECTOR *direction, ...)')
-    parameters = ('u8 id, KfEffectType type, KfEffectKind kind, const VECTOR *position,\n'
+    parameters = ('u8 id, EffectType type, EffectKind kind, const VECTOR *position,\n'
                   '    const SVECTOR *direction')
     common = '''struct EffectArguments {
     const SVECTOR *rotation = nullptr;
@@ -91,7 +91,7 @@ def effect_constructor(text):
     s32 parent_index = 0;
 };
 
-static KfEffectRecord *effect_pool_construct_impl(''' + parameters + ', const EffectArguments& arguments)'
+static EffectRecord *effect_pool_construct_impl(''' + parameters + ', const EffectArguments& arguments)'
     text = replace(text, declaration, common)
     text = replace(text, '    s32 *va = (s32 *)&direction;', '')
     text = replace(text, 'KF_ENUM_DECODE(KfEffectGroundBranchRole, *(u16 *)(va + 1))',
@@ -136,7 +136,7 @@ def prepare(name, text):
         text = replace(text, '        va_end(arguments);\n', '', 2)
         text += '''
 u32 menu_enter_mode(KfMenuMode mode) { return menu_enter_mode_impl(mode, 0); }
-u32 menu_enter_mode(KfMenuMode mode, KfObjectId id)
+u32 menu_enter_mode(KfMenuMode mode, ObjectId id)
 { return menu_enter_mode_impl(mode, static_cast<int>(id)); }
 u32 menu_enter_mode(KfMenuMode mode, KfItemStockBank bank)
 { return menu_enter_mode_impl(mode, static_cast<int>(bank)); }
@@ -144,10 +144,10 @@ u32 menu_enter_mode(KfMenuMode mode, KfItemStockBank bank)
     elif name == 'src/game/menu_runtime.c':
         text = replace(text, 'KfMenuResult menu_list_interact(\n',
                        'static KfMenuResult menu_list_interact_impl(\n')
-        for domain in ('KfObjectId', 'KfEffectKind'):
+        for domain in ('ObjectId', 'EffectKind'):
             text += f'''
 KfMenuResult menu_list_interact(
-    const KfMenuList *list, KfMenuConfirmKind confirmation, KfMenuPreviewMode preview,
+    const MenuList *list, MenuConfirmKind confirmation, KfMenuPreviewMode preview,
     {domain} id, KfItemStockBank bank, KfTradeMode trade)
 {{
     return menu_list_interact_impl(list, confirmation, preview, static_cast<s32>(id), bank, trade);

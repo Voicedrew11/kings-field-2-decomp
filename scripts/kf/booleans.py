@@ -257,7 +257,7 @@ class Extractor:
                 domain = macro_domain
         boolean_spelling = scalar.spelling.removeprefix('const ')
         if scalar.get_canonical().kind == self.cindex.TypeKind.BOOL \
-                or boolean_spelling.startswith('KfBool') \
+                or boolean_spelling.startswith('Bool') \
                 or boolean_spelling in {'b8', 'b16', 'b32'}:
             domain = 'boolean'
         definition = (parent is not None and parent.is_definition()) \

@@ -24,7 +24,7 @@ class StripSourceTest(unittest.TestCase):
 
 class ExternClassificationTest(unittest.TestCase):
     def test_declarator_name_variants(self) -> None:
-        self.assertEqual(cleanliness._extern_symbol("KfPlayerState player_state"),
+        self.assertEqual(cleanliness._extern_symbol("PlayerState player_state"),
                          "player_state")
         self.assertEqual(cleanliness._extern_symbol("u8 grid[100][100]"), "grid")
         self.assertEqual(cleanliness._extern_symbol("void sound_play(const S *s)"),
@@ -42,7 +42,7 @@ class ExternClassificationTest(unittest.TestCase):
 
     def test_count_game_externs_ignores_sdk(self) -> None:
         game = {"player_state", "item_stock"}
-        code = ("extern KfPlayerState player_state;\n"
+        code = ("extern PlayerState player_state;\n"
                 "extern s32 rand(void);\n"
                 "extern u8 item_stock[3][80];\n"
                 "extern u8 DAT_80012345[];\n"

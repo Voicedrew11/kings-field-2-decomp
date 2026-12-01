@@ -119,17 +119,17 @@ def rewrite_calls(text: str, rules: dict) -> str:
 
 def c_condition(expression: str, *, modern: bool = False) -> bool | None:
     expression = expression.strip()
-    if expression == 'KF_MODERN_TYPES' or re.fullmatch(
-            r'KF_MODERN_TYPES\s*&&\s*!defined\(KF_(?:MENU_MODE|MENU_LIST|EFFECT_POOL)_IMPLEMENTATION\)',
+    if expression == 'MODERN_TYPES' or re.fullmatch(
+            r'MODERN_TYPES\s*&&\s*!defined\(KF_(?:MENU_MODE|MENU_LIST|EFFECT_POOL)_IMPLEMENTATION\)',
             expression):
         return modern
-    if expression == '!KF_MODERN_TYPES':
+    if expression == '!MODERN_TYPES':
         return not modern
     if expression == 'defined(__cplusplus)':
         return modern
     if expression == 'defined(__cplusplus) || defined(__has_builtin)':
         return modern
-    if 'KF_MODERN_TYPES' in expression:
+    if 'MODERN_TYPES' in expression:
         raise ValueError(f'unsupported type conditional: {expression}')
     return None
 

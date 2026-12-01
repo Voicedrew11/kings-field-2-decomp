@@ -82,7 +82,7 @@ def domains(type_, root: Path, *, route: str = "value") -> list[dict]:
         return []
     declaration = type_.get_declaration()
     # The checked view carries the enum domain in this ABI-storage wrapper.
-    if declaration.spelling == "KfEnumStorage" and type_.get_num_template_arguments() > 0:
+    if declaration.spelling == "EnumStorage" and type_.get_num_template_arguments() > 0:
         enum_domains = domains(type_.get_template_argument_type(0), root,
                                route=route + "/enum_storage")
         if enum_domains:

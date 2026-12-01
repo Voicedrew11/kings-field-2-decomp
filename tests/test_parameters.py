@@ -104,9 +104,9 @@ static void local(State *record) {}
             (root / "probe.c").write_text("""
 #ifdef __cplusplus
 enum class Mode : unsigned char { A };
-template<class Enum, class Storage> class KfEnumStorage { Storage value; };
+template<class Enum, class Storage> class EnumStorage { Storage value; };
 #define PARAM(domain, storage) domain
-#define STORAGE(domain, storage) KfEnumStorage<domain, storage>
+#define STORAGE(domain, storage) EnumStorage<domain, storage>
 #else
 typedef unsigned char Mode;
 #define PARAM(domain, storage) storage

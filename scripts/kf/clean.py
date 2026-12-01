@@ -100,7 +100,7 @@ def clean_c(text: str, promoted: dict[str, str]) -> str:
     })
     text = rewrite_calls(text, rules)
     residue = [word for kind, word in tokens(text) if kind == 'word' and (
-        word in CLAIMS or word.startswith(('KF_ENUM_', 'KF_EFFECT_ARGS_')) or word == 'KF_MODERN_TYPES'
+        word in CLAIMS or word.startswith(('KF_ENUM_', 'KF_EFFECT_ARGS_')) or word == 'MODERN_TYPES'
         or word in IMPLEMENTATION)]
     if residue:
         raise ValueError(f'unremoved scaffolding: {sorted(set(residue))}')

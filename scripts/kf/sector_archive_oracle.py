@@ -51,7 +51,7 @@ from scripts.kf.sema.image import RetailImage
 
 SECTOR = 0x800
 SLOT_SIZE = 12
-# KfCdMemory.archives: the slots follow the 0x2a4-byte CD state in cdrom_ctl.
+# CdMemory.archives: the slots follow the 0x2a4-byte CD state in cdrom_ctl.
 ARCHIVES_OFFSET = 0x2A4
 # Slots assigned by func_80015d58, which opens every archive at startup.
 SLOTS = {

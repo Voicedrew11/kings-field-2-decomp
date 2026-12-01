@@ -43,7 +43,7 @@ class ClaimScanTests(unittest.TestCase):
             "ADDRESS(0x80010000, 0x10)\n"
             "void first(void)\n{\n}\n\n"
             "ADDRESS(0x80010010, 32) /* second */\n"
-            "struct KfActor *second(\n    int argument)\n{\n    return 0;\n}\n"
+            "struct Actor *second(\n    int argument)\n{\n    return 0;\n}\n"
         )
         self.assertEqual(
             claims,
@@ -160,7 +160,7 @@ class ClaimScanTests(unittest.TestCase):
             "DATA(0x80057b10, 0x10, \".data\")\n"
             "u32 table[4] = {\n    1, 2, 3, 4,\n};\n\n"
             "DATA(0x80057b20, 0x4, \".bss\")\n"
-            "struct KfActor *current;\n\n"
+            "struct Actor *current;\n\n"
             "DATA(0x80057b24, 0x4, \".bss\")\n"
             "void (*handler)(s32 argument);\n"
         )
