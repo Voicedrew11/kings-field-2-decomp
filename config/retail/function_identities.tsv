@@ -534,7 +534,7 @@ OPEN.EXE	0x80012084	opening_load_data	opening	load_data	void		supported	candidat
 OPEN.EXE	0x80012180	display_initialize			unknown		supported	candidate	asm;cfg;callees;KF1 counterpart naming	initial static signature seed; requires call-site review
 OPEN.EXE	0x800122bc	audio_initialize			void		supported	candidate	asm;cfg;callees;KF1 counterpart naming	initial static signature seed; requires call-site review
 OPEN.EXE	0x80012348	opening_open_audio	opening	open_audio	void		supported	candidate	asm;cfg;callers;callees;strings;KF1 counterpart naming	call sites reviewed while reconstructing OPEN.EXE
-OPEN.EXE	0x80012638	func_80012638			s32	s32 mode	address-only	candidate	us-port:jr-ra-boundary	US-only; not in the JP build
+OPEN.EXE	0x80012638	opening_title_sweep			s32	s32 mode	candidate	candidate	us-port:jr-ra-boundary;xrefs from open/main.c (title reset with KF_TITLE_RESET); mode 0 fades in and sweeps, 1 fades out, 2 resets the sweep state	US-only; not in the JP build
 OPEN.EXE	0x80012d28	opening_draw_title	opening	draw_title	b32	KfTitleMode mode	supported	candidate	asm;cfg;callers;callees;strings;KF1 counterpart naming	call sites reviewed while reconstructing OPEN.EXE
 OPEN.EXE	0x80013344	opening_draw_banner	opening	draw_banner	b32	KfTitleMode mode	supported	candidate	asm;cfg;callers;callees;strings;KF1 counterpart naming	call sites reviewed while reconstructing OPEN.EXE
 OPEN.EXE	0x80013680	opening_draw_prompt	opening	draw_prompt	void	KfTitleMode mode	supported	candidate	asm;cfg;callers;callees;strings;KF1 counterpart naming	call sites reviewed while reconstructing OPEN.EXE

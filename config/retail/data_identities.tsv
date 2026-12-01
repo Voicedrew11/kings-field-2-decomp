@@ -371,9 +371,9 @@ OPEN.EXE	0x8003e3ac	0x28	_spu_rev_startaddr	global	load	u32[10]	LIBSPU S_SRMP.OB
 OPEN.EXE	0x8003e3d4	0x28	_spu_rev_workareasize	global	load	u32[10]	LIBSPU S_SRMP.OBJ	supported	archive XDEF +0x28;exact 760-byte .data;SDK ten modes	reverb mode work-area sizes
 OPEN.EXE	0x8003e3fc	0x2a8	spu_reverb_mode_presets	static	load	u8[10][0x44]	LIBSPU S_SRMP.OBJ	supported	exact archive bytes;retail mode*0x44 memcpy	ten mode preset records; original static identity unresolved
 OPEN.EXE	0x8003e714	0x4	overlay_next_request	global	load	u8 *	opening	supported	asm;xrefs;main/opening_open_audio/title drawing	points at the PSX.EXE mailbox byte 0x800102f0
-OPEN.EXE	0x8003e718	0x4	DAT_8003e718	global	load	s32	opening	address-only	asm;xrefs;US func_80012638	US sweep fade level; semantic name unresolved
-OPEN.EXE	0x8003e71c	0x4	DAT_8003e71c	global	load	s32	opening	address-only	asm;xrefs;US func_80012638	US sweep phase; semantic name unresolved
-OPEN.EXE	0x8003e720	0x4	DAT_8003e720	global	load	s32	opening	address-only	asm;xrefs;US func_80012638	US sweep frame counter; semantic name unresolved
+OPEN.EXE	0x8003e718	0x4	sweep_fade_level	global	load	s32	opening	supported	asm;xrefs;US opening_title_sweep;written to every sweep poly as its RGB level, fades in by 2 to 65 then out	US sweep state of opening_title_sweep; not in the JP build
+OPEN.EXE	0x8003e71c	0x4	sweep_phase	global	load	s32	opening	supported	asm;xrefs;US opening_title_sweep;counts the sweep rows 0..13 then parks at 127 (SWEEP_PHASE_DONE)	US sweep state of opening_title_sweep; not in the JP build
+OPEN.EXE	0x8003e720	0x4	sweep_frame	global	load	s32	opening	candidate	asm;xrefs;US opening_title_sweep;incremented once per call;returned as the sweep's elapsed frame count and compared with SWEEP_FRAME_LIMIT (88) to show the label	US sweep state of opening_title_sweep; not in the JP build
 OPEN.EXE	0x8003e724	0x4	title_level	global	load	s32	opening	supported	asm;xrefs;main/opening_open_audio/title drawing	title tile brightness
 OPEN.EXE	0x8003e728	0x4	title_phase	global	load	KfTitlePhase	opening	supported	asm;xrefs;main/opening_open_audio/title drawing	0 while the title fades in, 1 while it settles
 OPEN.EXE	0x8003e72c	0x4	banner_level	global	load	s32	opening	supported	asm;xrefs;main/opening_open_audio/title drawing	banner brightness

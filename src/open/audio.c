@@ -7,11 +7,11 @@
 /* OPEN-only sweep state: a fade level, a phase (0 fades in, 127 is done, and
  * 1..12 sweep rows), and a frame counter. */
 DATA(0x8003e718, 0x4, ".sdata")
-s32 DAT_8003e718 = 0;
+s32 sweep_fade_level = 0;
 DATA(0x8003e71c, 0x4, ".sdata")
-s32 DAT_8003e71c = 0;
+s32 sweep_phase = 0;
 DATA(0x8003e720, 0x4, ".sdata")
-s32 DAT_8003e720 = 0;
+s32 sweep_frame = 0;
 
 /* OP.D holds the title TIM images, the VAB header and body, then the title
  * and movie sequences. */
@@ -76,74 +76,74 @@ enum {
 /* The sweep rows spell the CLUT as row * 64 + 1 (getClut(16, row)); retail
  * adds the x term with addiu where getClut's `|` emits ori. */
 ADDRESS(0x80012638, 0x6f0)
-s32 func_80012638(s32 mode)
+s32 opening_title_sweep(s32 mode)
 {
     s32 i;
 
     if (mode == 2) {
-        DAT_8003e718 = 0;
-        DAT_8003e71c = 0;
-        DAT_8003e720 = 0;
+        sweep_fade_level = 0;
+        sweep_phase = 0;
+        sweep_frame = 0;
         return 0;
     }
     if (mode == 0) {
-        if (DAT_8003e71c == 0) {
-            DAT_8003e718 += SWEEP_FADE_STEP;
-            if (DAT_8003e718 >= SWEEP_FADE_IN_END) {
-                DAT_8003e71c = 1;
+        if (sweep_phase == 0) {
+            sweep_fade_level += SWEEP_FADE_STEP;
+            if (sweep_fade_level >= SWEEP_FADE_IN_END) {
+                sweep_phase = 1;
             }
         }
     } else if (mode == 1) {
-        DAT_8003e718 -= SWEEP_FADE_STEP;
-        if (DAT_8003e718 < 0) {
-            DAT_8003e718 = 0;
+        sweep_fade_level -= SWEEP_FADE_STEP;
+        if (sweep_fade_level < 0) {
+            sweep_fade_level = 0;
         }
     }
-    if (mode == 0 && DAT_8003e71c == 0) {
+    if (mode == 0 && sweep_phase == 0) {
         for (i = 0; i < SWEEP_ROWS; i++) {
             primitive_buffer_begin_poly_ft4();
             setTPage(current_poly_ft4, 0, 1, 896, 0);
             current_poly_ft4->clut = (SWEEP_CLUT_ROW_FADE_IN - i) * 64 + 1;
-            setRGB0(current_poly_ft4, (u8)DAT_8003e718, (u8)DAT_8003e718, (u8)DAT_8003e718);
+            setRGB0(current_poly_ft4, (u8)sweep_fade_level, (u8)sweep_fade_level, (u8)sweep_fade_level);
             setXYWH(current_poly_ft4, SWEEP_RECT_X + i * 2, 102 + i, 255, 36);
             setUVWH(current_poly_ft4, 0, 160, 255, 72);
             primitive_buffer_commit_poly_ft4(SWEEP_OT_DEPTH - i);
         }
-    } else if (mode == 0 && DAT_8003e71c != SWEEP_PHASE_DONE) {
-        for (i = 0; i < SWEEP_PHASES - DAT_8003e71c; i++) {
+    } else if (mode == 0 && sweep_phase != SWEEP_PHASE_DONE) {
+        for (i = 0; i < SWEEP_PHASES - sweep_phase; i++) {
             primitive_buffer_begin_poly_ft4();
             setTPage(current_poly_ft4, 0, 1, 896, 0);
-            current_poly_ft4->clut = (SWEEP_CLUT_ROW_PHASE - DAT_8003e71c - i) * 64 + 1;
-            setRGB0(current_poly_ft4, (u8)DAT_8003e718, (u8)DAT_8003e718, (u8)DAT_8003e718);
+            current_poly_ft4->clut = (SWEEP_CLUT_ROW_PHASE - sweep_phase - i) * 64 + 1;
+            setRGB0(current_poly_ft4, (u8)sweep_fade_level, (u8)sweep_fade_level, (u8)sweep_fade_level);
             setXYWH(current_poly_ft4, SWEEP_RECT_X + i * 2, 102 + i, 255, 36);
             setUVWH(current_poly_ft4, 0, 160, 255, 72);
             primitive_buffer_commit_poly_ft4(SWEEP_OT_DEPTH - i);
         }
-        DAT_8003e71c++;
-        if (DAT_8003e71c == SWEEP_PHASES) {
-            DAT_8003e71c = SWEEP_PHASE_DONE;
+        sweep_phase++;
+        if (sweep_phase == SWEEP_PHASES) {
+            sweep_phase = SWEEP_PHASE_DONE;
         }
         VSync(0);
     } else {
         primitive_buffer_begin_poly_ft4();
         setTPage(current_poly_ft4, 0, 1, 896, 0);
         current_poly_ft4->clut = getClut(16, 480);
-        setRGB0(current_poly_ft4, (u8)DAT_8003e718, (u8)DAT_8003e718, (u8)DAT_8003e718);
+        setRGB0(current_poly_ft4, (u8)sweep_fade_level, (u8)sweep_fade_level, (u8)sweep_fade_level);
         setXYWH(current_poly_ft4, SWEEP_RECT_X, SWEEP_BAR_Y, 255, 36);
         setUVWH(current_poly_ft4, 0, 160, 255, 72);
         primitive_buffer_commit_poly_ft4(SWEEP_OT_DEPTH);
-        if (mode == 1 || DAT_8003e720 >= SWEEP_FRAME_LIMIT) {
+        if (mode == 1 || sweep_frame >= SWEEP_FRAME_LIMIT) {
             primitive_buffer_begin_poly_ft4();
             setTPage(current_poly_ft4, 0, 1, 896, 0);
             current_poly_ft4->clut = getClut(16, 480);
             SetSemiTrans(current_poly_ft4, 1);
             if (mode == 0) {
-                i = DAT_8003e720 - (SWEEP_FRAME_LIMIT - 1);
-                if (DAT_8003e718 + 12 < i) {
-                    i = DAT_8003e718 + 12;
+                i = sweep_frame - (SWEEP_FRAME_LIMIT - 1);
+                if (sweep_fade_level + 12 < i) {
+                    i = sweep_fade_level + 12;
                 }
             } else {
-                i = DAT_8003e718;
+                i = sweep_fade_level;
             }
             setRGB0(current_poly_ft4, i, i, i);
             setXYWH(current_poly_ft4, SWEEP_RECT_X, SWEEP_LABEL_Y, 255, 12);
@@ -151,12 +151,12 @@ s32 func_80012638(s32 mode)
             primitive_buffer_commit_poly_ft4(SWEEP_OT_DEPTH);
         }
     }
-    DAT_8003e720++;
+    sweep_frame++;
     if (mode == 0) {
-        return DAT_8003e720;
+        return sweep_frame;
     }
     if (mode == 1) {
-        return DAT_8003e718 == 0;
+        return sweep_fade_level == 0;
     }
     return 1;
 }

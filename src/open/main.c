@@ -115,7 +115,7 @@ void main(void)
         if (idle_frames >= OPENING_IDLE_FRAMES) {
             opening_fade_out(prompt_mode);
             state = KF_OPENING_STATE_TITLE_FADE_IN;
-            func_80012638(KF_TITLE_RESET);
+            opening_title_sweep(KF_TITLE_RESET);
             opening_draw_title(KF_TITLE_RESET);
             opening_draw_banner(KF_TITLE_RESET);
             idle_frames = 0;
