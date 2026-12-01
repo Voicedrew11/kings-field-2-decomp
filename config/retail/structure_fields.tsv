@@ -289,69 +289,69 @@ KfEffectBallisticState	0x2	0x2	age	s16	supported	game/effect.h;effect_construct_
 KfEffectCacheTail	0x0	0x4	animation_cache	KfPoolRecord *	candidate	GAME 0x80032c4c +0x3c cursor;GAME 0x80032d24/0x80032d7c render stack arg;animation_prepare_asset_vertices owner_slot;pool_record_release zeroes owner_slot	Per-effect animation vertex cache owner slot
 KfEffectCacheTail	0x04	0x08	payload	KfEffectKindPayload	supported	GAME 0x80040308;GAME 0x80042650;GAME 0x8003247c	Kind-specific state begins at effect record +0x40
 KfEffectCollisionLatch	0x00	0x01	impact_handled	u8	supported	game/effect.h;GAME 0x80042b3c lbu/0x80042b50 sb;effect_update_dispatch	Suppresses repeated magic impact while contact persists
-KfEffectKind101Motion	0x00	0x02	scale_step	u16	supported	GAME 0x800455ac lhu;effect_construct_record kind 101	Per-tick increment applied to all three scales
-KfEffectKind101Motion	0x02	0x02	vertical_step	u16	supported	GAME 0x80045584 lhu;effect_construct_record kind 101	Per-tick increment applied to vertical direction
-KfEffectKind102Payload	0x00	0x02	amplitude	s16	supported	GAME 0x800455f8 lh;effect_construct_record kind 102	Signed sine-motion amplitude, also scaled for sound volume
-KfEffectKind103Counter	0x0	0x2	remaining	u16	candidate	game/effect.h	KfEffectKind103Counter member from reconstructed header
-KfEffectKind105Attachment	0x00	0x01	parent_index	u8	supported	GAME 0x80044300/0x80044364 lbu;effect_construct_record kind 105	Parent effect record index
-KfEffectKind105Attachment	0x01	0x01	actor_index	u8	supported	GAME 0x800441e8 lbu;effect_construct_record kind 105	Actor record index or 0xff unbound sentinel
-KfEffectKind105Attachment	0x02	0x02	vertex_index	s16	supported	GAME 0x80044210 lh;effect_construct_record kind 105	Animation vertex index passed to actor sampler
-KfEffectKind106Children	0x0	0x1	children_remaining	u8	supported	game/effect.h;effect_update_dispatch	children_remaining access in exact source
-KfEffectKind109Target	0x0	0x1	effect_index	u8	candidate	GAME 0x8004162c lbu/0x80041638 sb;GAME 0x80045b6c lbu	Index into effect_status.records for kind-109 target motion
-KfEffectKind10Targeting	0x00	0x01	actor_index	u8	supported	GAME 0x80044da8 lbu;GAME 0x80044eb4 sb	Actor record selected for kind-10 emission
-KfEffectKind10Targeting	0x01	0x01	emissions_remaining	u8	supported	GAME 0x800409cc sb;GAME 0x80044d78/0x80044e14 lbu	Remaining targeted child emissions
-KfEffectKind111Target	0x0	0x2	actor_index	s16	supported	game/effect.h;effect_construct_record;effect_update_dispatch	actor_index access in exact source
-KfEffectKind114State	0x0	0x4	unused_40	u8[4]	opaque	game/effect.h	no GAME code reads or writes these bytes through this layout
-KfEffectKind114State	0x4	0x4	origin_y	s32	supported	game/effect.h;actor_dispatch_group_effect;effect_construct_record;effect_update_dispatch	origin_y access in exact source
-KfEffectKind12Aim	0x00	0x02	max_length	s16	supported	GAME 0x80040d90 sh;GAME 0x80043d44 lh	Maximum travel distance passed to effect_aim_and_move
-KfEffectKind12Aim	0x02	0x02	scale	s16	supported	GAME 0x80040d9c sh;GAME 0x80043d48 lh	Motion scale passed to effect_aim_and_move
-KfEffectKind12Aim	0x04	0x02	turn_step	s16	supported	GAME 0x80040da8 sh;GAME 0x80043d4c lh	Angular step passed to effect_aim_and_move
-KfEffectKind12Aim	0x06	0x02	close_scale	s16	supported	GAME 0x80040db4 sh;GAME 0x80043d64 lh	Close-range scale passed to effect_aim_and_move
-KfEffectKind1Stage	0x0	0x1	collision_stage	KfEffectStage	supported	game/effect.h;effect_construct_record;effect_update_dispatch	collision_stage access in exact source
-KfEffectKind23Attachment	0x00	0x02	actor_index	s16	supported	GAME 0x800415dc sh;GAME 0x80042940 lh	Signed actor index selecting actor_status.actors during kind-23 attachment
-KfEffectKind23Attachment	0x02	0x02	vertex_index	s16	supported	GAME 0x800415e8 sh;GAME 0x80042984 lh	Signed animation vertex index passed to actor_sample_rotated_animation_vertex
-KfEffectKind23Attachment	0x04	0x02	release_animation_phase	u16	supported	GAME 0x800415f8 sh;GAME 0x80042a88 lhu	Unsigned actor animation phase threshold releasing the attached effect
-KfEffectKind26Stage	0x0	0x1	stage	KF_ENUM_STORAGE(KfEffectStage, s8)	supported	effect_update_dispatch signed switch on payload byte 0	travel until blocked, then shrink
-KfEffectKind2Scale	0x00	0x02	max_scale	s16	supported	game/effect.h;GAME 0x80043c9c lh;effect_update_dispatch	Signed comparison after scaling ends the kind-2 effect
-KfEffectKind2Scale	0x02	0x02	scale_step	s16	supported	game/effect.h;GAME 0x80043c1c lhu/0x80043c6c lh	Unsigned growth step also used as signed damage-radius adjustment
-KfEffectKind2Scale	0x04	0x02	radial_damage_parameter	s16	supported	game/effect.h;GAME 0x80043c78 lh;effect_update_dispatch	Passed as signed halfword to radial magic damage
-KfEffectKind42Countdown	0x0	0x1	ticks_remaining	s8	supported	game/effect.h;effect_construct_record;effect_update_dispatch	ticks_remaining access in exact source
-KfEffectKind46State	0x00	0x01	phase	KF_ENUM_STORAGE(KfEffectStage, s8)	supported	GAME 0x80042df0 lb;GAME 0x80042ebc sb	Kind-46 state switch from zero to one after linked effect expires
-KfEffectKind46State	0x01	0x01	linked_effect_index	s8	supported	GAME 0x80042dc8 lb;effect_construct_record kind 46	Signed index into effect_status.records
-KfEffectKind46State	0x02	0x02	age_q12	u16	supported	GAME 0x80042ec0 sh;GAME 0x80042ed0 lh;GAME 0x80042edc lhu	Fade interpolation age advanced by 512 to 4096
-KfEffectKind50Stage	0x0	0x1	stage	KF_ENUM_STORAGE(KfEffectStage, s8)	candidate	game/effect.h	KfEffectKind50Stage member from reconstructed header
-KfEffectKind5Fanout	0x00	0x01	initial_child_count	u8	supported	GAME 0x80043fd8 sb;GAME 0x800440f4/0x8004416c lbu	Initial number of kind-105 children for hit fraction
-KfEffectKind5Fanout	0x01	0x01	actor_index	u8	supported	GAME 0x80044014/0x800440f0/0x80044120 lbu;effect_construct_record kind 5	Actor record index or 0xff sentinel
-KfEffectKind5Fanout	0x02	0x02	children_remaining	s16	supported	GAME 0x80043fd4 sh;GAME 0x80044054/0x80044320/0x80044384 lh	Signed count decremented by kind-105 children
-KfEffectKind8State	0x00	0x01	parent_index	u8	supported	GAME 0x80044938/0x80044ab4 lbu	Parent effect record index
-KfEffectKind8State	0x02	0x02	vertical_step	u16	supported	GAME 0x8004488c lhu;effect_construct_record kind 8	Per-tick addition to vertical direction
-KfEffectKind9Target	0x0	0x1	actor_index	u8	candidate	GAME 0x80040844 lbu/0x8004085c sb;GAME 0x8004441c lbu	Actor index with 0xfe player camera and 0xff unbound sentinels
+KfEffectParticleMotion	0x00	0x02	scale_step	u16	supported	GAME 0x800455ac lhu;effect_construct_record kind 101	Per-tick increment applied to all three scales
+KfEffectParticleMotion	0x02	0x02	vertical_step	u16	supported	GAME 0x80045584 lhu;effect_construct_record kind 101	Per-tick increment applied to vertical direction
+KfEffectLowerBoundRipplePayload	0x00	0x02	amplitude	s16	supported	GAME 0x800455f8 lh;effect_construct_record kind 102	Signed sine-motion amplitude, also scaled for sound volume
+KfEffectDropThenShrinkCounter	0x0	0x2	remaining	u16	candidate	game/effect.h	KfEffectDropThenShrinkCounter member from reconstructed header
+KfEffectVertexSwarmParticleAttachment	0x00	0x01	parent_index	u8	supported	GAME 0x80044300/0x80044364 lbu;effect_construct_record kind 105	Parent effect record index
+KfEffectVertexSwarmParticleAttachment	0x01	0x01	actor_index	u8	supported	GAME 0x800441e8 lbu;effect_construct_record kind 105	Actor record index or 0xff unbound sentinel
+KfEffectVertexSwarmParticleAttachment	0x02	0x02	vertex_index	s16	supported	GAME 0x80044210 lh;effect_construct_record kind 105	Animation vertex index passed to actor sampler
+KfEffectRingWaveBurstChildren	0x0	0x1	children_remaining	u8	supported	game/effect.h;effect_update_dispatch	children_remaining access in exact source
+KfEffectRecordFollowerTarget	0x0	0x1	effect_index	u8	candidate	GAME 0x8004162c lbu/0x80041638 sb;GAME 0x80045b6c lbu	Index into effect_status.records for kind-109 target motion
+KfEffectActorTurretTargeting	0x00	0x01	actor_index	u8	supported	GAME 0x80044da8 lbu;GAME 0x80044eb4 sb	Actor record selected for kind-10 emission
+KfEffectActorTurretTargeting	0x01	0x01	emissions_remaining	u8	supported	GAME 0x800409cc sb;GAME 0x80044d78/0x80044e14 lbu	Remaining targeted child emissions
+KfEffectFallingDropEmitterTarget	0x0	0x2	actor_index	s16	supported	game/effect.h;effect_construct_record;effect_update_dispatch	actor_index access in exact source
+KfEffectDropFromAboveState	0x0	0x4	unused_40	u8[4]	opaque	game/effect.h	no GAME code reads or writes these bytes through this layout
+KfEffectDropFromAboveState	0x4	0x4	origin_y	s32	supported	game/effect.h;actor_dispatch_group_effect;effect_construct_record;effect_update_dispatch	origin_y access in exact source
+KfEffectRelaySeekerAim	0x00	0x02	max_length	s16	supported	GAME 0x80040d90 sh;GAME 0x80043d44 lh	Maximum travel distance passed to effect_aim_and_move
+KfEffectRelaySeekerAim	0x02	0x02	scale	s16	supported	GAME 0x80040d9c sh;GAME 0x80043d48 lh	Motion scale passed to effect_aim_and_move
+KfEffectRelaySeekerAim	0x04	0x02	turn_step	s16	supported	GAME 0x80040da8 sh;GAME 0x80043d4c lh	Angular step passed to effect_aim_and_move
+KfEffectRelaySeekerAim	0x06	0x02	close_scale	s16	supported	GAME 0x80040db4 sh;GAME 0x80043d64 lh	Close-range scale passed to effect_aim_and_move
+KfEffectBounceFadeStage	0x0	0x1	collision_stage	KfEffectStage	supported	game/effect.h;effect_construct_record;effect_update_dispatch	collision_stage access in exact source
+KfEffectAttachedReleaseAttachment	0x00	0x02	actor_index	s16	supported	GAME 0x800415dc sh;GAME 0x80042940 lh	Signed actor index selecting actor_status.actors during kind-23 attachment
+KfEffectAttachedReleaseAttachment	0x02	0x02	vertex_index	s16	supported	GAME 0x800415e8 sh;GAME 0x80042984 lh	Signed animation vertex index passed to actor_sample_rotated_animation_vertex
+KfEffectAttachedReleaseAttachment	0x04	0x02	release_animation_phase	u16	supported	GAME 0x800415f8 sh;GAME 0x80042a88 lhu	Unsigned actor animation phase threshold releasing the attached effect
+KfEffectRadialHazardStage	0x0	0x1	stage	KF_ENUM_STORAGE(KfEffectStage, s8)	supported	effect_update_dispatch signed switch on payload byte 0	travel until blocked, then shrink
+KfEffectExpandingRingScale	0x00	0x02	max_scale	s16	supported	game/effect.h;GAME 0x80043c9c lh;effect_update_dispatch	Signed comparison after scaling ends the kind-2 effect
+KfEffectExpandingRingScale	0x02	0x02	scale_step	s16	supported	game/effect.h;GAME 0x80043c1c lhu/0x80043c6c lh	Unsigned growth step also used as signed damage-radius adjustment
+KfEffectExpandingRingScale	0x04	0x02	radial_damage_parameter	s16	supported	game/effect.h;GAME 0x80043c78 lh;effect_update_dispatch	Passed as signed halfword to radial magic damage
+KfEffectDelayedBurstCountdown	0x0	0x1	ticks_remaining	s8	supported	game/effect.h;effect_construct_record;effect_update_dispatch	ticks_remaining access in exact source
+KfEffectLinkedColumnState	0x00	0x01	phase	KF_ENUM_STORAGE(KfEffectStage, s8)	supported	GAME 0x80042df0 lb;GAME 0x80042ebc sb	Kind-46 state switch from zero to one after linked effect expires
+KfEffectLinkedColumnState	0x01	0x01	linked_effect_index	s8	supported	GAME 0x80042dc8 lb;effect_construct_record kind 46	Signed index into effect_status.records
+KfEffectLinkedColumnState	0x02	0x02	age_q12	u16	supported	GAME 0x80042ec0 sh;GAME 0x80042ed0 lh;GAME 0x80042edc lhu	Fade interpolation age advanced by 512 to 4096
+KfEffectChargedBurstStage	0x0	0x1	stage	KF_ENUM_STORAGE(KfEffectStage, s8)	candidate	game/effect.h	KfEffectChargedBurstStage member from reconstructed header
+KfEffectVertexSwarmFanout	0x00	0x01	initial_child_count	u8	supported	GAME 0x80043fd8 sb;GAME 0x800440f4/0x8004416c lbu	Initial number of kind-105 children for hit fraction
+KfEffectVertexSwarmFanout	0x01	0x01	actor_index	u8	supported	GAME 0x80044014/0x800440f0/0x80044120 lbu;effect_construct_record kind 5	Actor record index or 0xff sentinel
+KfEffectVertexSwarmFanout	0x02	0x02	children_remaining	s16	supported	GAME 0x80043fd4 sh;GAME 0x80044054/0x80044320/0x80044384 lh	Signed count decremented by kind-105 children
+KfEffectRingWaveState	0x00	0x01	parent_index	u8	supported	GAME 0x80044938/0x80044ab4 lbu	Parent effect record index
+KfEffectRingWaveState	0x02	0x02	vertical_step	u16	supported	GAME 0x8004488c lhu;effect_construct_record kind 8	Per-tick addition to vertical direction
+KfEffectHomingTarget	0x0	0x1	actor_index	u8	candidate	GAME 0x80040844 lbu/0x8004085c sb;GAME 0x8004441c lbu	Actor index with 0xfe player camera and 0xff unbound sentinels
 KfEffectKindPayload	0x0	0x8	raw	u8[8]	candidate	game/effect.h	KfEffectKindPayload member from reconstructed header
 KfEffectKindPayload	0x0	0x8	trail	KfEffectTrailState	supported	GAME 0x80045094-0x8004552c;effect_construct_record kind 6	Payload view with a pointer and three observed bytes; final byte is natural alignment
-KfEffectKindPayload	0x0	0x2	kind102	KfEffectKind102Payload	supported	GAME 0x800455f8 lh;effect_construct_record kind 102	Payload view at +0x40 for kind-102 signed amplitude
+KfEffectKindPayload	0x0	0x2	lower_bound_ripple	KfEffectLowerBoundRipplePayload	supported	GAME 0x800455f8 lh;effect_construct_record kind 102	Payload view at +0x40 for kind-102 signed amplitude
 KfEffectKindPayload	0x0	0x4	ballistic	KfEffectBallisticState	supported	game/effect.h;actor_dispatch_group_effect;effect_construct_record;effect_update_dispatch	ballistic access in exact source
-KfEffectKindPayload	0x0	0x6	kind23	KfEffectKind23Attachment	supported	game/effect.h;effect_construct_record;effect_update_dispatch	kind23 access in exact source
-KfEffectKindPayload	0x0	0x4	kind46	KfEffectKind46State	supported	GAME 0x80042dc8-0x80042ef0;effect_construct_record kind 46	Payload view at +0x40 for kind-46 state
-KfEffectKindPayload	0x0	0x4	kind5	KfEffectKind5Fanout	supported	GAME 0x80043fd4-0x8004416c;GAME 0x80044320/0x80044384	Payload view at +0x40 for kind-5 parent fanout state
-KfEffectKindPayload	0x0	0x2	kind111	KfEffectKind111Target	supported	game/effect.h;effect_construct_record;effect_update_dispatch	kind111 access in exact source
-KfEffectKindPayload	0x0	0x2	kind103	KfEffectKind103Counter	supported	game/effect.h;effect_construct_record;effect_update_dispatch	kind103 access in exact source
-KfEffectKindPayload	0x0	0x6	kind2	KfEffectKind2Scale	supported	game/effect.h;effect_construct_record;effect_update_dispatch	kind2 access in exact source
+KfEffectKindPayload	0x0	0x6	attached_release	KfEffectAttachedReleaseAttachment	supported	game/effect.h;effect_construct_record;effect_update_dispatch	kind23 access in exact source
+KfEffectKindPayload	0x0	0x4	linked_column	KfEffectLinkedColumnState	supported	GAME 0x80042dc8-0x80042ef0;effect_construct_record kind 46	Payload view at +0x40 for kind-46 state
+KfEffectKindPayload	0x0	0x4	vertex_swarm	KfEffectVertexSwarmFanout	supported	GAME 0x80043fd4-0x8004416c;GAME 0x80044320/0x80044384	Payload view at +0x40 for kind-5 parent fanout state
+KfEffectKindPayload	0x0	0x2	falling_drop_emitter	KfEffectFallingDropEmitterTarget	supported	game/effect.h;effect_construct_record;effect_update_dispatch	kind111 access in exact source
+KfEffectKindPayload	0x0	0x2	drop_then_shrink	KfEffectDropThenShrinkCounter	supported	game/effect.h;effect_construct_record;effect_update_dispatch	kind103 access in exact source
+KfEffectKindPayload	0x0	0x6	expanding_ring	KfEffectExpandingRingScale	supported	game/effect.h;effect_construct_record;effect_update_dispatch	kind2 access in exact source
 KfEffectKindPayload	0x0	0x1	collision_latch	KfEffectCollisionLatch	supported	game/effect.h;effect_construct_record;effect_update_dispatch	collision_latch access in exact source
-KfEffectKindPayload	0x0	0x1	kind42	KfEffectKind42Countdown	supported	game/effect.h;effect_construct_record;effect_update_dispatch	kind42 access in exact source
-KfEffectKindPayload	0x0	0x1	kind1	KfEffectKind1Stage	supported	game/effect.h;effect_construct_record;effect_update_dispatch	kind1 access in exact source
-KfEffectKindPayload	0x0	0x1	kind26	KfEffectKind26Stage	supported	effect_construct_record kinds 26/27;effect_update_dispatch kinds 26/27	kind26/27 travel/shrink stage view
-KfEffectKindPayload	0x0	0x1	kind50	KfEffectKind50Stage	supported	game/effect.h;effect_construct_record;effect_update_dispatch	kind50 access in exact source
-KfEffectKindPayload	0x0	0x1	kind106	KfEffectKind106Children	supported	game/effect.h;effect_update_dispatch	kind106 access in exact source
+KfEffectKindPayload	0x0	0x1	delayed_burst	KfEffectDelayedBurstCountdown	supported	game/effect.h;effect_construct_record;effect_update_dispatch	kind42 access in exact source
+KfEffectKindPayload	0x0	0x1	bounce_fade	KfEffectBounceFadeStage	supported	game/effect.h;effect_construct_record;effect_update_dispatch	kind1 access in exact source
+KfEffectKindPayload	0x0	0x1	radial_hazard	KfEffectRadialHazardStage	supported	effect_construct_record kinds 26/27;effect_update_dispatch kinds 26/27	kind26/27 travel/shrink stage view
+KfEffectKindPayload	0x0	0x1	charged_burst	KfEffectChargedBurstStage	supported	game/effect.h;effect_construct_record;effect_update_dispatch	kind50 access in exact source
+KfEffectKindPayload	0x0	0x1	ring_wave_burst	KfEffectRingWaveBurstChildren	supported	game/effect.h;effect_update_dispatch	kind106 access in exact source
 KfEffectKindPayload	0x0	0x2	scale_step_argument	KfEffectScaleStepArgument	supported	game/effect.h;effect_construct_record;effect_update_dispatch	scale_step_argument access in exact source
 KfEffectKindPayload	0x0	0x2	trail_child	KfEffectTrailChildLink	supported	GAME 0x80044fd0-0x80044fd8;GAME 0x80045504-0x8004552c	Payload view at +0x40 for kind-107 child records
-KfEffectKindPayload	0x0	0x4	kind8	KfEffectKind8State	supported	GAME 0x8004488c/0x80044938/0x80044ab4;effect_construct_record kind 8	Payload view at +0x40 for kind-8 parent link and vertical step
-KfEffectKindPayload	0x0	0x1	kind9	KfEffectKind9Target	candidate	GAME 0x8004085c/0x8004441c	Cast view of +0x40 byte for kind-9 actor target
-KfEffectKindPayload	0x0	0x1	kind109	KfEffectKind109Target	candidate	GAME 0x80041638/0x80045b6c	Cast view of +0x40 byte for kind-109 effect target
-KfEffectKindPayload	0x0	0x8	kind114	KfEffectKind114State	supported	game/effect.h;effect_construct_record;effect_update_dispatch	kind114 access in exact source
-KfEffectKindPayload	0x0	0x4	kind101	KfEffectKind101Motion	supported	GAME 0x80045584/0x800455ac;effect_construct_record kind 101	Payload view at +0x40 for kind-101 motion steps
-KfEffectKindPayload	0x0	0x2	kind10	KfEffectKind10Targeting	supported	GAME 0x80044d78-0x80044e9c;GAME 0x800409cc	Payload view at +0x40 for kind-10 targeting state
-KfEffectKindPayload	0x0	0x4	kind105	KfEffectKind105Attachment	supported	GAME 0x800441e8-0x80044364;effect_construct_record kind 105	Payload view at +0x40 for kind-105 parent and actor attachment
-KfEffectKindPayload	0x0	0x8	kind12	KfEffectKind12Aim	supported	GAME 0x80040d90-0x80040db4;GAME 0x80043d44-0x80043d70	Payload view at +0x40 for kind-12 aiming parameters
+KfEffectKindPayload	0x0	0x4	ring_wave	KfEffectRingWaveState	supported	GAME 0x8004488c/0x80044938/0x80044ab4;effect_construct_record kind 8	Payload view at +0x40 for kind-8 parent link and vertical step
+KfEffectKindPayload	0x0	0x1	homing	KfEffectHomingTarget	candidate	GAME 0x8004085c/0x8004441c	Cast view of +0x40 byte for kind-9 actor target
+KfEffectKindPayload	0x0	0x1	record_follower	KfEffectRecordFollowerTarget	candidate	GAME 0x80041638/0x80045b6c	Cast view of +0x40 byte for kind-109 effect target
+KfEffectKindPayload	0x0	0x8	drop_from_above	KfEffectDropFromAboveState	supported	game/effect.h;effect_construct_record;effect_update_dispatch	kind114 access in exact source
+KfEffectKindPayload	0x0	0x4	particle	KfEffectParticleMotion	supported	GAME 0x80045584/0x800455ac;effect_construct_record kind 101	Payload view at +0x40 for kind-101 motion steps
+KfEffectKindPayload	0x0	0x2	actor_turret	KfEffectActorTurretTargeting	supported	GAME 0x80044d78-0x80044e9c;GAME 0x800409cc	Payload view at +0x40 for kind-10 targeting state
+KfEffectKindPayload	0x0	0x4	vertex_swarm_particle	KfEffectVertexSwarmParticleAttachment	supported	GAME 0x800441e8-0x80044364;effect_construct_record kind 105	Payload view at +0x40 for kind-105 parent and actor attachment
+KfEffectKindPayload	0x0	0x8	relay_seeker	KfEffectRelaySeekerAim	supported	GAME 0x80040d90-0x80040db4;GAME 0x80043d44-0x80043d70	Payload view at +0x40 for kind-12 aiming parameters
 KfEffectRecord	0x0	0x1	type	KfEffectType	supported	game/effect.h;asm;effect pool;game_main_loop startup clear	checked effect-pool field; semantic meaning provisional
 KfEffectRecord	0x1	0x1	kind	KfEffectKind	supported	game/effect.h;asm;effect pool;game_main_loop startup clear	checked effect-pool field; semantic meaning provisional
 KfEffectRecord	0x2	0x1	base_render_id	KfEffectRenderId	supported	game/effect.h;asm;effect pool;game_main_loop startup clear	checked effect-pool field; semantic meaning provisional

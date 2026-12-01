@@ -55,26 +55,26 @@ KfDisplayState	0x10028	supported	game headers;asm;xrefs	layout from the reconstr
 KfEffectBallisticState	0x4	supported	game/effect.h	Ballistic kinds keep the launch Y and elapsed update count in the payload.
 KfEffectCacheTail	0x0c	supported	GAME 0x80032c4c effect+0x3c cursor;GAME 0x80032d24/0x80032d7c render stack arg;animation_prepare_asset_vertices owner_slot	Renderer animation-cache slot followed by eight bytes of kind-specific state
 KfEffectCollisionLatch	0x01	supported	game/effect.h;GAME 0x80042b3c lbu/0x80042b50 sb;effect_update_dispatch	One-byte collision-impact latch at effect record +0x40; overlaps other kind payloads
-KfEffectKind101Motion	0x04	supported	GAME 0x80045584/0x800455ac;effect_construct_record kind 101	Two unsigned halfword steps at effect record +0x40
-KfEffectKind102Payload	0x02	supported	GAME 0x800455f8 lh;effect_construct_record kind 102	Signed amplitude at effect record +0x40
-KfEffectKind103Counter	0x2	supported	game/effect.h	Kinds 103 and 121 decrement this count between fanout spawns.
-KfEffectKind105Attachment	0x04	supported	GAME 0x800441e8-0x80044364;effect_construct_record kind 105	Parent effect slot, actor slot, and signed animation vertex at record +0x40
-KfEffectKind106Children	0x1	supported	game/effect.h	Kind 106 waits for all fifteen spawned kind-8 children to finish.
-KfEffectKind109Target	0x1	candidate	GAME 0x8004162c/0x80041638;GAME 0x80045b6c	Kind-109 linked effect record index at +0x40
-KfEffectKind10Targeting	0x02	supported	GAME 0x80044d78-0x80044e9c;GAME 0x800409cc	Kind-10 actor index and remaining emissions at record +0x40
-KfEffectKind111Target	0x2	supported	game/effect.h	Kind 111 follows an actor, with 0xff selecting the effect's own position.
-KfEffectKind114State	0x8	supported	game/effect.h	Kind 114 keeps its launch Y after the preceding four payload bytes.
-KfEffectKind12Aim	0x08	supported	GAME 0x80040d90-0x80040db4;GAME 0x80043d44-0x80043d70	Four signed aiming parameters at record +0x40
-KfEffectKind1Stage	0x1	supported	game/effect.h	Kinds 1 and 28 advance through initial, collision, and fade stages.
-KfEffectKind23Attachment	0x06	supported	GAME 0x800415dc/0x800415e8/0x800415f8;GAME 0x80042940/0x80042984/0x80042a88	Signed actor and vertex indices followed by an unsigned animation-phase threshold at record +0x40
-KfEffectKind26Stage	0x1	supported	effect_construct_record kinds 26/27;effect_update_dispatch	Kinds 26 and 27 travel until blocked, then shrink away.
-KfEffectKind2Scale	0x06	supported	game/effect.h;GAME 0x80043c1c/0x80043c6c/0x80043c78/0x80043c9c	Three halfwords at effect record +0x40; kind-2 payload view, not a standalone object
-KfEffectKind42Countdown	0x1	supported	game/effect.h	Kind 42 counts down before its scale step.
-KfEffectKind46State	0x04	supported	GAME 0x80042dc8-0x80042ef0;effect_construct_record kind 46	Signed phase and linked-effect index, then unsigned Q12 age, at record +0x40
-KfEffectKind50Stage	0x1	supported	game/effect.h	Kind 50 advances from growth to collision response and cleanup.
-KfEffectKind5Fanout	0x04	supported	GAME 0x80043fd4-0x8004416c;GAME 0x80044320/0x80044384	Kind-5 initial child count, actor index, and signed remaining count at record +0x40
-KfEffectKind8State	0x04	supported	GAME 0x8004488c/0x80044938/0x80044ab4;effect_construct_record kind 8	Parent effect index and unsigned vertical step at record +0x40
-KfEffectKind9Target	0x1	candidate	GAME 0x80040844/0x8004085c;GAME 0x8004441c	Kind-9 actor target index at +0x40; 0xfe player camera, 0xff unbound
+KfEffectParticleMotion	0x04	supported	GAME 0x80045584/0x800455ac;effect_construct_record kind 101	Two unsigned halfword steps at effect record +0x40
+KfEffectLowerBoundRipplePayload	0x02	supported	GAME 0x800455f8 lh;effect_construct_record kind 102	Signed amplitude at effect record +0x40
+KfEffectDropThenShrinkCounter	0x2	supported	game/effect.h	Kinds 103 and 121 decrement this count between fanout spawns.
+KfEffectVertexSwarmParticleAttachment	0x04	supported	GAME 0x800441e8-0x80044364;effect_construct_record kind 105	Parent effect slot, actor slot, and signed animation vertex at record +0x40
+KfEffectRingWaveBurstChildren	0x1	supported	game/effect.h	Kind 106 waits for all fifteen spawned kind-8 children to finish.
+KfEffectRecordFollowerTarget	0x1	candidate	GAME 0x8004162c/0x80041638;GAME 0x80045b6c	Kind-109 linked effect record index at +0x40
+KfEffectActorTurretTargeting	0x02	supported	GAME 0x80044d78-0x80044e9c;GAME 0x800409cc	Kind-10 actor index and remaining emissions at record +0x40
+KfEffectFallingDropEmitterTarget	0x2	supported	game/effect.h	Kind 111 follows an actor, with 0xff selecting the effect's own position.
+KfEffectDropFromAboveState	0x8	supported	game/effect.h	Kind 114 keeps its launch Y after the preceding four payload bytes.
+KfEffectRelaySeekerAim	0x08	supported	GAME 0x80040d90-0x80040db4;GAME 0x80043d44-0x80043d70	Four signed aiming parameters at record +0x40
+KfEffectBounceFadeStage	0x1	supported	game/effect.h	Kinds 1 and 28 advance through initial, collision, and fade stages.
+KfEffectAttachedReleaseAttachment	0x06	supported	GAME 0x800415dc/0x800415e8/0x800415f8;GAME 0x80042940/0x80042984/0x80042a88	Signed actor and vertex indices followed by an unsigned animation-phase threshold at record +0x40
+KfEffectRadialHazardStage	0x1	supported	effect_construct_record kinds 26/27;effect_update_dispatch	Kinds 26 and 27 travel until blocked, then shrink away.
+KfEffectExpandingRingScale	0x06	supported	game/effect.h;GAME 0x80043c1c/0x80043c6c/0x80043c78/0x80043c9c	Three halfwords at effect record +0x40; kind-2 payload view, not a standalone object
+KfEffectDelayedBurstCountdown	0x1	supported	game/effect.h	Kind 42 counts down before its scale step.
+KfEffectLinkedColumnState	0x04	supported	GAME 0x80042dc8-0x80042ef0;effect_construct_record kind 46	Signed phase and linked-effect index, then unsigned Q12 age, at record +0x40
+KfEffectChargedBurstStage	0x1	supported	game/effect.h	Kind 50 advances from growth to collision response and cleanup.
+KfEffectVertexSwarmFanout	0x04	supported	GAME 0x80043fd4-0x8004416c;GAME 0x80044320/0x80044384	Kind-5 initial child count, actor index, and signed remaining count at record +0x40
+KfEffectRingWaveState	0x04	supported	GAME 0x8004488c/0x80044938/0x80044ab4;effect_construct_record kind 8	Parent effect index and unsigned vertical step at record +0x40
+KfEffectHomingTarget	0x1	candidate	GAME 0x80040844/0x8004085c;GAME 0x8004441c	Kind-9 actor target index at +0x40; 0xfe player camera, 0xff unbound
 KfEffectKindPayload	0x8	supported	game/effect.h;effect_construct_record;effect_update_dispatch	eight-byte kind-dependent payload at effect record +0x40
 KfEffectRecord	0x48	supported	asm;effect_magic_power;effect_pool;game_main_loop startup clear	layout from the reconstructed header
 KfEffectScaleStepArgument	0x2	supported	game/effect.h	Kinds 11, 45, and 54 pass this signed step to effect_scale_step.

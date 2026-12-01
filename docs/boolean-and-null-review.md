@@ -80,7 +80,7 @@ domain:
 - `player_update_weapon_attack::mode` and `weapon_attack_mode`
   (`KfAnimationClip`).
 - The switch-state selectors (`find_map_cell_layer_mask_run_boundary::state`,
-  `KfEffectKind46State.phase`, the cell-copy `transition_mode`).
+  `KfEffectLinkedColumnState.phase`, the cell-copy `transition_mode`).
 
 `kf literals` reports 406 boolean-candidate domains (856 literal sites).
 [boolean-domain-review.tsv](boolean-domain-review.tsv) gives every domain a

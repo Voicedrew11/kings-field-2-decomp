@@ -78,11 +78,11 @@ KfCollisionCache.layer	reject	counter or arithmetic quantity (incremented/decrem
 KfCollisionHeights.height	reject	counter or arithmetic quantity (incremented/decremented)	1	KfCollisionHeights.height
 KfEffectBallisticState.age	reject	frame counter	2	KfEffectBallisticState.age
 KfEffectCollisionLatch.impact_handled	reject	byte of the effect-kind payload union; other kinds' views write the same byte	11	KfEffectCollisionLatch.impact_handled
-KfEffectKind42Countdown.ticks_remaining	reject	counter or arithmetic quantity (incremented/decremented)	1	KfEffectKind42Countdown.ticks_remaining
-KfEffectKind46State.age_q12	reject	Q12 age quantity	1	KfEffectKind46State.age_q12
-KfEffectKind46State.phase	e1	switch selector; 0/1 are members of a state domain	4	KfEffectKind46State.phase
-KfEffectKind5Fanout.children_remaining	reject	counter or arithmetic quantity (incremented/decremented)	3	KfEffectKind5Fanout.children_remaining
-KfEffectKind5Fanout.initial_child_count	reject	counter or arithmetic quantity (incremented/decremented)	1	KfEffectKind5Fanout.initial_child_count
+KfEffectDelayedBurstCountdown.ticks_remaining	reject	counter or arithmetic quantity (incremented/decremented)	1	KfEffectDelayedBurstCountdown.ticks_remaining
+KfEffectLinkedColumnState.age_q12	reject	Q12 age quantity	1	KfEffectLinkedColumnState.age_q12
+KfEffectLinkedColumnState.phase	e1	switch selector; 0/1 are members of a state domain	4	KfEffectLinkedColumnState.phase
+KfEffectVertexSwarmFanout.children_remaining	reject	counter or arithmetic quantity (incremented/decremented)	3	KfEffectVertexSwarmFanout.children_remaining
+KfEffectVertexSwarmFanout.initial_child_count	reject	counter or arithmetic quantity (incremented/decremented)	1	KfEffectVertexSwarmFanout.initial_child_count
 KfEffectKindPayload.raw	e1	switch selector; 0/1 are members of a state domain	10	KfEffectKindPayload.raw
 KfEffectRecord.midpoint_collision_enabled	converted	member is now a Boolean storage type	0	KfEffectRecord.midpoint_collision_enabled
 KfEffectRecord.type&0x10	reject	masked bit of a wider flags or packed word (flags-domain review, not a Boolean slot)	2	KfEffectRecord.type&0x10

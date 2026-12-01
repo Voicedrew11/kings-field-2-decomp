@@ -159,11 +159,11 @@ typedef char kf_effect_trail_state_size[sizeof(KfEffectTrailState) == 8 ? 1 : -1
 typedef char kf_effect_trail_state_frame_offset[offsetof(KfEffectTrailState, frame_index) == 4 ? 1 : -1];
 typedef char kf_effect_trail_state_actor_offset[offsetof(KfEffectTrailState, actor_index) == 6 ? 1 : -1];
 
-typedef struct KfEffectKind102Payload {
+typedef struct KfEffectLowerBoundRipplePayload {
     s16 amplitude;
-} KfEffectKind102Payload;
+} KfEffectLowerBoundRipplePayload;
 
-typedef char kf_effect_kind102_payload_size[sizeof(KfEffectKind102Payload) == 2 ? 1 : -1];
+typedef char kf_effect_lower_bound_ripple_payload_size[sizeof(KfEffectLowerBoundRipplePayload) == 2 ? 1 : -1];
 
 /* Ballistic kinds keep the launch Y and elapsed update count in the payload. */
 typedef struct KfEffectBallisticState {
@@ -175,60 +175,60 @@ typedef char kf_effect_ballistic_state_size[sizeof(KfEffectBallisticState) == 4 
 typedef char kf_effect_ballistic_age_offset[offsetof(KfEffectBallisticState, age) == 2 ? 1 : -1];
 
 /* Kind 23 tracks an actor vertex until its animation reaches a phase threshold. */
-typedef struct KfEffectKind23Attachment {
+typedef struct KfEffectAttachedReleaseAttachment {
     s16 actor_index;
     s16 vertex_index;
     u16 release_animation_phase;
-} KfEffectKind23Attachment;
+} KfEffectAttachedReleaseAttachment;
 
-typedef char kf_effect_kind23_attachment_size[sizeof(KfEffectKind23Attachment) == 6 ? 1 : -1];
-typedef char kf_effect_kind23_vertex_offset[offsetof(KfEffectKind23Attachment, vertex_index) == 2 ? 1 : -1];
-typedef char kf_effect_kind23_phase_offset[offsetof(KfEffectKind23Attachment, release_animation_phase) == 4 ? 1 : -1];
+typedef char kf_effect_attached_release_attachment_size[sizeof(KfEffectAttachedReleaseAttachment) == 6 ? 1 : -1];
+typedef char kf_effect_attached_release_attachment_vertex_offset[offsetof(KfEffectAttachedReleaseAttachment, vertex_index) == 2 ? 1 : -1];
+typedef char kf_effect_attached_release_attachment_phase_offset[offsetof(KfEffectAttachedReleaseAttachment, release_animation_phase) == 4 ? 1 : -1];
 
 /* Kind 46 tracks a linked effect before fading its captured Y scale. */
-typedef struct KfEffectKind46State {
+typedef struct KfEffectLinkedColumnState {
     KF_ENUM_STORAGE(KfEffectStage, s8) phase;
     s8 linked_effect_index;
     u16 age_q12;
-} KfEffectKind46State;
+} KfEffectLinkedColumnState;
 
-typedef char kf_effect_kind46_state_size[sizeof(KfEffectKind46State) == 4 ? 1 : -1];
-typedef char kf_effect_kind46_age_offset[offsetof(KfEffectKind46State, age_q12) == 2 ? 1 : -1];
+typedef char kf_effect_linked_column_state_size[sizeof(KfEffectLinkedColumnState) == 4 ? 1 : -1];
+typedef char kf_effect_linked_column_state_age_offset[offsetof(KfEffectLinkedColumnState, age_q12) == 2 ? 1 : -1];
 
 /* Kind 5 fans out into kind-105 children attached to one actor. */
-typedef struct KfEffectKind5Fanout {
+typedef struct KfEffectVertexSwarmFanout {
     u8 initial_child_count;
     u8 actor_index;
     s16 children_remaining;
-} KfEffectKind5Fanout;
+} KfEffectVertexSwarmFanout;
 
-typedef char kf_effect_kind5_fanout_size[sizeof(KfEffectKind5Fanout) == 4 ? 1 : -1];
-typedef char kf_effect_kind5_remaining_offset[offsetof(KfEffectKind5Fanout, children_remaining) == 2 ? 1 : -1];
+typedef char kf_effect_vertex_swarm_fanout_size[sizeof(KfEffectVertexSwarmFanout) == 4 ? 1 : -1];
+typedef char kf_effect_vertex_swarm_fanout_remaining_offset[offsetof(KfEffectVertexSwarmFanout, children_remaining) == 2 ? 1 : -1];
 
 /* Kind 111 follows an actor, with 0xff selecting the effect's own position. */
-typedef struct KfEffectKind111Target {
+typedef struct KfEffectFallingDropEmitterTarget {
     s16 actor_index;
-} KfEffectKind111Target;
+} KfEffectFallingDropEmitterTarget;
 
-typedef char kf_effect_kind111_target_size[sizeof(KfEffectKind111Target) == 2 ? 1 : -1];
+typedef char kf_effect_falling_drop_emitter_target_size[sizeof(KfEffectFallingDropEmitterTarget) == 2 ? 1 : -1];
 
 /* Kinds 103 and 121 decrement this count between fanout spawns. */
-typedef struct KfEffectKind103Counter {
+typedef struct KfEffectDropThenShrinkCounter {
     u16 remaining;
-} KfEffectKind103Counter;
+} KfEffectDropThenShrinkCounter;
 
-typedef char kf_effect_kind103_counter_size[sizeof(KfEffectKind103Counter) == 2 ? 1 : -1];
+typedef char kf_effect_drop_then_shrink_counter_size[sizeof(KfEffectDropThenShrinkCounter) == 2 ? 1 : -1];
 
 /* Kind 2 grows a radial effect until it reaches the requested scale. */
-typedef struct KfEffectKind2Scale {
+typedef struct KfEffectExpandingRingScale {
     s16 max_scale;
     s16 scale_step;
     s16 radial_damage_parameter;
-} KfEffectKind2Scale;
+} KfEffectExpandingRingScale;
 
-typedef char kf_effect_kind2_scale_size[sizeof(KfEffectKind2Scale) == 6 ? 1 : -1];
-typedef char kf_effect_kind2_step_offset[offsetof(KfEffectKind2Scale, scale_step) == 2 ? 1 : -1];
-typedef char kf_effect_kind2_damage_offset[offsetof(KfEffectKind2Scale, radial_damage_parameter) == 4 ? 1 : -1];
+typedef char kf_effect_expanding_ring_scale_size[sizeof(KfEffectExpandingRingScale) == 6 ? 1 : -1];
+typedef char kf_effect_expanding_ring_scale_step_offset[offsetof(KfEffectExpandingRingScale, scale_step) == 2 ? 1 : -1];
+typedef char kf_effect_expanding_ring_scale_damage_offset[offsetof(KfEffectExpandingRingScale, radial_damage_parameter) == 4 ? 1 : -1];
 
 /* Several collision effects apply the current magic once per contact. */
 typedef struct KfEffectCollisionLatch {
@@ -238,39 +238,39 @@ typedef struct KfEffectCollisionLatch {
 typedef char kf_effect_collision_latch_size[sizeof(KfEffectCollisionLatch) == 1 ? 1 : -1];
 
 /* Kind 42 counts down before its scale step. */
-typedef struct KfEffectKind42Countdown {
+typedef struct KfEffectDelayedBurstCountdown {
     s8 ticks_remaining;
-} KfEffectKind42Countdown;
+} KfEffectDelayedBurstCountdown;
 
-typedef char kf_effect_kind42_countdown_size[sizeof(KfEffectKind42Countdown) == 1 ? 1 : -1];
+typedef char kf_effect_delayed_burst_countdown_size[sizeof(KfEffectDelayedBurstCountdown) == 1 ? 1 : -1];
 
 /* Kinds 1 and 28 advance through initial, collision, and fade stages. */
-typedef struct KfEffectKind1Stage {
+typedef struct KfEffectBounceFadeStage {
     KfEffectStage collision_stage;
-} KfEffectKind1Stage;
+} KfEffectBounceFadeStage;
 
-typedef char kf_effect_kind1_stage_size[sizeof(KfEffectKind1Stage) == 1 ? 1 : -1];
+typedef char kf_effect_bounce_fade_stage_size[sizeof(KfEffectBounceFadeStage) == 1 ? 1 : -1];
 
 /* Kinds 26 and 27 travel until blocked, then shrink away. */
-typedef struct KfEffectKind26Stage {
+typedef struct KfEffectRadialHazardStage {
     KF_ENUM_STORAGE(KfEffectStage, s8) stage;
-} KfEffectKind26Stage;
+} KfEffectRadialHazardStage;
 
-typedef char kf_effect_kind26_stage_size[sizeof(KfEffectKind26Stage) == 1 ? 1 : -1];
+typedef char kf_effect_radial_hazard_stage_size[sizeof(KfEffectRadialHazardStage) == 1 ? 1 : -1];
 
 /* Kind 50 advances from growth to collision response and cleanup. */
-typedef struct KfEffectKind50Stage {
+typedef struct KfEffectChargedBurstStage {
     KF_ENUM_STORAGE(KfEffectStage, s8) stage;
-} KfEffectKind50Stage;
+} KfEffectChargedBurstStage;
 
-typedef char kf_effect_kind50_stage_size[sizeof(KfEffectKind50Stage) == 1 ? 1 : -1];
+typedef char kf_effect_charged_burst_stage_size[sizeof(KfEffectChargedBurstStage) == 1 ? 1 : -1];
 
 /* Kind 106 waits for all fifteen spawned kind-8 children to finish. */
-typedef struct KfEffectKind106Children {
+typedef struct KfEffectRingWaveBurstChildren {
     u8 children_remaining;
-} KfEffectKind106Children;
+} KfEffectRingWaveBurstChildren;
 
-typedef char kf_effect_kind106_children_size[sizeof(KfEffectKind106Children) == 1 ? 1 : -1];
+typedef char kf_effect_ring_wave_burst_children_size[sizeof(KfEffectRingWaveBurstChildren) == 1 ? 1 : -1];
 
 /* Kinds 11, 45, and 54 pass this signed step to effect_scale_step. */
 typedef struct KfEffectScaleStepArgument {
@@ -289,13 +289,13 @@ typedef char kf_effect_trail_child_link_size[sizeof(KfEffectTrailChildLink) == 2
 typedef char kf_effect_trail_child_lag_offset[offsetof(KfEffectTrailChildLink, lag_index) == 1 ? 1 : -1];
 
 /* Kind 8 follows a parent effect and applies a per-tick vertical step. */
-typedef struct KfEffectKind8State {
+typedef struct KfEffectRingWaveState {
     u8 parent_index;
     u16 vertical_step;
-} KfEffectKind8State;
+} KfEffectRingWaveState;
 
-typedef char kf_effect_kind8_state_size[sizeof(KfEffectKind8State) == 4 ? 1 : -1];
-typedef char kf_effect_kind8_vertical_step_offset[offsetof(KfEffectKind8State, vertical_step) == 2 ? 1 : -1];
+typedef char kf_effect_ring_wave_state_size[sizeof(KfEffectRingWaveState) == 4 ? 1 : -1];
+typedef char kf_effect_ring_wave_state_vertical_step_offset[offsetof(KfEffectRingWaveState, vertical_step) == 2 ? 1 : -1];
 
 /* Actor-index payload bytes of kinds 5, 9, 105 and 111 (and the player
  * dispatcher's optional target word): 0xff names no actor, which kind 111
@@ -305,90 +305,90 @@ enum {
     KF_EFFECT_TARGET_ACTOR_NONE = 0xff
 };
 
-typedef struct KfEffectKind9Target {
+typedef struct KfEffectHomingTarget {
     u8 actor_index;
-} KfEffectKind9Target;
+} KfEffectHomingTarget;
 
-typedef char kf_effect_kind9_target_size[sizeof(KfEffectKind9Target) == 1 ? 1 : -1];
+typedef char kf_effect_homing_target_size[sizeof(KfEffectHomingTarget) == 1 ? 1 : -1];
 
 /* Kind 109 follows another record in the effect pool. */
-typedef struct KfEffectKind109Target {
+typedef struct KfEffectRecordFollowerTarget {
     u8 effect_index;
-} KfEffectKind109Target;
+} KfEffectRecordFollowerTarget;
 
-typedef char kf_effect_kind109_target_size[sizeof(KfEffectKind109Target) == 1 ? 1 : -1];
+typedef char kf_effect_record_follower_target_size[sizeof(KfEffectRecordFollowerTarget) == 1 ? 1 : -1];
 
 /* Kind 114 keeps its launch Y after the preceding four payload bytes. */
-typedef struct KfEffectKind114State {
+typedef struct KfEffectDropFromAboveState {
     u8 unused_40[4];
     s32 origin_y;
-} KfEffectKind114State;
+} KfEffectDropFromAboveState;
 
-typedef char kf_effect_kind114_state_size[sizeof(KfEffectKind114State) == 8 ? 1 : -1];
-typedef char kf_effect_kind114_origin_y_offset[offsetof(KfEffectKind114State, origin_y) == 4 ? 1 : -1];
+typedef char kf_effect_drop_from_above_state_size[sizeof(KfEffectDropFromAboveState) == 8 ? 1 : -1];
+typedef char kf_effect_drop_from_above_state_origin_y_offset[offsetof(KfEffectDropFromAboveState, origin_y) == 4 ? 1 : -1];
 
-typedef struct KfEffectKind101Motion {
+typedef struct KfEffectParticleMotion {
     u16 scale_step;
     u16 vertical_step;
-} KfEffectKind101Motion;
+} KfEffectParticleMotion;
 
-typedef char kf_effect_kind101_motion_size[sizeof(KfEffectKind101Motion) == 4 ? 1 : -1];
-typedef char kf_effect_kind101_vertical_step_offset[offsetof(KfEffectKind101Motion, vertical_step) == 2 ? 1 : -1];
+typedef char kf_effect_particle_motion_size[sizeof(KfEffectParticleMotion) == 4 ? 1 : -1];
+typedef char kf_effect_particle_motion_vertical_step_offset[offsetof(KfEffectParticleMotion, vertical_step) == 2 ? 1 : -1];
 
-typedef struct KfEffectKind10Targeting {
+typedef struct KfEffectActorTurretTargeting {
     u8 actor_index;
     u8 emissions_remaining;
-} KfEffectKind10Targeting;
+} KfEffectActorTurretTargeting;
 
-typedef char kf_effect_kind10_targeting_size[sizeof(KfEffectKind10Targeting) == 2 ? 1 : -1];
+typedef char kf_effect_actor_turret_targeting_size[sizeof(KfEffectActorTurretTargeting) == 2 ? 1 : -1];
 
 /* Kind 105 follows an animation vertex and reports to its parent effect. */
-typedef struct KfEffectKind105Attachment {
+typedef struct KfEffectVertexSwarmParticleAttachment {
     u8 parent_index;
     u8 actor_index;
     s16 vertex_index;
-} KfEffectKind105Attachment;
+} KfEffectVertexSwarmParticleAttachment;
 
-typedef char kf_effect_kind105_attachment_size[sizeof(KfEffectKind105Attachment) == 4 ? 1 : -1];
-typedef char kf_effect_kind105_vertex_offset[offsetof(KfEffectKind105Attachment, vertex_index) == 2 ? 1 : -1];
+typedef char kf_effect_vertex_swarm_particle_attachment_size[sizeof(KfEffectVertexSwarmParticleAttachment) == 4 ? 1 : -1];
+typedef char kf_effect_vertex_swarm_particle_attachment_vertex_offset[offsetof(KfEffectVertexSwarmParticleAttachment, vertex_index) == 2 ? 1 : -1];
 
-typedef struct KfEffectKind12Aim {
+typedef struct KfEffectRelaySeekerAim {
     s16 max_length;
     s16 scale;
     s16 turn_step;
     s16 close_scale;
-} KfEffectKind12Aim;
+} KfEffectRelaySeekerAim;
 
-typedef char kf_effect_kind12_aim_size[sizeof(KfEffectKind12Aim) == 8 ? 1 : -1];
-typedef char kf_effect_kind12_close_scale_offset[offsetof(KfEffectKind12Aim, close_scale) == 6 ? 1 : -1];
+typedef char kf_effect_relay_seeker_aim_size[sizeof(KfEffectRelaySeekerAim) == 8 ? 1 : -1];
+typedef char kf_effect_relay_seeker_aim_close_scale_offset[offsetof(KfEffectRelaySeekerAim, close_scale) == 6 ? 1 : -1];
 
 typedef union KfEffectKindPayload {
     u8 raw[8];
     KfEffectTrailState trail;
-    KfEffectKind102Payload kind102;
+    KfEffectLowerBoundRipplePayload lower_bound_ripple;
     KfEffectBallisticState ballistic;
-    KfEffectKind23Attachment kind23;
-    KfEffectKind46State kind46;
-    KfEffectKind5Fanout kind5;
-    KfEffectKind111Target kind111;
-    KfEffectKind103Counter kind103;
-    KfEffectKind2Scale kind2;
+    KfEffectAttachedReleaseAttachment attached_release;
+    KfEffectLinkedColumnState linked_column;
+    KfEffectVertexSwarmFanout vertex_swarm;
+    KfEffectFallingDropEmitterTarget falling_drop_emitter;
+    KfEffectDropThenShrinkCounter drop_then_shrink;
+    KfEffectExpandingRingScale expanding_ring;
     KfEffectCollisionLatch collision_latch;
-    KfEffectKind42Countdown kind42;
-    KfEffectKind1Stage kind1;
-    KfEffectKind26Stage kind26;
-    KfEffectKind50Stage kind50;
-    KfEffectKind106Children kind106;
+    KfEffectDelayedBurstCountdown delayed_burst;
+    KfEffectBounceFadeStage bounce_fade;
+    KfEffectRadialHazardStage radial_hazard;
+    KfEffectChargedBurstStage charged_burst;
+    KfEffectRingWaveBurstChildren ring_wave_burst;
     KfEffectScaleStepArgument scale_step_argument;
     KfEffectTrailChildLink trail_child;
-    KfEffectKind8State kind8;
-    KfEffectKind9Target kind9;
-    KfEffectKind109Target kind109;
-    KfEffectKind114State kind114;
-    KfEffectKind101Motion kind101;
-    KfEffectKind10Targeting kind10;
-    KfEffectKind105Attachment kind105;
-    KfEffectKind12Aim kind12;
+    KfEffectRingWaveState ring_wave;
+    KfEffectHomingTarget homing;
+    KfEffectRecordFollowerTarget record_follower;
+    KfEffectDropFromAboveState drop_from_above;
+    KfEffectParticleMotion particle;
+    KfEffectActorTurretTargeting actor_turret;
+    KfEffectVertexSwarmParticleAttachment vertex_swarm_particle;
+    KfEffectRelaySeekerAim relay_seeker;
 } KfEffectKindPayload;
 
 typedef char kf_effect_kind_payload_size[sizeof(KfEffectKindPayload) == 8 ? 1 : -1];
