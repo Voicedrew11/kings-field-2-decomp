@@ -28,5 +28,8 @@ run() {
 if [[ "${1:-}" == --check ]]; then
     run -c "$cfg" -q --check "${files[@]}"
 else
-    run -c "$cfg" -q --no-backup --replace "${files[@]}"
+    run -c "$cfg" -q --no-backup --replace "${files[@]}" || true
+    # uncrustify leaves FILE.uncrustify behind for a file it cannot parse
+    # (src/lib/movie_stream.inc is an #if fragment); that file stays as is.
+    git ls-files -o --exclude-standard -- '*.uncrustify' | xargs -r rm -f
 fi
