@@ -143,6 +143,12 @@ source = "src/game/cd_interrupts.c"
 profile = "probe-gcc257-o2-g8"
 
 [[unit]]
+unit = "game.cd_request_queue"
+image = "GAME.EXE"
+source = "src/game/cd_request_queue.c"
+profile = "probe-gcc257-o2-g8"
+
+[[unit]]
 unit = "game.cd_memory"
 image = "GAME.EXE"
 source = "src/game/cd_memory.c"
