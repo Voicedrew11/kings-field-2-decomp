@@ -14,7 +14,7 @@
  * covers IDs 0..119; map-object templates extend the namespace to 319, so
  * the domain is a halfword while byte fields keep their byte storage.
  *
- * Weapons are 0..17 (g_weapon_table) and equipment records start at
+ * Weapons are 0..17 (weapon_table) and equipment records start at
  * 21. Members named KF_ITEM_<NAME> without other evidence take the US
  * item-name table (menu_glyph_rows, indexed by ID); 18 and 81 have empty
  * rows and 163 has none, so they are named by their one consumer.

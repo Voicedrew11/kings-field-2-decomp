@@ -104,7 +104,7 @@ void resource_initialize_game_assets(void)
 
     resource_copy_words((u32 *)&map_objects_slots, (u32 *)(source + 4), *(u32 *)source >> 2);
     source += *(u32 *)source + 4;
-    resource_copy_words((u32 *)g_weapon_table, (u32 *)(source + 4), *(u32 *)source >> 2);
+    resource_copy_words((u32 *)weapon_table, (u32 *)(source + 4), *(u32 *)source >> 2);
     source += *(u32 *)source + 4;
     resource_copy_words((u32 *)item_gear_recs, (u32 *)(source + 4), *(u32 *)source >> 2);
     source += *(u32 *)source + 4;

@@ -45,7 +45,7 @@ DATA(0x800864dc, 0x1, ".bss")
 u8 startup_in_progress;
 
 DATA(0x8009bfe4, 0x5f000, ".bss")
-u8 g_resource_space[KF_GAME_RESOURCE_ARENA_CAPACITY];
+u8 resource_space[KF_GAME_RESOURCE_ARENA_CAPACITY];
 
 DATA(0x801b6ca4, 0x11304, ".bss")
 KfCdMemory cdrom_ctl;

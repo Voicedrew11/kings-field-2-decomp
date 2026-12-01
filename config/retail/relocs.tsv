@@ -1996,7 +1996,7 @@ GAME.EXE	0x80013874	0x3074		mips26	reachable-code	0x8002dba0	load	floor_item_cap
 GAME.EXE	0x80013894	0x3094		mips26	reachable-code	0x8002dba0	load	floor_item_capture_image	jal		control-flow	candidate	us-port:scan;byte-validated
 GAME.EXE	0x800138b4	0x30b4		mips26	reachable-code	0x8002dba0	load	floor_item_capture_image	jal		control-flow	candidate	us-port:scan;byte-validated
 GAME.EXE	0x800138d4	0x30d4		mips26	reachable-code	0x8002dba0	load	floor_item_capture_image	jal		control-flow	candidate	us-port:scan;byte-validated
-GAME.EXE	0x800138dc	0x30dc	0x800138e0	mips_hi16_lo16	reachable-code	0x8009bfe4	bss	g_resource_space	lui+addiu	a0	paired-reviewed	reviewed	us-port:scan;byte-validated
+GAME.EXE	0x800138dc	0x30dc	0x800138e0	mips_hi16_lo16	reachable-code	0x8009bfe4	bss	resource_space	lui+addiu	a0	paired-reviewed	reviewed	us-port:scan;byte-validated
 GAME.EXE	0x800138e8	0x30e8		mips26	reachable-code	0x80017664	load	memory_arena_initialize_blocks	jal		control-flow	candidate	us-port:scan;byte-validated
 GAME.EXE	0x800138fc	0x30fc		mips26	reachable-code	0x80037b5c	load	render_frames_with_color_overlay	jal		control-flow	candidate	us-port:scan;byte-validated
 GAME.EXE	0x80013904	0x3104	0x80013908	mips_hi16_lo16	reachable-code	0x80199574	bss	main_end_flag	lui+sw	zero	paired-reviewed	reviewed	us-port:scan;byte-validated
@@ -2223,7 +2223,7 @@ GAME.EXE	0x80015c98	0x5498		mips26	reachable-code	0x800154e4	load	fixed_vector2_
 GAME.EXE	0x80015cc0	0x54c0		mips26	reachable-code	0x80015994	load	trajectory_solve_time_angle	jal		control-flow	reviewed	manual:actor_trajectory_vector
 GAME.EXE	0x80015cd8	0x54d8		mips26	reachable-code	0x8005ec10	load	rcos	jal		control-flow	reviewed	manual:actor_trajectory_vector
 GAME.EXE	0x80015cfc	0x54fc		mips26	reachable-code	0x8005eb08	load	rsin	jal		control-flow	reviewed	manual:actor_trajectory_vector
-GAME.EXE	0x80015de0	0x55e0	0x80015de4	mips_hi16_lo16	reachable-code	0x8009bfe4	bss	g_resource_space	lui+addiu	s0	paired-reviewed	reviewed	manual:raw GAME startup staging base and signed-low pair
+GAME.EXE	0x80015de0	0x55e0	0x80015de4	mips_hi16_lo16	reachable-code	0x8009bfe4	bss	resource_space	lui+addiu	s0	paired-reviewed	reviewed	manual:raw GAME startup staging base and signed-low pair
 GAME.EXE	0x80015dec	0x55ec	0x80015df0	mips_hi16_lo16	reachable-code	0x8017e063	bss	asset_status	lui+sb	at	paired-reviewed	reviewed	manual:audio-cd-startup-reset
 GAME.EXE	0x80015df4	0x55f4	0x80015df8	mips_hi16_lo16	reachable-code	0x8017e062	bss	asset_status	lui+sb	at	paired-reviewed	reviewed	manual:audio-cd-startup-reset
 GAME.EXE	0x80015dfc	0x55fc	0x80015e00	mips_hi16_lo16	reachable-code	0x8017e061	bss	asset_status	lui+addiu	v1	paired-reviewed	reviewed	manual:audio-cd-startup-reset
@@ -2253,7 +2253,7 @@ GAME.EXE	0x80015ec8	0x56c8		mips26	reachable-code	0x80016f5c	load	cd_map_stream_
 GAME.EXE	0x80015ed8	0x56d8		mips26	reachable-code	0x8001474c	load	audio_queue_vab_stream	jal		control-flow	reviewed	manual:audio-cd-startup-direct
 GAME.EXE	0x80015ee0	0x56e0	0x80015ee4	mips_hi16_lo16	reachable-code	0x80175914	bss	map_objects_slots	lui+addiu	a0	paired-reviewed	reviewed	manual:audio-cd-startup-resource-copy
 GAME.EXE	0x80015ef0	0x56f0		mips26	reachable-code	0x80017244	load	resource_copy_words	jal		control-flow	reviewed	manual:audio-cd-startup-direct
-GAME.EXE	0x80015efc	0x56fc	0x80015f00	mips_hi16_lo16	reachable-code	0x801c7fbc	bss	g_weapon_table	lui+addiu	a0	paired-reviewed	reviewed	manual:audio-cd-startup-weapon-record-copy;owner-extent-candidate
+GAME.EXE	0x80015efc	0x56fc	0x80015f00	mips_hi16_lo16	reachable-code	0x801c7fbc	bss	weapon_table	lui+addiu	a0	paired-reviewed	reviewed	manual:audio-cd-startup-weapon-record-copy;owner-extent-candidate
 GAME.EXE	0x80015f14	0x5714		mips26	reachable-code	0x80017244	load	resource_copy_words	jal		control-flow	reviewed	manual:audio-cd-startup-direct
 GAME.EXE	0x80015f20	0x5720	0x80015f24	mips_hi16_lo16	reachable-code	0x801d9ccc	bss	item_gear_recs	lui+addiu	a0	paired-reviewed	reviewed	manual:audio-cd-startup-copy-destination;object-extent-unbound
 GAME.EXE	0x80015f38	0x5738		mips26	reachable-code	0x80017244	load	resource_copy_words	jal		control-flow	reviewed	manual:audio-cd-startup-direct
@@ -4586,7 +4586,7 @@ GAME.EXE	0x80024580	0x13d80	0x80024584	mips_hi16_lo16	reachable-code	0x8019943e	
 GAME.EXE	0x80024590	0x13d90	0x80024594	mips_hi16_lo16	reachable-code	0x8019943c	bss	cur_avatar_status	lui+lhu		paired-reviewed	reviewed	manual:player_recalculate
 GAME.EXE	0x800245ac	0x13dac	0x800245b0	mips_hi16_lo16	reachable-code	0x8019943c	bss	cur_avatar_status	lui+sh		paired-reviewed	reviewed	manual:player_recalculate
 GAME.EXE	0x800245b4	0x13db4	0x800245b8	mips_hi16_lo16	reachable-code	0x801994af	bss	cur_avatar_status	lui+addiu		paired-reviewed	reviewed	manual:player_recalculate
-GAME.EXE	0x800245d4	0x13dd4	0x800245d8	mips_hi16_lo16	reachable-code	0x801c7fbc	bss	g_weapon_table	lui+addiu		paired-reviewed	reviewed	manual:player_recalculate
+GAME.EXE	0x800245d4	0x13dd4	0x800245d8	mips_hi16_lo16	reachable-code	0x801c7fbc	bss	weapon_table	lui+addiu		paired-reviewed	reviewed	manual:player_recalculate
 GAME.EXE	0x800245e0	0x13de0	0x800245e4	mips_hi16_lo16	reachable-code	0x80199444	bss	cur_avatar_status	lui+lhu		paired-reviewed	reviewed	manual:player_recalculate
 GAME.EXE	0x800245f4	0x13df4	0x800245f8	mips_hi16_lo16	reachable-code	0x80199444	bss	cur_avatar_status	lui+sh		paired-reviewed	reviewed	manual:player_recalculate
 GAME.EXE	0x800245fc	0x13dfc	0x80024600	mips_hi16_lo16	reachable-code	0x80199446	bss	cur_avatar_status	lui+lhu		paired-reviewed	reviewed	manual:player_recalculate
@@ -4964,7 +4964,7 @@ GAME.EXE	0x80026218	0x15a18	0x8002621c	mips_hi16_lo16	reachable-code	0x8019942e	
 GAME.EXE	0x80026220	0x15a20	0x80026224	mips_hi16_lo16	reachable-code	0x80199430	bss	cur_avatar_status	lui+sh		paired-reviewed	reviewed	manual:player_equip_weapon
 GAME.EXE	0x8002622c	0x15a2c	0x80026230	mips_hi16_lo16	reachable-code	0x8019941f	bss	cur_avatar_status	lui+sb		paired-reviewed	reviewed	manual:player_equip_weapon
 GAME.EXE	0x80026234	0x15a34	0x80026238	mips_hi16_lo16	reachable-code	0x801994af	bss	cur_avatar_status	lui+sb		paired-reviewed	reviewed	manual:player_equip_weapon
-GAME.EXE	0x80026254	0x15a54	0x80026258	mips_hi16_lo16	reachable-code	0x801c7fbc	bss	g_weapon_table	lui+addiu		paired-reviewed	reviewed	manual:player_equip_weapon
+GAME.EXE	0x80026254	0x15a54	0x80026258	mips_hi16_lo16	reachable-code	0x801c7fbc	bss	weapon_table	lui+addiu		paired-reviewed	reviewed	manual:player_equip_weapon
 GAME.EXE	0x80026260	0x15a60	0x80026264	mips_hi16_lo16	reachable-code	0x80199494	bss	cur_avatar_status	lui+sw		paired-reviewed	reviewed	manual:player_equip_weapon
 GAME.EXE	0x8002626c	0x15a6c	0x80026270	mips_hi16_lo16	reachable-code	0x80199498	bss	cur_avatar_status	lui+lw		paired-reviewed	reviewed	manual:player_equip_weapon
 GAME.EXE	0x80026274	0x15a74		mips26	reachable-code	0x800183a0	load	cd_archive_read	jal		control-flow	reviewed	manual:player_equip_weapon
@@ -6877,7 +6877,7 @@ GAME.EXE	0x80032e1c	0x2261c	0x80032e20	mips_hi16_lo16	reachable-code	0x80192e98	
 GAME.EXE	0x80032eb0	0x226b0	0x80032eb4	mips_hi16_lo16	reachable-code	0x80192e94	bss	scene_display_sys	lui+lw		paired-reviewed	reviewed	manual:graphics
 GAME.EXE	0x80032ee0	0x226e0	0x80032ee4	mips_hi16_lo16	reachable-code	0x80192e90	bss	scene_display_sys	lui+lw		paired-reviewed	reviewed	manual:graphics
 GAME.EXE	0x80032f30	0x22730		mips26	reachable-code	0x80018164	load	cd_archive_entry_size	jal		control-flow	reviewed	manual:resource_runtime raw MIPS26 direct call
-GAME.EXE	0x80032f38	0x22738	0x80032f3c	mips_hi16_lo16	reachable-code	0x8009bfe4	bss	g_resource_space	lui+addiu	a0	paired-reviewed	reviewed	manual:raw GAME resource allocator base and signed-low pair
+GAME.EXE	0x80032f38	0x22738	0x80032f3c	mips_hi16_lo16	reachable-code	0x8009bfe4	bss	resource_space	lui+addiu	a0	paired-reviewed	reviewed	manual:raw GAME resource allocator base and signed-low pair
 GAME.EXE	0x80032f48	0x22748	0x80032f4c	mips_hi16_lo16	reachable-code	0x8018e1a0	bss	scene_display_sys	lui+addiu		paired-reviewed	reviewed	manual:graphics
 GAME.EXE	0x80032f50	0x22750		mips26	reachable-code	0x80017684	load	memory_arena_allocate_block	jal		control-flow	reviewed	manual:resource_runtime raw MIPS26 direct call
 GAME.EXE	0x80032f64	0x22764		mips26	reachable-code	0x8001775c	load	memory_block_set_kind	jal		control-flow	reviewed	manual:resource_runtime raw MIPS26 direct call
