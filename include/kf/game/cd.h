@@ -21,7 +21,7 @@ enum {
 };
 
 /* cd_report_error codes (the retail reporter is empty). player_update_frame
- * reports PAD_BUTTON while the pad button in DAT_8006e578 is held. */
+ * reports PAD_BUTTON while the pad button in pad_secondary_shortcut_mask is held. */
 enum {
     KF_CD_ERROR_SEARCH = 0,
     KF_CD_ERROR_READ = 1,

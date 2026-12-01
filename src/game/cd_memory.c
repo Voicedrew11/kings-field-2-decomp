@@ -607,10 +607,10 @@ void cd_request_wait_idle(void)
         ExitCriticalSection();
         cd_request_yield();
         if (startup_in_progress) {
-            func_8001883c();
-            func_8001883c();
-            func_8001883c();
-            func_8001883c();
+            cd_wait_animate_loading_tiles();
+            cd_wait_animate_loading_tiles();
+            cd_wait_animate_loading_tiles();
+            cd_wait_animate_loading_tiles();
         }
     }
     ExitCriticalSection();
@@ -776,7 +776,7 @@ void cd_read_sectors(CdlLOC *location, u_long *destination, s32 sector_count)
         CdRead(sector_count, destination, CdlModeSpeed);
         while ((result = CdReadSync(CD_READ_SYNC_POLL, NULL)) > 0) {
             if (startup_in_progress) {
-                func_8001883c();
+                cd_wait_animate_loading_tiles();
             }
         }
         CdPause();

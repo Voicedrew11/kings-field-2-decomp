@@ -29,33 +29,33 @@ static u32 main_unreferenced_sdata_word = 0;
 DATA(0x8006e564, 0x4, ".sdata")
 static u8 main_unreferenced_sdata_bytes[4] = {0};
 DATA(0x8006e568, 0x4, ".sdata")
-u32 DAT_8006e568 = 0x40;
+u32 pad_action_mask = 0x40;
 DATA(0x8006e56c, 0x4, ".sdata")
-u32 DAT_8006e56c = 0x20;
+u32 pad_menu_mask = 0x20;
 DATA(0x8006e570, 0x4, ".sdata")
-u32 DAT_8006e570 = 0x80;
+u32 pad_square_mask = 0x80;
 DATA(0x8006e574, 0x4, ".sdata")
-u32 DAT_8006e574 = 0x10;
+u32 pad_primary_magic_mask = 0x10;
 DATA(0x8006e578, 0x4, ".sdata")
-u32 DAT_8006e578 = 0x100;
+u32 pad_secondary_shortcut_mask = 0x100;
 DATA(0x8006e57c, 0x4, ".sdata")
-u32 DAT_8006e57c = 0x800;
+u32 pad_start_mask = 0x800;
 DATA(0x8006e580, 0x4, ".sdata")
-u32 DAT_8006e580 = 0x8;
+u32 pad_strafe_right_mask = 0x8;
 DATA(0x8006e584, 0x4, ".sdata")
-u32 DAT_8006e584 = 0x2;
+u32 pad_look_up_mask = 0x2;
 DATA(0x8006e588, 0x4, ".sdata")
-u32 DAT_8006e588 = 0x4;
+u32 pad_strafe_left_mask = 0x4;
 DATA(0x8006e58c, 0x4, ".sdata")
-u32 DAT_8006e58c = 0x1;
+u32 pad_look_down_mask = 0x1;
 DATA(0x8006e590, 0x4, ".sdata")
-u32 DAT_8006e590 = 0x1000;
+u32 pad_move_forward_mask = 0x1000;
 DATA(0x8006e594, 0x4, ".sdata")
-u32 DAT_8006e594 = 0x4000;
+u32 pad_move_back_mask = 0x4000;
 DATA(0x8006e598, 0x4, ".sdata")
-u32 DAT_8006e598 = 0x2000;
+u32 pad_turn_right_mask = 0x2000;
 DATA(0x8006e59c, 0x4, ".sdata")
-u32 DAT_8006e59c = 0x8000;
+u32 pad_turn_left_mask = 0x8000;
 DATA(0x8006e5a0, 0x4, ".sdata")
 u32 DAT_8006e5a0 = 0x0;
 DATA(0x8006e5a4, 0x4, ".sdata")

@@ -968,7 +968,7 @@ void event_map_object_interact(KfMapObject *object, ...)
     }
 
 button_pressed:
-    if ((buttons & DAT_8006e568) == 0 && spawned_id == -1) {
+    if ((buttons & pad_action_mask) == 0 && spawned_id == -1) {
         goto return_pose;
     }
     if (!game_counter_increment(object->object_id)) {
