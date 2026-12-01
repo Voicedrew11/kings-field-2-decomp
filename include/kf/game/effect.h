@@ -529,4 +529,11 @@ void magic_load_records(const MagicRecord *records);
 void effect_pool_sweep(void);
 void effect_update_dispatch(void);
 
+/* Spatial sound parameters for sounds an effect plays at its position. */
+enum {
+    EFFECT_SPATIAL_VOLUME = 110,
+    EFFECT_SPATIAL_MAX_DISTANCE = 0x6d60,
+    EFFECT_SPATIAL_ATTENUATION_DISTANCE = 0x7148
+};
+
 #endif
