@@ -221,9 +221,33 @@ source = "src/game/render_tmd_enqueue.c"
 profile = "probe-gcc257-o2-g8"
 
 [[unit]]
+unit = "game.render_tmd_textured"
+image = "GAME.EXE"
+source = "src/game/render_tmd_textured.c"
+profile = "probe-gcc257-o2-g8"
+
+[[unit]]
+unit = "game.render_tmd_fixed_depth"
+image = "GAME.EXE"
+source = "src/game/render_tmd_fixed_depth.c"
+profile = "probe-gcc257-o2-g8"
+
+[[unit]]
+unit = "game.render_map_enqueue"
+image = "GAME.EXE"
+source = "src/game/render_map_enqueue.c"
+profile = "probe-gcc257-o2-g8"
+
+[[unit]]
 unit = "game.render_tmd_clipping"
 image = "GAME.EXE"
 source = "src/game/render_tmd_clipping.c"
+profile = "probe-gcc257-o2-g8"
+
+[[unit]]
+unit = "game.tmd_subdivide"
+image = "GAME.EXE"
+source = "src/game/tmd_subdivide.c"
 profile = "probe-gcc257-o2-g8"
 
 [[unit]]
@@ -248,6 +272,24 @@ profile = "probe-gcc257-o2-g8"
 unit = "game.resource_streaming"
 image = "GAME.EXE"
 source = "src/game/resource_streaming.c"
+profile = "probe-gcc257-o2-g8"
+
+[[unit]]
+unit = "game.map_cell_visibility"
+image = "GAME.EXE"
+source = "src/game/map_cell_visibility.c"
+profile = "probe-gcc257-o2-g8"
+
+[[unit]]
+unit = "game.resource_archive_loading"
+image = "GAME.EXE"
+source = "src/game/resource_archive_loading.c"
+profile = "probe-gcc257-o2-g8"
+
+[[unit]]
+unit = "game.render_scene"
+image = "GAME.EXE"
+source = "src/game/render_scene.c"
 profile = "probe-gcc257-o2-g8"
 
 [[unit]]
