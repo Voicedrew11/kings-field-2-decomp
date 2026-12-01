@@ -88,6 +88,12 @@ typedef char screen_vertex_size[sizeof(ScreenVertex) == 8 ? 1 : -1];
 typedef char screen_vertex_depth_cue_offset[
         offsetof(ScreenVertex, depth_cue) == 6 ? 1 : -1];
 
+/* Prepared vertex and normal indices are byte offsets into their arrays;
+ * NormalClip and the GPU packets take each vertex's packed screen XY word. */
+#define TMD_VERTEX(base, offset) ((ScreenVertex *)((u8 *)(base) + (offset)))
+#define TMD_VECTOR(base, offset) ((SVECTOR *)((u8 *)(base) + (offset)))
+#define TMD_XY(vertex) (*(long *)(vertex))
+
 typedef struct NotificationControl {
     u8 queue_tail;
     u8 queue_head;
