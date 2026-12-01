@@ -1159,8 +1159,8 @@ void menu_item_magic_controller(void)
     s32 count;
     s32 index;
     u8 selected_item;
-    u8 saved_count_60;
-    u8 saved_count_61;
+    u8 saved_trade_currency;
+    u8 saved_crystal_shard;
 
     for (index = 0; index < KF_COUNTOF(counts); index++) {
         counts[index] = KF_MENU_LIST_NO_BYTE;
@@ -1169,14 +1169,14 @@ void menu_item_magic_controller(void)
         magic_ids[index] = KF_ENUM_ENCODE(u8, KF_MAGIC_NONE);
     }
 
-    saved_count_60 = event_item_counters_table[KF_ENUM_ENCODE(u8, KF_ITEM_TRADE_CURRENCY)];
-    saved_count_61 = event_item_counters_table[KF_ENUM_ENCODE(u8, KF_ITEM_CRYSTAL_SHARD)];
+    saved_trade_currency = event_item_counters_table[KF_ENUM_ENCODE(u8, KF_ITEM_TRADE_CURRENCY)];
+    saved_crystal_shard = event_item_counters_table[KF_ENUM_ENCODE(u8, KF_ITEM_CRYSTAL_SHARD)];
     event_item_counters_table[KF_ENUM_ENCODE(u8, KF_ITEM_TRADE_CURRENCY)] = 0;
     event_item_counters_table[KF_ENUM_ENCODE(u8, KF_ITEM_CRYSTAL_SHARD)] = 0;
     count = menu_collect_masked_item_rows(event_item_counters_table, rows, counts, item_ids, KF_ITEM_USABLE_FIRST,
         KF_ITEM_USABLE_LAST);
-    event_item_counters_table[KF_ENUM_ENCODE(u8, KF_ITEM_TRADE_CURRENCY)] = saved_count_60;
-    event_item_counters_table[KF_ENUM_ENCODE(u8, KF_ITEM_CRYSTAL_SHARD)] = saved_count_61;
+    event_item_counters_table[KF_ENUM_ENCODE(u8, KF_ITEM_TRADE_CURRENCY)] = saved_trade_currency;
+    event_item_counters_table[KF_ENUM_ENCODE(u8, KF_ITEM_CRYSTAL_SHARD)] = saved_crystal_shard;
 
     count += menu_collect_available_magic_rows(effect_status.magic_records, &rows[count],
         &numbers[count], &magic_ids[count], 0, 19);
