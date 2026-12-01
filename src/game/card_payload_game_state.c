@@ -1,27 +1,11 @@
-#include <kf/game/event_stream.h>
-#include <kf/game/game.h>
-#include <kf/lib/null.h>
-#include <kf/game/map_object.h>
 #include <kf/game/player.h>
-#include <kf/game/actor.h>
 #include <kf/game/callback.h>
 #include <kf/game/event_counter.h>
 #include <kf/game/event_state.h>
-#include <kf/game/graphics.h>
-#include <kf/game/map_cell.h>
-#include <kf/game/menu.h>
-#include <kf/lib/math.h>
-#include <kf/game/audio.h>
-#include <kf/game/cd.h>
-#include <kf/game/collision_cache.h>
 #include <kf/game/effect.h>
-#include <kf/game/notify.h>
-#include <kf/game/resources.h>
-#include <stdarg.h>
-#include <psyq/sdk.h>
-#include <psyq/pad.h>
 #include <kf/game/card.h>
 #include <kf/game/card_payload.h>
+#include <kf/lib/types.h>
 #include <psyq/libc.h>
 
 void card_payload_capture_game_state(u8 *buffer)

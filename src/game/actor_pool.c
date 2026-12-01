@@ -1,16 +1,14 @@
-#include <kf/lib/null.h>
 #include <kf/game/actor.h>
 #include <kf/game/callback.h>
 #include <kf/game/collision_cache.h>
 #include <kf/game/map_cell.h>
-#include <kf/game/player.h>
 #include <psyq/libc.h>
 #include <kf/lib/math.h>
 #include <kf/lib/types.h>
-#include <kf/game/animation.h>
 #include <kf/game/audio.h>
-#include <kf/game/effect.h>
-#include <kf/game/map_object.h>
+#include <kf/game/pool.h>
+#include <kf/game/render_types.h>
+#include <kf/lib/null.h>
 
 Actor *actor_pool_find_free(void)
 {

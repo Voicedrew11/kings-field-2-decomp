@@ -1,31 +1,9 @@
-#include <kf/game/map_placed.h>
-#include <psyq/pad.h>
-#include <kf/lib/null.h>
-#include <kf/game/animation.h>
-#include <psyq/libc.h>
-#include <psyq/sdk.h>
 #include <kf/game/graphics.h>
 #include <kf/game/player.h>
-#include <kf/game/pool.h>
-#include <kf/game/tmd.h>
-#include <kf/game/tmd_packets.h>
 #include <kf/lib/math.h>
-#include <kf/game/callback.h>
-#include <kf/game/map_cell.h>
-#include <kf/game/memory.h>
-#include <kf/game/asset.h>
-#include <kf/game/render_model.h>
-#include <kf/game/actor.h>
-#include <kf/game/audio.h>
-#include <kf/game/cd.h>
-#include <kf/game/effect.h>
-#include <kf/game/map_object.h>
-#include <kf/game/render_mask.h>
-#include <kf/game/resources.h>
-#include <stdarg.h>
-#include <kf/game/menu.h>
-#include <kf/game/notification_quad.h>
-#include <kf/game/notify.h>
+#include <kf/game/render_types.h>
+#include <kf/lib/types.h>
+#include <psyq/sdk.h>
 
 enum {
     /* Colour overlay and sliding panel texture: CLUT word, page, UV origin and size. */
