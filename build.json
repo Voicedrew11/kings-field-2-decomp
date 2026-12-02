@@ -1,0 +1,783 @@
+{
+  "images": [
+    {
+      "name": "PSX.EXE",
+      "load_address": 2147549184,
+      "units": [
+        {
+          "unit": "psx.main",
+          "source": "src/psx/main.cpp",
+          "options": {
+            "defines": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "GAME.EXE",
+      "load_address": 2147553280,
+      "units": [
+        {
+          "unit": "game.main",
+          "source": "src/game/main.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.audio_runtime",
+          "source": "src/game/audio_runtime.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.audio_voices",
+          "source": "src/game/audio_voices.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.audio_vab_stream",
+          "source": "src/game/audio_vab_stream.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.matrix_rotation",
+          "source": "src/game/matrix_rotation.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.vector_math",
+          "source": "src/game/vector_math.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.fixed_lerp",
+          "source": "src/game/fixed_lerp.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.trajectory",
+          "source": "src/game/trajectory.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.resource_startup",
+          "source": "src/game/resource_startup.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.cd_stream",
+          "source": "src/game/cd_stream.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.memory_arena",
+          "source": "src/game/memory_arena.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.cd_interrupts",
+          "source": "src/game/cd_interrupts.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.cd_request_queue",
+          "source": "src/game/cd_request_queue.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.cd_archive",
+          "source": "src/game/cd_archive.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.cd_memory",
+          "source": "src/game/cd_memory.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.menu_root",
+          "source": "src/game/menu_root.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.menu_input_helpers",
+          "source": "src/game/menu_input_helpers.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.memory_card_events",
+          "source": "src/game/memory_card_events.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.player_collision_bounds",
+          "source": "src/game/player_collision_bounds.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.player_map_reload",
+          "source": "src/game/player_map_reload.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.player_combat_stats",
+          "source": "src/game/player_combat_stats.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.player_experience",
+          "source": "src/game/player_experience.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.player_damage",
+          "source": "src/game/player_damage.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.player_runtime",
+          "source": "src/game/player_runtime.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.collision_grid_sample",
+          "source": "src/game/collision_grid_sample.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.collision_shape_mask_runtime",
+          "source": "src/game/collision_shape_mask_runtime.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.collision_query",
+          "source": "src/game/collision_query.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.collision_rows",
+          "source": "src/game/collision_rows.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.map_cell_layer_mask",
+          "source": "src/game/map_cell_layer_mask.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.floor_item_find_free",
+          "source": "src/game/floor_item_find_free.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.display",
+          "source": "src/game/display.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.tmd_vertices",
+          "source": "src/game/tmd_vertices.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.render_tmd_enqueue",
+          "source": "src/game/render_tmd_enqueue.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.render_tmd_textured",
+          "source": "src/game/render_tmd_textured.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.render_tmd_fixed_depth",
+          "source": "src/game/render_tmd_fixed_depth.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.render_map_enqueue",
+          "source": "src/game/render_map_enqueue.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.render_tmd_clipping",
+          "source": "src/game/render_tmd_clipping.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.tmd_subdivide",
+          "source": "src/game/tmd_subdivide.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.render_map_cells",
+          "source": "src/game/render_map_cells.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.render_color_overlay",
+          "source": "src/game/render_color_overlay.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.render_models",
+          "source": "src/game/render_models.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.resource_streaming",
+          "source": "src/game/resource_streaming.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.map_cell_visibility",
+          "source": "src/game/map_cell_visibility.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.resource_archive_loading",
+          "source": "src/game/resource_archive_loading.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.render_scene",
+          "source": "src/game/render_scene.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.notifications",
+          "source": "src/game/notifications.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.render_frame",
+          "source": "src/game/render_frame.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.animation_sparse",
+          "source": "src/game/animation_sparse.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.display_pool_fade",
+          "source": "src/game/display_pool_fade.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.map_cell_pattern_place",
+          "source": "src/game/map_cell_pattern_place.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.map_object_pool",
+          "source": "src/game/map_object_pool.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.map_object",
+          "source": "src/game/map_object.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.map_object_action_update",
+          "source": "src/game/map_object_action_update.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.actor_pool",
+          "source": "src/game/actor_pool.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.actor_runtime",
+          "source": "src/game/actor_runtime.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.actor_update_frame",
+          "source": "src/game/actor_update_frame.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.actor_load",
+          "source": "src/game/actor_load.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.effect_magic_impact",
+          "source": "src/game/effect_magic_impact.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.effect_pool_init",
+          "source": "src/game/effect_pool_init.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.effect_runtime",
+          "source": "src/game/effect_runtime.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.effect_pool_sweep",
+          "source": "src/game/effect_pool_sweep.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.audio_sound_wrappers",
+          "source": "src/game/audio_sound_wrappers.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.scene_pose",
+          "source": "src/game/scene_pose.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.event_target_stream",
+          "source": "src/game/event_target_stream.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.event_pose_interpolate",
+          "source": "src/game/event_pose_interpolate.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "game.card_payload_game_state",
+          "source": "src/game/card_payload_game_state.cpp",
+          "options": {
+            "defines": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "OPEN.EXE",
+      "load_address": 2147553280,
+      "units": [
+        {
+          "unit": "open.main",
+          "source": "src/open/main.cpp",
+          "options": {
+            "defines": [
+              "KF_OPEN"
+            ]
+          }
+        },
+        {
+          "unit": "open.display_init",
+          "source": "src/lib/display_init.cpp",
+          "options": {
+            "defines": [
+              "KF_OPEN"
+            ]
+          }
+        },
+        {
+          "unit": "open.audio_init",
+          "source": "src/lib/audio_init.cpp",
+          "options": {
+            "defines": [
+              "KF_OPEN"
+            ]
+          }
+        },
+        {
+          "unit": "open.audio",
+          "source": "src/open/audio.cpp",
+          "options": {
+            "defines": [
+              "KF_OPEN"
+            ]
+          }
+        },
+        {
+          "unit": "open.title",
+          "source": "src/open/title.cpp",
+          "options": {
+            "defines": [
+              "KF_OPEN"
+            ]
+          }
+        },
+        {
+          "unit": "open.display_frame",
+          "source": "src/lib/display_frame.cpp",
+          "options": {
+            "defines": [
+              "KF_OPEN"
+            ]
+          }
+        },
+        {
+          "unit": "open.cd_file",
+          "source": "src/lib/cd_file.cpp",
+          "options": {
+            "defines": [
+              "KF_OPEN"
+            ]
+          }
+        },
+        {
+          "unit": "open.resources",
+          "source": "src/open/resources.cpp",
+          "options": {
+            "defines": [
+              "KF_OPEN"
+            ]
+          }
+        },
+        {
+          "unit": "open.movie",
+          "source": "src/open/movie.cpp",
+          "options": {
+            "defines": [
+              "KF_OPEN"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "END.EXE",
+      "load_address": 2147553280,
+      "units": [
+        {
+          "unit": "end.main",
+          "source": "src/end/main.cpp",
+          "options": {
+            "defines": [
+              "KF_END"
+            ]
+          }
+        },
+        {
+          "unit": "end.display_init",
+          "source": "src/lib/display_init.cpp",
+          "options": {
+            "defines": [
+              "KF_END"
+            ]
+          }
+        },
+        {
+          "unit": "end.audio_init",
+          "source": "src/lib/audio_init.cpp",
+          "options": {
+            "defines": [
+              "KF_END"
+            ]
+          }
+        },
+        {
+          "unit": "end.display_frame",
+          "source": "src/lib/display_frame.cpp",
+          "options": {
+            "defines": [
+              "KF_END"
+            ]
+          }
+        },
+        {
+          "unit": "end.movie",
+          "source": "src/end/movie.cpp",
+          "options": {
+            "defines": [
+              "KF_END"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "FDAT02",
+      "load_address": 2149183612,
+      "units": [
+        {
+          "unit": "fdat02.dispatch",
+          "source": "src/fdat02/dispatch.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "fdat02.area",
+          "source": "src/fdat02/area.cpp",
+          "options": {
+            "defines": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "FDAT05",
+      "load_address": 2149183612,
+      "units": [
+        {
+          "unit": "fdat05.dispatch",
+          "source": "src/fdat05/dispatch.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "fdat05.area",
+          "source": "src/fdat05/area.cpp",
+          "options": {
+            "defines": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "FDAT08",
+      "load_address": 2149183612,
+      "units": [
+        {
+          "unit": "fdat08.dispatch",
+          "source": "src/fdat08/dispatch.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "fdat08.area",
+          "source": "src/fdat08/area.cpp",
+          "options": {
+            "defines": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "FDAT11",
+      "load_address": 2149183612,
+      "units": [
+        {
+          "unit": "fdat11.dispatch",
+          "source": "src/fdat11/dispatch.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "fdat11.area",
+          "source": "src/fdat11/area.cpp",
+          "options": {
+            "defines": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "FDAT14",
+      "load_address": 2149183612,
+      "units": [
+        {
+          "unit": "fdat14.dispatch",
+          "source": "src/fdat14/dispatch.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "fdat14.area",
+          "source": "src/fdat14/area.cpp",
+          "options": {
+            "defines": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "FDAT17",
+      "load_address": 2149183612,
+      "units": [
+        {
+          "unit": "fdat17.dispatch",
+          "source": "src/fdat17/dispatch.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "fdat17.area",
+          "source": "src/fdat17/area.cpp",
+          "options": {
+            "defines": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "FDAT20",
+      "load_address": 2149183612,
+      "units": [
+        {
+          "unit": "fdat20.dispatch",
+          "source": "src/fdat20/dispatch.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "fdat20.area",
+          "source": "src/fdat20/area.cpp",
+          "options": {
+            "defines": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "FDAT23",
+      "load_address": 2149183612,
+      "units": [
+        {
+          "unit": "fdat23.dispatch",
+          "source": "src/fdat23/dispatch.cpp",
+          "options": {
+            "defines": []
+          }
+        },
+        {
+          "unit": "fdat23.area",
+          "source": "src/fdat23/area.cpp",
+          "options": {
+            "defines": []
+          }
+        }
+      ]
+    }
+  ]
+}

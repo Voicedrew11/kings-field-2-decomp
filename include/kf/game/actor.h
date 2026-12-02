@@ -1,0 +1,967 @@
+#ifndef GAME_ACTOR_H
+#define GAME_ACTOR_H
+
+#include <kf/lib/bool.h>
+#include <kf/lib/math.h>
+#include <kf/lib/offsetof.h>
+#include <kf/lib/types.h>
+#include <kf/game/render_types.h>
+#include <kf/game/collision_flags.h>
+#include <kf/game/item.h>
+#include <kf/game/magic.h>
+#include <kf/game/pool.h>
+#include <psyq/sdk.h>
+
+enum {
+    ACTOR_ANIMATION_PHASE_PERIOD = 4096,
+    ACTOR_ANIMATION_PHASE_MAX = ACTOR_ANIMATION_PHASE_PERIOD - 1,
+    ACTOR_CAPACITY = 200,
+    ACTOR_DYNAMIC_START = 190,
+    ACTOR_DYNAMIC_COUNT = ACTOR_CAPACITY - ACTOR_DYNAMIC_START,
+    ACTOR_PITCH_TRACK_TARGET = -1,
+
+    ACTOR_HEADING_NONE = -1,
+
+    ACTOR_INDEX_NONE = -1,
+    ACTOR_PLACEMENT_KEEP_INITIAL_YAW = 1,
+
+    TARGET_GROUP_DEFINITION_END = 0xff
+};
+
+enum class ActorFlags:u32 {
+ACTOR_FLAGS_NONE = 0,
+ACTOR_POSITION_MODE_MASK = 0x3,
+ACTOR_POSITION_DIRECT = 0,
+ACTOR_POSITION_GROUP_OFFSET = 1,
+ACTOR_POSITION_ROTATED_GROUP_OFFSET = 2,
+ACTOR_FLAG_STATIC_COLLISION_ONLY = 0x4,
+ACTOR_FLAG_PLAYER_OVERLAP_BOB = 0x8,
+ACTOR_FLAG_LINKED = 0x10,
+ACTOR_FLAG_RENDER_WITH_IDENTITY_MATRIX = 0x20,
+ACTOR_FLAG_BLENDED_MODEL = 0x80,
+ACTOR_FLAG_BLOCK_PLAYER_TARGETING = 0x100,
+ACTOR_FLAG_DIE_WITH_LINKED = 0x200,
+ACTOR_FLAG_USE_MAP_LAYER_FLOOR = 0x400,
+ACTOR_FLAG_EFFECT_ANIMATION_HOLD = 0x800,
+ACTOR_FLAG_RENDER_INCLUDE_LAYER_0X20 = 0x2000,
+ACTOR_FLAG_NO_STEP_UP = 0x4000,
+ACTOR_FLAG_COLLISION_HEIGHT_MASK = 0xc000,
+ACTOR_FLAG_MAP_OBJECT_ATTACHED = 0x10000,
+ACTOR_FLAG_CONE_TARGET_PRIORITY = 0x20000,
+ACTOR_FLAG_IGNORE_MAGIC_REACTION = 0x40000,
+ACTOR_FLAG_RENDER_RADIUS_VISIBILITY = 0x80000,
+ACTOR_FLAG_IGNORE_HAZARD_DAMAGE = 0x100000
+    }; using enum ActorFlags;
+    constexpr ActorFlags operator|(ActorFlags lhs, ActorFlags rhs)
+    { return static_cast<ActorFlags>(static_cast<u32>(lhs) | static_cast<u32>(rhs)); }
+        constexpr ActorFlags operator&(ActorFlags lhs, ActorFlags rhs)
+    { return static_cast<ActorFlags>(static_cast<u32>(lhs) & static_cast<u32>(rhs)); }
+        constexpr ActorFlags operator^(ActorFlags lhs, ActorFlags rhs)
+    { return static_cast<ActorFlags>(static_cast<u32>(lhs) ^ static_cast<u32>(rhs)); }
+        constexpr ActorFlags operator~(ActorFlags value)
+    { return static_cast<ActorFlags>(~static_cast<u32>(value)); }
+        inline ActorFlags &operator|=(ActorFlags &lhs, ActorFlags rhs) { return lhs = lhs | rhs; }
+        inline ActorFlags &operator&=(ActorFlags &lhs, ActorFlags rhs) { return lhs = lhs & rhs; }
+        inline ActorFlags &operator^=(ActorFlags &lhs, ActorFlags rhs) { return lhs = lhs ^ rhs; }
+
+    enum class ActorTargetActionState:u8 {
+    ACTOR_TARGET_ACTION_ENTRY = 0,
+ACTOR_TARGET_ACTION_RETARGET_BLOCKED = 0xf0,
+ACTOR_TARGET_ACTION_RETARGET_ALLOWED = 0xf1,
+ACTOR_TARGET_ACTION_UNSELECTED = 0xff
+    }; using enum ActorTargetActionState;
+
+    enum class ActorMoveFlags:s32 {
+    ACTOR_MOVE_NONE = 0,
+ACTOR_MOVE_SLIDE_KEEP_SPEED = 0x01,
+ACTOR_MOVE_SLIDE = 0x02,
+ACTOR_MOVE_AVOID_LEDGE = 0x04,
+ACTOR_MOVE_STORE_MOTION = 0x08,
+ACTOR_MOVE_NO_STEP_UP = 0x10,
+ACTOR_MOVE_PROBE_LEDGE = 0x20
+    }; using enum ActorMoveFlags;
+    constexpr ActorMoveFlags operator|(ActorMoveFlags lhs, ActorMoveFlags rhs)
+    { return static_cast<ActorMoveFlags>(static_cast<s32>(lhs) | static_cast<s32>(rhs)); }
+        constexpr ActorMoveFlags operator&(ActorMoveFlags lhs, ActorMoveFlags rhs)
+    { return static_cast<ActorMoveFlags>(static_cast<s32>(lhs) & static_cast<s32>(rhs)); }
+        constexpr ActorMoveFlags operator^(ActorMoveFlags lhs, ActorMoveFlags rhs)
+    { return static_cast<ActorMoveFlags>(static_cast<s32>(lhs) ^ static_cast<s32>(rhs)); }
+        constexpr ActorMoveFlags operator~(ActorMoveFlags value)
+    { return static_cast<ActorMoveFlags>(~static_cast<s32>(value)); }
+        inline ActorMoveFlags &operator|=(ActorMoveFlags &lhs, ActorMoveFlags rhs) { return lhs = lhs | rhs; }
+        inline ActorMoveFlags &operator&=(ActorMoveFlags &lhs, ActorMoveFlags rhs) { return lhs = lhs & rhs; }
+        inline ActorMoveFlags &operator^=(ActorMoveFlags &lhs, ActorMoveFlags rhs) { return lhs = lhs ^ rhs; }
+
+    enum class ActorEulerMoveResult:s32 {
+    ACTOR_EULER_MOVE_CLEAR = 0,
+ACTOR_EULER_BLOCKED_HORIZONTAL = 1,
+ACTOR_EULER_BLOCKED_VERTICAL = 2
+    }; using enum ActorEulerMoveResult;
+    constexpr ActorEulerMoveResult operator|(ActorEulerMoveResult lhs, ActorEulerMoveResult rhs)
+    { return static_cast<ActorEulerMoveResult>(static_cast<s32>(lhs) | static_cast<s32>(rhs)); }
+        constexpr ActorEulerMoveResult operator&(ActorEulerMoveResult lhs, ActorEulerMoveResult rhs)
+    { return static_cast<ActorEulerMoveResult>(static_cast<s32>(lhs) & static_cast<s32>(rhs)); }
+        constexpr ActorEulerMoveResult operator^(ActorEulerMoveResult lhs, ActorEulerMoveResult rhs)
+    { return static_cast<ActorEulerMoveResult>(static_cast<s32>(lhs) ^ static_cast<s32>(rhs)); }
+        constexpr ActorEulerMoveResult operator~(ActorEulerMoveResult value)
+    { return static_cast<ActorEulerMoveResult>(~static_cast<s32>(value)); }
+        inline ActorEulerMoveResult &operator|=(ActorEulerMoveResult &lhs, ActorEulerMoveResult rhs) { return lhs = lhs | rhs; }
+        inline ActorEulerMoveResult &operator&=(ActorEulerMoveResult &lhs, ActorEulerMoveResult rhs) { return lhs = lhs & rhs; }
+        inline ActorEulerMoveResult &operator^=(ActorEulerMoveResult &lhs, ActorEulerMoveResult rhs) { return lhs = lhs ^ rhs; }
+
+    enum class ActorLifecycle:u8 {
+    ACTOR_LIFECYCLE_DORMANT = 0,
+ACTOR_LIFECYCLE_ACTIVE = 1,
+ACTOR_LIFECYCLE_WAIT_FOR_RANGE_EXIT = 2,
+ACTOR_LIFECYCLE_DISABLED = 3
+    }; using enum ActorLifecycle;
+
+    enum class ActorVerticalState:u8 {
+    ACTOR_VERTICAL_MOTION_NONE = 0,
+ACTOR_VERTICAL_MOTION_VELOCITY = 0x10,
+ACTOR_VERTICAL_MOTION_FALLING = 0x20,
+ACTOR_VERTICAL_MOTION_BALLISTIC = 0x30,
+ACTOR_VERTICAL_MOTION_SUSPENDED = 0x60
+    }; using enum ActorVerticalState;
+
+    enum class ActorSlotState:u8 {
+    ACTOR_SLOT_CHANCE_SPAWN = 0,
+ACTOR_SLOT_PERSISTENT = 1,
+ACTOR_SLOT_RESPAWNING = 2,
+ACTOR_SLOT_HOMEBOUND = 3,
+ACTOR_SLOT_LINKED_COMPANION = 4,
+ACTOR_SLOT_EFFECT_SPAWNED = 5,
+
+ACTOR_SLOT_AREA_INACTIVE = 8,
+ACTOR_SLOT_FREE = 0xff
+    }; using enum ActorSlotState;
+
+    enum class ActorTargetType:u8 {
+    ACTOR_TARGET_IDLE = 0,
+ACTOR_TARGET_WANDER = 1,
+ACTOR_TARGET_DAMAGE_REACTION = 2,
+ACTOR_TARGET_DEATH = 3,
+ACTOR_TARGET_ATTACK = 4,
+ACTOR_TARGET_KEEP_RANGE = 5,
+ACTOR_TARGET_MAP_DEFINED_FIRST = 6,
+ACTOR_TARGET_MAP_DEFINED_SECOND = 7,
+ACTOR_TARGET_MAP_DEFINED_THIRD = 8,
+ACTOR_TARGET_JUMP_ATTACK = 9,
+ACTOR_TARGET_DRIFT = 10,
+ACTOR_TARGET_LUNGE = 11,
+ACTOR_TARGET_FLYING_WANDER = 12,
+ACTOR_TARGET_FLYING_KEEP_RANGE = 13,
+ACTOR_TARGET_PARTNER_TURN = 14,
+ACTOR_TARGET_MOVE_FORWARD = 15,
+ACTOR_TARGET_FLYING_WANDER_ANIMATED = 16,
+ACTOR_TARGET_FLYING_KEEP_RANGE_ANIMATED = 17,
+ACTOR_TARGET_FLYING_PURSUIT_ATTACK = 18,
+ACTOR_TARGET_WEAPON_WAIT = 19,
+ACTOR_TARGET_WEAPON_RETREAT = 20,
+ACTOR_TARGET_AMBUSH = 21,
+ACTOR_TARGET_MAGIC_REACTION = 22,
+ACTOR_TARGET_REPEATED_ATTACK = 23,
+ACTOR_TARGET_PURSUIT_ATTACK = 24,
+ACTOR_TARGET_EFFECT_SCRIPT = 25,
+ACTOR_TARGET_RISE_FROM_OBJECT = 26,
+ACTOR_TARGET_RETURN_HOME = 27,
+ACTOR_TARGET_SPINNING_CONTACT = 28,
+ACTOR_TARGET_ASCENDING_SPIN = 29,
+ACTOR_TARGET_COLLISION_MOVE = 30,
+ACTOR_TARGET_EVENT_STREAM = 0x70,
+ACTOR_TARGET_MAP_CALLBACK_FIRST = 0x80,
+ACTOR_TARGET_PLAYER_VIEW_REACTION = 130,
+ACTOR_TARGET_MAP_ATTACK = 132,
+ACTOR_TARGET_SUSPEND_VERTICAL_MOTION = 240,
+ACTOR_TARGET_NONE = 0xff
+    }; using enum ActorTargetType;
+
+    typedef struct TargetCandidateSelectionScales {
+    u8 initial_score_scale;
+    u8 continuing_score_scale;
+} TargetCandidateSelectionScales;
+typedef char target_candidate_selection_scales_size[
+        sizeof(TargetCandidateSelectionScales) == 2 ? 1 : -1];
+
+typedef struct TargetCandidateDamageReaction {
+    u8 reaction_chance;
+    u8 unused;
+} TargetCandidateDamageReaction;
+typedef char target_candidate_damage_reaction_size[
+        sizeof(TargetCandidateDamageReaction) == 2 ? 1 : -1];
+
+typedef union TargetCandidateWeights {
+    TargetCandidateSelectionScales target_selection;
+    TargetCandidateDamageReaction damage_reaction;
+} TargetCandidateWeights;
+typedef char target_candidate_weights_size[
+        sizeof(TargetCandidateWeights) == 2 ? 1 : -1];
+
+typedef struct TargetSoundTriggerFields {
+    u16 interval : 14;
+    u16 mode : 2;
+} TargetSoundTriggerFields;
+typedef char target_sound_trigger_fields_size[
+        sizeof(TargetSoundTriggerFields) == 2 ? 1 : -1];
+
+typedef union TargetSoundTrigger {
+    u16 value;
+    TargetSoundTriggerFields fields;
+} TargetSoundTrigger;
+typedef char target_sound_trigger_size[
+        sizeof(TargetSoundTrigger) == 2 ? 1 : -1];
+
+typedef struct TargetDamageReactionParams {
+    u16 damage_threshold;
+} TargetDamageReactionParams;
+
+typedef struct TargetDeathDropParams {
+    EnumStorage<ObjectId, u8> object_id;
+    u8 chance;
+} TargetDeathDropParams;
+
+typedef struct TargetHeadingMoveParams {
+    u16 move_speed;
+    u16 turn_speed;
+    u8 heading_change_chance;
+} TargetHeadingMoveParams;
+
+typedef struct TargetMotionClips {
+    AnimationClip reverse;
+    AnimationClip forward;
+    AnimationClip fast;
+    AnimationClip slow;
+} TargetMotionClips;
+typedef char target_motion_clips_size[sizeof(TargetMotionClips) == 4 ? 1 : -1];
+
+typedef struct TargetFlyingWanderParams {
+    u16 move_speed;
+    u16 turn_speed;
+    u16 hover_range;
+    u8 vertical_velocity_step;
+    u8 orientation_change_threshold;
+    TargetMotionClips motion_clips;
+} TargetFlyingWanderParams;
+
+typedef struct TargetKeepRangeParams {
+    u16 move_speed;
+    u16 turn_speed;
+    u16 engage_distance;
+    u16 hold_distance;
+    u16 retreat_distance;
+    u16 approach_distance;
+    u16 ledge_drop_chance;
+} TargetKeepRangeParams;
+
+typedef struct TargetFlyingKeepRangeParams {
+    u16 move_speed;
+    u16 turn_speed;
+    u16 engage_distance;
+    u16 hold_distance;
+    u16 retreat_distance;
+    u16 approach_distance;
+    TargetMotionClips motion_clips;
+} TargetFlyingKeepRangeParams;
+typedef char target_flying_keep_range_shares_prefix[
+        offsetof(TargetFlyingKeepRangeParams, approach_distance) ==
+        offsetof(TargetKeepRangeParams, approach_distance) ? 1 : -1];
+
+typedef struct TargetJumpAttackParams {
+    u16 engage_distance;
+    u16 back_off_distance;
+    u16 trajectory_speed;
+    u16 back_off_speed;
+    AnimationClip back_off_animation_id;
+    AnimationClip landing_animation_id;
+    u8 jump_animation_step;
+    u8 trajectory_parameter;
+} TargetJumpAttackParams;
+
+typedef struct TargetDriftParams {
+    u16 max_speed;
+    u16 turn_speed;
+    u16 acceleration;
+} TargetDriftParams;
+
+typedef struct TargetConeHit {
+    u8 maximum_distance;
+    u8 y_offset;
+    u8 angle_tolerance;
+    u8 damage_flags;
+    u16 damage[3];
+} TargetConeHit;
+typedef char target_cone_hit_size[sizeof(TargetConeHit) == 10 ? 1 : -1];
+
+typedef struct TargetAttackPursuit {
+    u16 move_speed;
+    u16 turn_speed;
+    u16 phase_start;
+    u16 phase_stop;
+    s16 step_after_start;
+    s16 step_after_stop;
+} TargetAttackPursuit;
+
+typedef struct TargetRepeatedHits {
+    TargetConeHit secondary_hit;
+    u16 last_hit_phase;
+    u16 hit_phase_step;
+    u16 secondary_hit_phase;
+} TargetRepeatedHits;
+
+typedef union TargetAttackFollowUp {
+    TargetAttackPursuit pursuit;
+    TargetRepeatedHits repeated;
+} TargetAttackFollowUp;
+typedef char target_attack_follow_up_size[sizeof(TargetAttackFollowUp) == 0x10 ? 1 : -1];
+
+typedef struct TargetAttackParams {
+    u8 unused;
+    u8 motion_step;
+    TargetConeHit hit;
+    u16 hit_phase;
+    u16 engage_distance;
+    TargetAttackFollowUp follow_up;
+} TargetAttackParams;
+
+typedef struct TargetLungeParams {
+    u8 unused;
+    u8 damage_flags;
+    u16 damage[3];
+    u16 lunge_speed;
+    u16 turn_speed;
+    u16 lunge_acceleration;
+    u16 engage_distance;
+} TargetLungeParams;
+
+typedef struct TargetPartnerTurnParams {
+    AnimationClip negative_turn_animation_id;
+    AnimationClip positive_turn_animation_id;
+} TargetPartnerTurnParams;
+
+typedef struct TargetWeaponWaitParams {
+    u8 facing_angle;
+    u8 unused;
+    u16 engage_distance;
+    u16 lead_in_phase;
+} TargetWeaponWaitParams;
+
+typedef struct TargetWeaponRetreatParams {
+    u8 facing_angle;
+    u8 unused;
+    u16 engage_distance;
+    u16 retreat_speed;
+    u16 pass_count;
+} TargetWeaponRetreatParams;
+typedef char target_weapon_retreat_shares_prefix[
+        offsetof(TargetWeaponRetreatParams, engage_distance) ==
+        offsetof(TargetWeaponWaitParams, engage_distance) ? 1 : -1];
+
+typedef struct TargetAmbushParams {
+    u16 trigger_distance;
+    u16 emerge_speed;
+    u16 hold_frames;
+    u16 move_phase;
+    u16 hidden_radius;
+    u16 hidden_height;
+    AnimationClip hold_animation_id;
+    u8 hold_animation_step;
+} TargetAmbushParams;
+
+typedef struct TargetEffectScriptParams {
+    EffectKind effect_kind;
+    u8 facing_angle;
+    u16 first_cue_phase;
+    u16 last_cue_phase;
+    u16 cue_phase_step;
+    u16 minimum_distance;
+    u16 maximum_distance;
+    u16 damage_multiplier_tenths;
+    u16 stream[1];
+} TargetEffectScriptParams;
+
+typedef struct TargetReturnHomeParams {
+    u16 return_distance;
+    u16 move_speed;
+    u16 turn_speed;
+    u16 rest_radius;
+    u16 rest_height;
+    AnimationClip walk_animation_id;
+    u8 walk_animation_step;
+} TargetReturnHomeParams;
+
+typedef struct TargetContactDamageParams {
+    u16 damage_flags;
+    u16 damage[8];
+} TargetContactDamageParams;
+
+typedef struct TargetEventStreamParams {
+    u16 talk_image_base;
+    u16 completion_phase_step;
+    u8 cursor_offset;
+    AnimationClip completion_animation_id;
+    u8 post_stream_menu_action;
+    u8 marker_state;
+    u8 stream[1];
+} TargetEventStreamParams;
+
+typedef union TargetParams {
+    TargetDamageReactionParams damage_reaction;
+    TargetDeathDropParams death_drop;
+    TargetHeadingMoveParams heading_move;
+    TargetFlyingWanderParams flying_wander;
+    TargetKeepRangeParams keep_range;
+    TargetFlyingKeepRangeParams flying_keep_range;
+    TargetJumpAttackParams jump_attack;
+    TargetDriftParams drift;
+    TargetAttackParams attack;
+    TargetLungeParams lunge;
+    TargetPartnerTurnParams partner_turn;
+    TargetWeaponWaitParams weapon_wait;
+    TargetWeaponRetreatParams weapon_retreat;
+    TargetAmbushParams ambush;
+    TargetEffectScriptParams effect_script;
+    TargetReturnHomeParams return_home;
+    TargetContactDamageParams contact_damage;
+    TargetEventStreamParams event_stream;
+} TargetParams;
+typedef char target_params_size[sizeof(TargetParams) == 0x20 ? 1 : -1];
+
+typedef struct TargetCandidate {
+    ActorTargetType type;
+    AnimationClip animation_id;
+    TargetCandidateWeights weights;
+    u8 sound_code;
+    u8 unused_05[2];
+    u8 start_vertical_motion_on_entry;
+    u16 animation_step;
+    TargetSoundTrigger sound_trigger;
+    TargetParams params;
+} TargetCandidate;
+typedef char target_candidate_view_size[sizeof(TargetCandidate) == 0x2c ? 1 : -1];
+typedef char target_candidate_animation_id_offset[offsetof(TargetCandidate, animation_id) == 1 ? 1 : -1];
+typedef char target_candidate_weights_offset[offsetof(TargetCandidate, weights) == 2 ? 1 : -1];
+typedef char target_candidate_sound_code_offset[offsetof(TargetCandidate, sound_code) == 4 ? 1 : -1];
+typedef char target_candidate_start_vertical_motion_offset[
+        offsetof(TargetCandidate, start_vertical_motion_on_entry) == 7 ? 1 : -1];
+typedef char target_candidate_animation_step_offset[offsetof(TargetCandidate, animation_step) == 0x08 ? 1 : -1];
+typedef char target_candidate_sound_trigger_offset[offsetof(TargetCandidate, sound_trigger) == 0x0a ? 1 : -1];
+typedef char target_candidate_params_offset[offsetof(TargetCandidate, params) == 0x0c ? 1 : -1];
+typedef char target_candidate_attack_hit_offset[
+        offsetof(TargetCandidate, params.attack.hit) == 0x0e ? 1 : -1];
+typedef char target_candidate_attack_damage_flags_offset[
+        offsetof(TargetCandidate, params.attack.hit.damage_flags) == 0x11 ? 1 : -1];
+typedef char target_candidate_attack_hit_phase_offset[
+        offsetof(TargetCandidate, params.attack.hit_phase) == 0x18 ? 1 : -1];
+typedef char target_candidate_attack_engage_offset[
+        offsetof(TargetCandidate, params.attack.engage_distance) == 0x1a ? 1 : -1];
+typedef char target_candidate_secondary_hit_offset[
+        offsetof(TargetCandidate, params.attack.follow_up.repeated.secondary_hit) == 0x1c ? 1 : -1];
+typedef char target_candidate_secondary_hit_phase_offset[
+        offsetof(TargetCandidate, params.attack.follow_up.repeated.secondary_hit_phase) == 0x2a ? 1 : -1];
+typedef char target_candidate_step_after_stop_offset[
+        offsetof(TargetCandidate, params.attack.follow_up.pursuit.step_after_stop) == 0x26 ? 1 : -1];
+typedef char target_candidate_lunge_engage_offset[
+        offsetof(TargetCandidate, params.lunge.engage_distance) == 0x1a ? 1 : -1];
+typedef char target_candidate_keep_range_ledge_offset[
+        offsetof(TargetCandidate, params.keep_range.ledge_drop_chance) == 0x18 ? 1 : -1];
+typedef char target_candidate_flying_keep_range_clips_offset[
+        offsetof(TargetCandidate, params.flying_keep_range.motion_clips) == 0x18 ? 1 : -1];
+typedef char target_candidate_flying_wander_clips_offset[
+        offsetof(TargetCandidate, params.flying_wander.motion_clips) == 0x14 ? 1 : -1];
+typedef char target_candidate_jump_step_offset[
+        offsetof(TargetCandidate, params.jump_attack.jump_animation_step) == 0x16 ? 1 : -1];
+typedef char target_candidate_ambush_clip_offset[
+        offsetof(TargetCandidate, params.ambush.hold_animation_id) == 0x18 ? 1 : -1];
+typedef char target_candidate_script_stream_offset[
+        offsetof(TargetCandidate, params.effect_script.stream) == 0x1a ? 1 : -1];
+typedef char target_candidate_return_clip_offset[
+        offsetof(TargetCandidate, params.return_home.walk_animation_id) == 0x16 ? 1 : -1];
+typedef char target_candidate_contact_damage_last_offset[
+        offsetof(TargetCandidate, params.contact_damage.damage[7]) == 0x1c ? 1 : -1];
+typedef char target_candidate_event_cursor_offset[
+        offsetof(TargetCandidate, params.event_stream.cursor_offset) == 0x10 ? 1 : -1];
+typedef char target_candidate_event_marker_offset[
+        offsetof(TargetCandidate, params.event_stream.marker_state) == 0x13 ? 1 : -1];
+typedef char target_candidate_event_stream_offset[
+        offsetof(TargetCandidate, params.event_stream.stream) == 0x14 ? 1 : -1];
+
+typedef union TargetReference {
+    s32 relative_offset;
+    TargetCandidate *pointer;
+} TargetReference;
+typedef char target_reference_size[sizeof(TargetReference) == 4 ? 1 : -1];
+
+typedef union TargetGroupHealthOrVertex {
+    u16 initial_health;
+    u16 linked_vertex_fallback;
+} TargetGroupHealthOrVertex;
+typedef char target_group_health_or_vertex_size[
+        sizeof(TargetGroupHealthOrVertex) == 2 ? 1 : -1];
+
+typedef struct TargetGroup {
+    u8 definition_id;
+    u8 unused_01;
+    u8 knockback_divisor;
+    u8 movement_step;
+    u8 turn_acceleration;
+    u8 vertical_acceleration;
+    u8 contact_damage_component1;
+    u8 vab_resource_indices[2];
+    u8 render_depth;
+    u8 activation_range_cells;
+    u8 deactivation_range_cells;
+    s16 position_offset_x;
+    s16 position_offset_y;
+    s16 position_offset_z;
+    u16 collision_radius;
+    u16 collision_height;
+    u16 player_facing_tolerance;
+    u16 actor_facing_tolerance;
+    TargetGroupHealthOrVertex health_or_vertex;
+    u16 default_vertical_anchor_offset;
+    u16 experience_reward;
+    u16 magic_component_divisors[8];
+    u16 scattered_effect_id_center;
+    u16 initial_model_scale_q12;
+    ActorFlags initial_actor_flags;
+    TargetReference targets[16];
+} TargetGroup;
+typedef char target_group_size[sizeof(TargetGroup) == 0x78 ? 1 : -1];
+typedef char target_group_definition_id_offset[
+        offsetof(TargetGroup, definition_id) == 0x00 ? 1 : -1];
+typedef char target_group_render_depth_offset[
+        offsetof(TargetGroup, render_depth) == 0x09 ? 1 : -1];
+typedef char target_group_vab_resource_indices_offset[
+        offsetof(TargetGroup, vab_resource_indices) == 0x07 ? 1 : -1];
+typedef char target_group_activation_range_offset[
+        offsetof(TargetGroup, activation_range_cells) == 0x0a ? 1 : -1];
+typedef char target_group_deactivation_range_offset[
+        offsetof(TargetGroup, deactivation_range_cells) == 0x0b ? 1 : -1];
+typedef char target_group_collision_radius_offset[
+        offsetof(TargetGroup, collision_radius) == 0x12 ? 1 : -1];
+typedef char target_group_collision_height_offset[
+        offsetof(TargetGroup, collision_height) == 0x14 ? 1 : -1];
+typedef char target_group_player_facing_tolerance_offset[
+        offsetof(TargetGroup, player_facing_tolerance) == 0x16 ? 1 : -1];
+typedef char target_group_actor_facing_tolerance_offset[
+        offsetof(TargetGroup, actor_facing_tolerance) == 0x18 ? 1 : -1];
+typedef char target_group_health_or_vertex_offset[
+        offsetof(TargetGroup, health_or_vertex) == 0x1a ? 1 : -1];
+typedef char target_group_experience_reward_offset[
+        offsetof(TargetGroup, experience_reward) == 0x1e ? 1 : -1];
+typedef char target_group_vertical_acceleration_offset[
+        offsetof(TargetGroup, vertical_acceleration) == 0x05 ? 1 : -1];
+typedef char target_group_movement_step_offset[
+        offsetof(TargetGroup, movement_step) == 0x03 ? 1 : -1];
+typedef char target_group_turn_acceleration_offset[
+        offsetof(TargetGroup, turn_acceleration) == 0x04 ? 1 : -1];
+typedef char target_group_knockback_divisor_offset[
+        offsetof(TargetGroup, knockback_divisor) == 0x02 ? 1 : -1];
+typedef char target_group_contact_damage_component1_offset[
+        offsetof(TargetGroup, contact_damage_component1) == 0x06 ? 1 : -1];
+typedef char target_group_offset_x[
+        offsetof(TargetGroup, position_offset_x) == 0x0c ? 1 : -1];
+typedef char target_group_offset_y[
+        offsetof(TargetGroup, position_offset_y) == 0x0e ? 1 : -1];
+typedef char target_group_offset_z[
+        offsetof(TargetGroup, position_offset_z) == 0x10 ? 1 : -1];
+typedef char target_group_curve_offset[
+        offsetof(TargetGroup, magic_component_divisors) == 0x20 ? 1 : -1];
+typedef char target_group_scattered_effect_id_center_offset[
+        offsetof(TargetGroup, scattered_effect_id_center) == 0x30 ? 1 : -1];
+typedef char target_group_initial_model_scale_offset[
+        offsetof(TargetGroup, initial_model_scale_q12) == 0x32 ? 1 : -1];
+typedef char target_group_initial_actor_flags_offset[
+        offsetof(TargetGroup, initial_actor_flags) == 0x34 ? 1 : -1];
+
+typedef struct ActorModelScaleYParts {
+    u8 low;
+    s8 high;
+} ActorModelScaleYParts;
+typedef char actor_model_scale_y_bytes_size[
+        sizeof(ActorModelScaleYParts) == 2 ? 1 : -1];
+
+typedef union ActorModelScaleY {
+    s16 value;
+    ActorModelScaleYParts parts;
+} ActorModelScaleY;
+typedef char actor_model_scale_y_size[sizeof(ActorModelScaleY) == 2 ? 1 : -1];
+
+typedef struct ActorKeepRangeState {
+    u8 retreating;
+    u8 ledge_drop;
+} ActorKeepRangeState;
+typedef char actor_keep_range_state_size[
+        sizeof(ActorKeepRangeState) == 2 ? 1 : -1];
+
+typedef union ActorActionState {
+    s16 signed_state;
+    ActorKeepRangeState keep_range;
+} ActorActionState;
+typedef char actor_action_state_size[sizeof(ActorActionState) == 2 ? 1 : -1];
+
+typedef struct ActorOrientation {
+    struct EulerAngles rotation;
+    u8 unused_46[2];
+} ActorOrientation;
+typedef char actor_orientation_size[sizeof(ActorOrientation) == 8 ? 1 : -1];
+
+typedef struct ActorHoverMotion {
+    struct EulerAngles angles;
+    s16 baseline;
+} ActorHoverMotion;
+typedef char actor_hover_motion_size[
+        sizeof(ActorHoverMotion) == 8 ? 1 : -1];
+
+typedef struct ActorScriptCursor {
+    u16 word_index;
+    u16 effect_cycle_index;
+} ActorScriptCursor;
+typedef char actor_script_cursor_size[
+        sizeof(ActorScriptCursor) == 4 ? 1 : -1];
+
+typedef union ActorActionTail {
+    s16 signed_state;
+    u16 unsigned_state;
+    struct EulerAngles angles;
+    SVECTOR direction;
+    ActorHoverMotion hover;
+    ActorScriptCursor script;
+} ActorActionTail;
+typedef char actor_action_tail_size[sizeof(ActorActionTail) == 8 ? 1 : -1];
+typedef char actor_action_tail_baseline_offset[
+        offsetof(ActorActionTail, hover.baseline) == 6 ? 1 : -1];
+
+typedef struct ActorBallisticMotion {
+    s16 motion_x;
+    s16 phase;
+    s16 motion_z;
+    s16 pad;
+} ActorBallisticMotion;
+typedef char actor_ballistic_phase_view_size[
+        sizeof(ActorBallisticMotion) == 8 ? 1 : -1];
+
+typedef union ActorMotion {
+    SVECTOR vector;
+    ActorBallisticMotion ballistic;
+} ActorMotion;
+typedef char actor_motion_size[sizeof(ActorMotion) == 8 ? 1 : -1];
+typedef char actor_ballistic_phase_offset[
+        offsetof(ActorMotion, ballistic.phase) == 2 ? 1 : -1];
+
+typedef struct ActorHomeAnchor {
+    u16 yaw;
+    s16 local_z;
+    s16 local_x;
+} ActorHomeAnchor;
+
+typedef struct ActorLinkedActorAnchor {
+    u16 home_yaw;
+    s16 actor_slot;
+    s16 vertex_index;
+} ActorLinkedActorAnchor;
+
+typedef struct ActorObjectAnchor {
+    u16 rise_object_slot;
+    s16 attached_object_slot;
+    s16 home_local_x;
+} ActorObjectAnchor;
+
+typedef union ActorAnchor {
+    ActorHomeAnchor home;
+    ActorLinkedActorAnchor linked_actor;
+    ActorObjectAnchor object_link;
+} ActorAnchor;
+typedef char actor_anchor_size[sizeof(ActorAnchor) == 6 ? 1 : -1];
+
+typedef struct Actor {
+    ActorSlotState slot_state;
+    u8 definition_id;
+    u8 group_index;
+    MapLayerMask current_map_layer;
+    u8 zeroed_on_spawn;
+    u8 placement_flags;
+    MapLayerMask home_map_layer;
+    u8 home_cell_z;
+    u8 home_cell_x;
+    ActorLifecycle lifecycle;
+    u8 spawn_chance;
+    EnumStorage<ObjectId, u8> death_drop_object_id;
+    AnimationClip animation_id;
+    ActorVerticalState vertical_motion_state;
+    ActorTargetType target_type;
+    ActorTargetActionState target_action_state;
+    ActorTargetType previous_target_type;
+    u8 zeroed_on_group_init;
+    u8 unused_12;
+    RenderQueueMode render_mode;
+    LightingIndex lighting_override;
+    u8 render_depth;
+    s16 lighting_blend;
+    u16 animation_phase;
+    u16 health;
+    u16 collision_radius;
+    u16 collision_height;
+    ActorAnchor anchor;
+    s16 vertical_anchor_offset;
+    ActorFlags flags;
+    VECTOR position;
+    s32 ballistic_origin_y;
+    struct EulerAngles rotation;
+    u8 unused_46[2];
+    s16 model_scale_x;
+    ActorModelScaleY model_scale_y;
+    s16 model_scale_z;
+    u8 unused_4e[2];
+    ActorMotion motion;
+    s16 turn_rate;
+    struct PoolRecord *animation_cache;
+    TargetCandidate *target;
+    s16 movement_yaw;
+    s16 animation_step;
+    s16 ballistic_horizontal_speed;
+    s16 ballistic_launch_speed_y;
+    s16 ballistic_acceleration;
+    u8 unused_6e[2];
+    ActorActionState action_state;
+    ActorActionTail action_tail;
+} Actor;
+
+typedef char actor_size[sizeof(Actor) == 0x7c ? 1 : -1];
+typedef char actor_definition_id_offset[
+        offsetof(Actor, definition_id) == 0x01 ? 1 : -1];
+typedef char actor_current_map_layer_offset[
+        offsetof(Actor, current_map_layer) == 0x03 ? 1 : -1];
+typedef char actor_home_map_layer_offset[
+        offsetof(Actor, home_map_layer) == 0x06 ? 1 : -1];
+typedef char actor_home_cell_z_offset[
+        offsetof(Actor, home_cell_z) == 0x07 ? 1 : -1];
+typedef char actor_home_cell_x_offset[
+        offsetof(Actor, home_cell_x) == 0x08 ? 1 : -1];
+typedef char actor_animation_id_offset[
+        offsetof(Actor, animation_id) == 0x0c ? 1 : -1];
+typedef char actor_vertical_motion_state_offset[
+        offsetof(Actor, vertical_motion_state) == 0x0d ? 1 : -1];
+typedef char actor_target_action_state_offset[
+        offsetof(Actor, target_action_state) == 0x0f ? 1 : -1];
+typedef char actor_render_mode_offset[
+        offsetof(Actor, render_mode) == 0x13 ? 1 : -1];
+typedef char actor_lighting_override_offset[
+        offsetof(Actor, lighting_override) == 0x14 ? 1 : -1];
+typedef char actor_lighting_blend_offset[
+        offsetof(Actor, lighting_blend) == 0x16 ? 1 : -1];
+typedef char actor_spawn_chance_offset[offsetof(Actor, spawn_chance) == 0x0a ? 1 : -1];
+typedef char actor_death_drop_object_offset[
+        offsetof(Actor, death_drop_object_id) == 0x0b ? 1 : -1];
+typedef char actor_render_depth_offset[
+        offsetof(Actor, render_depth) == 0x15 ? 1 : -1];
+typedef char actor_health_offset[
+        offsetof(Actor, health) == 0x1a ? 1 : -1];
+typedef char actor_collision_radius_offset[
+        offsetof(Actor, collision_radius) == 0x1c ? 1 : -1];
+typedef char actor_collision_height_offset[
+        offsetof(Actor, collision_height) == 0x1e ? 1 : -1];
+typedef char actor_phase_offset[offsetof(Actor, animation_phase) == 0x18 ? 1 : -1];
+typedef char actor_flags_offset[offsetof(Actor, flags) == 0x28 ? 1 : -1];
+typedef char actor_position_offset[offsetof(Actor, position) == 0x2c ? 1 : -1];
+typedef char actor_ballistic_origin_y_offset[
+        offsetof(Actor, ballistic_origin_y) == 0x3c ? 1 : -1];
+typedef char actor_home_yaw_offset[offsetof(Actor, anchor.home.yaw) == 0x20 ? 1 : -1];
+typedef char actor_home_offset_z[offsetof(Actor, anchor.home.local_z) == 0x22 ? 1 : -1];
+typedef char actor_home_offset_x[offsetof(Actor, anchor.home.local_x) == 0x24 ? 1 : -1];
+typedef char actor_linked_actor_slot_offset[
+        offsetof(Actor, anchor.linked_actor.actor_slot) == 0x22 ? 1 : -1];
+typedef char actor_linked_vertex_offset[
+        offsetof(Actor, anchor.linked_actor.vertex_index) == 0x24 ? 1 : -1];
+typedef char actor_attached_object_offset[
+        offsetof(Actor, anchor.object_link.attached_object_slot) == 0x22 ? 1 : -1];
+typedef char actor_vertical_anchor_offset[
+        offsetof(Actor, vertical_anchor_offset) == 0x26 ? 1 : -1];
+typedef char actor_model_scale_x_offset[
+        offsetof(Actor, model_scale_x) == 0x48 ? 1 : -1];
+typedef char actor_model_scale_y_offset[
+        offsetof(Actor, model_scale_y) == 0x4a ? 1 : -1];
+typedef char actor_model_scale_z_offset[
+        offsetof(Actor, model_scale_z) == 0x4c ? 1 : -1];
+typedef char actor_motion_offset[offsetof(Actor, motion) == 0x50 ? 1 : -1];
+typedef char actor_motion_x_offset[offsetof(Actor, motion.vector.vx) == 0x50 ? 1 : -1];
+typedef char actor_motion_z_offset[offsetof(Actor, motion.vector.vz) == 0x54 ? 1 : -1];
+typedef char actor_turn_rate_offset[offsetof(Actor, turn_rate) == 0x58 ? 1 : -1];
+typedef char actor_cache_offset[offsetof(Actor, animation_cache) == 0x5c ? 1 : -1];
+typedef char actor_target_offset[offsetof(Actor, target) == 0x60 ? 1 : -1];
+typedef char actor_movement_yaw_offset[offsetof(Actor, movement_yaw) == 0x64 ? 1 : -1];
+typedef char actor_step_offset[offsetof(Actor, animation_step) == 0x66 ? 1 : -1];
+typedef char actor_ballistic_horizontal_speed_offset[
+        offsetof(Actor, ballistic_horizontal_speed) == 0x68 ? 1 : -1];
+typedef char actor_ballistic_launch_speed_y_offset[
+        offsetof(Actor, ballistic_launch_speed_y) == 0x6a ? 1 : -1];
+typedef char actor_ballistic_acceleration_offset[
+        offsetof(Actor, ballistic_acceleration) == 0x6c ? 1 : -1];
+typedef char actor_action_state_offset[offsetof(Actor, action_state) == 0x70 ? 1 : -1];
+typedef char actor_keep_range_ledge_drop_offset[offsetof(Actor, action_state.keep_range.ledge_drop) == 0x71 ? 1 : -1];
+typedef char actor_action_tail_offset[offsetof(Actor, action_tail) == 0x72 ? 1 : -1];
+typedef char actor_action_tail_signed_offset[offsetof(Actor, action_tail.signed_state) == 0x72 ? 1 : -1];
+typedef char actor_action_tail_unsigned_offset[offsetof(Actor, action_tail.unsigned_state) == 0x72 ? 1 : -1];
+typedef char actor_action_tail_angles_offset[offsetof(Actor, action_tail.angles) == 0x72 ? 1 : -1];
+typedef char actor_action_tail_script_index_offset[offsetof(Actor, action_tail.script.word_index) == 0x72 ? 1 : -1];
+typedef char actor_action_tail_script_effect_cycle_index_offset[offsetof(Actor, action_tail.script.effect_cycle_index) == 0x74 ? 1 : -1];
+typedef char actor_hover_baseline_offset[offsetof(Actor, action_tail.hover.baseline) == 0x78 ? 1 : -1];
+
+typedef struct ActorStateGame {
+    Actor actors[ACTOR_CAPACITY];
+    TargetGroup target_groups[40];
+
+    u8 target_candidate_blob[0x2000];
+    EnumStorage<ActorFlags, u8> actor_overlap_exclusion_flags;
+    CollisionQuery actor_collision_query_flags;
+    TargetGroup *active_group;
+    Actor *current;
+    TargetGroup *other_group;
+    Actor *other_actor;
+    s32 current_actor_slot_index;
+    u32 current_group_index;
+    u32 active_actor_count;
+    u32 actor_update_frame_count;
+    Actor *player_view_target;
+} ActorStateGame;
+
+typedef char actor_state_size[sizeof(ActorStateGame) == 0x93cc ? 1 : -1];
+typedef char actor_state_groups_offset[offsetof(ActorStateGame, target_groups) == 0x60e0 ? 1 : -1];
+typedef char actor_state_target_candidate_blob_offset[
+        offsetof(ActorStateGame, target_candidate_blob) == 0x73a0 ? 1 : -1];
+typedef char actor_state_active_group_offset[offsetof(ActorStateGame, active_group) == 0x93a8 ? 1 : -1];
+typedef char actor_state_current_offset[offsetof(ActorStateGame, current) == 0x93ac ? 1 : -1];
+typedef char actor_state_overlap_exclusion_flags_offset[
+        offsetof(ActorStateGame, actor_overlap_exclusion_flags) == 0x93a0 ? 1 : -1];
+typedef char actor_state_collision_query_flags_offset[
+        offsetof(ActorStateGame, actor_collision_query_flags) == 0x93a4 ? 1 : -1];
+typedef char actor_state_current_actor_slot_index_offset[
+        offsetof(ActorStateGame, current_actor_slot_index) == 0x93b8 ? 1 : -1];
+typedef char actor_state_active_actor_count_offset[
+        offsetof(ActorStateGame, active_actor_count) == 0x93c0 ? 1 : -1];
+typedef char actor_state_update_frame_count_offset[
+        offsetof(ActorStateGame, actor_update_frame_count) == 0x93c4 ? 1 : -1];
+
+enum {
+    ACTOR_DEATH_STATE_ANIMATE = 0,
+    ACTOR_DEATH_STATE_ANIMATION_END = 15,
+    ACTOR_DEATH_STATE_PARKED = 99,
+};
+
+enum {
+    ACTOR_AMBUSH_STATE_WAIT_FOR_PLAYER = 0,
+    ACTOR_AMBUSH_STATE_EMERGE = 1,
+    ACTOR_AMBUSH_STATE_HOLD_TIMER = 2,
+};
+
+extern ActorStateGame actor_status;
+
+typedef struct ActorLoadRecord {
+    ActorSlotState slot_state;
+    u8 group_index;
+    u8 placement_flags;
+    u8 cell_z;
+    u8 cell_x;
+    u8 spawn_chance;
+    EnumStorage<ObjectId, u8> death_drop_object_id;
+    MapLayerMask home_map_layer;
+    u16 home_yaw;
+    u16 home_local_z;
+    u16 home_local_x;
+    u16 vertical_anchor_offset;
+} ActorLoadRecord;
+
+typedef char actor_load_record_size[sizeof(ActorLoadRecord) == 16 ? 1 : -1];
+typedef char actor_load_record_word_20_offset[
+        offsetof(ActorLoadRecord, home_yaw) == 8 ? 1 : -1];
+
+Actor *actor_pool_find_free(void);
+void actor_set_home_position(Actor *actor);
+void actor_disable_type3_transition_actors(void);
+void actor_set_lifecycle_and_home_position(Actor *actor);
+void actor_pool_clear(void);
+void actor_set_target(Actor *actor, TargetCandidate *target);
+void actor_copy_group_defaults(Actor *actor);
+void actor_initialize_from_group(Actor *actor);
+void actor_prepare_and_initialize(Actor *actor);
+void actor_bind_current(Actor *actor);
+void actor_fixup_group_targets(void);
+void actor_load_records(const ActorLoadRecord *records);
+void actor_update_lifecycle_for_player_range(void);
+void actor_update_behavior(void);
+TargetCandidate *actor_find_target_of_type(const TargetGroup *group, ActorTargetType type);
+u8 event_target_stream_find_marker(const TargetCandidate *candidate, u8 marker);
+u8 *event_target_stream_resolve_cursor(Actor *actor);
+void actor_animation_seek_phase(Actor *actor, AnimationClip state, u16 phase,
+                                s32 target_phase, s32 phase_step);
+void actor_select_target_type_in_own_group(Actor *actor, ActorTargetType type);
+void actor_select_best_target(s32 player_distance);
+s32 actor_score_target_candidate(TargetCandidate *target, s32 player_distance);
+void actor_select_target_for_player_distance(void);
+Actor *actor_find_best_in_cone(const VECTOR *position, s16 yaw, s16 pitch,
+                               s32 max_distance, s32 yaw_limit, s32 pitch_limit,
+                               s32 *distance, s32 variation);
+s32 actor_find_overlap_excluding_target_type3(s32 x, s32 y, s32 z,
+                                              s32 radius, s32 height);
+s32 actor_find_overlap(s32 x, s32 y, s32 z, s32 radius, s32 height);
+
+void actor_apply_magic_to_actor(s32 actor_index, u16 power, u16 damage_component_0,
+                                u16 damage_component_1, u16 damage_component_2, u16 damage_component_3,
+                                u16 damage_component_4, u16 damage_component_5, u16 damage_component_6,
+                                u16 damage_component_7, u16 amount, ActorDamageFlags effect_flags,
+                                const VECTOR *position);
+void actor_apply_area_magic(VECTOR *position, s32 minimum_distance, s32 reach,
+                            s32 mode, u16 falloff, u16 power, u16 damage_component_0,
+                            u16 damage_component_1, u16 damage_component_2, u16 damage_component_3, u16 damage_component_4,
+                            u16 damage_component_5, u16 damage_component_6, u16 damage_component_7,
+                            s32 amount_and_flags, ActorDamageFlags effect_flags);
+VECTOR *actor_resolve_group_position(Actor *actor, VECTOR *output);
+s32 actor_sample_rotated_animation_vertex(Actor *actor, s32 vertex_index,
+                                          VECTOR *output);
+s32 actor_compute_target_direction(Actor *actor, const VECTOR *origin, s32 step,
+                                   const VECTOR *target, SVECTOR *direction,
+                                   s32 pitch_override, u16 yaw_limit, s32 iterations);
+void actor_reset_target_and_reselect(void);
+void actor_retarget_or_disable_group_members(s32 group_index);
+void actor_set_animation(AnimationClip animation_id);
+void actor_set_animation_if_changed(AnimationClip animation_id);
+void actor_advance_animation_wrapped(Actor *actor, s16 delta);
+void actor_advance_animation_clamped(Actor *actor, s16 delta);
+Bool32 actor_animation_crossed_phase(const Actor *actor, u16 phase);
+
+CollisionHitFlags actor_move_horizontal_with_collision(SVECTOR *motion,
+    ActorMoveFlags flags);
+void actor_play_target_sound(Actor *actor);
+
+CollisionHitFlags actor_damp_horizontal_motion(s32 decay,
+    ActorMoveFlags move_flags);
+CollisionHitFlags actor_move_with_collision(SVECTOR *motion);
+CollisionHitFlags actor_move_along_heading(s16 angle, s32 speed, s32 step,
+    ActorMoveFlags move_flags);
+s32 actor_start_ballistic_motion(TrajectoryMode mode, s32 target_x,
+                                 s32 target_y, s32 target_z, s32 trajectory_parameter, s32 trajectory_speed);
+void actor_suspend_vertical_motion(void);
+b32 actor_try_damage_player_in_cone(s32 minimum_distance, s32 maximum_distance,
+                                    s32 y_offset, s32 angle_tolerance, u16 damage0,
+                                    u16 damage1, u16 damage2, u16 damage_flags);
+
+CollisionHitFlags actor_turn_and_move_along_heading(s16 angle, s32 speed,
+    s32 range, s32 step, s32 mode, ActorMoveFlags move_flags);
+ActorEulerMoveResult actor_turn_and_move_along_euler_angles(
+    const struct EulerAngles *angles, s32 speed, s32 range, s32 step, s32 mode,
+    ActorMoveFlags move_flags);
+s32 actor_turn_and_move_toward_point(s32 world_x, s32 world_z, s32 speed, s32 range,
+                                     s16 reference_angle, s32 step, s32 mode, ActorMoveFlags move_flags);
+void actor_turn_toward_angle(Actor *actor, s32 target_angle, s32 max_speed,
+                             s32 acceleration);
+
+void actor_update_motion_animation(AnimationClip first,
+                                   AnimationClip reverse, AnimationClip forward,
+                                   AnimationClip fast, AnimationClip slow,
+                                   s32 phase_step);
+void actor_dispatch_group_effect(EffectKind kind, s32 damage_multiplier_tenths,
+                                 s32 position_mode, ...);
+void actor_update_vertical_motion(void);
+void actor_update_frame(void);
+
+#endif

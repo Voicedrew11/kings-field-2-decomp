@@ -1,0 +1,194 @@
+#include <kf/lib/math.h>
+#include <kf/lib/quarter_turn.h>
+#include <kf/game/map_cell.h>
+#include <kf/game/map_cell_pattern.h>
+#include <kf/game/player.h>
+#include <psyq/sdk.h>
+
+enum {
+    PATTERN_END = 0xff,
+    PATTERN_SKIP_BYTE = 0xfe,
+    PATTERN_SKIP_OBJECT = 0xff,
+    PATTERN_LAYER_FLAG_MASK = 0x7f,
+    PATTERN_ORIENTATION_OTHER_BITS_MASK = 0xfc,
+    PATTERN_LIGHTING_FLAGS_MASK = 0xc0
+};
+
+void map_cell_apply_rotated_pattern(MapLayerMask mode, s32 world_x, s32 world_z, s32 angle,
+                                    const MapCellPattern *patterns, s32 variant_index,
+                                    s32 layer_flag)
+{
+    s32 cosine;
+    s32 sine;
+    s32 first_layer_offset;
+    s32 second_layer_offset;
+
+    world_x >>= MAP_CELL_POSITION_SHIFT;
+    world_z >>= MAP_CELL_POSITION_SHIFT;
+    cosine = rcos(angle);
+    sine = rsin(angle);
+    first_layer_offset = (mode == MAP_LAYER_FIRST)
+                                 ? 0 : sizeof(MapOccupancyLayer);
+    second_layer_offset = first_layer_offset == 0
+                                  ? sizeof(MapOccupancyLayer) : 0;
+
+    while (patterns->variant[0].first_collision_shape_id != PATTERN_END) {
+        s32 offset_x = patterns->offset_x;
+        s32 offset_z = patterns->offset_z;
+        s32 cell_x = ((offset_x * cosine - offset_z * sine) >> FIXED12_BITS) +
+            world_x;
+        s32 cell_z = ((offset_z * cosine + offset_x * sine) >> FIXED12_BITS) +
+            world_z;
+        MapOccupancyCell *cell = &pl_ext_7540.map_cells[cell_z][cell_x];
+        const MapCellPatternVariant *variant = &patterns->variant[variant_index];
+        MapOccupancyLayer *first_layer =
+            (MapOccupancyLayer *)((u8 *)cell + first_layer_offset);
+        MapOccupancyLayer *second_layer =
+            (MapOccupancyLayer *)((u8 *)cell + second_layer_offset);
+
+        if (variant->first_collision_shape_id != PATTERN_SKIP_BYTE) {
+            first_layer->collision_shape_id = variant->first_collision_shape_id;
+        }
+        if (variant->second_collision_shape_id != PATTERN_SKIP_BYTE) {
+            second_layer->collision_shape_id = variant->second_collision_shape_id;
+        }
+        if (variant->first_object_index != PATTERN_SKIP_OBJECT) {
+            first_layer->object_index = variant->first_object_index;
+        }
+        if (variant->second_object_index != PATTERN_SKIP_OBJECT) {
+            second_layer->object_index = variant->second_object_index;
+        }
+        if (layer_flag != PATTERN_LIGHTING_UNCHANGED) {
+            first_layer->lighting_index =
+                (first_layer->lighting_index & PATTERN_LAYER_FLAG_MASK) |
+                layer_flag;
+            second_layer->lighting_index =
+                (second_layer->lighting_index & PATTERN_LAYER_FLAG_MASK) |
+                layer_flag;
+        }
+        patterns++;
+    }
+}
+
+void map_cell_copy_rotated_fields(MapLayerMask layer_select, s32 source_x, s32 source_z,
+                                  s32 destination_x, s32 destination_z,
+                                  s32 width, s32 height, s32 rotation, u32 field_mask)
+{
+    MapOccupancyCell *source_row;
+    MapOccupancyCell *destination_row;
+    s32 inner_step;
+    s32 row_step;
+    s32 rows_remaining;
+
+    if (width == MAP_CELL_COPY_DISABLED_WIDTH) {
+        return;
+    }
+
+    rotation = -(rotation >> 10) & MAP_CELL_QUARTER_TURN_MASK;
+    switch (enum_decode<QuarterTurn>(rotation)) {
+    case QUARTER_TURN_0:
+        inner_step = 1;
+        row_step = MAP_WORLD_GRID_SIDE;
+        break;
+    case QUARTER_TURN_1:
+        inner_step = -MAP_WORLD_GRID_SIDE;
+        row_step = 1;
+        destination_z += width - 1;
+        break;
+    case QUARTER_TURN_2:
+        inner_step = -1;
+        row_step = -MAP_WORLD_GRID_SIDE;
+        destination_x += width - 1;
+        destination_z += height - 1;
+        break;
+    case QUARTER_TURN_3:
+        inner_step = MAP_WORLD_GRID_SIDE;
+        row_step = -1;
+        destination_x += height - 1;
+        break;
+    }
+    source_row = &pl_ext_7540.map_cells[source_z][source_x];
+    destination_row = &pl_ext_7540.map_cells[destination_z][destination_x];
+    for (rows_remaining = height; --rows_remaining != -1;) {
+        MapOccupancyCell *source = source_row;
+        MapOccupancyCell *destination;
+        s32 columns_remaining;
+        source_row += MAP_WORLD_GRID_SIDE;
+        destination = destination_row;
+        destination_row += row_step;
+        for (columns_remaining = width; --columns_remaining != -1;) {
+            if ((layer_select & MAP_LAYER_FIRST) != MAP_LAYER_NONE) {
+                if (field_mask & MAP_CELL_COPY_OBJECT_INDEX) {
+                    destination->layer[0].object_index = source->layer[0].object_index;
+                }
+                if (field_mask & MAP_CELL_COPY_ELEVATION) {
+                    destination->layer[0].elevation = source->layer[0].elevation;
+                }
+                if (field_mask & MAP_CELL_COPY_ROTATED_ORIENTATION) {
+                    destination->layer[0].quarter_turns =
+                        (destination->layer[0].quarter_turns &
+                         PATTERN_ORIENTATION_OTHER_BITS_MASK) |
+                        ((source->layer[0].quarter_turns + rotation) &
+                         MAP_CELL_QUARTER_TURN_MASK);
+                }
+                if (field_mask & MAP_CELL_COPY_COLLISION_SHAPE) {
+                    destination->layer[0].collision_shape_id = source->layer[0].collision_shape_id;
+                }
+                if (field_mask & MAP_CELL_COPY_LIGHTING_INDEX) {
+                    destination->layer[0].lighting_index =
+                        (source->layer[0].lighting_index & MAP_CELL_LIGHTING_MASK) |
+                        (destination->layer[0].lighting_index & PATTERN_LIGHTING_FLAGS_MASK);
+                }
+                if (field_mask & MAP_CELL_COPY_LIGHTING_BIT_40) {
+                    destination->layer[0].lighting_index =
+                        (source->layer[0].lighting_index & MAP_CELL_LAYER_FORCES_AXIS_HIT) |
+                        (destination->layer[0].lighting_index
+                         & (u8)~MAP_CELL_LAYER_FORCES_AXIS_HIT);
+                }
+                if (field_mask & MAP_CELL_COPY_LIGHTING_BIT_80) {
+                    destination->layer[0].lighting_index =
+                        (source->layer[0].lighting_index & MAP_CELL_LAYER_REVEALS_OTHER_LAYER) |
+                        (destination->layer[0].lighting_index
+                         & (u8)~MAP_CELL_LAYER_REVEALS_OTHER_LAYER);
+                }
+            }
+            if ((layer_select & MAP_LAYER_SECOND) != MAP_LAYER_NONE) {
+                if (field_mask & MAP_CELL_COPY_OBJECT_INDEX) {
+                    destination->layer[1].object_index = source->layer[1].object_index;
+                }
+                if (field_mask & MAP_CELL_COPY_ELEVATION) {
+                    destination->layer[1].elevation = source->layer[1].elevation;
+                }
+                if (field_mask & MAP_CELL_COPY_ROTATED_ORIENTATION) {
+                    destination->layer[1].quarter_turns =
+                        (destination->layer[1].quarter_turns &
+                         PATTERN_ORIENTATION_OTHER_BITS_MASK) |
+                        ((source->layer[1].quarter_turns + rotation) &
+                         MAP_CELL_QUARTER_TURN_MASK);
+                }
+                if (field_mask & MAP_CELL_COPY_COLLISION_SHAPE) {
+                    destination->layer[1].collision_shape_id = source->layer[1].collision_shape_id;
+                }
+                if (field_mask & MAP_CELL_COPY_LIGHTING_INDEX) {
+                    destination->layer[1].lighting_index =
+                        (source->layer[1].lighting_index & MAP_CELL_LIGHTING_MASK) |
+                        (destination->layer[1].lighting_index & PATTERN_LIGHTING_FLAGS_MASK);
+                }
+                if (field_mask & MAP_CELL_COPY_LIGHTING_BIT_40) {
+                    destination->layer[1].lighting_index =
+                        (source->layer[1].lighting_index & MAP_CELL_LAYER_FORCES_AXIS_HIT) |
+                        (destination->layer[1].lighting_index
+                         & (u8)~MAP_CELL_LAYER_FORCES_AXIS_HIT);
+                }
+                if (field_mask & MAP_CELL_COPY_LIGHTING_BIT_80) {
+                    destination->layer[1].lighting_index =
+                        (source->layer[1].lighting_index & MAP_CELL_LAYER_REVEALS_OTHER_LAYER) |
+                        (destination->layer[1].lighting_index
+                         & (u8)~MAP_CELL_LAYER_REVEALS_OTHER_LAYER);
+                }
+            }
+            source++;
+            destination += inner_step;
+        }
+    }
+}

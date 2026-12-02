@@ -1,0 +1,196 @@
+#include <kf/open/opening.h>
+#include <kf/lib/audio.h>
+#include <kf/lib/cd_file.h>
+#include <kf/lib/display.h>
+#include <kf/lib/overlay.h>
+#include <psyq/cd.h>
+#include <psyq/kernel.h>
+#include <psyq/libc.h>
+#include <psyq/pad.h>
+
+#define OPENING_HEAP_BASE ((u_long *)0x80100000)
+#define OPENING_HEAP_BYTES 0xf8000
+
+enum {
+    OPENING_DATA_BYTES = 0x96000,
+    OPENING_LOAD_ATTEMPTS = 3,
+
+    OPENING_IDLE_FRAMES = 931,
+    OPENING_MASTER_VOLUME = 127,
+
+    OPENING_FADE_STEP = 2,
+    OPENING_FADE_END = 96,
+    OPENING_PROMPT_STEADY_LEVEL = 32,
+    OPENING_CLOSE_FRAMES = 3,
+    OPENING_CLOSE_OT_DEPTH = 200,
+    OPENING_CLOSE_DISPLAY_WIDTH = 320
+};
+
+u8 *overlay_next_request = OVERLAY_MAILBOX;
+
+u8 *op_file;
+u8 open_screen_shade;
+
+extern "C" void main(void)
+{
+    RECT rect;
+    TitleMode prompt_mode = TITLE_ANIMATE;
+    s32 idle_frames = 0;
+    OpeningState state = OPENING_STATE_TITLE_FADE_IN;
+    OpeningChoice choice;
+    s32 frame;
+    s32 data_loaded = 0;
+    u8 *mailbox = OVERLAY_MAILBOX_FLAG;
+
+    ResetCallback();
+    InitHeap((void *)OPENING_HEAP_BASE, OPENING_HEAP_BYTES);
+    CdInit();
+    PadInit(0);
+    ExitCriticalSection();
+    audio_vab_header = (u8 *)malloc(OPENING_VAB_HEADER_BYTES);
+    title_music_buf = (u_long *)malloc(OPENING_TITLE_SEQUENCE_BYTES);
+    movie_snd_score = (u_long *)malloc(OPENING_MOVIE_SEQUENCE_BYTES);
+    audio_initialize();
+    display_initialize();
+    display_current = &display_buffers[0];
+    PutDrawEnv(&display_current->draw);
+    PutDispEnv(&display_current->disp);
+    display_current = &display_buffers[1];
+    PutDrawEnv(&display_current->draw);
+    PutDispEnv(&display_current->disp);
+    if (*mailbox != 1) {
+    play_movies:
+        if (opening_play_movie(0) != 1) {
+            if (opening_play_movie(1) != 1) {
+                opening_play_movie(2);
+            }
+        }
+    }
+    if (!data_loaded) {
+        data_loaded = 1;
+        opening_load_data();
+        opening_open_audio();
+    }
+    SsSetMVol(OPENING_MASTER_VOLUME, OPENING_MASTER_VOLUME);
+    SsSeqSetVol(title_music, OPENING_SEQUENCE_VOLUME, OPENING_SEQUENCE_VOLUME);
+    SsSeqPlay(title_music, SSPLAY_PLAY, 1);
+    for (;;) {
+        display_begin_frame();
+        if (state == OPENING_STATE_TITLE_FADE_IN) {
+            if (opening_draw_title(TITLE_ANIMATE) == TRUE) {
+                state = OPENING_STATE_BANNER_FADE_IN;
+            }
+        } else {
+            opening_draw_title(TITLE_SHOW);
+        }
+        if (state == OPENING_STATE_BANNER_FADE_IN && opening_draw_banner(TITLE_ANIMATE) == TRUE) {
+            break;
+        }
+        if (PadRead(1) != 0) {
+            break;
+        }
+        display_present_frame();
+    }
+    while (PadRead(1) != 0) {
+    }
+    for (;;) {
+        display_begin_frame();
+        opening_draw_title(TITLE_SHOW);
+        opening_draw_banner(TITLE_SHOW);
+        choice = opening_poll_pad(&prompt_mode, &idle_frames);
+        if (choice == OPENING_START_GAME) {
+            *overlay_next_request = OVERLAY_GAME;
+            opening_fade_out(prompt_mode);
+            break;
+        }
+        if (idle_frames >= OPENING_IDLE_FRAMES) {
+            opening_fade_out(prompt_mode);
+            state = OPENING_STATE_TITLE_FADE_IN;
+            opening_title_sweep(TITLE_SWEEP_RESET);
+            opening_draw_title(TITLE_RESET);
+            opening_draw_banner(TITLE_RESET);
+            idle_frames = 0;
+            goto play_movies;
+        }
+        opening_draw_prompt(prompt_mode);
+        display_present_frame();
+    }
+    *overlay_next_request = OVERLAY_GAME;
+    SetDefDrawEnv(&display_buffers[0].draw, 0, 0, OPENING_CLOSE_DISPLAY_WIDTH, DISPLAY_HEIGHT);
+    SetDefDrawEnv(&display_buffers[1].draw, 0, DISPLAY_HEIGHT, OPENING_CLOSE_DISPLAY_WIDTH, DISPLAY_HEIGHT);
+    SetDefDispEnv(&display_buffers[0].disp, 0, DISPLAY_HEIGHT, OPENING_CLOSE_DISPLAY_WIDTH, DISPLAY_HEIGHT);
+    SetDefDispEnv(&display_buffers[1].disp, 0, 0, OPENING_CLOSE_DISPLAY_WIDTH, DISPLAY_HEIGHT);
+    display_buffers[0].draw.isbg = display_buffers[1].draw.isbg = 1;
+    display_current = &display_buffers[0];
+    PutDrawEnv(&display_current->draw);
+    PutDispEnv(&display_current->disp);
+    display_current = &display_buffers[1];
+    PutDrawEnv(&display_current->draw);
+    PutDispEnv(&display_current->disp);
+    for (frame = 0; frame < OPENING_CLOSE_FRAMES; frame++) {
+        display_begin_frame();
+        primitive_buffer_begin_poly_ft4();
+        setTPage(current_poly_ft4, 0, 1, 960, 0);
+        current_poly_ft4->clut = getClut(576, 511);
+        setXYWH(current_poly_ft4, 96, 88, 128, 64);
+        setUVWH(current_poly_ft4, 0, 0, 128, 64);
+        primitive_buffer_commit_poly_ft4(OPENING_CLOSE_OT_DEPTH);
+        display_present_frame();
+    }
+    SsSeqClose(title_music);
+    SsSeqClose(intro_score);
+    SsVabClose(bank_handle);
+    SsEnd();
+    PadStop();
+    ResetGraph(GPU_RESET_KEEP_DISPLAY);
+}
+
+void opening_fade_out(TitleMode prompt_mode)
+{
+    s32 level = 0;
+
+    do {
+        display_begin_frame();
+        open_screen_shade = level;
+        opening_draw_title(TITLE_SHOW);
+        opening_draw_banner(TITLE_SHOW);
+        opening_draw_prompt(prompt_mode);
+        display_present_frame();
+        if (level == OPENING_PROMPT_STEADY_LEVEL) {
+            prompt_mode = TITLE_RESET;
+        }
+        if (level * 2 < OPENING_MASTER_VOLUME) {
+            SsSetMVol(OPENING_MASTER_VOLUME - level * 2, OPENING_MASTER_VOLUME - level * 2);
+        }
+        level += OPENING_FADE_STEP;
+    } while (level < OPENING_FADE_END);
+    SsSeqStop(title_music);
+    SsSeqSetVol(title_music, 0, 0);
+    SsSetMVol(0, 0);
+}
+
+void opening_load_data(void)
+{
+    char file_name[10] = "OPU.D";
+    u32 pad;
+    s32 attempt;
+    s32 frame;
+
+    for (frame = 0; frame < 10; frame++) {
+        VSync(0);
+        pad = PadRead(1);
+    }
+    if ((pad & PADRup) && (pad & PADRright) && (pad & PADRdown) && (pad & PADRleft)) {
+        file_name[2] = '.';
+        file_name[3] = 'D';
+        file_name[4] = '\0';
+    }
+    while (PadRead(1) != 0) {
+    }
+    op_file = (u8 *)malloc(OPENING_DATA_BYTES);
+    for (attempt = OPENING_LOAD_ATTEMPTS - 1; attempt != -1; attempt--) {
+        if (cd_file_load_into((u_long *)op_file, file_name) == CD_LOADED) {
+            break;
+        }
+    }
+}

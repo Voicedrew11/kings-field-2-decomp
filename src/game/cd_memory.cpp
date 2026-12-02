@@ -1,0 +1,139 @@
+#include <kf/lib/memory_layout.h>
+#include <kf/lib/null.h>
+#include <kf/game/cd.h>
+#include <kf/game/memory.h>
+#include <kf/game/menu.h>
+#include <psyq/kernel.h>
+#include <psyq/libc.h>
+#include <psyq/pad.h>
+#include <psyq/sdk.h>
+
+enum {
+    CD_PATH_BYTES = 64
+};
+
+#define CD_EVENT_CLASS_CDROM 0xf0000003
+#define CD_EVENT_CLASS_VSYNC_COUNTER 0xf2000003
+enum {
+    CD_EVENT_SPEC_INTERRUPT = 0x0002,
+    CD_EVENT_SPEC_COMPLETE = 0x0020,
+    CD_EVENT_SPEC_DATA_READY = 0x0040,
+    CD_EVENT_SPEC_ERROR = 0x8000,
+    CD_EVENT_MODE_INTERRUPT = 0x1000
+};
+
+char cd_path_prefix[5] = "\\CD\\";
+char cd_version_suffix[3] = ";1";
+
+u8 startup_in_progress;
+
+u8 g_resource_space[GAME_RESOURCE_ARENA_CAPACITY];
+
+CdMemory cdrom_ctl;
+
+u8 *cd_file_load(const char *name)
+{
+    char path[CD_PATH_BYTES];
+    CdlFILE file;
+    u32 size;
+    u8 *payload;
+
+    memcpy((void *)path, (const void *)cd_path_prefix, sizeof cd_path_prefix);
+    strcat(path, name);
+    strcat(path, cd_version_suffix);
+    cd_request_wait_idle();
+    if (CdSearchFile(&file, path) == NULL) {
+        cd_report_error(CD_ERROR_SEARCH);
+    }
+    size = (file.size + CD_SECTOR_BYTES - 1) & -CD_SECTOR_BYTES;
+    payload = memory_allocate(size);
+    cd_read_sectors(&file.pos, (u_long *)payload, size >> CD_SECTOR_SHIFT);
+    return payload;
+}
+
+s32 cd_file_load_into(u_long *destination, const char *name, u32 size)
+{
+    char path[CD_PATH_BYTES];
+    CdlFILE file;
+
+    CdlLOC start;
+
+    memcpy((void *)path, (const void *)cd_path_prefix, sizeof cd_path_prefix);
+    strcat(path, name);
+    strcat(path, cd_version_suffix);
+    cd_request_wait_idle();
+    if (CdSearchFile(&file, path) == NULL) {
+        cd_report_error(CD_ERROR_SEARCH);
+    }
+    if (size == 0) {
+        size = file.size;
+    }
+    cd_read_sectors(&file.pos, destination,
+                    (size + CD_SECTOR_BYTES - 1) >> CD_SECTOR_SHIFT);
+    return 0;
+}
+
+enum {
+
+    CD_ARCHIVE_TABLE_EXTRA_BYTES = 0x40
+};
+
+void cd_archive_open(u16 slot, const char *name)
+{
+    u16 table[(CD_SECTOR_BYTES + CD_ARCHIVE_TABLE_EXTRA_BYTES) / 2];
+    CdlFILE file;
+    char path[CD_PATH_BYTES];
+    CdArchive *archive = &cdrom_ctl.archives[slot];
+
+    memcpy((void *)path, (const void *)cd_path_prefix, sizeof cd_path_prefix);
+    strcat(path, name);
+    strcat(path, cd_version_suffix);
+    if (CdSearchFile(&file, path) == NULL) {
+        printf("CdSearchFile error  FileName=%s\n", path);
+    }
+    archive->extent.pos = file.pos;
+    archive->extent.size = file.size;
+    cd_extent_read_into((u_long *)table, &archive->extent, CD_SECTOR_BYTES);
+    archive->sector_offsets = (u16 *)memory_allocate((table[0] + 1) * 2);
+    resource_copy_halfwords(archive->sector_offsets, &table[1], table[0] + 1);
+}
+
+void cd_initialize(void)
+{
+    CdRequest *request;
+    s32 index;
+
+    EnterCriticalSection();
+    cdrom_ctl.state.vsync_count = 0;
+    cdrom_ctl.state.vsync_event = OpenEvent(CD_EVENT_CLASS_VSYNC_COUNTER, CD_EVENT_SPEC_INTERRUPT,
+        CD_EVENT_MODE_INTERRUPT, cd_vsync_handler);
+    EnableEvent(cdrom_ctl.state.vsync_event);
+    cdrom_ctl.state.frame_count = 0;
+    request = cdrom_ctl.state.requests;
+    for (index = 0; index < CD_REQUEST_CAPACITY; index++) {
+        request->kind = CD_REQUEST_IDLE;
+        request->phase = CD_REQUEST_PHASE_SEEK;
+        request++;
+    }
+    cdrom_ctl.state.tail = cdrom_ctl.state.current = cdrom_ctl.state.requests;
+    cdrom_ctl.state.error_event = OpenEvent(CD_EVENT_CLASS_CDROM, CD_EVENT_SPEC_ERROR,
+        CD_EVENT_MODE_INTERRUPT, cd_error_handler);
+    cdrom_ctl.state.complete_event = OpenEvent(CD_EVENT_CLASS_CDROM, CD_EVENT_SPEC_COMPLETE,
+        CD_EVENT_MODE_INTERRUPT, cd_complete_handler);
+    cdrom_ctl.state.data_ready_event = OpenEvent(CD_EVENT_CLASS_CDROM, CD_EVENT_SPEC_DATA_READY,
+        CD_EVENT_MODE_INTERRUPT, cd_data_ready_handler);
+    EnableEvent(cdrom_ctl.state.error_event);
+    EnableEvent(cdrom_ctl.state.complete_event);
+    EnableEvent(cdrom_ctl.state.data_ready_event);
+    ExitCriticalSection();
+}
+
+void cd_close_events(void)
+{
+    EnterCriticalSection();
+    CloseEvent(cdrom_ctl.state.vsync_event);
+    CloseEvent(cdrom_ctl.state.error_event);
+    CloseEvent(cdrom_ctl.state.complete_event);
+    CloseEvent(cdrom_ctl.state.data_ready_event);
+    ExitCriticalSection();
+}

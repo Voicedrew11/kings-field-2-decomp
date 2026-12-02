@@ -1,0 +1,1331 @@
+#include <kf/game/event_stream.h>
+#include <kf/game/game.h>
+#include <kf/lib/null.h>
+#include <kf/game/map_object.h>
+#include <kf/game/player.h>
+#include <kf/game/actor.h>
+#include <kf/game/callback.h>
+#include <kf/game/event_counter.h>
+#include <kf/game/event_state.h>
+#include <kf/game/graphics.h>
+#include <kf/game/map_cell.h>
+#include <kf/game/menu.h>
+#include <kf/lib/math.h>
+#include <kf/game/audio.h>
+#include <kf/game/cd.h>
+#include <kf/game/collision_cache.h>
+#include <kf/game/effect.h>
+#include <kf/game/notify.h>
+#include <kf/game/resources.h>
+#include <stdarg.h>
+#include <psyq/sdk.h>
+#include <psyq/pad.h>
+#include <kf/game/card.h>
+#include <kf/game/card_payload.h>
+#include <psyq/libc.h>
+
+u8 event_magic_unlock_ids_5a[8] = {
+    7, 8, 9, 10, 0xff, 0, 0, 0
+};
+
+u8 event_magic_unlock_ids_5b[8] = {
+    14, 15, 0, 13, 0xff, 0, 0, 0
+};
+
+u8 event_magic_unlock_ids_5c[8] = {
+    16, 1, 2, 3, 0xff, 0, 0, 0
+};
+
+u8 event_magic_unlock_ids_5d[8] = {
+    4, 17, 5, 6, 0xff, 0, 0, 0
+};
+
+u8 event_magic_unlock_ids_5e[8] = {
+    18, 19, 11, 12, 0xff, 0, 0, 0
+};
+
+u8 event_item_counters_table[ITEM_ID_COUNT];
+
+typedef void (*EventCommandCallback)(const VECTOR *position,
+                                     const PlayerViewRotation *rotation,
+                                     ObjectId command);
+
+MapObject *event_spawn_effect_object(MapObject *event, ObjectId object_id)
+{
+    MapObject *object = map_object_effect_pool_acquire(MAP_OBJECT_EVENT_POOL_FIRST,
+                                                         MAP_OBJECT_EVENT_POOL_SIZE, -1);
+
+    event->tail.params.event_effect.effect_object_index = (object - map_objects_slots.objects) - (MAP_OBJECT_EVENT_POOL_FIRST - (1 << 8));
+    object->object_id = object_id;
+    object->tail.params.fields.event_mask = MAP_OBJECT_EVENT_DISARMED;
+    return object;
+}
+
+enum {
+
+    EVENT_CONTROL_OBJECT_LOW_NONE = EVENT_CONTROL_OBJECT_NONE & 0xff,
+
+    EVENT_SCENE_SOUND_ID = 0x8009,
+    EVENT_SCENE_SOUND_VOLUME = 110
+};
+void event_scene_command_dispatch(const VECTOR *position,
+                                  const PlayerViewRotation *rotation,
+                                  ObjectId command)
+{
+    s32 index;
+    s32 object_control_offset;
+    const u8 *magic_ids;
+
+    cur_evt_state.interaction_handled = FALSE;
+    switch (command) {
+    case ITEM_ELFS_KEY:
+    case ITEM_PIRATES_KEY:
+    case ITEM_SKULL_KEY:
+    case ITEM_JAIL_KEY:
+    case ITEM_HARVINES_KEY:
+    case ITEM_MAGICIANS_KEY:
+    case ITEM_SILVER_KEY:
+    case ITEM_GOLD_KEY:
+    case ITEM_SHRINE_KEY:
+        index = 0;
+        for (;;) {
+            MapObject *object;
+            EnumStorage<MapObjectMarkerCheck, s32> status;
+
+            index = map_object_find_interaction_target(index, position, 800, 1700,
+                                   rotation->angles[1], 512);
+            if (index == -1) {
+                break;
+            }
+            object = &map_objects_slots.objects[index];
+            status = map_object_check_and_consume_marker(object, enum_encode<s32>(command));
+            switch (status) {
+            case MAP_OBJECT_MARKER_CONSUMED:
+                audio_play_marker_consumed_sound();
+                cur_evt_state.interaction_handled = TRUE;
+                break;
+            case MAP_OBJECT_MARKER_MISMATCH:
+                notify_enqueue(object->tail.params.notification.linked_notification);
+                cur_evt_state.interaction_handled = TRUE;
+                break;
+            case MAP_OBJECT_MARKER_REFUSED:
+                notify_enqueue(NOTIFICATION_SOCKET_REFUSED);
+                cur_evt_state.interaction_handled = TRUE;
+                break;
+            case MAP_OBJECT_MARKER_NOT_APPLICABLE:
+            default:
+                index++;
+                continue;
+            }
+            break;
+        }
+        break;
+    case ITEM_MOON_KEY:
+        object_control_offset = offsetof(EventControlFields, object_slots[0]);
+        goto object_control_action;
+    case ITEM_STAR_KEY:
+        object_control_offset = offsetof(EventControlFields, object_slots[1]);
+        goto object_control_action;
+    case ITEM_SUN_KEY:
+        object_control_offset = offsetof(EventControlFields, object_slots[2]);
+object_control_action:
+        index = map_object_find_interaction_target(0, position, 800, 1700,
+                               rotation->angles[1], 512);
+        if (index != -1) {
+            MapObject *object = &map_objects_slots.objects[index];
+
+            if (object->object_id == OBJECT_CONTROL_SOCKET) {
+                if (object->tail.params.event_effect.pending_event_command != OBJECT_NONE) {
+                    break;
+                }
+                object->tail.params.event_effect.pending_event_command = command;
+                object->action_timer = 0;
+                ((EventControlObjectSlot *)&cur_evt_state.control.bytes[object_control_offset])->object_index =
+                    object - map_objects_slots.objects;
+                ((EventControlObjectSlot *)&cur_evt_state.control.bytes[object_control_offset])->resource_id =
+                    asset_status.active_resource_ids[RESOURCE_SLOT_MAP_REGION];
+                cur_evt_state.interaction_handled = TRUE;
+                game_counter_decrement(command);
+                object->action_scratch.trigger_latch = MAP_OBJECT_LATCH_CLEAR;
+                event_spawn_effect_object(object, command);
+            } else if (map_object_check_and_consume_marker(object, enum_encode<s32>(command)) == MAP_OBJECT_MARKER_MISMATCH) {
+                notify_enqueue(object->tail.params.notification.linked_notification);
+                cur_evt_state.interaction_handled = TRUE;
+            }
+        }
+        break;
+    case ITEM_MOON_GATE:
+        object_control_offset = offsetof(EventControlFields, object_slots[0]);
+        goto transition_action;
+    case ITEM_STAR_GATE:
+        object_control_offset = offsetof(EventControlFields, object_slots[1]);
+        goto transition_action;
+    case ITEM_SUN_GATE:
+        object_control_offset = offsetof(EventControlFields, object_slots[2]);
+transition_action: {
+            u8 previous_value;
+            MapObject *object;
+            struct VecXZi forward;
+            u16 object_index;
+            s16 yaw;
+
+            if (asset_status.active_resource_ids[RESOURCE_SLOT_MAP_REGION] == 7 ||
+                cur_evt_state.control.bytes[object_control_offset] == EVENT_CONTROL_OBJECT_LOW_NONE ||
+                cur_avatar_status.vitals.current_mp < 10) {
+                break;
+            }
+            cur_avatar_status.vitals.current_mp -= 10;
+            render_frames_with_color_overlay(COLOR_OVERLAY_ADD, 0, FIXED12_ONE, 256);
+            actor_disable_type3_transition_actors();
+            previous_value = ((EventControlObjectSlot *)&cur_evt_state.control.bytes[object_control_offset])->resource_id;
+            do {
+                cd_request_yield();
+                resource_advance_transition();
+            } while (asset_status.transition_active);
+            if (previous_value != asset_status.active_resource_ids[RESOURCE_SLOT_MAP_REGION]) {
+                resource_request_transition(previous_value, previous_value, previous_value,
+                          RESOURCE_REQUEST_KEEP, RESOURCE_REQUEST_KEEP, RESOURCE_OFFSET_NO_SHIFT, RESOURCE_OFFSET_NO_SHIFT, RESOURCE_OFFSET_NO_SHIFT);
+            } else {
+                resource_request_transition(RESOURCE_REQUEST_KEEP, RESOURCE_REQUEST_KEEP, previous_value, RESOURCE_REQUEST_KEEP, RESOURCE_REQUEST_KEEP,
+                          RESOURCE_OFFSET_NO_SHIFT, RESOURCE_OFFSET_NO_SHIFT, RESOURCE_OFFSET_NO_SHIFT);
+            }
+            do {
+                cd_request_yield();
+                resource_advance_transition();
+            } while (asset_status.transition_active);
+            cd_request_wait_idle();
+
+            object_index = ((EventControlObjectSlot *)&cur_evt_state.control.bytes[object_control_offset])->object_index;
+            object = &map_objects_slots.objects[object_index];
+            angle_to_forward_xz(object->rotation.vy, &forward);
+            vector2i_scale_shift11(1024, &forward);
+            cur_avatar_status.death_state = PLAYER_REACTION_NORMAL;
+            cur_avatar_status.view_rotation_offset.components[2] = 0;
+            cur_avatar_status.view_rotation_offset.components[1] = 0;
+            cur_avatar_status.view_rotation_offset.components[0] = 0;
+            cur_avatar_status.camera_rotation = cur_avatar_status.camera_rotation_target;
+            cur_avatar_status.camera_position.vx = object->position.vx + forward.x;
+            cur_avatar_status.camera_position.vz = object->position.vz + forward.z;
+            cur_avatar_status.camera_position.vy = object->position.vy;
+            yaw = object->rotation.vy + ANGLE_HALF_TURN;
+            cur_evt_state.interaction_handled = TRUE;
+            cur_avatar_status.camera_rotation_target.angles[1] = yaw;
+            cur_avatar_status.camera_rotation.angles[1] = yaw;
+            render_frames_with_color_overlay(COLOR_OVERLAY_ADD, FIXED12_ONE, FIXED12_ONE, 0);
+            if (scene_display_sys.asset_registry_entries[MO_ON_DEMAND_MODEL_SLOT] == NULL) {
+                resource_tmd_queue_read(RESOURCE_ARCHIVE_MO, MO_ON_DEMAND_MODEL_ENTRY, MO_ON_DEMAND_MODEL_SLOT);
+            }
+            render_frames_with_color_overlay(COLOR_OVERLAY_ADD, FIXED12_ONE, 0, -256);
+            render_set_color_overlay(COLOR_OVERLAY_OFF, 0, 0, 0);
+            resource_request_transition(RESOURCE_REQUEST_KEEP, RESOURCE_REQUEST_KEEP, RESOURCE_REQUEST_KEEP, previous_value, previous_value,
+                      RESOURCE_OFFSET_NO_SHIFT, RESOURCE_OFFSET_NO_SHIFT, RESOURCE_OFFSET_NO_SHIFT);
+            break;
+        }
+    case ITEM_RHOMBUS_KEY:
+        index = map_object_find_interaction_target(0, position, 800, 1700,
+                               rotation->angles[1], 512);
+        if (index != -1) {
+            MapObject *object = &map_objects_slots.objects[index];
+
+            if (object->object_id == OBJECT_ITEM_RECEPTACLE) {
+                if (object->tail.params.event_effect.pending_event_command == OBJECT_NONE) {
+                    object->tail.params.event_effect.pending_event_command = command;
+                    object->action_timer = 0;
+                    cur_evt_state.interaction_handled = TRUE;
+                    game_counter_decrement(command);
+                    event_spawn_effect_object(object, command);
+                }
+            } else if (map_object_check_and_consume_marker(object, enum_encode<s32>(command)) == MAP_OBJECT_MARKER_MISMATCH) {
+                notify_enqueue(object->tail.params.notification.linked_notification);
+                cur_evt_state.interaction_handled = TRUE;
+            }
+        }
+        break;
+    case ITEM_MAP_MARKER_EFFECT:
+        cur_avatar_status.map_marker_visual_effect_timer = 1200;
+        game_counter_decrement(ITEM_MAP_MARKER_EFFECT);
+        cur_evt_state.interaction_handled = TRUE;
+        break;
+    case ITEM_MARKER_SIGNAL:
+        index = map_object_find_interaction_target(0, position, 800, 1700,
+                               rotation->angles[1], 512);
+        if (index != -1) {
+            MapObject *object = &map_objects_slots.objects[index];
+
+            if (object->object_id == OBJECT_MARKER_SIGNAL_RECEIVER) {
+                map_object_apply_marker_signal(object->tail.params.marker.marker_id);
+            }
+            cur_evt_state.interaction_handled = TRUE;
+        }
+        audio_play_sound_at_volume_100(8);
+        break;
+    case ITEM_LOCATE_ITEMS:
+    {
+        MapObject *scan = map_objects_slots.objects;
+        MapObject *nearest = NULL;
+        s32 nearest_distance = 999999;
+        s32 remaining = MAP_OBJECT_CAPACITY - 1;
+
+        for (; remaining != -1; scan++, remaining--) {
+            MapObject *object = scan;
+            ObjectId object_id = object->object_id;
+            s32 distance;
+
+            if (object_id < ITEM_EMPTY_CONTAINER) {
+                continue;
+            }
+            if (object_id >= ITEM_MAP_MARKER_EFFECT) {
+                if (object_id >= ITEM_CRYSTAL_SHARD) {
+                    continue;
+                }
+                if (object_id < ITEM_FIRE_CRYSTAL) {
+                    continue;
+                }
+            }
+            distance = vector_distance_between_with_reach(&object->position, 25000,
+                                     &cur_avatar_status.camera_position, 0, 0);
+            if (distance >= 0 && distance < nearest_distance) {
+                nearest = object;
+                nearest_distance = distance;
+            }
+        }
+        if (nearest != NULL) {
+            VECTOR sound_position;
+
+            sound_position.vx = nearest->position.vx;
+            sound_position.vz = nearest->position.vz;
+            sound_position.vy = nearest->position.vy +
+                4 * (nearest->position.vy - sound_status.listener_position.vy);
+            audio_play_spatial_range(EVENT_SCENE_SOUND_ID, &nearest->position, EVENT_SCENE_SOUND_VOLUME,
+                                     25000, 29000, 0);
+            cur_evt_state.interaction_handled = TRUE;
+        }
+        break;
+    }
+    case ITEM_FIRE_CRYSTAL:
+        magic_ids = event_magic_unlock_ids_5a;
+        goto magic_action;
+    case ITEM_WATER_CRYSTAL:
+        magic_ids = event_magic_unlock_ids_5b;
+        goto magic_action;
+    case ITEM_EARTH_CRYSTAL:
+        magic_ids = event_magic_unlock_ids_5c;
+        goto magic_action;
+    case ITEM_WIND_CRYSTAL:
+        magic_ids = event_magic_unlock_ids_5d;
+        goto magic_action;
+    case ITEM_LIGHT_CRYSTAL:
+        magic_ids = event_magic_unlock_ids_5e;
+magic_action: {
+            MapObject *object;
+            VECTOR near_position;
+            VECTOR far_position;
+            s32 fraction;
+            s32 spin;
+            EffectKind magic_id;
+            MagicRecord *magic_record;
+
+            for (;;) {
+                magic_id = enum_decode<EffectKind>(*magic_ids++);
+                if (magic_id == MAGIC_NONE) {
+                    goto invoke_callback;
+                }
+                magic_record = &effect_status.magic_records[enum_encode<s32>(magic_id)];
+                if (magic_record->menu_available == 0) {
+                    magic_record->menu_available = 1;
+                    break;
+                }
+            }
+            object = map_object_effect_pool_acquire(
+            MAP_OBJECT_SCATTER_POOL_FIRST, MAP_OBJECT_EFFECT_POOL_SIZE,
+            map_objects_slots.next_spawn_sequence);
+            map_object_reset(object);
+            game_counter_decrement(command);
+            object->object_id = command;
+            object->render_queue_mode = RENDER_QUEUE_BLEND_ADD;
+            object->layer_mask = MAP_LAYER_BOTH;
+            object->action = MAP_OBJECT_OP_NONE;
+            object->lighting_override_index = LIGHTING_UNLIT_ADDITIVE;
+            object->rotation.vz = 0;
+            object->rotation.vy = 0;
+            object->rotation.vx = 0;
+
+            scene_position_from_camera_offset(0, 200, 1500, cur_avatar_status.camera_rotation.angles[0],
+                      cur_avatar_status.camera_rotation.angles[1], 0, 0,
+                      &far_position);
+            scene_position_from_camera_offset(0, 200, 1000, cur_avatar_status.camera_rotation.angles[0],
+                      cur_avatar_status.camera_rotation.angles[1], 0, 0,
+                      &near_position);
+            spin = 0;
+            for (fraction = 0; fraction < FIXED12_ONE; fraction += 64) {
+                scene_pose_interpolate(object, &near_position,
+                          &far_position, NULL, NULL, fraction);
+                object->rotation.vy += spin;
+                spin += 4;
+                object->lighting_blend_q12 = (rsin(fraction << 6) >> 2) + 1024;
+                cd_request_service_vab();
+                cd_request_service_stream();
+                render_game_frame(NULL, NULL);
+            }
+
+            goto decay_update;
+            for (;;) {
+                cd_request_service_vab();
+                cd_request_service_stream();
+                render_game_frame(NULL, NULL);
+decay_update:
+                object->lighting_blend_q12 -= 64;
+                object->rotation.vy += spin;
+                spin += 8;
+                if ((s16)object->lighting_blend_q12 <= 0) {
+                    break;
+                }
+            }
+            object->lighting_blend_q12 = 0;
+            for (;;) {
+                object->rotation.vy += spin;
+                object->lighting_blend_q12 += 128;
+                spin += 8;
+                if (object->lighting_blend_q12 >= FIXED12_ONE) {
+                    break;
+                }
+                cd_request_service_vab();
+                cd_request_service_stream();
+                render_game_frame(NULL, NULL);
+            }
+            object->object_id = OBJECT_NONE;
+            notify_enqueue(NOTIFICATION_MAGIC_LEARNED);
+            cur_evt_state.interaction_handled = TRUE;
+            break;
+        }
+    case ITEM_EMPTY_CONTAINER:
+        if (collision_probe_forward_shape_0x20(position,
+                                               (const struct EulerAngles *)rotation) == 0) {
+            index = map_object_find_interaction_target(0, position, 800, 1700,
+                                   rotation->angles[1], 512);
+            if (index == -1) {
+                break;
+            }
+            if (map_objects_slots.objects[index].object_id != OBJECT_CONTAINER_REFILL) {
+                break;
+            }
+        }
+        if (!game_counter_increment(ITEM_RESTORE_HP_100)) {
+            notify_enqueue(NOTIFICATION_REFILL_REFUSED);
+            game_counter_decrement(ITEM_EMPTY_CONTAINER);
+        }
+        cur_evt_state.interaction_handled = TRUE;
+        break;
+    case ITEM_INSPECTION:
+    {
+        EnumStorage<MapLayerMask, s32> side =
+            cur_avatar_status.map_layer_index == 0 ? MAP_LAYER_FIRST : MAP_LAYER_SECOND;
+        s32 actor_distance;
+        Actor *actor = actor_find_best_in_cone(position, rotation->angles[1],
+                                       rotation->angles[0], 8000, 500, 500,
+                                       &actor_distance, -1);
+
+        if (actor != NULL && actor->current_map_layer == side) {
+            menu_show_transition_image(RESOURCE_ARCHIVE_ITEM, actor->definition_id + 240);
+            cur_evt_state.interaction_handled = TRUE;
+            break;
+        }
+        {
+            s32 remaining;
+            MapObject *scan;
+
+            for (scan = map_objects_slots.objects,
+                 remaining = MAP_OBJECT_CAPACITY - 1;
+                 remaining != -1; remaining--, scan++) {
+                MapObject *object = scan;
+
+                if (map_objects_slots.templates[enum_encode<u16>(object->object_id)].collision_kind != MAP_OBJECT_OP_SCENE_INSPECT ||
+                    object->action_scratch.saved_layer.layer_mask != side) {
+                    continue;
+                }
+                if (player_camera_within_map_region(object->position.vx >> MAP_CELL_POSITION_SHIFT,
+                                  object->position.vz >> MAP_CELL_POSITION_SHIFT,
+                                  object->tail.params.scene_inspect.region_width,
+                                  object->tail.params.scene_inspect.region_depth, MAP_REGION_HEIGHT_ANY)) {
+                    menu_show_transition_image(RESOURCE_ARCHIVE_ITEM, object->tail.params.scene_inspect.transition_image_id + 510);
+                    cur_evt_state.interaction_handled = TRUE;
+                    break;
+                }
+            }
+        }
+        break;
+    }
+    case ITEM_FULL_MP_TIMER:
+        game_counter_decrement(ITEM_FULL_MP_TIMER);
+        cur_avatar_status.full_mp_timer = 900;
+        cur_evt_state.interaction_handled = TRUE;
+        break;
+    case ITEM_MAGIC_BOOST_TIMER:
+        game_counter_decrement(ITEM_MAGIC_BOOST_TIMER);
+        cur_avatar_status.magic_boost_timer = 900;
+        cur_evt_state.interaction_handled = TRUE;
+        player_recalculate_combat_stats();
+        break;
+    default:
+
+        break;
+    }
+
+invoke_callback:
+    ((EventCommandCallback)asset_status.active_table[2])(
+        position, rotation, command);
+    if (!cur_evt_state.interaction_handled) {
+        notify_enqueue(NOTIFICATION_NOTHING_HAPPENS);
+    }
+    player_clear_motion();
+}
+
+b32 game_counter_decrement(ObjectId index)
+{
+    if (event_item_counters_table[enum_encode<s32>(index)] != 0) {
+        event_item_counters_table[enum_encode<s32>(index)]--;
+        return FALSE;
+    }
+
+    return TRUE;
+}
+
+b32 game_counter_increment(ObjectId index)
+{
+    if (event_item_counters_table[enum_encode<s32>(index)] < 99) {
+        event_item_counters_table[enum_encode<s32>(index)]++;
+        asset_status.active_table[6]();
+        return FALSE;
+    }
+
+    notify_enqueue(NOTIFICATION_CANNOT_CARRY_MORE);
+    return TRUE;
+}
+
+void color_overlay_transition(s32 step, s32 first, s32 second, s32 third,
+                              s32 target_first, s32 target_second,
+                              s32 target_third)
+{
+    s32 fraction = 0;
+
+    do {
+        s32 current_first;
+        s32 current_second;
+        s32 current_third;
+
+        reset_collision_rows_and_overlay();
+        current_first = fixed_lerp_q12(first, target_first, fraction);
+        current_second = fixed_lerp_q12(second, target_second, fraction);
+        current_third = fixed_lerp_q12(third, target_third, fraction);
+        accumulate_color_overlay(current_first, current_second, current_third, FIXED12_ONE / 2);
+        render_game_frame(NULL, NULL);
+        fraction += step;
+    } while (fraction < FIXED12_ONE);
+
+    reset_collision_rows_and_overlay();
+    accumulate_color_overlay(target_first, target_second, target_third, FIXED12_ONE / 2);
+    render_game_frame(NULL, NULL);
+}
+
+enum {
+
+    EVENT_POSE_YAW_SNAP_LOW = 256,
+    EVENT_POSE_YAW_SNAP_HIGH = 3840,
+
+    EVENT_POSE_SPIN_STEP = 64,
+    EVENT_POSE_HOLD_STEP = 64,
+    EVENT_POSE_HOLD_LIMIT = 256,
+
+    EVENT_POSE_RETURN_TOLERANCE = 128,
+    EVENT_POSE_RETURN_STEP = 256
+};
+void event_map_object_interact(MapObject *object, ...)
+{
+    va_list arguments;
+    s32 spawn_object_id;
+    s32 spawned_id = -1;
+    const MapObjectTemplate *object_template;
+    SVECTOR next_angles;
+    SVECTOR first_angles;
+    VECTOR next_position;
+    VECTOR first_position;
+    s32 first_yaw;
+    s32 target_yaw;
+    s16 initial_render_depth_offset;
+    s16 target_render_depth_offset;
+    s32 fraction;
+    u32 previous_buttons;
+    u32 buttons;
+    s32 hold_steps = 0;
+
+    if (object == NULL) {
+        va_start(arguments, object);
+        spawn_object_id = va_arg(arguments, s32);
+        va_end(arguments);
+        spawned_id = spawn_object_id;
+        object = map_object_effect_pool_acquire(
+            MAP_OBJECT_SCATTER_POOL_FIRST, MAP_OBJECT_EFFECT_POOL_SIZE,
+            map_objects_slots.next_spawn_sequence);
+        map_object_reset(object);
+        object->object_id = enum_decode<ObjectId>(spawn_object_id);
+        object->layer_mask = MAP_LAYER_BOTH;
+        object->action = MAP_OBJECT_OP_NONE;
+        object->rotation.vz = 0;
+        object->rotation.vy = 0;
+        object->rotation.vx = 0;
+        object->tail.params.fields.event_mask = MAP_OBJECT_EVENT_ARMED;
+    }
+
+    object_template = &map_objects_slots.templates[enum_encode<u16>(object->object_id)];
+    initial_render_depth_offset = object->render_depth_offset;
+    if (object->tail.params.fields.event_mask != MAP_OBJECT_EVENT_ARMED) {
+        return;
+    }
+    if (object_template->kind == MAP_OBJECT_KIND_GOLD) {
+        notify_enqueue(NOTIFICATION_PAYLOAD_ID, object->tail.params.gold_reward.gold_amount);
+        object->object_id = OBJECT_NONE;
+        cur_avatar_status.gold += object->tail.params.gold_reward.gold_amount;
+        return;
+    }
+
+    if (object->action == MAP_OBJECT_OP_OFFSET_MOTION && object->object_id == ITEM_RHOMBUS_KEY) {
+        MapObject *child = &map_objects_slots.objects[object->action_scratch.object_index];
+        MapObject *next = &map_objects_slots.objects[
+            child->tail.params.fields.linked_object.bytes.high];
+        if (next->action == MAP_OBJECT_OP_SIGNAL_DOOR && next->action_timer != 0) {
+            return;
+        }
+    }
+    if (object->object_id == OBJECT_GUARDING_WEAPON_PLACED) {
+        object->object_id = ITEM_GUARDING_WEAPON;
+    }
+
+    first_yaw = cur_avatar_status.camera_rotation.angles[0] & ANGLE_WRAP_MASK;
+    target_yaw = first_yaw;
+    if (first_yaw < ANGLE_HALF_TURN) {
+        if (first_yaw > EVENT_POSE_YAW_SNAP_LOW) {
+            target_yaw = EVENT_POSE_YAW_SNAP_LOW;
+        }
+    } else if (first_yaw < EVENT_POSE_YAW_SNAP_HIGH) {
+        target_yaw = EVENT_POSE_YAW_SNAP_HIGH;
+    }
+    previous_buttons = PadRead(1);
+    target_render_depth_offset = (-object_template->params.pose.depth_offset) / 4 - 200;
+
+    if (spawned_id != -1) {
+        scene_position_from_camera_offset(0, 500, 1500, target_yaw,
+                      cur_avatar_status.camera_rotation.angles[1],
+                      object_template->params.pose.height_offset,
+                      object_template->params.pose.depth_offset,
+                      &object->position);
+    } else {
+        first_angles = object->rotation;
+        first_position = object->position;
+        scene_position_from_camera_offset(0, 500, 1500, target_yaw,
+                      cur_avatar_status.camera_rotation.angles[1],
+                      object_template->params.pose.height_offset,
+                      object_template->params.pose.depth_offset,
+                      &next_position);
+        next_angles.vz = 0;
+        next_angles.vx = 0;
+
+        for (fraction = 0, previous_buttons = buttons; fraction <= FIXED12_ONE;
+             fraction += FIXED12_ONE / 8) {
+            scene_pose_interpolate(object, &first_position,
+                          &next_position, &first_angles, &next_angles,
+                          fraction);
+            object->render_depth_offset = value_approach(
+                initial_render_depth_offset, target_render_depth_offset, fraction);
+            cur_avatar_status.camera_rotation.angles[0] = angle_lerp_shortest_q12(
+                first_yaw, target_yaw, fraction);
+            cd_request_service_vab();
+            cd_request_service_stream();
+            render_game_frame(NULL, (const SVECTOR *)&cur_avatar_status.camera_rotation);
+        }
+    }
+    object->render_depth_offset = target_render_depth_offset;
+
+    for (;;) {
+        buttons = PadRead(1);
+        if (previous_buttons == 0 && buttons != 0 && hold_steps == EVENT_POSE_HOLD_LIMIT) {
+            break;
+        }
+        previous_buttons = buttons;
+        object->rotation.vy += EVENT_POSE_SPIN_STEP;
+        hold_steps = hold_steps < EVENT_POSE_HOLD_LIMIT ? hold_steps + EVENT_POSE_HOLD_STEP : hold_steps;
+        cd_request_service_vab();
+        cd_request_service_stream();
+        render_game_frame(NULL, (const SVECTOR *)&cur_avatar_status.camera_rotation);
+    }
+
+button_pressed:
+    if ((buttons & pad_action_mask) == 0 && spawned_id == -1) {
+        goto return_pose;
+    }
+    if (!game_counter_increment(object->object_id)) {
+        switch (object->object_id) {
+        case ITEM_ARROW_FOR_THE_BOW:
+        {
+            s32 amount = ((rand() * 6) >> 15) + 4;
+            if (event_item_counters_table[enum_encode<u8>(ITEM_ARROW_FOR_THE_BOW)] < 99 - amount) {
+                event_item_counters_table[enum_encode<u8>(ITEM_ARROW_FOR_THE_BOW)] += amount;
+            } else {
+                event_item_counters_table[enum_encode<u8>(ITEM_ARROW_FOR_THE_BOW)] = 99;
+            }
+            break;
+        }
+        case ITEM_ELFS_BOLT:
+            if (event_item_counters_table[enum_encode<u8>(ITEM_ELFS_BOLT)] < 95) {
+                event_item_counters_table[enum_encode<u8>(ITEM_ELFS_BOLT)] += 4;
+            } else {
+                event_item_counters_table[enum_encode<u8>(ITEM_ELFS_BOLT)] = 99;
+            }
+            break;
+        default:
+            break;
+        }
+        buttons = 1;
+        scene_position_from_camera_offset(-500, 500, 0, target_yaw,
+                      cur_avatar_status.camera_rotation.angles[1], 0, 0,
+                      &first_position);
+        first_angles = object->rotation;
+        initial_render_depth_offset = 0;
+        goto interpolate_back;
+    }
+    if (spawned_id != -1) {
+        object->object_id = OBJECT_NONE;
+        goto finish;
+    }
+
+return_pose:
+    buttons = 0;
+    while (!angle_within_tolerance(object->rotation.vy,
+                                   first_angles.vy, EVENT_POSE_RETURN_TOLERANCE)) {
+        object->rotation.vy = (object->rotation.vy + EVENT_POSE_RETURN_STEP) & ANGLE_WRAP_MASK;
+        render_game_frame(NULL, (const SVECTOR *)&cur_avatar_status.camera_rotation);
+    }
+    object->rotation.vy = first_angles.vy;
+
+interpolate_back:
+    next_angles = object->rotation;
+    next_position = object->position;
+    target_yaw = cur_avatar_status.camera_rotation.angles[0];
+    for (fraction = 0; fraction <= FIXED12_ONE; fraction += FIXED12_ONE / 8) {
+        scene_pose_interpolate(object, &next_position,
+                      &first_position, &next_angles, &first_angles,
+                      fraction);
+        cur_avatar_status.camera_rotation.angles[0] = angle_lerp_shortest_q12(
+            target_yaw, first_yaw, fraction);
+        object->render_depth_offset = value_approach(
+            target_render_depth_offset, initial_render_depth_offset, fraction);
+        render_game_frame(NULL, (const SVECTOR *)&cur_avatar_status.camera_rotation);
+    }
+    if (buttons) {
+        object->object_id = OBJECT_NONE;
+    } else if (object->object_id == ITEM_GUARDING_WEAPON) {
+        object->object_id = OBJECT_GUARDING_WEAPON_PLACED;
+    }
+finish:
+    player_clear_motion();
+}
+
+enum {
+
+    EVENT_FLASH_CHANNEL_MAX = 255,
+    EVENT_HEAL_FLASH_FIRST = 128,
+    EVENT_HEAL_FLASH_SECOND = 160,
+    EVENT_RESTORE_FLASH_FIRST = 128,
+    EVENT_RESTORE_FLASH_SECOND = 200,
+
+    EVENT_INTERACT_ACTOR_RADIUS = 1400,
+    EVENT_INTERACT_ACTOR_HEIGHT = 3200,
+
+    EVENT_HINGED_CONTAINER_ANGLE_TOLERANCE = 341,
+
+    EVENT_SCREEN_IMAGE_ID_BASE = 120
+};
+void event_world_dispatch_interaction(const VECTOR *position,
+                                      const PlayerViewRotation *rotation)
+{
+    VECTOR probe;
+    s32 object_index;
+    MapObject *objects;
+    MapObjectTemplate *templates;
+
+    probe.vx = position->vx;
+    probe.vy = position->vy + 500;
+    probe.vz = position->vz;
+    cur_evt_state.interaction_handled = FALSE;
+    if (collision_probe_forward_shape_0x20(&probe, (const struct EulerAngles *)rotation)) {
+        color_overlay_transition(FIXED12_ONE / 4, 0, 0, 0, EVENT_HEAL_FLASH_FIRST, EVENT_HEAL_FLASH_SECOND, EVENT_FLASH_CHANNEL_MAX);
+        cur_avatar_status.vitals.current_hp = cur_avatar_status.vitals.maximum_hp;
+        color_overlay_transition(FIXED12_ONE / 4, EVENT_HEAL_FLASH_FIRST, EVENT_HEAL_FLASH_SECOND, EVENT_FLASH_CHANNEL_MAX, 0, 0, 0);
+    }
+
+    object_index = actor_find_overlap_excluding_target_type3(probe.vx, probe.vy, probe.vz, EVENT_INTERACT_ACTOR_RADIUS, EVENT_INTERACT_ACTOR_HEIGHT);
+    if (object_index != ACTOR_INDEX_NONE) {
+        Actor *actor = &actor_status.actors[object_index];
+        s32 angle = vector_xz_to_angle(actor->position.vx - probe.vx,
+                                       actor->position.vz - probe.vz);
+        if (angle_within_tolerance(rotation->angles[1], angle, 300)) {
+            event_target_stream_execute(actor);
+        }
+    }
+
+    object_index = 0;
+    objects = map_objects_slots.objects;
+    templates = map_objects_slots.templates;
+    for (;; object_index++) {
+        MapObject *object;
+        EnumStorage<ObjectId, u16> object_id;
+        MapObjectOperation kind;
+
+        object_index = map_object_find_interaction_target(object_index, &probe, 800, 2500,
+                                      rotation->angles[1], 512);
+        if (object_index == -1) {
+            break;
+        }
+        kind = objects[object_index].action;
+        object = &objects[object_index];
+        object_id = object->object_id;
+        cur_evt_state.interaction_handled = TRUE;
+        kind = templates[enum_encode<u16>(object_id)].collision_kind;
+        switch (kind) {
+        case MAP_OBJECT_OP_EFFECT_EMITTER:
+        case MAP_OBJECT_OP_NONE:
+            if (object->tail.params.notification.default_notification != NOTIFICATION_NONE) {
+                notify_enqueue(object->tail.params.notification.default_notification);
+            }
+            break;
+        case MAP_OBJECT_OP_ITEM_PICKUP:
+            event_map_object_interact(object);
+            if (object->object_id == OBJECT_NONE) {
+                goto invoke_callback;
+            }
+            break;
+        case MAP_OBJECT_OP_ITEM_CONTAINER:
+        case MAP_OBJECT_OP_HIDDEN_ITEM_CONTAINER:
+        {
+            u16 linked_index = object->tail.params.linked_property.linked_object_index;
+            if (linked_index == MAP_OBJECT_INDEX_NONE ||
+                objects[linked_index].object_id == OBJECT_NONE) {
+                notify_enqueue(object->tail.params.notification.default_notification);
+                break;
+            }
+            {
+                MapObject *linked = &objects[linked_index];
+                MapLayerMask linked_state = object->action_scratch.saved_layer.layer_mask;
+                EnumStorage<ObjectId, u16> result_id;
+                linked->tail.params.fields.event_mask = MAP_OBJECT_EVENT_ARMED;
+                linked->layer_mask = linked_state;
+                event_map_object_interact(linked);
+                result_id = linked->object_id;
+                linked->layer_mask = MAP_LAYER_NONE;
+                linked->tail.params.fields.event_mask = MAP_OBJECT_EVENT_DISARMED;
+                if (result_id == OBJECT_NONE) {
+                    object->tail.params.linked_property.linked_object_index = MAP_OBJECT_INDEX_NONE;
+                }
+            }
+            break;
+        }
+        case MAP_OBJECT_OP_SWITCH:
+            if (object->action_timer == 0) {
+                object->action_timer = 1;
+            }
+            break;
+        case MAP_OBJECT_OP_LIFT_DOOR:
+            if (object->action_timer == 0) {
+                if (object->tail.params.marker.marker_id == MAP_OBJECT_MARKER_CLEARED) {
+                    object->action_timer = 1;
+                } else {
+                    notify_enqueue(object->tail.params.notification.default_notification);
+                }
+            }
+            break;
+        case MAP_OBJECT_OP_SIGNAL_DOOR:
+        case MAP_OBJECT_OP_HINGE:
+            if (object->action_timer == 0) {
+                if (object->tail.params.marker.marker_id >= MAP_OBJECT_MARKER_OPEN_SIDES_FIRST &&
+                    (((object->tail.params.marker.marker_id & MAP_OBJECT_MARKER_OPEN_FRONT) &&
+                      angle_within_tolerance(rotation->angles[1],
+                                             object->rotation.vy, 900)) ||
+                     ((object->tail.params.marker.marker_id & MAP_OBJECT_MARKER_OPEN_BACK) &&
+                      angle_within_tolerance(rotation->angles[1],
+                                             object->rotation.vy + ANGLE_HALF_TURN,
+                                             900)))) {
+                    object->action_timer = 1;
+                    break;
+                }
+                if (object->tail.params.marker.marker_id == enum_encode<u8>(ITEM_DARK_SLAYER)
+                   && event_item_counters_table[enum_encode<u8>(ITEM_DARK_SLAYER)] != 0) {
+                    object->action_timer = 1;
+                    break;
+                }
+                notify_enqueue(object->tail.params.notification.default_notification);
+            }
+            break;
+        case MAP_OBJECT_OP_ANIMATED_HAZARD:
+            if (object->action_timer == 0 &&
+                object->tail.params.collision_probe.marker_trigger_state == MAP_OBJECT_PROBE_RUNNING) {
+                object->action_timer = 1;
+            }
+            break;
+        case MAP_OBJECT_OP_HINGED_CONTAINER:
+        case MAP_OBJECT_OP_SLIDING_CONTAINER:
+            if (!angle_within_tolerance(rotation->angles[1],
+                                        object->rotation.vy + ANGLE_HALF_TURN, EVENT_HINGED_CONTAINER_ANGLE_TOLERANCE)) {
+                break;
+            }
+
+        case MAP_OBJECT_OP_ANIMATED_CONTAINER:
+            switch (object->tail.params.marker.marker_id) {
+            case MAP_OBJECT_MARKER_TRIGGERED:
+            {
+                u16 linked_index = object->tail.params.linked_property.linked_object_index;
+                if (linked_index != MAP_OBJECT_INDEX_NONE) {
+                    goto check_linked_object;
+                }
+notify_six:
+                notify_enqueue(NOTIFICATION_CONTAINER_ALREADY_OPENED);
+                break;
+check_linked_object:
+                if (objects[linked_index].object_id == OBJECT_NONE) {
+                    goto notify_six;
+                }
+                break;
+            }
+            case MAP_OBJECT_MARKER_CLEARED:
+                object->tail.params.marker.marker_id = MAP_OBJECT_MARKER_TRIGGERED;
+                break;
+            default:
+                notify_enqueue(object->tail.params.notification.default_notification);
+                break;
+            }
+            break;
+        case MAP_OBJECT_OP_RECALL_SOCKET:
+            if (object->tail.params.event_effect.pending_event_command == OBJECT_NONE) {
+                notify_enqueue(NOTIFICATION_RECALL_SOCKET_EMPTY);
+            }
+            break;
+        case MAP_OBJECT_OP_PLAYER_REACTION:
+            if (cur_avatar_status.death_state == PLAYER_REACTION_NORMAL) {
+                MapObjectRecord40 *action_record;
+                player_begin_view_reaction(object_index);
+                action_record = object->action_scratch.record;
+                if (action_record->reaction_mode == MAP_OBJECT_REACTION_ARMED) {
+                    action_record->reaction_mode = MAP_OBJECT_REACTION_TRIGGERED;
+                }
+            }
+            break;
+        case MAP_OBJECT_OP_SCREEN_IMAGE:
+        case MAP_OBJECT_OP_HIDDEN_SCREEN_IMAGE:
+            menu_show_transition_image(RESOURCE_ARCHIVE_ITEM, object->tail.params.event_image.image_index + EVENT_SCREEN_IMAGE_ID_BASE);
+            break;
+        case MAP_OBJECT_OP_RESTORE_POINT:
+            color_overlay_transition(FIXED12_ONE / 8, 0, 0, 0, EVENT_RESTORE_FLASH_FIRST, EVENT_RESTORE_FLASH_SECOND, EVENT_FLASH_CHANNEL_MAX);
+            cur_avatar_status.vitals.current_hp = cur_avatar_status.vitals.maximum_hp;
+            color_overlay_transition(FIXED12_ONE / 8, EVENT_RESTORE_FLASH_FIRST, EVENT_RESTORE_FLASH_SECOND, EVENT_FLASH_CHANNEL_MAX, 0, 0, 0);
+            break;
+        case MAP_OBJECT_OP_SAVE_POINT:
+            event_world_state_save_slot(asset_status.active_resource_ids[RESOURCE_SLOT_MAP_REGION]);
+            player_render_frame_and_release_pool();
+            menu_card_save_browser();
+            break;
+        }
+    }
+
+invoke_callback:
+    ((void (*)(const VECTOR *, const PlayerViewRotation *))
+     asset_status.active_table[0])(&probe, rotation);
+}
+
+enum {
+    EVENT_WORLD_SAVE_ACTION_60 = 0xf0,
+    EVENT_WORLD_SAVE_ACTION_61 = 0xf1,
+    EVENT_WORLD_SAVE_ACTION_62 = 0xf2,
+    EVENT_WORLD_SAVE_ACTION_70 = 0xf3,
+    EVENT_WORLD_SAVE_EFFECT = 0xf4,
+    EVENT_WORLD_SAVE_STATE_BYTE = 0xfd,
+    EVENT_WORLD_SAVE_UNCHANGED = 0xfe,
+    EVENT_WORLD_SAVE_EMPTY = 0xff,
+
+    EVENT_WORLD_SAVE_LIST_END = 0xff
+};
+
+EventState cur_evt_state;
+
+void event_state_initialize(void)
+{
+    u16 *offset;
+    s32 index;
+    EventControlObjectSlot *object_slots;
+
+    repeat_store_word(cur_evt_state.control.clear_words, 0,
+                      sizeof(cur_evt_state.control.clear_words) / sizeof(u32));
+    repeat_store_word(cur_evt_state.arena.clear_words, 0,
+                      sizeof(cur_evt_state.arena.clear_words) / sizeof(u32));
+    object_slots = cur_evt_state.control.fields.object_slots;
+    object_slots[2].object_index = EVENT_CONTROL_OBJECT_NONE;
+    object_slots[1].object_index = EVENT_CONTROL_OBJECT_NONE;
+    object_slots[0].object_index = EVENT_CONTROL_OBJECT_NONE;
+    memory_arena_initialize_blocks(&cur_evt_state.arena.first_block,
+                                   sizeof(cur_evt_state.arena.bytes));
+    offset = cur_evt_state.saved_offsets;
+    for (index = EVENT_SAVED_SLOT_COUNT - 1; index != -1; index--) {
+        *offset++ = EVENT_SAVED_OFFSET_NONE;
+    }
+    repeat_store_word((u32 *)event_item_counters_table, 0,
+                      sizeof(event_item_counters_table) / sizeof(u32));
+    event_item_counters_table[enum_encode<u8>(ITEM_STARTING_WEAPON)] = 1;
+}
+
+void callback_invoke_slot_04_zero(void)
+{
+    ((void (*)(s32)) asset_status.active_table[1])(0);
+}
+
+void event_saved_offsets_decode(u8 **pointers)
+{
+    u16 *offset = cur_evt_state.saved_offsets;
+    s32 index = EVENT_SAVED_SLOT_COUNT - 1;
+    u16 absent = EVENT_SAVED_OFFSET_NONE;
+
+    for (; index != -1; index--) {
+        u16 offset_value = *offset++;
+        if (offset_value == absent) {
+            *pointers = NULL;
+        } else {
+            *pointers = offset_value + cur_evt_state.arena.bytes;
+        }
+        pointers++;
+    }
+}
+
+void event_arena_owner_pointers_add_delta(s32 delta)
+{
+    MemoryBlock *block = &cur_evt_state.arena.first_block;
+
+    while (block->kind != MEMORY_BLOCK_END) {
+        MemoryBlockKind kind = block->kind;
+        u32 step;
+        if (kind < MEMORY_BLOCK_KIND_COUNT) {
+            if (kind != MEMORY_BLOCK_FREE) {
+                block->owner = (u8 **)((u8 *)block->owner + delta);
+            }
+        }
+        step = block->size + sizeof(*block);
+        block = (MemoryBlock *)((u8 *)block + step);
+    }
+}
+
+void event_saved_offsets_encode(u8 **pointers)
+{
+    u16 *offset = cur_evt_state.saved_offsets;
+    s32 index;
+
+    for (index = EVENT_SAVED_SLOT_COUNT - 1; index != -1; index--) {
+        u8 *saved_bytes = *pointers;
+        pointers++;
+        if (saved_bytes == NULL) {
+            *offset = EVENT_SAVED_OFFSET_NONE;
+        } else {
+            *offset = (u16)(saved_bytes - cur_evt_state.arena.bytes);
+        }
+        offset++;
+    }
+}
+
+void event_arena_owner_pointers_subtract_delta(s32 delta)
+{
+    MemoryBlock *block = &cur_evt_state.arena.first_block;
+
+    while (block->kind != MEMORY_BLOCK_END) {
+        MemoryBlockKind kind = block->kind;
+        u32 step;
+        if (kind < MEMORY_BLOCK_KIND_COUNT) {
+            if (kind != MEMORY_BLOCK_FREE) {
+                block->owner = (u8 **)((u8 *)block->owner - delta);
+            }
+        }
+        step = block->size + sizeof(*block);
+        block = (MemoryBlock *)((u8 *)block + step);
+    }
+}
+
+void event_world_state_save_slot(s32 save_slot)
+{
+    u8 *saved[EVENT_SAVED_SLOT_COUNT];
+    u8 payload[3072];
+    u8 *write = payload;
+    Actor *actor = actor_status.actors;
+    TargetGroup *group;
+    MapObject *object;
+    s32 index;
+    s32 size;
+    u8 *block;
+
+    for (index = 0; index < ACTOR_CAPACITY; actor++, index++) {
+        if (actor->slot_state != ACTOR_SLOT_FREE &&
+            actor->slot_state == ACTOR_SLOT_PERSISTENT) {
+            *write++ = index;
+            if (actor->lifecycle == ACTOR_LIFECYCLE_DISABLED) {
+                *write = enum_encode<u8>(ACTOR_LIFECYCLE_DISABLED);
+            } else {
+                *write = enum_encode<u8>(ACTOR_LIFECYCLE_DORMANT);
+            }
+            write++;
+        }
+    }
+    *write++ = EVENT_WORLD_SAVE_LIST_END;
+
+    group = actor_status.target_groups;
+    for (index = 0; index < (s32)(sizeof(actor_status.target_groups) / sizeof(actor_status.target_groups[0]));
+         group++, index++) {
+        TargetCandidate *candidate;
+        if (group->definition_id == TARGET_GROUP_DEFINITION_END) {
+            break;
+        }
+        candidate = group->targets[0].pointer;
+        if (candidate != NULL && candidate->type == ACTOR_TARGET_EVENT_STREAM) {
+            *write++ = index;
+            *write++ = candidate->params.event_stream.cursor_offset;
+            *write++ = candidate->params.event_stream.marker_state;
+        }
+    }
+    *write++ = EVENT_WORLD_SAVE_LIST_END;
+
+    object = map_objects_slots.objects;
+    for (index = 0; index < MAP_OBJECT_CAPACITY; object++, index++) {
+        ObjectId object_id = object->object_id;
+        MapObjectOperation kind;
+        if (object_id == OBJECT_NONE) {
+            *write++ = EVENT_WORLD_SAVE_EMPTY;
+            continue;
+        }
+        kind = map_objects_slots.templates[enum_encode<s32>(object_id)].collision_kind;
+
+        switch (kind) {
+        case MAP_OBJECT_OP_ITEM_PICKUP:
+            switch (object->action) {
+            case MAP_OBJECT_OP_FALL_AND_TIP:
+                *write++ = EVENT_WORLD_SAVE_ACTION_60;
+                *write++ = enum_encode<u8>(object->object_id);
+                *write++ = (u32)object->position.vx >> 2;
+                *write++ = (u32)object->position.vx >> 10;
+                *write++ = (u32)object->position.vz >> 2;
+                *write++ = (u32)object->position.vz >> 10;
+                *write++ = object->position.vy;
+                *write++ = (u32)object->position.vy >> 8;
+                *write++ = object->rotation.vy >> 4;
+                break;
+            case MAP_OBJECT_OP_FALL_AND_SPIN:
+                *write++ = EVENT_WORLD_SAVE_ACTION_61;
+                *write++ = enum_encode<u8>(object->object_id);
+                *write++ = (u32)object->position.vx >> 2;
+                *write++ = (u32)object->position.vx >> 10;
+                *write++ = (u32)object->position.vz >> 2;
+                *write++ = (u32)object->position.vz >> 10;
+                *write++ = object->position.vy;
+                *write++ = (u32)object->position.vy >> 8;
+                break;
+            case MAP_OBJECT_OP_BOUNCE:
+                *write++ = EVENT_WORLD_SAVE_ACTION_62;
+                *write++ = enum_encode<u8>(object->object_id);
+                *write++ = (u32)object->position.vx >> 2;
+                *write++ = (u32)object->position.vx >> 10;
+                *write++ = (u32)object->position.vz >> 2;
+                *write++ = (u32)object->position.vz >> 10;
+                *write++ = object->position.vy;
+                *write++ = (u32)object->position.vy >> 8;
+                *write++ = object->tail.params.fields.linked_object.value >> 2;
+                break;
+            case MAP_OBJECT_OP_OFFSET_MOTION:
+                *write++ = EVENT_WORLD_SAVE_ACTION_70;
+                *write++ = enum_encode<u8>(object->object_id);
+                *write++ = object->tail.params.fields.event_mask;
+                break;
+            default:
+                *write++ = EVENT_WORLD_SAVE_STATE_BYTE;
+                *write++ = object->tail.params.fields.event_mask;
+                break;
+            }
+            break;
+        case MAP_OBJECT_OP_SWITCH:
+            if (object->tail.params.switch_state.transition_mode < MAP_OBJECT_TRANSITION_TOGGLE_CLOSED) {
+                break;
+            }
+        case MAP_OBJECT_OP_SAVED_INERT:
+        case MAP_OBJECT_OP_LIFT_DOOR:
+        case MAP_OBJECT_OP_SIGNAL_DOOR:
+        case MAP_OBJECT_OP_HINGE:
+        case MAP_OBJECT_OP_ANIMATED_CONTAINER:
+        case MAP_OBJECT_OP_HINGED_CONTAINER:
+        case MAP_OBJECT_OP_SLIDING_CONTAINER:
+        case MAP_OBJECT_OP_MARKER_LATCH:
+        case MAP_OBJECT_OP_ANIMATED_HAZARD:
+        case MAP_OBJECT_OP_PATTERN_GATE:
+        case MAP_OBJECT_OP_CELL_COPY_TOGGLE:
+        case MAP_OBJECT_OP_SIGNAL_CELL_COPY:
+        case MAP_OBJECT_OP_REGION0_ITEM_SOCKET:
+        case MAP_OBJECT_OP_REGION1_ITEM_SOCKET:
+        case MAP_OBJECT_OP_EVENT_BIT_ACTIVATED:
+        case MAP_OBJECT_OP_ITEM_DIAL:
+            *write++ = EVENT_WORLD_SAVE_STATE_BYTE;
+            *write++ = object->tail.params.fields.event_mask;
+            break;
+        case MAP_OBJECT_OP_RECALL_SOCKET:
+        case MAP_OBJECT_OP_DOOR_SOCKET:
+            *write++ = EVENT_WORLD_SAVE_EFFECT;
+            *write++ = enum_encode<u8>(object->tail.params.event_effect.pending_event_command);
+            *write++ = object->tail.params.event_effect.effect_object_index;
+            break;
+        default:
+            *write++ = EVENT_WORLD_SAVE_UNCHANGED;
+            break;
+        }
+    }
+
+    event_saved_offsets_decode(saved);
+    event_arena_owner_pointers_add_delta((s32)saved);
+    block = saved[save_slot];
+    if (block != NULL) {
+        memory_block_release(block);
+    }
+    size = (write - payload + 3) & ~3;
+    block = memory_arena_allocate_block(&cur_evt_state.arena.first_block,
+                                        size, &saved[save_slot]);
+    if (block != NULL) {
+        resource_copy_words((u32 *)block, (const u32 *)payload, size >> 2);
+        event_saved_offsets_encode(saved);
+        event_arena_owner_pointers_subtract_delta((s32)saved);
+    }
+}
+
+enum {
+
+    EVENT_RESTORED_ACTION_TIMER = 99
+};
+void event_world_state_restore_slot(s32 save_slot)
+{
+    u8 *saved[EVENT_SAVED_SLOT_COUNT];
+    u8 *stream;
+    s32 index;
+    MapObject *object;
+
+    event_saved_offsets_decode(saved);
+    stream = saved[save_slot];
+    if (stream == NULL) {
+        return;
+    }
+
+    for (;;) {
+        s32 actor_index = *stream++;
+        Actor *actor;
+        if (actor_index == EVENT_WORLD_SAVE_LIST_END) {
+            break;
+        }
+        actor = &actor_status.actors[actor_index];
+        actor->lifecycle = enum_decode<ActorLifecycle>(*stream++);
+    }
+
+    for (;;) {
+        s32 group_index = *stream++;
+        TargetGroup *group;
+        TargetCandidate *candidate;
+        if (group_index == EVENT_WORLD_SAVE_LIST_END) {
+            break;
+        }
+        group = &actor_status.target_groups[group_index];
+        candidate = group->targets[0].pointer;
+        candidate->params.event_stream.cursor_offset = *stream++;
+        candidate->params.event_stream.marker_state = *stream++;
+    }
+
+    object = map_objects_slots.objects;
+    for (index = 0; index < MAP_OBJECT_CAPACITY; object++, index++) {
+        u8 opcode = *stream++;
+        u16 x;
+        u16 y;
+        u16 z;
+
+        switch (opcode) {
+        case EVENT_WORLD_SAVE_EMPTY:
+            object->object_id = OBJECT_NONE;
+            break;
+        case EVENT_WORLD_SAVE_EFFECT:
+            object->tail.params.event_effect.pending_event_command = enum_decode<ObjectId>(*stream++);
+            object->tail.params.event_effect.effect_object_index = *stream++;
+            break;
+        case EVENT_WORLD_SAVE_ACTION_60:
+        {
+            s32 x_high;
+            s32 z_high;
+            s32 y_high;
+            s32 angle;
+
+            map_object_reset(object);
+            object->action = MAP_OBJECT_OP_FALL_AND_TIP;
+            object->object_id = enum_decode<ObjectId>(*stream++);
+            x = *stream++;
+            x_high = *stream++;
+            z = *stream++;
+            z_high = *stream++;
+            y = *stream++;
+            y_high = *stream++;
+            angle = *stream++;
+            x |= x_high << 8;
+            z |= z_high << 8;
+            y |= y_high << 8;
+            object->rotation.vz = ANGLE_QUARTER_TURN;
+            object->rotation.vy = angle << 4;
+apply_position:
+            object->position.vx = x << 2;
+            object->position.vz = z << 2;
+            object->position.vy = (s16)y;
+            object->action_timer = EVENT_RESTORED_ACTION_TIMER;
+            collision_sample_map_cell_layer(object->position.vx, object->position.vy,
+                           object->position.vz);
+            object->layer_mask = COLLISION_CACHE_LAYER == 0 ? MAP_LAYER_FIRST : MAP_LAYER_SECOND;
+            object->tail.params.fields.event_mask = MAP_OBJECT_EVENT_ARMED;
+            break;
+        }
+        case EVENT_WORLD_SAVE_ACTION_61:
+            map_object_reset(object);
+            object->action = MAP_OBJECT_OP_FALL_AND_SPIN;
+            object->object_id = enum_decode<ObjectId>(*stream++);
+            x = *stream++;
+            x |= *stream++ << 8;
+            z = *stream++;
+            z |= *stream++ << 8;
+            y = *stream++;
+            y |= *stream++ << 8;
+            goto apply_position;
+        case EVENT_WORLD_SAVE_ACTION_62:
+            map_object_reset(object);
+            object->action = MAP_OBJECT_OP_BOUNCE;
+            object->object_id = enum_decode<ObjectId>(*stream++);
+            x = *stream++;
+            x |= *stream++ << 8;
+            z = *stream++;
+            z |= *stream++ << 8;
+            y = *stream++;
+            y |= *stream++ << 8;
+            object->tail.params.fields.linked_object.value = (*stream << 2) + (rand() >> 13);
+            stream++;
+            if (object->object_id == ITEM_RHOMBUS_KEY) {
+                object->rotation.vx = ANGLE_QUARTER_TURN;
+            }
+            goto apply_position;
+        case EVENT_WORLD_SAVE_ACTION_70:
+            map_object_reset(object);
+            object->action = MAP_OBJECT_OP_OFFSET_MOTION;
+            object->object_id = enum_decode<ObjectId>(*stream++);
+
+        case EVENT_WORLD_SAVE_STATE_BYTE:
+            object->tail.params.fields.event_mask = *stream++;
+            break;
+        default:
+            break;
+        }
+    }
+}
