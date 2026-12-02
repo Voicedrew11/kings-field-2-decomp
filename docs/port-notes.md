@@ -110,8 +110,15 @@ What boots (headless, US disc, `KF_PAD_SCRIPT` presses Cross every 90 ticks):
 | GAME.EXE starts | Log: `kf2: running GAME.EXE`; the FDAT region callback warning |
 | First map renders | Captures 200 and later (320x240): HP/MP panel, compass and terrain, about 59,650 non-black pixels per frame |
 
-Missing: the FDAT region code modules (the no-op table, so no enemies or
-events), movie decoding, CD-DA (serial) audio, END (linked, not run), the
+Region code modules: each FDAT module (`src/fdatNN`) is compiled inside GAME
+(`namespace kf_game::fdatNN`, see `cmake/area_unit.cpp.in`) with its own data and
+BSS sections. When GAME loads a region, `kf_psx_load_area_module` restores the
+module's initialized data, clears its BSS and returns its dispatch table, as reading
+FDAT.T entry `3r+2` over `rsc_hook_list` did. FDAT11's check of LIBSND's
+`_svm_vab_pg` is answered from the runtime's open banks. The headless run reaches the
+first map with FDAT02 active; the other modules are linked but not yet visited.
+
+Missing: movie decoding, CD-DA (serial) audio, END (linked, not run), the
 memory-card write path and saves.
 
 ## Portability edits to original sources
