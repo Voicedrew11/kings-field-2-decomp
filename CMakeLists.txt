@@ -57,6 +57,8 @@ foreach(image_index RANGE ${KF_IMAGE_LAST})
     if(program MATCHES "^fdat")
       # A region module runs inside GAME: see cmake/area_unit.cpp.in.
       file(STRINGS "${KF_WRAPPER_SOURCE}" unit_includes REGEX "^#include <")
+      # The wrapper copies the unit's includes: configure again when they change.
+      set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${KF_WRAPPER_SOURCE}")
       list(JOIN unit_includes "\n" KF_WRAPPER_INCLUDES)
       configure_file("${CMAKE_SOURCE_DIR}/cmake/area_unit.cpp.in" "${wrapper}" @ONLY)
     else()
