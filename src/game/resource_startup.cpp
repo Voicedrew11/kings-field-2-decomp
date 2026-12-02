@@ -439,10 +439,14 @@ void resource_advance_transition(void)
         cd_archive_queue_read(RESOURCE_ARCHIVE_FDAT, asset_status.requested_resource_ids[RESOURCE_SLOT_MAP_REGION] * 3 + 1,
                               (u_long *)cdrom_ctl.stream_work_buffer,
             resource_transition_set_load_map_actors);
-        /* Port: FDAT entry 3r+1 holds retail code pointers, not a callback table the
-         * port can run; regions use the no-op table (see port-notes.md). */
-        asset_status.active_table = callback_default_table;
-        kf_psx_note_unported("FDAT region callback module");
+        /* Port: the region's code module (FDAT entry 3r+2, read over rsc_hook_list
+         * above) is linked into the port; use its table (see port-notes.md). */
+        asset_status.active_table = kf_psx_load_area_module(
+            asset_status.requested_resource_ids[RESOURCE_SLOT_MAP_REGION]);
+        if (asset_status.active_table == NULL) {
+            asset_status.active_table = callback_default_table;
+            kf_psx_note_unported("FDAT region without a linked code module");
+        }
         return;
 
     case RESOURCE_TRANSITION_LOAD_MAP_ACTORS:

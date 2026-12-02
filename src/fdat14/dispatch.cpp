@@ -12,7 +12,8 @@
 void func_8019f2b8(void);
 void func_8019f2c0(const VECTOR *probe, const PlayerViewRotation *rotation);
 void func_8019f5cc(s32 mode);
-void func_8019f7f0(const VECTOR *position, const PlayerViewRotation *rotation, s32 command);
+void func_8019f7f0(const VECTOR *position, const PlayerViewRotation *rotation,
+                   ObjectId command);
 void func_8019fa3c(Actor *actor, s32 mode);
 void func_8019fab4(Actor *actor);
 void func_8019fb30(Actor *actor, s32 amount, s32 damage_component_0, s32 damage_component_1, s32 damage_component_2, s32 damage_component_3, s32 damage_component_4);

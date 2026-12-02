@@ -54,7 +54,14 @@ foreach(image_index RANGE ${KF_IMAGE_LAST})
     set(wrapper "${CMAKE_BINARY_DIR}/programs/${program}/${wrapper_name}")
     set(KF_WRAPPER_PROGRAM "${program}")
     set(KF_WRAPPER_SOURCE "${CMAKE_SOURCE_DIR}/${unit_source}")
-    configure_file("${CMAKE_SOURCE_DIR}/cmake/program_unit.cpp.in" "${wrapper}" @ONLY)
+    if(program MATCHES "^fdat")
+      # A region module runs inside GAME: see cmake/area_unit.cpp.in.
+      file(STRINGS "${KF_WRAPPER_SOURCE}" unit_includes REGEX "^#include <")
+      list(JOIN unit_includes "\n" KF_WRAPPER_INCLUDES)
+      configure_file("${CMAKE_SOURCE_DIR}/cmake/area_unit.cpp.in" "${wrapper}" @ONLY)
+    else()
+      configure_file("${CMAKE_SOURCE_DIR}/cmake/program_unit.cpp.in" "${wrapper}" @ONLY)
+    endif()
     set_source_files_properties("${wrapper}" PROPERTIES COMPILE_DEFINITIONS "${unit_defines}")
     list(APPEND program_wrappers "${wrapper}")
   endforeach()
@@ -94,6 +101,7 @@ add_library(kf_host STATIC
   src/platform/host.cpp
   src/renderer/renderer.cpp
   src/renderer/textures.cpp
+  src/runtime/area_modules.cpp
   src/runtime/cd.cpp
   src/runtime/disc.cpp
   src/runtime/etc.cpp
